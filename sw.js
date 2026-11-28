@@ -4,11 +4,11 @@
 /*
  * SSG SMART HUB
  * Production Service Worker
- * Cache version: v3
+ * Cache version: v4
  */
 
 const CACHE_PREFIX = 'ssg-smart-hub-';
-const CACHE_NAME = `${CACHE_PREFIX}shell-v3`;
+const CACHE_NAME = `${CACHE_PREFIX}shell-v4`;
 
 const APP_SHELL = [
   '/',
@@ -19,7 +19,6 @@ const APP_SHELL = [
   '/icons/icon-512.png'
 ];
 
-// Install: cache the essential application files.
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
@@ -28,7 +27,6 @@ self.addEventListener('install', event => {
   );
 });
 
-// Activate: remove only outdated SSG SMART HUB caches.
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
@@ -44,7 +42,6 @@ self.addEventListener('activate', event => {
   );
 });
 
-// Fetch: network-first for pages, cache-first for app resources.
 self.addEventListener('fetch', event => {
   const request = event.request;
 
@@ -52,10 +49,8 @@ self.addEventListener('fetch', event => {
 
   const url = new URL(request.url);
 
-  // Never intercept requests to other origins.
   if (url.origin !== self.location.origin) return;
 
-  // Navigation requests: prefer the latest online page.
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
       try {
@@ -88,7 +83,6 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Other same-origin GET requests: use cache when available.
   event.respondWith((async () => {
     const cachedResponse = await caches.match(request);
 
