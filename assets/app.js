@@ -172,14 +172,15 @@ applyLanguage($('language')?.value||'en');
 
 
 // Image tools: resize, compress, convert and crop
-let sourceImage=null, sourceFile=null, previewUrl=null, imageOutputUrl=null;
+let sourceImage=null, sourceFile=null, previewUrl=null, imageOutputUrl=null, imageLoadToken=0;
 on('imgFile','change',async e=>{
-  const f=e.target.files?.[0];
+  const token=++imageLoadToken, f=e.target.files?.[0];
   if(previewUrl)URL.revokeObjectURL(previewUrl); previewUrl=null;
   sourceImage=null; sourceFile=null; $('imgPreview').replaceChildren();
   if(!f){status('imgStatus','Choose an image to begin.');return;}
   try{
     const loaded=await readImage(f);
+    if(token!==imageLoadToken)return;
     sourceImage=loaded; sourceFile=f; previewUrl=URL.createObjectURL(f);
     const im=document.createElement('img'); im.src=previewUrl; im.alt='Selected image preview';
     $('imgPreview').appendChild(im);
@@ -205,11 +206,12 @@ document.querySelectorAll('[data-image-tab]').forEach(tab=>tab.addEventListener(
   $('processImage')?.classList.toggle('hidden',isBackground);
 }));
 on('processImage','click',async()=>{
-  if(!sourceImage||!sourceFile){status('imgStatus','Choose an image first.',true);return;}
+  const image=sourceImage,file=sourceFile,token=imageLoadToken;
+  if(!image||!file){status('imgStatus','Choose an image first.',true);return;}
   try{
     const mode=document.querySelector('[data-image-tab].active')?.dataset.imageTab||'resize';
     const c=document.createElement('canvas'), ctx=c.getContext('2d');
-    let sx=0,sy=0,sw=sourceImage.naturalWidth,sh=sourceImage.naturalHeight;
+    let sx=0,sy=0,sw=image.naturalWidth,sh=image.naturalHeight;
     let w=sw,h=sh,type='image/png',quality=.9,suffix=mode;
     if(mode==='resize'){
       w=Number($('imgWidth').value); h=Number($('imgHeight').value);
@@ -223,20 +225,20 @@ on('processImage','click',async()=>{
       type=$('imgFormat').value;quality=Number($('convertQuality').value)/100;
     } else if(mode==='crop'){
       sx=Number($('cropX').value);sy=Number($('cropY').value);sw=Number($('cropW').value);sh=Number($('cropH').value);
-      if(![sx,sy,sw,sh].every(Number.isInteger)||sx<0||sy<0||sw<1||sh<1||sx+sw>sourceImage.naturalWidth||sy+sh>sourceImage.naturalHeight)
+      if(![sx,sy,sw,sh].every(Number.isInteger)||sx<0||sy<0||sw<1||sh<1||sx+sw>image.naturalWidth||sy+sh>image.naturalHeight)
         throw Error('Crop rectangle must fit inside the original image.');
       w=sw;h=sh;
     }
     if(w>6000||h>6000||w*h>24000000)throw Error('Output dimensions are too large for safe browser processing (maximum 24 megapixels).');
     c.width=w;c.height=h;
     if(type==='image/jpeg'){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,h);}
-    ctx.drawImage(sourceImage,sx,sy,sw,sh,0,0,w,h);
+    ctx.drawImage(image,sx,sy,sw,sh,0,0,w,h);
     const blob=await canvasBlob(c,type,quality);
     if(imageOutputUrl)URL.revokeObjectURL(imageOutputUrl); imageOutputUrl=URL.createObjectURL(blob);
     const url=imageOutputUrl, wrap=$('imgResult');wrap.replaceChildren();
     const im=document.createElement('img');im.src=url;im.alt='Processed image preview';wrap.appendChild(im);
     const p=document.createElement('p');p.textContent=`${w} × ${h} · ${bytes(blob.size)} · ${type}`;wrap.appendChild(p);
-    const a=document.createElement('a');a.href=url;a.download=safeName(sourceFile.name,suffix)+(type==='image/jpeg'?'.jpg':type==='image/webp'?'.webp':'.png');a.textContent='Download processed image';a.className='btn small';wrap.appendChild(a);
+    const a=document.createElement('a');a.href=url;a.download=safeName(file.name,suffix)+(type==='image/jpeg'?'.jpg':type==='image/webp'?'.webp':'.png');a.textContent='Download processed image';a.className='btn small';wrap.appendChild(a);
     status('imgStatus','Image processed successfully. Download it using the link below.');
   }catch(err){status('imgStatus',err.message||'Image processing failed.',true);}
 });
