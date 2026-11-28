@@ -13,3 +13,12 @@
 
 /sw.js
   Cache-Control: no-cache
+
+/owner/*
+  Cache-Control: private, no-store, no-cache, must-revalidate
+  X-Robots-Tag: noindex, nofollow, noarchive
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+
+/assets/owner.js
+  Cache-Control: private, no-store, no-cache, must-revalidate
