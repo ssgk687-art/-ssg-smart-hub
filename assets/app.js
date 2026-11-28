@@ -461,7 +461,7 @@ on('convertUnit','click',()=>{
 });
 
 // Date calculator uses UTC calendar dates to avoid daylight-saving errors
-function dateUTC(v){const m=v.match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return NaN;const y=+m[1],mo=+m[2],d=+m[3],t=Date.UTC(y,mo-1,d),check=new Date(t);return check.getUTCFullYear()===y&&check.getUTCMonth()===mo-1&&check.getUTCDate()===d?t:NaN;}
+function dateUTC(v){const m=typeof v==='string'?v.match(/^(\d{4})-(\d{2})-(\d{2})$/):null;if(!m)return NaN;const y=+m[1],mo=+m[2],d=+m[3],check=new Date(0);check.setUTCHours(0,0,0,0);check.setUTCFullYear(y,mo-1,d);return check.getUTCFullYear()===y&&check.getUTCMonth()===mo-1&&check.getUTCDate()===d?check.getTime():NaN;}
 on('dateDiff','click',()=>{
   const a=dateUTC($('dateStart').value),b=dateUTC($('dateEnd').value);
   if(!Number.isFinite(a)||!Number.isFinite(b)){$('dateResult').textContent='Choose both dates.';return;}
