@@ -66,3 +66,10 @@ A separate working branch, `feature/owner-control-center`, now contains a draft 
 **Security gate:** the dashboard is static and does not authenticate users. It must not be deployed until Cloudflare Zero Trust Access is configured to protect `/owner/*` for the owner's exact verified identity. Local finance/task data stays in the current browser's local storage and is not encrypted or synced. The dashboard is not a real server-side admin panel, wallet, or live AdSense integration.
 
 The working branch has not been merged into `main` and has not been deployed. Live browser testing, Cloudflare Access verification, final-domain metadata/sitemap, verified support email, real analytics/AdSense setup, and the original eight-tool live retest remain outstanding. Earlier 48 PASS / 0 FAIL results are prior test evidence only, not a new test run of this owner workspace.
+
+## 10. Follow-up source review (29 November 2026)
+
+- `sw.js`: advanced the service-worker shell cache from v5 to v6 so updated app assets are not left under the previous shell-cache key.
+- `assets/app.js`: added selection tokens to image loading and processing. If a visitor selects a newer source image while an earlier file is still loading, the stale load is ignored; if the source changes while image export is running, the stale result is not displayed under the newer file selection.
+- `assets/app.js`: added equivalent stale-selection guards for the original and replacement images in the manual background editor.
+- These are source-reviewed corrections verified by fetching the committed files from the feature branch. They have **not** been validated by a new browser/device run. Existing 48 PASS / 0 FAIL evidence remains historical and does not cover these follow-up changes.
