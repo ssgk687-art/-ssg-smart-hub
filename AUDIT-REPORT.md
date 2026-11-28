@@ -53,3 +53,16 @@ The included `browser-test-results.json` records **48 PASS / 0 FAIL** from the e
 Upload/extract the **contents** of this ZIP into the root of the existing `ssgk687-art/-ssg-smart-hub` repository, replacing the corresponding files. Keep the directory structure intact, especially `assets/` and `icons/`. Do not create a new repository and do not upload only `index.html`. Then allow Cloudflare Pages to rebuild from the existing GitHub connection and open the deployed preview for live testing.
 
 **This ZIP is prepared locally. It has not been pushed to GitHub and has not been deployed to Cloudflare.**
+
+
+## 9. Owner workspace staging update (29 November 2026)
+
+A separate working branch, `feature/owner-control-center`, now contains a draft `/owner/` workspace with:
+- manual income/expense records, currency-separated summaries, CSV export and JSON backup/restore;
+- a local task calendar and launch checklist;
+- basic same-origin file availability checks and links to official service consoles;
+- no-store/noindex response headers and service-worker cache bypass for the owner route and script.
+
+**Security gate:** the dashboard is static and does not authenticate users. It must not be deployed until Cloudflare Zero Trust Access is configured to protect `/owner/*` for the owner's exact verified identity. Local finance/task data stays in the current browser's local storage and is not encrypted or synced. The dashboard is not a real server-side admin panel, wallet, or live AdSense integration.
+
+The working branch has not been merged into `main` and has not been deployed. Live browser testing, Cloudflare Access verification, final-domain metadata/sitemap, verified support email, real analytics/AdSense setup, and the original eight-tool live retest remain outstanding. Earlier 48 PASS / 0 FAIL results are prior test evidence only, not a new test run of this owner workspace.
