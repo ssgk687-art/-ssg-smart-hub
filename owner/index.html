@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#071225">
+<title>Owner Control Center — SSG SMART HUB</title>
+<style>
+:root{color-scheme:dark;--bg:#071225;--panel:#101e36;--panel2:#142642;--line:#29415f;--text:#edf5ff;--muted:#a6b8d0;--cyan:#31e6f2;--purple:#9b75ff;--gold:#ffd166;--green:#55e6a5;--red:#ff7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#18345a 0,transparent 38%),radial-gradient(ellipse at 95% 15%,#30215c 0,transparent 32%),var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,Segoe UI,Arial,sans-serif}.wrap{width:min(1180px,calc(100% - 28px));margin:auto}.top{padding:22px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;align-items:center}.brand{font-weight:900;font-size:20px}.muted,small{color:var(--muted)}a{color:var(--cyan)}.pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:5px 10px;color:var(--gold);font-size:12px}.notice{margin:20px 0;padding:14px 16px;border:1px solid #8b672f;background:#352914;border-radius:12px}.notice strong{color:var(--gold)}h1{font-size:clamp(28px,5vw,42px);margin:26px 0 4px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}.tabs button,.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer}.tabs button[aria-selected=true],.btn.primary{border-color:var(--cyan);color:var(--cyan)}.panel{display:none}.panel.active{display:block}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.card{background:linear-gradient(145deg,var(--panel),#0c1930);border:1px solid var(--line);border-radius:16px;padding:17px}.card h2,.card h3{margin:0 0 8px}.value{font-size:27px;font-weight:850;letter-spacing:-.5px}.field{display:grid;gap:5px;margin:10px 0}.field input,.field select,.field textarea{width:100%;background:#071225;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:11px;font:inherit}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row>*{flex:1;min-width:130px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.status{padding:8px 0;border-bottom:1px solid var(--line)}.good{color:var(--green)}.bad{color:var(--red)}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);font-size:13px}td button{background:transparent;border:0;color:var(--red);cursor:pointer}.scroll{overflow:auto}.check{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}.check input{margin-top:5px}.foot{padding:30px 0;color:var(--muted);font-size:12px}@media(max-width:600px){.top{align-items:flex-start;flex-direction:column}.value{font-size:23px}th,td{padding:7px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div><div class="brand">SSG SMART HUB <span class="pill">OWNER CONTROL CENTER</span></div><small>Private operations workspace · v1 draft</small></div><a href="/">← Open public website</a></header>
+<div class="notice"><strong>Access protection required:</strong> Before deploying this page, protect the <code>/owner/*</code> path with Cloudflare Zero Trust Access and allow only the owner's verified identity. This page itself does not authenticate anyone. Do not publish it unprotected.</div>
+<h1>Owner Dashboard</h1><p class="muted">Operational checklist, private local finance log, and launch readiness. No visitor accounts or visitor data are collected here.</p>
+<nav class="tabs" aria-label="Dashboard sections">
+<button data-tab="overview" aria-selected="true">Overview</button><button data-tab="finance" aria-selected="false">Wallet & Finance</button><button data-tab="calendar" aria-selected="false">Calendar</button><button data-tab="adsense" aria-selected="false">AdSense & Launch</button><button data-tab="health" aria-selected="false">Site Health</button>
+</nav>
+<section class="panel active" id="overview">
+<div class="grid">
+<article class="card"><h3>Website</h3><div class="value">SSG SMART HUB</div><small>Static browser-side tools</small></article>
+<article class="card"><h3>Revenue recorded</h3><div class="value" id="sumIncome">0.00</div><small>Manual entries only</small></article>
+<article class="card"><h3>Expenses recorded</h3><div class="value" id="sumExpense">0.00</div><small>Manual entries only</small></article>
+<article class="card"><h3>Net balance</h3><div class="value" id="sumNet">0.00</div><small>Income minus expenses</small></article>
+</div>
+<div class="card" style="margin-top:14px"><h2>Owner action list</h2><div id="overviewTasks"></div><p class="muted">Status is based on this dashboard's checklist and manual entries, not a live connection to AdSense or Cloudflare.</p></div>
+</section>
+<section class="panel" id="finance">
+<div class="card"><h2>Wallet & Finance Register</h2><p class="muted">Track AdSense, affiliate income, sponsorships, other revenue, hosting, domains, commissions and payments. Choose your currency for each record.</p>
+<form id="financeForm"><div class="row"><label class="field">Type<select id="entryType"><option value="income">Income</option><option value="expense">Expense</option></select></label><label class="field">Category<select id="entryCategory"><option>AdSense</option><option>Affiliate</option><option>Sponsorship</option><option>Other revenue</option><option>Hosting</option><option>Domain</option><option>Commission</option><option>Payment / withdrawal</option><option>Other expense</option></select></label></div>
+<div class="row"><label class="field">Amount<input id="entryAmount" type="number" min="0.01" step="0.01" required placeholder="0.00"></label><label class="field">Currency<select id="entryCurrency"><option>AED</option><option>USD</option><option>EUR</option><option>GBP</option><option>INR</option><option>PKR</option></select></label><label class="field">Date<input id="entryDate" type="date" required></label></div>
+<label class="field">Note<input id="entryNote" maxlength="120" placeholder="Optional reference"></label><div class="actions"><button class="btn primary" type="submit">Save record</button></div></form>
+<div class="scroll"><table><thead><tr><th>Date</th><th>Type</th><th>Category / Note</th><th>Amount</th><th></th></tr></thead><tbody id="financeRows"><tr><td colspan="5">No records yet.</td></tr></tbody></table></div>
+<div class="actions"><button class="btn" id="exportFinance">Export CSV</button><button class="btn" id="backupData">Backup JSON</button><label class="btn" for="restoreData" style="display:inline-block">Restore JSON</label><input id="restoreData" type="file" accept="application/json" hidden></div>
+<p class="muted">Records are stored only in this browser's local storage. They are not synced, encrypted, backed up automatically, or shared with AdSense/accounting systems. Do not store bank credentials or sensitive personal data.</p></div>
+</section>
+<section class="panel" id="calendar">
+<div class="card"><h2>Owner Calendar & Tasks</h2><form id="taskForm"><div class="row"><label class="field">Task<input id="taskTitle" maxlength="100" required placeholder="e.g. Review AdSense policy pages"></label><label class="field">Due date<input id="taskDate" type="date" required></label><label class="field">Priority<select id="taskPriority"><option>Normal</option><option>High</option><option>Urgent</option></select></label></div><div class="actions"><button class="btn primary" type="submit">Add task</button></div></form><div id="taskRows"></div></div>
+</section>
+<section class="panel" id="adsense">
+<div class="card"><h2>AdSense & Launch Readiness</h2><p class="muted">Tick an item only after it has been verified. A checklist does not mean Google has approved the site.</p><div id="launchChecks"></div><div class="actions"><button class="btn" id="resetChecks">Reset checklist</button></div></div>
+</section>
+<section class="panel" id="health">
+<div class="grid"><article class="card"><h2>Public site files</h2><div id="fileHealth">Not checked yet.</div><button class="btn" id="runHealth">Run checks</button></article><article class="card"><h2>External services</h2><p class="muted">Cloudflare Pages, Access, Web Analytics, Search Console and AdSense are not connected to this static dashboard. Verify them in their official consoles.</p><ul><li><a href="https://dash.cloudflare.com/" target="_blank" rel="noopener noreferrer">Cloudflare Dashboard</a></li><li><a href="https://search.google.com/search-console/" target="_blank" rel="noopener noreferrer">Google Search Console</a></li><li><a href="https://www.google.com/adsense/" target="_blank" rel="noopener noreferrer">Google AdSense</a></li><li><a href="https://github.com/ssgk687-art/-ssg-smart-hub" target="_blank" rel="noopener noreferrer">GitHub Repository</a></li></ul></article></div></section>
+<footer class="foot">SSG SMART HUB · Owner workspace draft. Protect with Cloudflare Access before deployment. This is not a secure server-side admin panel or a financial/accounting system.</footer>
+</div>
+<script defer src="/assets/owner.js"></script>
+</body></html>
