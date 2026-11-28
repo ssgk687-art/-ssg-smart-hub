@@ -8,6 +8,8 @@
 - `sw.js` — same-origin app-shell caching for basic offline shell access.
 - `_headers` — Cloudflare Pages security headers and CSP.
 - `robots.txt` — allows search engines to crawl public pages.
+- `owner/index.html` and `assets/owner.js` — staged Owner Control Center (must be protected by Cloudflare Access before deployment).
+- `docs/OWNER-ACCESS-SETUP.md` — mandatory owner-access and launch-gate instructions.
 
 ## Included functionality
 - Image: resize, compress, convert, crop, manual erase/restore background editor, undo/redo, replacement color/image, PNG/JPG export.
@@ -42,3 +44,7 @@ Publish the complete folder structure at the repository root using Cloudflare Pa
 - Complete live tests on the deployed domain, including mobile devices and CDN-dependent PDF/QR tools.
 
 This package has not been deployed to the user's GitHub or Cloudflare account. Browser test results and remaining launch checks are documented in `AUDIT-REPORT.md`.
+
+
+## Staged owner workspace (not yet deployed)
+The `feature/owner-control-center` branch adds `/owner/` with a local finance register, task calendar, AdSense/launch checklist, and basic same-origin file checks. The service worker bypasses this route and its script; `_headers` sets no-store/noindex response headers. **Do not merge or deploy this branch until Cloudflare Zero Trust Access is configured for `/owner/*` with an allow rule for the owner's exact verified identity.** No AdSense, analytics, Search Console, bank or payment integration is active.
