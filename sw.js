@@ -1,14 +1,13 @@
-
 'use strict';
 
 /*
  * SSG SMART HUB
  * Production Service Worker
- * Cache version: v4
+ * Cache version: v5
  */
 
 const CACHE_PREFIX = 'ssg-smart-hub-';
-const CACHE_NAME = `${CACHE_PREFIX}shell-v4`;
+const CACHE_NAME = `${CACHE_PREFIX}shell-v5`;
 
 const APP_SHELL = [
   '/',
@@ -32,10 +31,7 @@ self.addEventListener('activate', event => {
     caches.keys()
       .then(keys => Promise.all(
         keys
-          .filter(key =>
-            key.startsWith(CACHE_PREFIX) &&
-            key !== CACHE_NAME
-          )
+          .filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
           .map(key => caches.delete(key))
       ))
       .then(() => self.clients.claim())
@@ -44,70 +40,52 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   const request = event.request;
-
   if (request.method !== 'GET') return;
-
   const url = new URL(request.url);
-
   if (url.origin !== self.location.origin) return;
+
+  // Never cache the owner area or its assets. Cloudflare Access must protect /owner/*.
+  if (url.pathname === '/owner' || url.pathname.startsWith('/owner/') || url.pathname === '/assets/owner.js') {
+    event.respondWith(fetch(request, { cache: 'no-store' }));
+    return;
+  }
 
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
       try {
         const response = await fetch(request);
-
         if (response.ok && response.type === 'basic') {
           const cache = await caches.open(CACHE_NAME);
           await cache.put('/index.html', response.clone());
         }
-
         return response;
       } catch (error) {
         const cachedPage = await caches.match('/index.html');
-
         if (cachedPage) return cachedPage;
-
-        return new Response(
-          'SSG SMART HUB is currently offline. Please reconnect and try again.',
-          {
-            status: 503,
-            headers: {
-              'Content-Type': 'text/plain; charset=utf-8',
-              'Cache-Control': 'no-store'
-            }
-          }
-        );
+        return new Response('SSG SMART HUB is currently offline. Please reconnect and try again.', {
+          status: 503,
+          headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }
+        });
       }
     })());
-
     return;
   }
 
   event.respondWith((async () => {
     const cachedResponse = await caches.match(request);
-
     if (cachedResponse) return cachedResponse;
-
     try {
       const response = await fetch(request);
-
       if (response.ok && response.type === 'basic') {
         const cache = await caches.open(CACHE_NAME);
         await cache.put(request, response.clone());
       }
-
       return response;
     } catch (error) {
-      return new Response(
-        'This resource is unavailable offline.',
-        {
-          status: 503,
-          headers: {
-            'Content-Type': 'text/plain; charset=utf-8',
-            'Cache-Control': 'no-store'
-          }
-        }
-      );
+      return new Response('This resource is unavailable offline.', {
+        status: 503,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }
+      });
     }
   })());
 });
