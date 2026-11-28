@@ -1,2 +1,7 @@
+# Public search-engine crawling rules for SSG SMART HUB.
 User-agent: *
 Allow: /
+
+# Keep the staged owner workspace out of search results where crawlers honor robots.txt.
+# This is not access control; Cloudflare Access must still protect /owner/*.
+Disallow: /owner/
