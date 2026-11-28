@@ -22,7 +22,7 @@ let data={entries:[],tasks:[],checks:{}};
 try{const saved=JSON.parse(localStorage.getItem(STORE)||'null');if(saved&&typeof saved==='object')data={...data,...saved};}catch{}
 const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(data));}catch{alert('Could not save in this browser. Storage may be full or disabled.');}};
 const money=(n,c)=>new Intl.NumberFormat(undefined,{style:'currency',currency:c}).format(n);
-const today=()=>new Date().toISOString().slice(0,10);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 $('entryDate').value=today();$('taskDate').value=today();
 function totals(){const currencies=[...new Set(data.entries.map(x=>x.currency))];return currencies.map(c=>({currency:c,income:data.entries.filter(x=>x.type==='income'&&x.currency===c).reduce((a,x)=>a+x.amount,0),expense:data.entries.filter(x=>x.type==='expense'&&x.currency===c).reduce((a,x)=>a+x.amount,0)}));}
 function renderFinance(){const t=totals(),fmt=key=>t.length?t.map(x=>money(x[key],x.currency)).join(' · '):'0.00';$('sumIncome').textContent=fmt('income');$('sumExpense').textContent=fmt('expense');$('sumNet').textContent=t.length?t.map(x=>money(x.income-x.expense,x.currency)).join(' · '):'0.00';}
@@ -41,6 +41,6 @@ $('runHealth').addEventListener('click',async()=>{const paths=['/','/assets/app.
 function download(name,content,type){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),30000);}
 $('exportFinance').addEventListener('click',()=>{const rows=[['date','type','category','amount','currency','note'],...data.entries.map(x=>[x.date,x.type,x.category,x.amount,x.currency,x.note])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');download('ssg-smart-hub-finance.csv',csv,'text/csv');});
 $('backupData').addEventListener('click',()=>download('ssg-smart-hub-owner-backup.json',JSON.stringify(data,null,2),'application/json'));
-$('restoreData').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const v=JSON.parse(await f.text());if(!v||!Array.isArray(v.entries)||!Array.isArray(v.tasks)||typeof v.checks!=='object')throw Error();if(!confirm('Replace the current local dashboard data with this backup?'))return;data={entries:v.entries,tasks:v.tasks,checks:v.checks};save();renderFinance();renderTasks();renderChecks();}catch{alert('This backup file is not valid.');}e.target.value='';});
+$('restoreData').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const v=JSON.parse(await f.text());if(!v||!Array.isArray(v.entries)||!Array.isArray(v.tasks)||!v.checks||typeof v.checks!=='object'||Array.isArray(v.checks))throw Error();if(!confirm('Replace the current local dashboard data with this backup?'))return;data={entries:v.entries,tasks:v.tasks,checks:v.checks};save();renderFinance();renderTasks();renderChecks();}catch{alert('This backup file is not valid.');}e.target.value='';});
 renderFinance();renderTasks();renderChecks();
 })();
