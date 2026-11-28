@@ -245,7 +245,7 @@ on('processImage','click',async()=>{
 
 // Manual brush background editor with reversible edits
 const bg=$('bgCanvas'), bgctx=bg?.getContext('2d',{willReadFrequently:true});
-let original=null, mask=null, bgImage=null, brush='erase', zoom=1, drawing=false, last=null, undoStack=[], redoStack=[];
+let original=null, mask=null, bgImage=null, brush='erase', zoom=1, drawing=false, last=null, undoStack=[], redoStack=[], bgSourceToken=0, bgReplacementToken=0;
 const bgMaskCanvas=document.createElement('canvas');
 function bgMessage(m,err=false){status('bgStatus',m,err);}
 function captureMask(){const alpha=new Uint8Array(mask.width*mask.height);for(let p=0,i=3;p<alpha.length;p++,i+=4)alpha[p]=mask.data[i];return alpha;}
@@ -263,8 +263,10 @@ function paintBG(){
   bgctx.globalCompositeOperation='source-over';
 }
 on('bgSourceFile','change',async e=>{
+  const token=++bgSourceToken, file=e.target.files?.[0];
   try{
-    const im=await readImage(e.target.files?.[0]);
+    const im=await readImage(file);
+    if(token!==bgSourceToken)return;
     if(im.naturalWidth*im.naturalHeight>8000000)throw Error('For smooth background editing, use an image up to 8 megapixels.');
     original=im;bg.width=im.naturalWidth;bg.height=im.naturalHeight;
     const tmp=document.createElement('canvas');tmp.width=bg.width;tmp.height=bg.height;
@@ -272,7 +274,7 @@ on('bgSourceFile','change',async e=>{
     for(let i=3;i<mask.data.length;i+=4)mask.data[i]=255;
     updateMaskCanvas();undoStack=[];redoStack=[];bgImage=null;$('bgUseColor').checked=false;paintBG();
     bg.style.width=`${Math.min(bg.width,900)*zoom}px`;bgMessage(`Loaded ${bg.width} × ${bg.height}. Paint to erase or restore.`);
-  }catch(err){bgMessage(err.message,true);}
+  }catch(err){if(token===bgSourceToken)bgMessage(err.message,true);}
 });
 function canvasPoint(e){
   const r=bg.getBoundingClientRect();
@@ -308,8 +310,9 @@ on('zoomReset','click',()=>{zoom=1;if(original)bg.style.width=`${Math.min(bg.wid
 on('bgColor','input',()=>{if($('bgUseColor').checked)paintBG();});
 on('bgUseColor','change',paintBG);
 on('bgImageFile','change',async e=>{
-  try{const im=await readImage(e.target.files?.[0]);bgImage=im;$('bgUseColor').checked=false;paintBG();bgMessage('Replacement background applied.');}
-  catch(err){bgMessage(err.message,true);}
+  const token=++bgReplacementToken, file=e.target.files?.[0];
+  try{const im=await readImage(file);if(token!==bgReplacementToken)return;bgImage=im;$('bgUseColor').checked=false;paintBG();bgMessage('Replacement background applied.');}
+  catch(err){if(token===bgReplacementToken)bgMessage(err.message,true);}
 });
 on('clearBG','click',()=>{bgImage=null;$('bgUseColor').checked=false;paintBG();});
 on('downloadTransparent','click',async()=>{
