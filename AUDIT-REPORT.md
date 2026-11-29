@@ -113,3 +113,9 @@ These are static source checks only. They do not replace a fresh browser run, PD
 - Checked all footer policy navigation targets against the actual page sections: About, Contact, Privacy, Terms, Disclaimer, and Cookie Policy all have matching page containers.
 - Confirmed the language switch is limited to English, Urdu, and Hindi; it updates the document `lang` and text direction (RTL for Urdu, LTR otherwise).
 - No code change was required for these reviewed areas. This was source inspection only; each footer route and language rendering still needs interactive browser testing at mobile and desktop sizes.
+## 17. Interactive control wiring review (29 November 2026)
+
+- Reviewed the current main-page HTML and JavaScript event wiring. The HTML contains 66 button elements and 33 unique button IDs; all 33 identified button IDs have a corresponding direct event-listener reference in `assets/app.js`.
+- Reviewed the declared data-action attributes. Navigation, footer navigation, image tabs, text-case actions, copy actions, and web-utility tabs each have corresponding JavaScript handling. Tool cards are wired through the shared card collection and delegated `data-tool` values.
+- The six footer policy destinations and their page sections were previously checked and remain present in this revision.
+- This is a static source-wiring review. It cannot prove that every click produces the correct visual or file output; browser interaction and device testing remain required.
