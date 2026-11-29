@@ -53,6 +53,19 @@ assert.ok(robots.includes('Disallow: /owner/'), 'Robots must disallow crawling t
 assert.ok(sw.includes("url.pathname.startsWith('/owner/')") && sw.includes("url.pathname === '/assets/owner.js'"), 'Service worker must bypass owner pages and scripts');
 assert.ok(html.includes('name="robots" content="index,follow'), 'Public homepage should remain indexable');
 assert.ok(!/<(?:button|input|select|textarea|a)\b[^>]*\bon[a-z]+\s*=/i.test(html), 'Inline HTML event handlers are not allowed');
+
+const labelFor = new Set([...html.matchAll(/<label\b[^>]*\bfor=["']([^"']+)["']/gi)].map((m) => m[1]));
+const controls = [...html.matchAll(/<(input|select|textarea)\b([^>]*)>/gi)];
+const inaccessible = controls.filter((m) => {
+  const attrs = m[2];
+  const id = (attrs.match(/\bid=["']([^"']+)["']/i) ?? [])[1];
+  if (!id || /\baria-label=|\baria-labelledby=/.test(attrs) || labelFor.has(id)) return false;
+  const before = html.slice(0, m.index);
+  const openLabel = before.lastIndexOf('<label');
+  const closeLabel = before.lastIndexOf('</label>');
+  return !(openLabel > closeLabel && html.indexOf('</label>', m.index) !== -1);
+});
+assert.deepEqual(inaccessible.map((m) => (m[2].match(/\bid=["']([^"']+)["']/i) ?? [])[1]), [], 'Form controls must have programmatic or wrapping labels');
 assert.ok(html.includes('id="page-contact"') && html.includes('id="page-privacy"') && html.includes('id="page-terms"'), 'Contact and core policy pages must remain present');
 for (const id of ['launchProgress', 'launchProgressBar', 'launchProgressDetail']) {
   assert.ok(ownerHtml.includes('id="' + id + '"'), 'Owner progress UI element missing: ' + id);
