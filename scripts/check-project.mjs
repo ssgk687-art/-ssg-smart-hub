@@ -17,7 +17,7 @@ const missingIds = referencedIds.filter((id) => !ids.includes(id));
 assert.deepEqual(missingIds, [], 'JavaScript references missing HTML IDs');
 
 const buttonIds = [...new Set([...html.matchAll(/<button\b[^>]*\bid=["']([^"']+)["']/gi)].map((m) => m[1]))];
-const unwiredButtons = buttonIds.filter((id) => !new RegExp("on\\(['"]" + id + "['"]").test(js));
+const unwiredButtons = buttonIds.filter((id) => !js.includes("on('" + id + "'") && !js.includes('on("' + id + '"'));
 assert.deepEqual(unwiredButtons, [], 'Buttons with IDs have no direct event binding');
 
 for (const match of html.matchAll(/<(?:script|link)[^>]+(?:src|href)=["'](\/[^"'#?]+)["'][^>]*>/gi)) {
