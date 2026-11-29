@@ -6,6 +6,8 @@ const root = process.cwd();
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const html = read('index.html');
 const js = read('assets/app.js');
+const ownerJs = read('assets/owner.js');
+const ownerHtml = read('owner/index.html');
 const manifest = JSON.parse(read('site.webmanifest'));
 
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map((m) => m[1]);
@@ -35,5 +37,13 @@ assert.ok(html.includes('id="page-privacy"') && html.includes('id="page-terms"')
 assert.ok(html.includes('id="page-disclaimer"') && html.includes('id="page-cookies"'), 'Required disclosure sections are missing');
 assert.ok(fs.existsSync('owner/index.html') && fs.existsSync('assets/owner.js'), 'Owner workspace files are missing');
 assert.ok(fs.existsSync('docs/OWNER-ACCESS-SETUP.md'), 'Owner Access deployment instructions are missing');
+const checklistMatch = ownerJs.match(/const CHECKS=\\[([\\s\\S]*?)\\n\\];/);
+assert.ok(checklistMatch, 'Owner launch checklist is missing');
+const checklistCount = (checklistMatch[1].match(/^'/gm) ?? []).length;
+assert.equal(checklistCount, 22, 'Owner launch checklist must contain 22 stages');
+assert.ok(ownerJs.includes('1[0-9]|2[01]'), 'Owner checklist storage/restore validation must accept all 22 stages');
+for (const id of ['launchProgress', 'launchProgressBar', 'launchProgressDetail']) {
+  assert.ok(ownerHtml.includes('id="' + id + '"'), 'Owner progress UI element missing: ' + id);
+}
 
 console.log('Static project checks passed: ' + ids.length + ' HTML IDs, ' + referencedIds.length + ' unique JS ID references, ' + buttonIds.length + ' button IDs, ' + (manifest.icons ?? []).length + ' manifest icons.');
