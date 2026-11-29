@@ -19,10 +19,20 @@ const CHECKS=[
 'Verify HTTPS, security headers, PWA and offline behavior'
 ];
 let data={entries:[],tasks:[],checks:{}};
-try{const saved=JSON.parse(localStorage.getItem(STORE)||'null');if(saved&&typeof saved==='object'&&!Array.isArray(saved))data={...data,...saved};}catch{}
-if(!Array.isArray(data.entries))data.entries=[];
-if(!Array.isArray(data.tasks))data.tasks=[];
-if(!data.checks||typeof data.checks!=='object'||Array.isArray(data.checks))data.checks={};
+const validDate=s=>{if(typeof s!=='string'||!/^(\\d{4})-(\\d{2})-(\\d{2})$/.test(s))return false;const d=new Date(s+'T00:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===s;};
+const currencies=['AED','USD','EUR','GBP','INR','PKR'];
+const validEntry=x=>x&&typeof x.id==='string'&&x.id.length>0&&x.id.length<=100&&['income','expense'].includes(x.type)&&typeof x.category==='string'&&x.category.length<=60&&Number.isFinite(x.amount)&&x.amount>0&&x.amount<=1000000000000&&currencies.includes(x.currency)&&validDate(x.date)&&typeof (x.note??'')==='string'&&(x.note??'').length<=120;
+const validTask=x=>x&&typeof x.id==='string'&&x.id.length>0&&x.id.length<=100&&typeof x.title==='string'&&x.title.trim().length>0&&x.title.length<=100&&validDate(x.date)&&typeof x.done==='boolean'&&['Normal','High','Urgent'].includes(x.priority);
+try{
+ const saved=JSON.parse(localStorage.getItem(STORE)||'null');
+ if(saved&&typeof saved==='object'&&!Array.isArray(saved)){
+  if(Array.isArray(saved.entries))data.entries=saved.entries.filter(validEntry).slice(0,5000);
+  if(Array.isArray(saved.tasks))data.tasks=saved.tasks.filter(validTask).slice(0,5000);
+  if(saved.checks&&typeof saved.checks==='object'&&!Array.isArray(saved.checks)){
+   data.checks=Object.fromEntries(Object.entries(saved.checks).filter(([k,v])=>/^(0|[1-9]|1[0-3])$/.test(k)&&typeof v==='boolean'));
+  }
+ }
+}catch{}
 const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(data));return true;}catch{alert('Could not save in this browser. Storage may be full or disabled.');return false;}};
 const money=(n,c)=>{try{return new Intl.NumberFormat(undefined,{style:'currency',currency:c}).format(n);}catch{return n.toFixed(2)+' '+c;}};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
