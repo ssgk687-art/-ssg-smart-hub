@@ -85,3 +85,9 @@ A fresh source-only structural check was run against the current feature branch 
 - The policy text still describes the current build as having no active analytics or advertising. Re-review these disclosures if Cloudflare analytics, advertising, forms, or any other third-party service is enabled.
 
 These are static source checks only. They do not replace a fresh browser run, PDF/QR output verification, responsive device testing, dependency security review, Cloudflare deployment checks, or legal review. The previously recorded 48 PASS / 0 FAIL browser results remain historical evidence and do not cover the latest commits.
+## 12. Owner workspace stored-data validation (29 November 2026)
+
+- Added defensive validation when loading existing browser-local Owner Control Center data. Invalid finance records, tasks, dates, currencies, priorities, and checklist values are filtered before rendering.
+- Existing stored records are capped at 5,000 entries and 5,000 tasks during load, matching the restore limits.
+- This reduces the chance that malformed or manually edited localStorage data breaks dashboard rendering. It does not make localStorage encrypted, authenticated, tamper-proof, or suitable for secrets.
+- The date pattern and source change were fetched again from the feature branch after commit. This was source inspection, not a new browser execution or storage migration test.
