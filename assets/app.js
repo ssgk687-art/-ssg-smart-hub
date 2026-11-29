@@ -331,6 +331,7 @@ async function validPdfHeader(file){if(!file||!(file.type==='application/pdf'||/
 async function pdfBytes(file){await validPdfHeader(file);return new Uint8Array(await file.arrayBuffer());}
 on('pdfInfoBtn','click',async()=>{
   try{const f=$('pdfInfoFile').files[0];if(!f)throw Error('Choose a PDF first.');await validPdfHeader(f);const {PDFDocument}=pdfLib(),doc=await PDFDocument.load(await pdfBytes(f),{ignoreEncryption:false});
+    if($('pdfInfoFile').files[0]!==f)throw Error('PDF selection changed. Please run the operation again.');
     $('pdfInfoResult').textContent=`File: ${f.name}\nSize: ${bytes(f.size)}\nPages: ${doc.getPageCount()}\nTitle: ${doc.getTitle()||'Not set'}\nAuthor: ${doc.getAuthor()||'Not set'}\nSubject: ${doc.getSubject()||'Not set'}`;
   }catch(e){$('pdfInfoResult').textContent=e.message;}
 });
@@ -340,6 +341,7 @@ on('mergeBtn','click',async()=>{
     for(const f of files)await validPdfHeader(f);
     const {PDFDocument}=pdfLib(),out=await PDFDocument.create();let pages=0;
     for(const f of files){const doc=await PDFDocument.load(await pdfBytes(f));pages+=doc.getPageCount();if(pages>500)throw Error('Combined page count exceeds 500.');const copied=await out.copyPages(doc,doc.getPageIndices());copied.forEach(p=>out.addPage(p));}
+    if($('pdfMergeFiles').files.length!==files.length||files.some((f,i)=>$('pdfMergeFiles').files[i]!==f))throw Error('PDF selection changed. Please run the operation again.');
     downloadBlob(new Blob([await out.save()],{type:'application/pdf'}),'ssg-merged.pdf');status('pdfMergeStatus',`Merged ${files.length} files (${pages} pages).`);
   }catch(e){status('pdfMergeStatus',e.message,true);}
 });
@@ -351,7 +353,7 @@ function parsePages(value,total){
 }
 on('extractBtn','click',async()=>{
   try{const f=$('pdfExtractFile').files[0];if(!f)throw Error('Choose a PDF first.');await validPdfHeader(f);const {PDFDocument}=pdfLib(),src=await PDFDocument.load(await pdfBytes(f)),indices=parsePages($('pdfPages').value,src.getPageCount()),out=await PDFDocument.create();
-    const pages=await out.copyPages(src,indices);pages.forEach(p=>out.addPage(p));downloadBlob(new Blob([await out.save()],{type:'application/pdf'}),'ssg-extracted-pages.pdf');status('pdfExtractStatus',`Extracted ${indices.length} page(s).`);
+    const pages=await out.copyPages(src,indices);pages.forEach(p=>out.addPage(p));if($('pdfExtractFile').files[0]!==f)throw Error('PDF selection changed. Please run the operation again.');downloadBlob(new Blob([await out.save()],{type:'application/pdf'}),'ssg-extracted-pages.pdf');status('pdfExtractStatus',`Extracted ${indices.length} page(s).`);
   }catch(e){status('pdfExtractStatus',e.message,true);}
 });
 let openedPdfUrl=null;
