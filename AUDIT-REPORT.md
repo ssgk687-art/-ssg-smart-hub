@@ -73,3 +73,15 @@ The working branch has not been merged into `main` and has not been deployed. Li
 - `assets/app.js`: added selection tokens to image loading and processing. If a visitor selects a newer source image while an earlier file is still loading, the stale load is ignored; if the source changes while image export is running, the stale result is not displayed under the newer file selection.
 - `assets/app.js`: added equivalent stale-selection guards for the original and replacement images in the manual background editor.
 - These are source-reviewed corrections verified by fetching the committed files from the feature branch. They have **not** been validated by a new browser/device run. Existing 48 PASS / 0 FAIL evidence remains historical and does not cover these follow-up changes.
+## 11. Follow-up structural verification (29 November 2026)
+
+A fresh source-only structural check was run against the current feature branch after the image-selection and service-worker cache updates:
+
+- `index.html` contains 131 HTML IDs; no duplicate IDs were found.
+- All 63 unique direct JavaScript ID lookups using the app's `$('id')` helper match an existing HTML ID.
+- No inline HTML event-handler attributes were found.
+- The page loads the pinned PDF-Lib 1.17.1 and QRCode.js 1.0.0 CDN scripts plus the local `assets/app.js`.
+- No analytics or advertising script identifiers were found in the current HTML/JavaScript source.
+- The policy text still describes the current build as having no active analytics or advertising. Re-review these disclosures if Cloudflare analytics, advertising, forms, or any other third-party service is enabled.
+
+These are static source checks only. They do not replace a fresh browser run, PDF/QR output verification, responsive device testing, dependency security review, Cloudflare deployment checks, or legal review. The previously recorded 48 PASS / 0 FAIL browser results remain historical evidence and do not cover the latest commits.
