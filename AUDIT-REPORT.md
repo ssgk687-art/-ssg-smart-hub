@@ -96,3 +96,9 @@ These are static source checks only. They do not replace a fresh browser run, PD
 - Added a 5 MB file-size limit before reading a JSON backup selected for Owner Control Center restore. This avoids parsing unexpectedly large local files in the browser.
 - The existing restore path continues to validate record counts, dates, currencies, record fields, task priorities and checklist values before replacing current local data.
 - The change was committed and the file was fetched again from the feature branch. No new browser-based restore/export test was run in this step.
+## 14. PDF file-selection race protection (29 November 2026)
+
+- PDF metadata inspection now checks that the selected file is still the same after asynchronous validation/parsing and before showing its result.
+- PDF merge checks that the full selected FileList still matches the original files before downloading the merged result.
+- PDF page extraction checks that its source file has not changed during asynchronous processing before downloading.
+- This prevents a completed operation on an earlier selection from being presented as the result of a newer selection. The changes were fetched again from the feature branch for source verification; no fresh browser PDF operation was executed.
