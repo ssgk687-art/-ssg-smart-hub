@@ -51,7 +51,8 @@ The `feature/owner-control-center` branch adds `/owner/` with a local finance re
 ## Automated quality checks
 - `.github/workflows/quality-checks.yml` runs on pushes to `main` and `feature/owner-control-center`, and on pull requests targeting `main`.
 - The workflow checks syntax for the public app, Owner Control Center and service worker, then validates project structure, HTML/JavaScript ID references, local asset references, manifest icons and the 22-stage owner launch checklist.
-- This CI workflow does not run a real browser or mobile end-to-end test, and it does not deploy the site.
+- A Playwright Chromium smoke suite is included for homepage startup, text tools, language direction, unit conversion, QR generation/PNG export, footer navigation and a mobile-width overflow check. Its first CI run is being validated on the supported Ubuntu 24.04 runner.
+- CI browser tests are a smoke suite, not full cross-device acceptance testing, and the workflow does not deploy the site.
 
 ## Owner launch progress
 - The Owner Control Center includes a 22-stage launch checklist and a locally calculated progress bar.
