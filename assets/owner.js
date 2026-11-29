@@ -3,20 +3,28 @@
 const $=id=>document.getElementById(id);
 const STORE='ssg-smart-hub-owner-v1';
 const CHECKS=[
+'Complete source review and keep the existing project/repository intact',
+'Keep GitHub Actions quality checks passing on the release branch',
+'Run a fresh browser test suite against the current code revision',
+'Test all eight public tool categories and their primary actions',
+'Verify image resize, compression, crop, conversion and background export',
+'Verify PDF metadata, merge, extraction, print and output downloads',
+'Generate QR codes, download PNG files and scan them with another device',
+'Verify text tools, creator templates, color conversion and web utilities',
+'Test English, Urdu RTL and Hindi LTR on desktop and mobile',
+'Check keyboard access, form labels, focus visibility, contrast and zoom',
+'Check responsive layouts on Android Chrome, iOS Safari and desktop browsers',
+'Review page speed, image limits, CDN dependencies and offline behavior',
 'Choose and configure the final HTTPS custom domain',
-'Protect /owner/* with Cloudflare Access for the owner identity',
-'Verify the privacy policy matches actual hosting, analytics and advertising',
-'Publish a real monitored support email address',
-'Confirm About, Contact, Privacy, Terms, Disclaimer and Cookie Policy pages',
-'Create and verify sitemap.xml and robots.txt',
-'Add the final canonical URL and Open Graph URL',
-'Connect Google Search Console and submit the sitemap',
-'Enable Cloudflare Web Analytics (aggregate traffic only)',
-'Run mobile, browser, accessibility and performance checks',
-'Test every image, PDF, QR, text and download tool',
-'Apply for AdSense only after the site and policies are ready',
-'After approval, add the official AdSense code and update disclosures',
-'Verify HTTPS, security headers, PWA and offline behavior'
+'Add canonical URL, Open Graph URL and domain-specific sitemap.xml',
+'Verify robots.txt, HTTPS, CSP, security headers and cache behavior live',
+'Protect /owner/* with Cloudflare Access for the owner verified identity',
+'Confirm unauthenticated/incognito visitors are blocked from /owner/*',
+'Publish and verify a real monitored support email address',
+'Review Privacy, Terms, Disclaimer and Cookie Policy for the actual services',
+'Connect Google Search Console and submit the verified sitemap',
+'Enable Cloudflare Web Analytics only after reviewing privacy disclosures',
+'Apply for AdSense only after launch readiness; add code only after approval'
 ];
 let data={entries:[],tasks:[],checks:{}};
 const validDate=s=>{if(typeof s!=='string'||!/^(\d{4})-(\d{2})-(\d{2})$/.test(s))return false;const d=new Date(s+'T00:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===s;};
@@ -48,7 +56,11 @@ function renderFinance(){
  $('financeRows').innerHTML=rows.length?rows.map(x=>'<tr><td>'+escapeHtml(x.date)+'</td><td>'+escapeHtml(x.type)+'</td><td>'+escapeHtml(x.category)+(x.note?' / '+escapeHtml(x.note):'')+'</td><td>'+escapeHtml(money(x.amount,x.currency))+'</td><td><button type="button" data-delete-entry="'+escapeHtml(x.id)+'" aria-label="Delete record">Delete</button></td></tr>').join(''):'<tr><td colspan="5">No records yet.</td></tr>';
 }
 function renderTasks(){const sorted=data.tasks.slice().sort((a,b)=>a.date.localeCompare(b.date));$('taskRows').innerHTML=sorted.length?sorted.map(t=>'<div class="check"><input type="checkbox" data-task-done="'+escapeHtml(t.id)+'" '+(t.done?'checked':'')+'><div style="flex:1"><strong>'+escapeHtml(t.title)+'</strong><div class="muted">'+escapeHtml(t.date)+' · '+escapeHtml(t.priority)+(t.done?' · Completed':'')+'</div></div><button class="btn" data-task-delete="'+escapeHtml(t.id)+'">Delete</button></div>').join(''):'<p class="muted">No tasks added.</p>';$('overviewTasks').innerHTML=sorted.slice(0,5).map(t=>'<div class="status">'+(t.done?'✓ ':'○ ')+escapeHtml(t.title)+' <small>('+escapeHtml(t.date)+')</small></div>').join('')||'<p class="muted">No tasks added.</p>';}
-function renderChecks(){$('launchChecks').innerHTML=CHECKS.map((x,i)=>'<label class="check"><input type="checkbox" data-check="'+i+'" '+(data.checks[i]?'checked':'')+'><span>'+escapeHtml(x)+'</span></label>').join('');}
+function renderChecks(){
+ $('launchChecks').innerHTML=CHECKS.map((x,i)=>'<label class="check"><input type="checkbox" data-check="'+i+'" '+(data.checks[i]?'checked':'')+'><span>'+escapeHtml(x)+'</span></label>').join('');
+ const complete=CHECKS.filter((_,i)=>data.checks[i]===true).length,percent=Math.round(complete/CHECKS.length*100);
+ $('launchProgress').textContent=percent+'%';$('launchProgressBar').value=percent;$('launchProgressDetail').textContent=complete+' of '+CHECKS.length+' checks verified';
+}
 $('financeForm').addEventListener('submit',e=>{e.preventDefault();const amount=Number($('entryAmount').value);if(!Number.isFinite(amount)||amount<=0)return;data.entries.push({id:uid(),type:$('entryType').value,category:$('entryCategory').value,amount,currency:$('entryCurrency').value,date:$('entryDate').value,note:$('entryNote').value.trim()});if(save())renderFinance();e.target.reset();$('entryDate').value=today();});
 $('financeRows').addEventListener('click',e=>{const b=e.target.closest('[data-delete-entry]');if(b&&confirm('Delete this record?')){data.entries=data.entries.filter(x=>x.id!==b.dataset.deleteEntry);if(save())renderFinance();}});
 $('taskForm').addEventListener('submit',e=>{e.preventDefault();data.tasks.push({id:uid(),title:$('taskTitle').value.trim(),date:$('taskDate').value,priority:$('taskPriority').value,done:false});if(save())renderTasks();e.target.reset();$('taskDate').value=today();});
