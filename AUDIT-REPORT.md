@@ -102,3 +102,9 @@ These are static source checks only. They do not replace a fresh browser run, PD
 - PDF merge checks that the full selected FileList still matches the original files before downloading the merged result.
 - PDF page extraction checks that its source file has not changed during asynchronous processing before downloading.
 - This prevents a completed operation on an earlier selection from being presented as the result of a newer selection. The changes were fetched again from the feature branch for source verification; no fresh browser PDF operation was executed.
+## 15. QR PNG export robustness (29 November 2026)
+
+- QR canvas export now explicitly requests `image/png` from `toBlob` and handles browsers without canvas `toBlob` support with a clear status message.
+- The asynchronous PNG callback checks that the canvas still belongs to the current QR result before initiating download, avoiding stale-output downloads after a new QR generation.
+- The QR image fallback now requires the image to be fully loaded with non-zero natural dimensions.
+- The updated source was fetched again and inspected. This is not a live QR scan or real browser download test; QR rendering, scanner compatibility, and downloaded PNG integrity remain pending.
