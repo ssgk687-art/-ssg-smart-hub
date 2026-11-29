@@ -74,7 +74,7 @@ try {
   await page.locator('.tool-card[data-tool="qr"]:visible').first().click();
   await page.locator('#qrText').fill('https://example.com');
   await page.locator('#makeQR').click();
-  await page.locator('#qrResult canvas, #qrResult img').first().waitFor({ timeout: 15000 });
+  await page.locator('#qrResult canvas:visible, #qrResult img:visible').first().waitFor({ timeout: 15000 });
   const [download] = await Promise.all([
     page.waitForEvent('download', { timeout: 15000 }),
     page.locator('#downloadQR').click()
