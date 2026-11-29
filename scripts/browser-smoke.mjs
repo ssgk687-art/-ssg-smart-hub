@@ -46,7 +46,7 @@ try {
   console.log('PASS: homepage loads and app initializes');
 
   await page.locator('button[data-page="tools"]').click();
-  await page.locator('.tool-card[data-tool="text"]').click();
+  await page.locator('.tool-card[data-tool="text"]').first().click();
   await page.locator('#textInput').fill('hello world. this is a test.');
   assert.match(await page.locator('#textStats').innerText(), /Words:\s*6/);
   await page.locator('[data-case="upper"]').click();
@@ -62,7 +62,7 @@ try {
   console.log('PASS: Urdu RTL, Hindi LTR and English language switching');
 
   await page.locator('button[data-page="tools"]').click();
-  await page.locator('.tool-card[data-tool="web"]').click();
+  await page.locator('.tool-card[data-tool="web"]').first().click();
   await page.locator('#unitValue').fill('1');
   await page.locator('#unitFrom').selectOption('km');
   await page.locator('#unitTo').selectOption('mi');
@@ -71,7 +71,7 @@ try {
   console.log('PASS: unit conversion');
 
   await page.locator('button[data-page="tools"]').click();
-  await page.locator('.tool-card[data-tool="qr"]').click();
+  await page.locator('.tool-card[data-tool="qr"]').first().click();
   await page.locator('#qrText').fill('https://example.com');
   await page.locator('#makeQR').click();
   await page.locator('#qrResult canvas, #qrResult img').first().waitFor({ timeout: 15000 });
