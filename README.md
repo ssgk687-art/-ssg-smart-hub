@@ -48,3 +48,11 @@ This package has not been deployed to the user's GitHub or Cloudflare account. B
 
 ## Staged owner workspace (not yet deployed)
 The `feature/owner-control-center` branch adds `/owner/` with a local finance register, task calendar, AdSense/launch checklist, and basic same-origin file checks. The service worker bypasses this route and its script; `_headers` sets no-store/noindex response headers. **Do not merge or deploy this branch until Cloudflare Zero Trust Access is configured for `/owner/*` with an allow rule for the owner's exact verified identity.** No AdSense, analytics, Search Console, bank or payment integration is active.
+## Automated quality checks
+- `.github/workflows/quality-checks.yml` runs on pushes to `main` and `feature/owner-control-center`, and on pull requests targeting `main`.
+- The workflow checks syntax for the public app, Owner Control Center and service worker, then validates project structure, HTML/JavaScript ID references, local asset references, manifest icons and the 22-stage owner launch checklist.
+- This CI workflow does not run a real browser or mobile end-to-end test, and it does not deploy the site.
+
+## Owner launch progress
+- The Owner Control Center includes a 22-stage launch checklist and a locally calculated progress bar.
+- The percentage reflects only checklist boxes manually marked by the owner in that browser; it is not a live deployment/security/AdSense status and is not synced across devices.
