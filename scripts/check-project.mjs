@@ -42,6 +42,18 @@ assert.ok(checklistBlock, 'Owner launch checklist is missing');
 const checklistCount = (checklistBlock.match(/^'/gm) ?? []).length;
 assert.equal(checklistCount, 22, 'Owner launch checklist must contain 22 stages');
 assert.ok(ownerJs.includes('1[0-9]|2[01]'), 'Owner checklist storage/restore validation must accept all 22 stages');
+
+const headers = read('_headers');
+const robots = read('robots.txt');
+const sw = read('sw.js');
+assert.ok(headers.includes('Content-Security-Policy:') && headers.includes("frame-ancestors 'none'"), 'Cloudflare security headers must include a restrictive CSP and frame policy');
+assert.ok(headers.includes('X-Content-Type-Options: nosniff') && headers.includes('Referrer-Policy:'), 'Baseline browser security headers are missing');
+assert.ok(headers.includes('/owner/*') && headers.includes('private, no-store') && headers.includes('X-Robots-Tag: noindex'), 'Owner route must be no-store and noindex');
+assert.ok(robots.includes('Disallow: /owner/'), 'Robots must disallow crawling the owner workspace');
+assert.ok(sw.includes("url.pathname.startsWith('/owner/')") && sw.includes("url.pathname === '/assets/owner.js'"), 'Service worker must bypass owner pages and scripts');
+assert.ok(html.includes('name="robots" content="index,follow'), 'Public homepage should remain indexable');
+assert.ok(!/<(?:button|input|select|textarea|a)\b[^>]*\bon[a-z]+\s*=/i.test(html), 'Inline HTML event handlers are not allowed');
+assert.ok(html.includes('id="page-contact"') && html.includes('id="page-privacy"') && html.includes('id="page-terms"'), 'Contact and core policy pages must remain present');
 for (const id of ['launchProgress', 'launchProgressBar', 'launchProgressDetail']) {
   assert.ok(ownerHtml.includes('id="' + id + '"'), 'Owner progress UI element missing: ' + id);
 }
