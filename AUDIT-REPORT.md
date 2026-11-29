@@ -119,3 +119,10 @@ These are static source checks only. They do not replace a fresh browser run, PD
 - Reviewed the declared data-action attributes. Navigation, footer navigation, image tabs, text-case actions, copy actions, and web-utility tabs each have corresponding JavaScript handling. Tool cards are wired through the shared card collection and delegated `data-tool` values.
 - The six footer policy destinations and their page sections were previously checked and remain present in this revision.
 - This is a static source-wiring review. It cannot prove that every click produces the correct visual or file output; browser interaction and device testing remain required.
+## 18. Automated quality gate and owner launch-readiness dashboard (29 November 2026)
+
+- Added a GitHub Actions workflow on the existing feature branch and main branch push events, plus pull requests targeting main. It checks JavaScript syntax for the public app, owner dashboard and service worker, and runs repeatable static project integrity checks.
+- Verified successful run `46244797818` for commit `f1e18a6ed6952bcef8e365601b8130563346ae09`: JavaScript syntax and static project integrity steps both passed. The check reported 131 HTML IDs, 63 unique JavaScript ID references, 33 button IDs and 2 manifest icons.
+- Expanded the Owner Control Center launch checklist to 22 explicit stages and added a calculated completion percentage/progress bar. The progress reflects only locally checked checklist items; it is not a live deployment, security, analytics, or AdSense status indicator.
+- Existing saved checklist keys 0–13 remain compatible; new keys 14–21 are accepted by the updated local-data validator and JSON restore validation.
+- The automated workflow is source/structure validation only. It does not replace browser end-to-end testing, real mobile-device checks, Cloudflare Access configuration, domain deployment or Google approvals.
