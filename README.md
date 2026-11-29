@@ -10,6 +10,7 @@
 - `robots.txt` — allows search engines to crawl public pages.
 - `owner/index.html` and `assets/owner.js` — staged Owner Control Center (must be protected by Cloudflare Access before deployment).
 - `docs/OWNER-ACCESS-SETUP.md` — mandatory owner-access and launch-gate instructions.
+- `docs/PRE-LAUNCH-RUNBOOK.md` — controlled pre-launch, Cloudflare Pages, domain SEO and AdSense readiness runbook.
 
 ## Included functionality
 - Image: resize, compress, convert, crop, manual erase/restore background editor, undo/redo, replacement color/image, PNG/JPG export.
@@ -50,9 +51,10 @@ This package has not been deployed to the user's GitHub or Cloudflare account. B
 The `feature/owner-control-center` branch adds `/owner/` with a local finance register, task calendar, AdSense/launch checklist, and basic same-origin file checks. The service worker bypasses this route and its script; `_headers` sets no-store/noindex response headers. **Do not merge or deploy this branch until Cloudflare Zero Trust Access is configured for `/owner/*` with an allow rule for the owner's exact verified identity.** No AdSense, analytics, Search Console, bank or payment integration is active.
 ## Automated quality checks
 - `.github/workflows/quality-checks.yml` runs on pushes to `main` and `feature/owner-control-center`, and on pull requests targeting `main`.
-- The workflow checks syntax for the public app, Owner Control Center and service worker, then validates project structure, HTML/JavaScript ID references, local asset references, manifest icons and the 22-stage owner launch checklist.
-- A Playwright Chromium smoke suite is included for homepage startup, text tools, language direction, unit conversion, QR generation/PNG export, footer navigation and a mobile-width overflow check. Its first CI run is being validated on the supported Ubuntu 24.04 runner.
-- CI browser tests are a smoke suite, not full cross-device acceptance testing, and the workflow does not deploy the site.
+- The workflow checks syntax for the public app, Owner Control Center and service worker, then validates project structure, HTML/JavaScript ID references, accessible form labels, local asset references, manifest icons, security headers, robots rules and the 22-stage owner launch checklist.
+- The Playwright Chromium smoke suite covers homepage startup, language direction, text and unit tools, all eight tool categories, color conversion, creator outputs, date/text utilities, image upload/resize, QR generation and PNG download, PDF metadata/merge/extraction and invalid-file rejection, all six information/policy pages, Owner workspace rendering, mobile-width overflow and uncaught browser errors.
+- Latest confirmed expanded browser suite run: [GitHub Actions 46252925922](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/46252925922) — passed. A subsequent run also validates the added accessible-label checks.
+- CI browser tests are automated Chromium smoke/functional checks, not full cross-device acceptance testing, formal penetration testing or a legal compliance certification. The workflow does not deploy the site.
 
 ## Owner launch progress
 - The Owner Control Center includes a 22-stage launch checklist and a locally calculated progress bar.
