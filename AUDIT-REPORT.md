@@ -126,3 +126,11 @@ These are static source checks only. They do not replace a fresh browser run, PD
 - Expanded the Owner Control Center launch checklist to 22 explicit stages and added a calculated completion percentage/progress bar. The progress reflects only locally checked checklist items; it is not a live deployment, security, analytics, or AdSense status indicator.
 - Existing saved checklist keys 0–13 remain compatible; new keys 14–21 are accepted by the updated local-data validator and JSON restore validation.
 - The automated workflow is source/structure validation only. It does not replace browser end-to-end testing, real mobile-device checks, Cloudflare Access configuration, domain deployment or Google approvals.
+## 19. Owner launch checklist and repeatable CI verification (29 November 2026)
+
+- Expanded the Owner Control Center checklist to 22 stages covering source integrity, automated checks, fresh browser tests, all eight tool categories, image/PDF/QR outputs, multilingual behavior, accessibility, device/browser coverage, performance, domain/SEO, live security headers, Cloudflare Access, support contact, policy review, Search Console, analytics and AdSense.
+- Added a launch-readiness progress indicator. It is calculated from locally checked items only and is not a live service integration or verified launch status.
+- Updated both local-storage loading and JSON restore validation to accept checklist keys 0–21, preserving existing keys 0–13.
+- Added a CI assertion that the 22-stage checklist and progress UI remain present.
+- Latest workflow run `46244888036` on commit `1f6563fe3aff78e9af157524e8884d51ad72da75` completed successfully: Node syntax checks passed for `assets/app.js`, `assets/owner.js`, `sw.js`; static project checks passed for 131 HTML IDs, 63 unique JS ID references, 33 button IDs, 2 manifest icons, and owner checklist integrity.
+- The workflow and dashboard changes are on `feature/owner-control-center`. They have not been merged to `main` or deployed. Live Cloudflare/Access checks, browser end-to-end testing, real mobile-device testing, domain-specific SEO setup and third-party service configuration remain outstanding.
