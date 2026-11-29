@@ -19,7 +19,7 @@ const CHECKS=[
 'Verify HTTPS, security headers, PWA and offline behavior'
 ];
 let data={entries:[],tasks:[],checks:{}};
-const validDate=s=>{if(typeof s!=='string'||!/^(\\d{4})-(\\d{2})-(\\d{2})$/.test(s))return false;const d=new Date(s+'T00:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===s;};
+const validDate=s=>{if(typeof s!=='string'||!/^(\d{4})-(\d{2})-(\d{2})$/.test(s))return false;const d=new Date(s+'T00:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===s;};
 const currencies=['AED','USD','EUR','GBP','INR','PKR'];
 const validEntry=x=>x&&typeof x.id==='string'&&x.id.length>0&&x.id.length<=100&&['income','expense'].includes(x.type)&&typeof x.category==='string'&&x.category.length<=60&&Number.isFinite(x.amount)&&x.amount>0&&x.amount<=1000000000000&&currencies.includes(x.currency)&&validDate(x.date)&&typeof (x.note??'')==='string'&&(x.note??'').length<=120;
 const validTask=x=>x&&typeof x.id==='string'&&x.id.length>0&&x.id.length<=100&&typeof x.title==='string'&&x.title.trim().length>0&&x.title.length<=100&&validDate(x.date)&&typeof x.done==='boolean'&&['Normal','High','Urgent'].includes(x.priority);
