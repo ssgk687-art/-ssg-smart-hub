@@ -37,9 +37,9 @@ assert.ok(html.includes('id="page-privacy"') && html.includes('id="page-terms"')
 assert.ok(html.includes('id="page-disclaimer"') && html.includes('id="page-cookies"'), 'Required disclosure sections are missing');
 assert.ok(fs.existsSync('owner/index.html') && fs.existsSync('assets/owner.js'), 'Owner workspace files are missing');
 assert.ok(fs.existsSync('docs/OWNER-ACCESS-SETUP.md'), 'Owner Access deployment instructions are missing');
-const checklistMatch = ownerJs.match(/const CHECKS=\\[([\\s\\S]*?)\\n\\];/);
-assert.ok(checklistMatch, 'Owner launch checklist is missing');
-const checklistCount = (checklistMatch[1].match(/^'/gm) ?? []).length;
+const checklistBlock = ownerJs.split('const CHECKS=[')[1]?.split('\\n];')[0];
+assert.ok(checklistBlock, 'Owner launch checklist is missing');
+const checklistCount = (checklistBlock.match(/^'/gm) ?? []).length;
 assert.equal(checklistCount, 22, 'Owner launch checklist must contain 22 stages');
 assert.ok(ownerJs.includes('1[0-9]|2[01]'), 'Owner checklist storage/restore validation must accept all 22 stages');
 for (const id of ['launchProgress', 'launchProgressBar', 'launchProgressDetail']) {
