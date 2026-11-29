@@ -18,7 +18,7 @@ const mime = {
 const server = createServer(async (req, res) => {
   try {
     const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
-    let target = path.resolve(root, '.' + pathname);
+    let target = pathname === '/' ? path.join(root, 'index.html') : path.resolve(root, '.' + pathname);
     if (!target.startsWith(root + path.sep) && target !== path.join(root, 'index.html')) {
       res.writeHead(403).end('Forbidden');
       return;
