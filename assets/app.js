@@ -401,9 +401,15 @@ on('makeQR','click',()=>{
 });
 on('downloadQR','click',()=>{
   const box=$('qrResult'),canvas=box.querySelector('canvas'),img=box.querySelector('img');
-  if(canvas)canvas.toBlob(b=>{if(b)downloadBlob(b,'ssg-qr-code.png');else status('qrStatus','Could not export the QR image.',true);});
-  else if(img){const a=document.createElement('a');a.href=img.src;a.download='ssg-qr-code.png';a.click();}
-  else status('qrStatus','Generate a QR code first.',true);
+  if(canvas){
+    if(typeof canvas.toBlob!=='function'){status('qrStatus','PNG export is not supported by this browser.',true);return;}
+    canvas.toBlob(b=>{
+      if(!box.contains(canvas))return;
+      if(b)downloadBlob(b,'ssg-qr-code.png');else status('qrStatus','Could not export the QR image.',true);
+    },'image/png');
+  }else if(img&&img.complete&&img.naturalWidth>0){
+    const a=document.createElement('a');a.href=img.src;a.download='ssg-qr-code.png';a.click();
+  }else status('qrStatus','Generate a QR code first and wait for it to finish.',true);
 });
 
 // Color converter
