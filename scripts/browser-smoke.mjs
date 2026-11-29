@@ -71,6 +71,57 @@ try {
   console.log('PASS: unit conversion');
 
   await page.locator('button[data-page="tools"]').click();
+  const categories = ['image','pdf','text','qr','color','creator','web','learning'];
+  assert.equal(await page.locator('#toolGrid .tool-card').count(), 8, 'Expected all eight tool categories');
+  for (const category of categories) {
+    await page.locator('.tool-card[data-tool="' + category + '"]:visible').first().click();
+    assert.equal(await page.locator('#tool-' + category).getAttribute('class').then(v => v.includes('active')), true, 'Category did not open: ' + category);
+    await page.locator('#tool-' + category + ' [data-close]').click();
+  }
+  console.log('PASS: all eight tool categories open and close');
+
+  await page.locator('.tool-card[data-tool="color"]:visible').first().click();
+  await page.locator('#hexColor').fill('#ff0000');
+  assert.match(await page.locator('#colorValues').innerText(), /RGB:\s*255,\s*0,\s*0/);
+  assert.match(await page.locator('#colorValues').innerText(), /HSL:\s*0°,\s*100%,\s*50%/);
+  console.log('PASS: HEX to RGB and HSL color conversion');
+
+  await page.locator('#tool-color [data-close]').click();
+  await page.locator('.tool-card[data-tool="creator"]:visible').first().click();
+  await page.locator('#captionTopic').fill('Testing');
+  await page.locator('#makeCaption').click();
+  assert.match(await page.locator('#captionResult').innerText(), /Testing/);
+  await page.locator('#hashTopic').fill('Smart Tools');
+  await page.locator('#makeHashtags').click();
+  assert.match(await page.locator('#hashResult').innerText(), /#smarttools/i);
+  console.log('PASS: creator captions and hashtags');
+
+  await page.locator('#tool-creator [data-close]').click();
+  await page.locator('.tool-card[data-tool="web"]:visible').first().click();
+  await page.locator('[data-web-tab="date"]').click();
+  await page.locator('#dateStart').fill('2026-01-01');
+  await page.locator('#dateEnd').fill('2026-01-31');
+  await page.locator('#dateDiff').click();
+  assert.match(await page.locator('#dateResult').innerText(), /30 day/);
+  await page.locator('[data-web-tab="case"]').click();
+  await page.locator('#utilityText').fill('alpha\nbeta\nalpha');
+  await page.locator('#removeDuplicates').click();
+  assert.equal(await page.locator('#utilityResult').innerText(), 'alpha\nbeta');
+  console.log('PASS: date calculator and duplicate-line utility');
+
+  await page.locator('#tool-web [data-close]').click();
+  await page.locator('.tool-card[data-tool="image"]:visible').first().click();
+  const onePixelPng = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC', 'base64');
+  await page.locator('#imgFile').setInputFiles({ name: 'smoke.png', mimeType: 'image/png', buffer: onePixelPng });
+  await page.locator('#imgPreview img').waitFor({ timeout: 10000 });
+  await page.locator('#imgWidth').fill('2');
+  await page.locator('#imgHeight').fill('2');
+  await page.locator('#processImage').click();
+  await page.locator('#imgResult img').waitFor({ timeout: 10000 });
+  assert.match(await page.locator('#imgResult').innerText(), /2 × 2/);
+  console.log('PASS: image upload, preview, resize and output');
+
+  await page.locator('button[data-page="tools"]').click();
   await page.locator('.tool-card[data-tool="qr"]:visible').first().click();
   await page.locator('#qrText').fill('https://example.com');
   await page.locator('#makeQR').click();
@@ -86,9 +137,57 @@ try {
   assert.deepEqual([...png.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10], 'QR download is not a valid PNG');
   console.log('PASS: QR generation and PNG download');
 
+  const pdfBytes = await page.evaluate(async () => {
+    const doc = await PDFLib.PDFDocument.create();
+    doc.addPage([300, 300]);
+    doc.setTitle('SSG SMART HUB smoke test');
+    return Array.from(await doc.save());
+  });
+  const pdfBuffer = Buffer.from(pdfBytes);
+  await page.locator('#tool-qr [data-close]').click();
+  await page.locator('.tool-card[data-tool="pdf"]:visible').first().click();
+  await page.locator('#pdfInfoFile').setInputFiles({ name: 'sample.pdf', mimeType: 'application/pdf', buffer: pdfBuffer });
+  await page.locator('#pdfInfoBtn').click();
+  await page.waitForFunction(() => document.querySelector('#pdfInfoResult').innerText.includes('Pages: 1'));
+  assert.match(await page.locator('#pdfInfoResult').innerText(), /SSG SMART HUB smoke test/);
+  await page.locator('#pdfMergeFiles').setInputFiles([
+    { name: 'first.pdf', mimeType: 'application/pdf', buffer: pdfBuffer },
+    { name: 'second.pdf', mimeType: 'application/pdf', buffer: pdfBuffer }
+  ]);
+  const [merged] = await Promise.all([
+    page.waitForEvent('download', { timeout: 15000 }),
+    page.locator('#mergeBtn').click()
+  ]);
+  assert.equal(merged.suggestedFilename(), 'ssg-merged.pdf');
+  assert.match(await page.locator('#pdfMergeStatus').innerText(), /Merged 2 files \(2 pages\)/);
+  await page.locator('#pdfExtractFile').setInputFiles({ name: 'sample.pdf', mimeType: 'application/pdf', buffer: pdfBuffer });
+  await page.locator('#pdfPages').fill('1');
+  const [extracted] = await Promise.all([
+    page.waitForEvent('download', { timeout: 15000 }),
+    page.locator('#extractBtn').click()
+  ]);
+  assert.equal(extracted.suggestedFilename(), 'ssg-extracted-pages.pdf');
+  assert.match(await page.locator('#pdfExtractStatus').innerText(), /Extracted 1 page/);
+  await page.locator('#pdfInfoFile').setInputFiles({ name: 'bad.pdf', mimeType: 'application/pdf', buffer: Buffer.from('not a pdf file') });
+  await page.locator('#pdfInfoBtn').click();
+  await page.waitForFunction(() => document.querySelector('#pdfInfoResult').innerText.includes('valid PDF header'));
+  console.log('PASS: PDF metadata, merge, extraction and invalid-file rejection');
+
   await page.locator('button[data-footer-page="privacy"]').click();
   assert.ok((await page.locator('#page-privacy').getAttribute('class')).includes('active'));
   console.log('PASS: privacy policy footer navigation');
+
+  for (const pageName of ['about','contact','privacy','terms','disclaimer','cookies']) {
+    await page.locator('button[data-footer-page="' + pageName + '"]').click();
+    assert.ok((await page.locator('#page-' + pageName).getAttribute('class')).includes('active'), 'Footer page failed: ' + pageName);
+  }
+  console.log('PASS: all six information and policy pages navigate');
+
+  await page.goto('http://127.0.0.1:4173/owner/', { waitUntil: 'domcontentloaded' });
+  await page.locator('#launchProgress').waitFor();
+  assert.match(await page.locator('body').innerText(), /Access protection required/);
+  assert.equal(await page.locator('#launchChecks .check').count(), 22);
+  console.log('PASS: owner workspace renders and exposes the 22-stage checklist (Access still requires Cloudflare setup)');
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
