@@ -108,3 +108,8 @@ These are static source checks only. They do not replace a fresh browser run, PD
 - The asynchronous PNG callback checks that the canvas still belongs to the current QR result before initiating download, avoiding stale-output downloads after a new QR generation.
 - The QR image fallback now requires the image to be fully loaded with non-zero natural dimensions.
 - The updated source was fetched again and inspected. This is not a live QR scan or real browser download test; QR rendering, scanner compatibility, and downloaded PNG integrity remain pending.
+## 16. Footer policy navigation and language-switch source review (29 November 2026)
+
+- Checked all footer policy navigation targets against the actual page sections: About, Contact, Privacy, Terms, Disclaimer, and Cookie Policy all have matching page containers.
+- Confirmed the language switch is limited to English, Urdu, and Hindi; it updates the document `lang` and text direction (RTL for Urdu, LTR otherwise).
+- No code change was required for these reviewed areas. This was source inspection only; each footer route and language rendering still needs interactive browser testing at mobile and desktop sizes.
