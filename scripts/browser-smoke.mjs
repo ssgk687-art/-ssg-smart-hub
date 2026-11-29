@@ -195,6 +195,27 @@ try {
   assert.equal(overflow, false, 'Homepage has horizontal overflow at 390px');
   console.log('PASS: mobile viewport has no horizontal page overflow');
 
+  for (const width of [320, 360, 390, 430, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+    const dimensions = await page.evaluate(() => ({
+      pageWidth: document.documentElement.scrollWidth,
+      viewportWidth: document.documentElement.clientWidth
+    }));
+    assert.ok(dimensions.pageWidth <= dimensions.viewportWidth, 'Horizontal overflow at viewport width ' + width + ': ' + JSON.stringify(dimensions));
+  }
+  console.log('PASS: responsive layout at 320, 360, 390, 430, 768, 1024 and 1440px');
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+  await page.selectOption('#language', 'ur');
+  assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
+  const rtlOverflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+  assert.equal(rtlOverflow, false, 'Urdu RTL homepage has horizontal overflow on mobile');
+  await page.selectOption('#language', 'hi');
+  assert.equal(await page.locator('html').getAttribute('dir'), 'ltr');
+  console.log('PASS: mobile Urdu RTL and Hindi LTR layout');
+
   assert.deepEqual(pageErrors, [], 'Browser page errors occurred: ' + pageErrors.join('; '));
   console.log('PASS: no uncaught browser page errors');
 } finally {
