@@ -2,7 +2,7 @@ import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright';
+import { chromium, devices } from 'playwright';
 
 const root = process.cwd();
 const mime = {
@@ -216,6 +216,29 @@ try {
   await page.selectOption('#language', 'hi');
   assert.equal(await page.locator('html').getAttribute('dir'), 'ltr');
   console.log('PASS: mobile Urdu RTL and Hindi LTR layout');
+
+  // Run a real touch/mobile-emulation context (Pixel 7 profile), not only a narrow desktop viewport.
+  const mobileContext = await browser.newContext({ ...devices['Pixel 7'], acceptDownloads: true });
+  const mobilePage = await mobileContext.newPage();
+  const mobileErrors = [];
+  mobilePage.on('pageerror', error => mobileErrors.push(error.message));
+  await mobilePage.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+  await mobilePage.locator('#menuToggle').click();
+  await mobilePage.locator('#language').selectOption('ur');
+  assert.equal(await mobilePage.locator('html').getAttribute('dir'), 'rtl');
+  await mobilePage.locator('#menuToggle').click();
+  await mobilePage.locator('button[data-page="tools"]').click();
+  assert.equal(await mobilePage.locator('#toolGrid .tool-card').count(), 8, 'Pixel 7 must render all eight tool categories');
+  for (const category of categories) {
+    await mobilePage.locator('.tool-card[data-tool="' + category + '"]:visible').first().click();
+    assert.equal(await mobilePage.locator('#tool-' + category).getAttribute('class').then(v => v.includes('active')), true, 'Mobile category did not open: ' + category);
+    await mobilePage.locator('#tool-' + category + ' [data-close]').click();
+  }
+  const mobileDimensions = await mobilePage.evaluate(() => ({ width: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
+  assert.ok(mobileDimensions.scroll <= mobileDimensions.width, 'Pixel 7 emulation has horizontal overflow');
+  assert.deepEqual(mobileErrors, [], 'Mobile browser page errors occurred: ' + mobileErrors.join('; '));
+  await mobileContext.close();
+  console.log('PASS: Pixel 7 touch-device emulation, Urdu RTL, all eight categories, no overflow or page errors');
 
   assert.deepEqual(pageErrors, [], 'Browser page errors occurred: ' + pageErrors.join('; '));
   console.log('PASS: no uncaught browser page errors');
