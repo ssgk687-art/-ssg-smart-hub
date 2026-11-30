@@ -222,6 +222,16 @@ try {
   ]);
   assert.equal(ownerBackup.suggestedFilename(), 'ssg-smart-hub-owner-backup.json');
   console.log('PASS: owner finance, task, checklist and backup interactions');
+  for (const width of [320, 360, 390, 430, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const ownerDimensions = await page.evaluate(() => ({
+      pageWidth: document.documentElement.scrollWidth,
+      viewportWidth: document.documentElement.clientWidth
+    }));
+    assert.ok(ownerDimensions.pageWidth <= ownerDimensions.viewportWidth, 'Owner dashboard horizontal overflow at ' + width + 'px: ' + JSON.stringify(ownerDimensions));
+  }
+  console.log('PASS: owner dashboard responsive layout at 320, 360, 390, 430, 768 and 1440px');
+
 
 
   console.log('PASS: owner workspace renders and exposes the 22-stage checklist (Access still requires Cloudflare setup)');
