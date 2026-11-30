@@ -134,3 +134,11 @@ These are static source checks only. They do not replace a fresh browser run, PD
 - Added a CI assertion that the 22-stage checklist and progress UI remain present.
 - Latest workflow run `46244888036` on commit `1f6563fe3aff78e9af157524e8884d51ad72da75` completed successfully: Node syntax checks passed for `assets/app.js`, `assets/owner.js`, `sw.js`; static project checks passed for 131 HTML IDs, 63 unique JS ID references, 33 button IDs, 2 manifest icons, and owner checklist integrity.
 - The workflow and dashboard changes are on `feature/owner-control-center`. They have not been merged to `main` or deployed. Live Cloudflare/Access checks, browser end-to-end testing, real mobile-device testing, domain-specific SEO setup and third-party service configuration remain outstanding.
+
+
+## 21. Owner and support email configuration (30 November 2026)
+
+- Configured the owner-provided email `Muhammadfaizan22f@gmail.com` as the public Contact and Footer support address and included it in the Privacy Policy contact section.
+- Added the same email to the staged Owner Control Center as the intended owner identity. Its status is explicitly **Pending**; the static page does not verify email ownership.
+- Actual owner identity verification remains a post-deployment step: configure Cloudflare Access to allow only this exact email and complete its email sign-in challenge. Do not expose the owner route publicly before Access protection is confirmed.
+- Added browser smoke assertions for the Contact, Footer, Privacy Policy, language translations, and pending owner identity display. These checks require a fresh workflow run before being counted as passed.
