@@ -215,6 +215,7 @@ try {
   await page.locator('button[data-tab="adsense"]').click();
   await page.locator('#launchChecks input[data-check="0"]').check();
   assert.match(await page.locator('#launchProgress').innerText(), /5%/);
+  await page.locator('button[data-tab="finance"]').click();
   const [ownerBackup] = await Promise.all([
     page.waitForEvent('download'),
     page.locator('#backupData').click()
