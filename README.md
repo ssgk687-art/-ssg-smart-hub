@@ -39,7 +39,7 @@ Publish the complete folder structure at the repository root using Cloudflare Pa
 
 ## Launch items requiring the site owner / final domain
 - Add the final HTTPS canonical URL, `og:url`, and a domain-specific `sitemap.xml` after the domain is selected.
-- Add and verify a monitored support email address.
+- Support and intended owner identity email is `Muhammadfaizan22f@gmail.com`; complete actual email identity verification through Cloudflare Access after deployment. The public mailto link alone is not verification.
 - Review privacy, cookie and terms text against the actual final hosting, analytics and advertising setup and applicable local requirements.
 - Add analytics / AdSense only after the owner chooses and configures the services and required disclosures/consent.
 - Complete live tests on the deployed domain, including mobile devices and CDN-dependent PDF/QR tools.
