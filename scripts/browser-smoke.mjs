@@ -236,6 +236,7 @@ try {
   assert.match(await page.locator('#pdfExtractStatus').innerText(), /Extracted 1 page/);
   await page.locator('#pdfPages').fill('0');
   await page.locator('#extractBtn').click();
+  await page.waitForFunction(() => document.querySelector('#pdfExtractStatus').innerText.includes('Page range must be between 1 and 1'));
   assert.match(await page.locator('#pdfExtractStatus').innerText(), /Page range must be between 1 and 1/);
   await page.locator('#pdfOpenFile').setInputFiles({ name: 'open.pdf', mimeType: 'application/pdf', buffer: pdfBuffer });
   const [pdfPopup] = await Promise.all([
