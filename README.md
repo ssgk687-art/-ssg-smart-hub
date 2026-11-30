@@ -44,7 +44,7 @@ Publish the complete folder structure at the repository root using Cloudflare Pa
 - Add analytics / AdSense only after the owner chooses and configures the services and required disclosures/consent.
 - Complete live tests on the deployed domain, including mobile devices and CDN-dependent PDF/QR tools.
 
-This package has not been deployed to the user's GitHub or Cloudflare account. Browser test results and remaining launch checks are documented in `AUDIT-REPORT.md`.
+The working branch is committed to the existing GitHub repository. It has not been merged into `main` or deployed to Cloudflare. Browser test results and remaining launch checks are documented in `AUDIT-REPORT.md`.
 
 
 ## Staged owner workspace (not yet deployed)
@@ -52,8 +52,8 @@ The `feature/owner-control-center` branch adds `/owner/` with a local finance re
 ## Automated quality checks
 - `.github/workflows/quality-checks.yml` runs on pushes to `main` and `feature/owner-control-center`, and on pull requests targeting `main`.
 - The workflow checks syntax for the public app, Owner Control Center and service worker, then validates project structure, HTML/JavaScript ID references, accessible form labels, local asset references, manifest icons, security headers, robots rules and the 22-stage owner launch checklist.
-- The Playwright Chromium smoke suite covers homepage startup, language direction, text and unit tools, all eight tool categories, color conversion, creator outputs, date/text utilities, image upload/resize, QR generation and PNG download, PDF metadata/merge/extraction and invalid-file rejection, all six information/policy pages, Owner workspace rendering, mobile-width overflow and uncaught browser errors.
-- Latest full browser/owner/mobile smoke suite: [GitHub Actions 46461089523](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/46461089523) — passed on commit `df77cd26d1b32ad8274f0c39be2afbc921658a8a`. It covers all eight tool categories, image/PDF/QR outputs, support email and language labels, Owner Dashboard finance/tasks/checklist/backup, owner-page responsive widths, Pixel 7 emulation and uncaught browser errors.
+- The Playwright Chromium suite covers all eight tool categories; image resize/compression/format conversion/crop and manual background editing with undo/redo and PNG/JPG export; QR PNG output; PDF metadata, merge, extraction, invalid input/range handling and opening a PDF in a new tab; language switching; date/unit/text utilities; all six information/policy pages; owner finance/task/checklist, CSV/JSON backup and restore, persistence after reload, health checks and responsive layout; PWA service-worker install and offline homepage fallback.
+- Latest complete browser/owner/PWA suite: [GitHub Actions 46466040179](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/46466040179) — passed on commit `6cf826abda6fa81ed993f7757650b2910dc7c1f4`. It includes Pixel 7 touch-device emulation, widths 320–1440 px, Urdu RTL/Hindi LTR, owner storage persistence, privacy/support email checks and no uncaught browser errors.
 - CI browser tests are automated Chromium smoke/functional checks, not full cross-device acceptance testing, formal penetration testing or a legal compliance certification. The workflow does not deploy the site.
 
 ## Owner launch progress
