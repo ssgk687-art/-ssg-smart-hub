@@ -71,4 +71,12 @@ for (const id of ['launchProgress', 'launchProgressBar', 'launchProgressDetail']
   assert.ok(ownerHtml.includes('id="' + id + '"'), 'Owner progress UI element missing: ' + id);
 }
 
+
+assert.ok(ownerHtml.includes('mailto:Muhammadfaizan22f@gmail.com'), 'Owner email identity must match the owner-provided email');
+assert.ok(ownerHtml.includes('Verification status:') && ownerHtml.includes('Pending'), 'Owner email must not be shown as verified before Access setup');
+assert.ok(ownerJs.includes('aria-label="Mark task done: '), 'Owner task completion controls must have accessible names');
+assert.ok(sw.includes('shell-v7'), 'PWA shell cache must be refreshed for this release');
+assert.ok(manifest.display === 'standalone' && manifest.start_url === '/' && manifest.scope === '/', 'PWA install metadata must define standalone root scope');
+assert.ok(html.includes('mailto:Muhammadfaizan22f@gmail.com'), 'Public support email must be present');
+
 console.log('Static project checks passed: ' + ids.length + ' HTML IDs, ' + referencedIds.length + ' unique JS ID references, ' + buttonIds.length + ' button IDs, ' + (manifest.icons ?? []).length + ' manifest icons.');
