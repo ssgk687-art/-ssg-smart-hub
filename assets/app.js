@@ -249,6 +249,7 @@ on('processImage','click',async()=>{
     if(type==='image/jpeg'){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,h);}
     ctx.drawImage(image,sx,sy,sw,sh,0,0,w,h);
     const blob=await canvasBlob(c,type,quality);
+    if(token!==imageLoadToken||image!==sourceImage||file!==sourceFile)return;
     if(imageOutputUrl)URL.revokeObjectURL(imageOutputUrl); imageOutputUrl=URL.createObjectURL(blob);
     const url=imageOutputUrl, wrap=$('imgResult');wrap.replaceChildren();
     const im=document.createElement('img');im.src=url;im.alt='Processed image preview';wrap.appendChild(im);
