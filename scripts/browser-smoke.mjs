@@ -267,8 +267,10 @@ try {
   assert.equal(await page.locator('#page-privacy a[href="mailto:Muhammadfaizan22f@gmail.com"]').count(), 1, 'Privacy policy contact email is missing');
   await page.locator('#language').selectOption('ur');
   assert.match(await page.locator('#page-contact').innerText(), /سپورٹ کے لیے ای میل کریں/);
+  assert.match(await page.locator('#page-privacy').innerText(), /نجی Owner Control Center/);
   await page.locator('#language').selectOption('hi');
   assert.match(await page.locator('#page-contact').innerText(), /सहायता के लिए ईमेल करें/);
+  assert.match(await page.locator('#page-privacy').innerText(), /निजी Owner Control Center/);
   await page.locator('#language').selectOption('en');
   console.log('PASS: support email links and contact localization in English, Urdu and Hindi');
 
