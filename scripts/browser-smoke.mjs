@@ -183,10 +183,26 @@ try {
   }
   console.log('PASS: all six information and policy pages navigate');
 
+  const contactLink = page.locator('#page-contact a[href="mailto:Muhammadfaizan22f@gmail.com"]');
+  assert.equal(await contactLink.count(), 1, 'Contact page must expose the configured support email');
+  assert.equal(await page.locator('footer a[href="mailto:Muhammadfaizan22f@gmail.com"]').count(), 1, 'Footer support email link is missing');
+  await page.locator('button[data-footer-page="privacy"]').click();
+  assert.equal(await page.locator('#page-privacy a[href="mailto:Muhammadfaizan22f@gmail.com"]').count(), 1, 'Privacy policy contact email is missing');
+  await page.locator('#language').selectOption('ur');
+  assert.match(await page.locator('#page-contact').innerText(), /سپورٹ کے لیے ای میل کریں/);
+  await page.locator('#language').selectOption('hi');
+  assert.match(await page.locator('#page-contact').innerText(), /सहायता के लिए ईमेल करें/);
+  await page.locator('#language').selectOption('en');
+  console.log('PASS: support email links and contact localization in English, Urdu and Hindi');
+
+
   await page.goto('http://127.0.0.1:4173/owner/', { waitUntil: 'domcontentloaded' });
   await page.locator('#launchProgress').waitFor();
   assert.match(await page.locator('body').innerText(), /Access protection required/);
   assert.equal(await page.locator('#launchChecks .check').count(), 22);
+  assert.equal(await page.locator('#ownerEmail').getAttribute('href'), 'mailto:Muhammadfaizan22f@gmail.com');
+  assert.match(await page.locator('#ownerEmailStatus').innerText(), /Pending/);
+
   console.log('PASS: owner workspace renders and exposes the 22-stage checklist (Access still requires Cloudflare setup)');
 
   await page.setViewportSize({ width: 390, height: 844 });
