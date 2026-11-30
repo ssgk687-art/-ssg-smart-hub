@@ -376,7 +376,7 @@ let openedPdfUrl=null;
 on('openPdfBtn','click',async()=>{
   const f=$('pdfOpenFile').files[0];if(!f){status('pdfOpenStatus','Choose a PDF first.',true);return;}
   try{await validPdfHeader(f);if(openedPdfUrl)URL.revokeObjectURL(openedPdfUrl);openedPdfUrl=URL.createObjectURL(f);
-    const a=document.createElement('a');a.href=openedPdfUrl;a.target='_blank';a.rel='noopener noreferrer';a.click();
+    const a=document.createElement('a');a.href=openedPdfUrl;a.target='_blank';a.rel='noopener noreferrer';document.body.appendChild(a);a.click();a.remove();
     status('pdfOpenStatus','PDF open request sent to a new tab.');
   }catch(err){status('pdfOpenStatus',err.message,true);}
 });
