@@ -133,9 +133,9 @@ try {
       await page.locator('#cropW').fill('1');
       await page.locator('#cropH').fill('1');
     }
-    await page.locator('#processImage').click();
-    await page.waitForFunction(() => document.querySelector('#imgResult a')?.href.startsWith('blob:'));
     const expected = mode === 'compress' ? '.jpg' : mode === 'convert' ? '.webp' : '.png';
+    await page.locator('#processImage').click();
+    await page.waitForFunction(suffix => document.querySelector('#imgResult a')?.getAttribute('download')?.endsWith(suffix), expected);
     assert.ok((await page.locator('#imgResult a').getAttribute('download')).endsWith(expected), mode + ' output filename/format mismatch');
   }
   await page.locator('[data-image-tab="crop"]').click();
