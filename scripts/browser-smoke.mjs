@@ -202,6 +202,26 @@ try {
   assert.equal(await page.locator('#launchChecks .check').count(), 22);
   assert.equal(await page.locator('#ownerEmail').getAttribute('href'), 'mailto:Muhammadfaizan22f@gmail.com');
   assert.match(await page.locator('#ownerEmailStatus').innerText(), /Pending/);
+  await page.locator('button[data-tab="finance"]').click();
+  await page.locator('#entryAmount').fill('12.50');
+  await page.locator('#entryNote').fill('Smoke test');
+  await page.locator('#financeForm button[type="submit"]').click();
+  assert.match(await page.locator('#financeRows').innerText(), /Smoke test/);
+  assert.match(await page.locator('#sumIncome').innerText(), /12[.,]50/);
+  await page.locator('button[data-tab="calendar"]').click();
+  await page.locator('#taskTitle').fill('Browser smoke task');
+  await page.locator('#taskForm button[type="submit"]').click();
+  assert.match(await page.locator('#taskRows').innerText(), /Browser smoke task/);
+  await page.locator('button[data-tab="adsense"]').click();
+  await page.locator('#launchChecks input[data-check="0"]').check();
+  assert.match(await page.locator('#launchProgress').innerText(), /5%/);
+  const [ownerBackup] = await Promise.all([
+    page.waitForEvent('download'),
+    page.locator('#backupData').click()
+  ]);
+  assert.equal(ownerBackup.suggestedFilename(), 'ssg-smart-hub-owner-backup.json');
+  console.log('PASS: owner finance, task, checklist and backup interactions');
+
 
   console.log('PASS: owner workspace renders and exposes the 22-stage checklist (Access still requires Cloudflare setup)');
 
