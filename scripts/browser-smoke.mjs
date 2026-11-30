@@ -291,6 +291,14 @@ try {
   await page.locator('#taskTitle').fill('Browser smoke task');
   await page.locator('#taskForm button[type="submit"]').click();
   assert.match(await page.locator('#taskRows').innerText(), /Browser smoke task/);
+  await page.getByRole('checkbox', { name: 'Mark task done: Browser smoke task' }).check();
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('#launchProgress').waitFor();
+  await page.locator('button[data-tab="finance"]').click();
+  assert.match(await page.locator('#financeRows').innerText(), /Smoke test/);
+  await page.locator('button[data-tab="calendar"]').click();
+  assert.equal(await page.getByRole('checkbox', { name: 'Mark task done: Browser smoke task' }).isChecked(), true);
+  console.log('PASS: owner finance, task and checklist data persist across page reload');
   await page.locator('button[data-tab="adsense"]').click();
   await page.locator('#launchChecks input[data-check="0"]').check();
   assert.match(await page.locator('#launchProgress').innerText(), /5%/);
