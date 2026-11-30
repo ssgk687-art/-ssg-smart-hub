@@ -208,7 +208,8 @@ try {
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
-  await page.selectOption('#language', 'ur');
+  await page.locator('#menuToggle').click();
+  await page.locator('#language').selectOption('ur');
   assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
   const rtlOverflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
   assert.equal(rtlOverflow, false, 'Urdu RTL homepage has horizontal overflow on mobile');
