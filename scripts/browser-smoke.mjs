@@ -68,6 +68,10 @@ try {
   await page.locator('#unitTo').selectOption('mi');
   await page.locator('#convertUnit').click();
   assert.match(await page.locator('#unitResult').innerText(), /0\.621371/);
+  await page.locator('#unitFrom').selectOption('km');
+  await page.locator('#unitTo').selectOption('kg');
+  await page.locator('#convertUnit').click();
+  assert.match(await page.locator('#unitResult').innerText(), /same measurement group/);
   console.log('PASS: unit conversion');
 
   await page.locator('button[data-page="tools"]').click();
@@ -107,6 +111,18 @@ try {
   await page.locator('#utilityText').fill('alpha\nbeta\nalpha');
   await page.locator('#removeDuplicates').click();
   assert.equal(await page.locator('#utilityResult').innerText(), 'alpha\nbeta');
+  await page.locator('#addDate').fill('2026-01-01');
+  await page.locator('#addDays').fill('30');
+  await page.locator('#addDateBtn').click();
+  assert.equal(await page.locator('#addDateResult').innerText(), '2026-01-31');
+  await page.locator('#addDays').fill('1.5');
+  await page.locator('#addDateBtn').click();
+  assert.match(await page.locator('#addDateResult').innerText(), /whole number of days/);
+  await page.locator('#utilityText').fill('abc\nxyz');
+  await page.locator('#reverseText').click();
+  assert.equal(await page.locator('#utilityResult').innerText(), 'zyx\ncba');
+  await page.locator('#sortLines').click();
+  assert.equal(await page.locator('#utilityResult').innerText(), 'abc\nxyz');
   console.log('PASS: date calculator and duplicate-line utility');
 
   await page.locator('#tool-web [data-close]').click();
