@@ -7,7 +7,8 @@ This is the controlled release procedure for the existing static project. Keep a
 - Keep the public site static: no accounts, database, server-side file uploads, paid APIs, advertising scripts, or analytics until separately approved.
 - Run the GitHub Actions quality workflow after every source change. Require syntax, structure, accessibility-label and Chromium browser smoke checks to pass.
 - Review the eight tool categories, public navigation, language switching (English, Urdu and Hindi), policy pages, mobile layout, and file-processing limits.
-- Keep the support/contact page free of invented addresses. Add only the owner's verified monitored address when available.
+- Use the owner-provided support/owner identity email `Muhammadfaizan22f@gmail.com` consistently in Contact, Footer, Privacy Policy and the staged Owner Control Center.
+- Treat email verification as pending until the owner completes Cloudflare Access email sign-in after deployment; publishing a mailto link does not verify ownership.
 - Do not add canonical URLs, `og:url`, or a sitemap with a guessed or placeholder hostname.
 - Keep the Owner Control Center out of public deployment until Cloudflare Access is configured and verified.
 
