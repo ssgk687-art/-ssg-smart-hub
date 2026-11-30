@@ -240,7 +240,7 @@ try {
   assert.match(await page.locator('#pdfExtractStatus').innerText(), /Page range must be between 1 and 1/);
   await page.locator('#pdfOpenFile').setInputFiles({ name: 'open.pdf', mimeType: 'application/pdf', buffer: pdfBuffer });
   const [pdfPopup] = await Promise.all([
-    page.waitForEvent('popup'),
+    page.context().waitForEvent('page'),
     page.locator('#openPdfBtn').click()
   ]);
   assert.ok(pdfPopup && !pdfPopup.isClosed(), 'Open PDF action did not create a browser tab');
