@@ -284,6 +284,13 @@ try {
   await page.waitForFunction(() => !document.querySelector('#taskRows').innerText.includes('Temporary restore test'));
   assert.match(await page.locator('#taskRows').innerText(), /Browser smoke task/);
   console.log('PASS: owner JSON backup integrity, CSV export and validated restore');
+  assert.equal(await page.getByRole('checkbox', { name: 'Mark task done: Browser smoke task' }).count(), 1);
+  await page.locator('button[data-tab="health"]').click();
+  await page.locator('#runHealth').click();
+  await page.waitForFunction(() => document.querySelector('#fileHealth').innerText.includes('/assets/app.js — Available'));
+  assert.match(await page.locator('#fileHealth').innerText(), /\/sw\.js — Available/);
+  console.log('PASS: owner task accessible names and site health checks');
+
 
   console.log('PASS: owner finance, task, checklist and backup interactions');
   for (const width of [320, 360, 390, 430, 768, 1440]) {
