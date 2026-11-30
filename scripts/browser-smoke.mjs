@@ -111,6 +111,7 @@ try {
   await page.locator('#utilityText').fill('alpha\nbeta\nalpha');
   await page.locator('#removeDuplicates').click();
   assert.equal(await page.locator('#utilityResult').innerText(), 'alpha\nbeta');
+  await page.locator('[data-web-tab="date"]').click();
   await page.locator('#addDate').fill('2026-01-01');
   await page.locator('#addDays').fill('30');
   await page.locator('#addDateBtn').click();
@@ -118,6 +119,7 @@ try {
   await page.locator('#addDays').fill('1.5');
   await page.locator('#addDateBtn').click();
   assert.match(await page.locator('#addDateResult').innerText(), /whole number of days/);
+  await page.locator('[data-web-tab="case"]').click();
   await page.locator('#utilityText').fill('abc\nxyz');
   await page.locator('#reverseText').click();
   assert.equal(await page.locator('#utilityResult').innerText(), 'zyx\ncba');
