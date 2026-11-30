@@ -120,6 +120,31 @@ try {
   await page.locator('#imgResult img').waitFor({ timeout: 10000 });
   assert.match(await page.locator('#imgResult').innerText(), /2 × 2/);
   console.log('PASS: image upload, preview, resize and output');
+  for (const mode of ['compress','convert','crop']) {
+    await page.locator('[data-image-tab="' + mode + '"]').click();
+    if (mode === 'compress') {
+      await page.locator('#imgMaxWidth').fill('1');
+      await page.locator('#imgQuality').fill('75');
+    } else if (mode === 'convert') {
+      await page.locator('#imgFormat').selectOption('image/webp');
+    } else {
+      await page.locator('#cropX').fill('0');
+      await page.locator('#cropY').fill('0');
+      await page.locator('#cropW').fill('1');
+      await page.locator('#cropH').fill('1');
+    }
+    await page.locator('#processImage').click();
+    await page.waitForFunction(() => document.querySelector('#imgResult a')?.href.startsWith('blob:'));
+    const expected = mode === 'compress' ? '.jpg' : mode === 'convert' ? '.webp' : '.png';
+    assert.ok((await page.locator('#imgResult a').getAttribute('download')).endsWith(expected), mode + ' output filename/format mismatch');
+  }
+  await page.locator('[data-image-tab="crop"]').click();
+  await page.locator('#cropW').fill('2');
+  await page.locator('#cropH').fill('2');
+  await page.locator('#processImage').click();
+  assert.match(await page.locator('#imgStatus').innerText(), /Crop rectangle must fit inside the original image/);
+  console.log('PASS: image compression, WebP conversion, crop output and invalid crop rejection');
+
 
   await page.locator('button[data-page="tools"]').click();
   await page.locator('.tool-card[data-tool="qr"]:visible').first().click();
@@ -221,6 +246,28 @@ try {
     page.locator('#backupData').click()
   ]);
   assert.equal(ownerBackup.suggestedFilename(), 'ssg-smart-hub-owner-backup.json');
+  const ownerBackupPath = await ownerBackup.path();
+  assert.ok(ownerBackupPath, 'Owner JSON backup did not produce a file');
+  const backupData = JSON.parse(await (await import('node:fs/promises')).readFile(ownerBackupPath, 'utf8'));
+  assert.equal(backupData.entries.length, 1);
+  assert.equal(backupData.tasks.length, 1);
+  assert.equal(backupData.checks['0'], true);
+  const [csvDownload] = await Promise.all([
+    page.waitForEvent('download'),
+    page.locator('#exportFinance').click()
+  ]);
+  const csvPath = await csvDownload.path();
+  const csvText = await (await import('node:fs/promises')).readFile(csvPath, 'utf8');
+  assert.match(csvText, /date,type,category,amount,currency,note/);
+  assert.match(csvText, /Smoke test/);
+  await page.locator('#taskTitle').fill('Temporary restore test');
+  await page.locator('#taskForm button[type="submit"]').click();
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#restoreData').setInputFiles(ownerBackupPath);
+  await page.waitForFunction(() => !document.querySelector('#taskRows').innerText.includes('Temporary restore test'));
+  assert.match(await page.locator('#taskRows').innerText(), /Browser smoke task/);
+  console.log('PASS: owner JSON backup integrity, CSV export and validated restore');
+
   console.log('PASS: owner finance, task, checklist and backup interactions');
   for (const width of [320, 360, 390, 430, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
