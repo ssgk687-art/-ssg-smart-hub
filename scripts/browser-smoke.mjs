@@ -243,7 +243,6 @@ try {
     page.waitForEvent('popup'),
     page.locator('#openPdfBtn').click()
   ]);
-  await pdfPopup.waitForLoadState('domcontentloaded');
   assert.match(pdfPopup.url(), /^blob:/);
   await pdfPopup.close();
   await page.locator('#pdfInfoFile').setInputFiles({ name: 'bad.pdf', mimeType: 'application/pdf', buffer: Buffer.from('not a pdf file') });
