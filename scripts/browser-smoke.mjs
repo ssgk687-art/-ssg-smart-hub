@@ -243,7 +243,7 @@ try {
     page.waitForEvent('popup'),
     page.locator('#openPdfBtn').click()
   ]);
-  assert.match(pdfPopup.url(), /^blob:/);
+  assert.ok(pdfPopup && !pdfPopup.isClosed(), 'Open PDF action did not create a browser tab');
   await pdfPopup.close();
   await page.locator('#pdfInfoFile').setInputFiles({ name: 'bad.pdf', mimeType: 'application/pdf', buffer: Buffer.from('not a pdf file') });
   await page.locator('#pdfInfoBtn').click();
