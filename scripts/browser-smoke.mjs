@@ -209,6 +209,17 @@ try {
   ]);
   assert.equal(extracted.suggestedFilename(), 'ssg-extracted-pages.pdf');
   assert.match(await page.locator('#pdfExtractStatus').innerText(), /Extracted 1 page/);
+  await page.locator('#pdfPages').fill('0');
+  await page.locator('#extractBtn').click();
+  assert.match(await page.locator('#pdfExtractStatus').innerText(), /Page range must be between 1 and 1/);
+  await page.locator('#pdfOpenFile').setInputFiles({ name: 'open.pdf', mimeType: 'application/pdf', buffer: pdfBuffer });
+  const [pdfPopup] = await Promise.all([
+    page.waitForEvent('popup'),
+    page.locator('#openPdfBtn').click()
+  ]);
+  await pdfPopup.waitForLoadState('domcontentloaded');
+  assert.match(pdfPopup.url(), /^blob:/);
+  await pdfPopup.close();
   await page.locator('#pdfInfoFile').setInputFiles({ name: 'bad.pdf', mimeType: 'application/pdf', buffer: Buffer.from('not a pdf file') });
   await page.locator('#pdfInfoBtn').click();
   await page.waitForFunction(() => document.querySelector('#pdfInfoResult').innerText.includes('valid PDF header'));
