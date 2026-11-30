@@ -226,7 +226,7 @@ try {
   await mobilePage.locator('#menuToggle').click();
   await mobilePage.locator('#language').selectOption('ur');
   assert.equal(await mobilePage.locator('html').getAttribute('dir'), 'rtl');
-  await mobilePage.locator('#menuToggle').click();
+  // The language selector is inside the expanded mobile menu; keep it open for navigation.
   await mobilePage.locator('button[data-page="tools"]').click();
   assert.equal(await mobilePage.locator('#toolGrid .tool-card').count(), 8, 'Pixel 7 must render all eight tool categories');
   for (const category of categories) {
