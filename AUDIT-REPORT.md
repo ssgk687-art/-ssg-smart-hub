@@ -142,3 +142,14 @@ These are static source checks only. They do not replace a fresh browser run, PD
 - Added the same email to the staged Owner Control Center as the intended owner identity. Its status is explicitly **Pending**; the static page does not verify email ownership.
 - Actual owner identity verification remains a post-deployment step: configure Cloudflare Access to allow only this exact email and complete its email sign-in challenge. Do not expose the owner route publicly before Access protection is confirmed.
 - Added browser smoke assertions for the Contact, Footer, Privacy Policy, language translations, and pending owner identity display. These checks require a fresh workflow run before being counted as passed.
+
+
+## 22. Fresh full browser and owner-dashboard verification (30 November 2026)
+
+- GitHub Actions run [46461089523](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/46461089523) completed successfully on commit `df77cd26d1b32ad8274f0c39be2afbc921658a8a`.
+- Static JavaScript syntax and project integrity checks passed.
+- Chromium browser checks passed for homepage startup, all eight tool categories, text and unit tools, HEX/RGB/HSL conversion, creator captions/hashtags, date/text utilities, image upload/resize/download, QR generation/PNG download, PDF metadata/merge/extraction and invalid-file rejection.
+- Contact, Footer and Privacy Policy support email links were verified, including Urdu and Hindi contact text switching. Owner dashboard showed the intended owner email with a pending verification status.
+- Owner dashboard browser tests passed for finance entry, task creation, 22-stage checklist progress refresh, JSON backup download, and responsive widths 320, 360, 390, 430, 768 and 1440 px.
+- Public site responsive widths 320–1440 px and Pixel 7 device emulation passed, including Urdu RTL, all eight categories, no horizontal overflow and no uncaught page errors.
+- These are automated Chromium tests and Pixel 7 emulation, not physical-phone acceptance testing, a penetration test, live Cloudflare Access verification, or legal certification. The owner route remains blocked from deployment until Cloudflare Access is configured for this exact email and tested.
