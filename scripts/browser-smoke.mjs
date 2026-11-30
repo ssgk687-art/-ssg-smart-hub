@@ -394,6 +394,22 @@ try {
   assert.deepEqual(mobileErrors, [], 'Mobile browser page errors occurred: ' + mobileErrors.join('; '));
   await mobileContext.close();
   console.log('PASS: Pixel 7 touch-device emulation, Urdu RTL, all eight categories, no overflow or page errors');
+  const pwaContext = await browser.newContext();
+  const pwaPage = await pwaContext.newPage();
+  await pwaPage.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+  await pwaPage.evaluate(async () => {
+    await navigator.serviceWorker.register('/sw.js');
+    await navigator.serviceWorker.ready;
+  });
+  await pwaPage.reload({ waitUntil: 'domcontentloaded' });
+  await pwaPage.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+  await pwaContext.setOffline(true);
+  await pwaPage.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+  assert.match(await pwaPage.title(), /SSG SMART HUB/);
+  await pwaContext.setOffline(false);
+  await pwaContext.close();
+  console.log('PASS: PWA service worker installs, controls the page and serves the cached homepage offline');
+
 
   assert.deepEqual(pageErrors, [], 'Browser page errors occurred: ' + pageErrors.join('; '));
   console.log('PASS: no uncaught browser page errors');
