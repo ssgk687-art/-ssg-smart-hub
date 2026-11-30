@@ -274,7 +274,7 @@ try {
   ]);
   const csvPath = await csvDownload.path();
   const csvText = await (await import('node:fs/promises')).readFile(csvPath, 'utf8');
-  assert.match(csvText, /date,type,category,amount,currency,note/);
+  assert.match(csvText, /"date","type","category","amount","currency","note"/);
   assert.match(csvText, /Smoke test/);
   await page.locator('button[data-tab="calendar"]').click();
   await page.locator('#taskTitle').fill('Temporary restore test');
