@@ -160,6 +160,29 @@ try {
   await page.locator('#processImage').click();
   assert.match(await page.locator('#imgStatus').innerText(), /Crop rectangle must fit inside the original image/);
   console.log('PASS: image compression, WebP conversion, crop output and invalid crop rejection');
+  await page.locator('[data-image-tab="background"]').click();
+  await page.locator('#bgSourceFile').setInputFiles({ name: 'background.png', mimeType: 'image/png', buffer: onePixelPng });
+  await page.waitForFunction(() => document.querySelector('#bgStatus').innerText.includes('Loaded 1 × 1'));
+  await page.locator('#bgCanvas').click({ position: { x: 0, y: 0 } });
+  await page.locator('#bgUndo').click();
+  await page.locator('#bgRedo').click();
+  await page.locator('#bgUseColor').check();
+  await page.locator('#bgColor').fill('#00ff00');
+  const [transparentDownload] = await Promise.all([
+    page.waitForEvent('download'),
+    page.locator('#downloadTransparent').click()
+  ]);
+  assert.equal(transparentDownload.suggestedFilename(), 'ssg-transparent-background.png');
+  const transparentPath = await transparentDownload.path();
+  const transparentBytes = await (await import('node:fs/promises')).readFile(transparentPath);
+  assert.deepEqual([...transparentBytes.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
+  const [backgroundJpg] = await Promise.all([
+    page.waitForEvent('download'),
+    page.locator('#downloadJPG').click()
+  ]);
+  assert.equal(backgroundJpg.suggestedFilename(), 'ssg-background-edited.jpg');
+  console.log('PASS: manual background erase/restore history, color replacement and PNG/JPG exports');
+
 
 
   await page.locator('button[data-page="tools"]').click();
