@@ -137,11 +137,15 @@ const originalTextNodes=new WeakMap(), originalAttributes=new WeakMap(), origina
 // Contact details and owner-verification messaging are translated with the selected interface language.
 Object.assign(uiText.ur,{
  'For support, email ':'سپورٹ کے لیے ای میل کریں: ',
+ 'For support and project contact, email ':'سپورٹ اور پروجیکٹ سے رابطے کے لیے ای میل کریں: ',
+ 'Support: email':'سپورٹ: ای میل',
  'This static build does not provide an account-verification or password-recovery service. Owner identity verification for the private dashboard will be configured separately before deployment. This policy must be checked against the actual hosting, analytics, advertising and applicable local legal requirements.':'اس جامد ورژن میں اکاؤنٹ کی تصدیق یا پاس ورڈ کی بازیابی کی سہولت شامل نہیں۔ نجی ڈیش بورڈ کے مالک کی شناخت کی تصدیق ڈپلائے کرنے سے پہلے الگ سے ترتیب دی جائے گی۔ اس پالیسی کو اصل ہوسٹنگ، اینالیٹکس، اشتہارات اور متعلقہ قانونی تقاضوں کے مطابق جانچنا ضروری ہے۔',
  'Support: Muhammadfaizan22f@gmail.com':'سپورٹ: Muhammadfaizan22f@gmail.com'
 });
 Object.assign(uiText.hi,{
  'For support, email ':'सहायता के लिए ईमेल करें: ',
+ 'For support and project contact, email ':'सहायता और प्रोजेक्ट संपर्क के लिए ईमेल करें: ',
+ 'Support: email':'सहायता: ईमेल',
  'This static build does not provide an account-verification or password-recovery service. Owner identity verification for the private dashboard will be configured separately before deployment. This policy must be checked against the actual hosting, analytics, advertising and applicable local legal requirements.':'इस स्थिर संस्करण में अकाउंट सत्यापन या पासवर्ड रिकवरी सेवा शामिल नहीं है। निजी डैशबोर्ड के मालिक की पहचान का सत्यापन डिप्लॉयमेंट से पहले अलग से कॉन्फ़िगर किया जाएगा। इस नीति की वास्तविक होस्टिंग, एनालिटिक्स, विज्ञापन और लागू कानूनी आवश्यकताओं के अनुसार समीक्षा आवश्यक है।',
  'Support: Muhammadfaizan22f@gmail.com':'सहायता: Muhammadfaizan22f@gmail.com'
 });
