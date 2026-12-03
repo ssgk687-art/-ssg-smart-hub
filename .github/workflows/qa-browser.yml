@@ -1,0 +1,51 @@
+name: SSG SMART HUB Browser QA
+
+on:
+  push:
+    branches:
+      - "qa/**"
+      - "work/**"
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout QA branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: |
+          npm init -y
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Start local preview server
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/ssg-preview.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/ssg-preview.log
+          exit 1
+      - name: Run real Chromium browser checks
+        run: node tests/browser-qa.cjs
+      - name: Upload browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ssg-smart-hub-browser-qa
+          path: |
+            qa-artifacts/
+            /tmp/ssg-preview.log
+          if-no-files-found: warn
+          retention-days: 14
