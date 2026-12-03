@@ -77,14 +77,14 @@ const path = require('path');
     await page.locator('#dateDiff').click();
     record('Date calculator returns correct day difference', (await page.locator('#dateResult').textContent()).includes('10'));
     await page.locator('[data-web-tab="case"]').click();
-    await page.locator('#utilityText').fill('one\\ntwo');
+    await page.locator('#utilityText').fill('one\ntwo');
     await page.locator('#reverseText').click();
-    record('Text utility reverses text', (await page.locator('#utilityResult').textContent()) === 'owt\\neno');
-    await page.locator('#utilityText').fill('b\\na\\nb');
+    record('Text utility reverses text', (await page.locator('#utilityResult').textContent()) === 'owt\neno');
+    await page.locator('#utilityText').fill('b\na\nb');
     await page.locator('#sortLines').click();
-    record('Text utility sorts lines', (await page.locator('#utilityResult').textContent()) === 'a\\nb\\nb');
+    record('Text utility sorts lines', (await page.locator('#utilityResult').textContent()) === 'a\nb\nb');
     await page.locator('#removeDuplicates').click();
-    record('Text utility removes duplicate lines', (await page.locator('#utilityResult').textContent()) === 'b\\na');
+    record('Text utility removes duplicate lines', (await page.locator('#utilityResult').textContent()) === 'b\na');
 
     await page.locator('#toolGrid [data-tool="learning"]').click();
     record('Learning Center opens and contains guides', await page.locator('#tool-learning.active li').count() >= 4);
@@ -106,6 +106,7 @@ const path = require('path');
     await page.locator('#cleanText').click();
     record('Text clean control remains functional', (await page.locator('#textInput').inputValue()) === 'hello world');
 
+    await page.setViewportSize({width:1280,height:900});
     await page.locator('#language').selectOption('ur');
     record('Urdu language option can be selected', await page.locator('#language').inputValue() === 'ur');
     await page.locator('#language').selectOption('hi');
