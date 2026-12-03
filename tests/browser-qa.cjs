@@ -26,6 +26,28 @@ const path = require('path');
     } else record('Text input is available', false, 'Missing #textInput');
     await page.locator('#toolGrid [data-tool="image"]').click();
     record('Image tool opens', await page.locator('#tool-image.active').count() === 1);
+
+    // Real local image processing using a tiny synthetic PNG fixture.
+    const pngBuffer = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=', 'base64');
+    await page.locator('#imgFile').setInputFiles({name:'qa-pixel.png',mimeType:'image/png',buffer:pngBuffer});
+    await page.waitForFunction(() => document.querySelector('#imgPreview img')?.naturalWidth > 0, null, {timeout:10000}).catch(()=>{});
+    record('Image upload loads a real PNG preview', await page.locator('#imgPreview img').count() === 1 && (await page.locator('#imgStatus').textContent()).includes('Loaded'));
+    await page.locator('#imgWidth').fill('2'); await page.locator('#imgHeight').fill('2'); await page.locator('#processImage').click();
+    await page.waitForFunction(() => document.querySelector('#imgResult img')?.naturalWidth === 2, null, {timeout:10000}).catch(()=>{});
+    record('Image resize creates a 2x2 output', (await page.locator('#imgResult').textContent()).includes('2 × 2'));
+    await page.locator('[data-image-tab="compress"]').click(); await page.locator('#processImage').click();
+    await page.waitForFunction(() => document.querySelector('#imgResult img')?.naturalWidth > 0, null, {timeout:10000}).catch(()=>{});
+    record('Image compression creates JPEG output', (await page.locator('#imgResult').textContent()).includes('image/jpeg'));
+    await page.locator('[data-image-tab="convert"]').click(); await page.locator('#imgFormat').selectOption('image/webp'); await page.locator('#processImage').click();
+    await page.waitForFunction(() => document.querySelector('#imgResult img')?.naturalWidth > 0, null, {timeout:10000}).catch(()=>{});
+    record('Image conversion creates WebP output', (await page.locator('#imgResult').textContent()).includes('image/webp'));
+    await page.locator('[data-image-tab="crop"]').click(); await page.locator('#cropW').fill('1'); await page.locator('#cropH').fill('1'); await page.locator('#processImage').click();
+    await page.waitForFunction(() => document.querySelector('#imgResult img')?.naturalWidth === 1, null, {timeout:10000}).catch(()=>{});
+    record('Image crop creates a 1x1 output', (await page.locator('#imgResult').textContent()).includes('1 × 1'));
+    await page.locator('[data-image-tab="background"]').click();
+    await page.locator('#bgSourceFile').setInputFiles({name:'qa-pixel.png',mimeType:'image/png',buffer:pngBuffer});
+    await page.waitForFunction(() => document.querySelector('#bgCanvas')?.width === 1 && document.querySelector('#bgStatus')?.textContent().includes('Loaded'), null, {timeout:10000}).catch(()=>{});
+    record('Manual background editor loads the source image', await page.locator('#bgCanvas').evaluate(el=>el.width===1 && el.height===1));
     await page.locator('#menuToggle').click();
     record('Mobile navigation opens', await page.locator('#menuToggle').getAttribute('aria-expanded') === 'true');
     const manifestHref = await page.locator('link[rel="manifest"]').getAttribute('href');
@@ -96,6 +118,34 @@ const path = require('path');
     record('PDF merge reports missing files instead of crashing', (await page.locator('#pdfMergeStatus').textContent()).length > 0);
     await page.locator('#extractBtn').click();
     record('PDF extraction reports missing file instead of crashing', (await page.locator('#pdfExtractStatus').textContent()).length > 0);
+
+    // Create a valid PDF in-browser and exercise actual local PDF operations.
+    const pdfBase64 = await page.evaluate(async () => {
+      if (!window.PDFLib) return '';
+      const doc = await PDFLib.PDFDocument.create(); doc.addPage([200,200]);
+      const bytes = await doc.save(); let binary=''; for (const b of bytes) binary += String.fromCharCode(b);
+      return btoa(binary);
+    });
+    if (pdfBase64) {
+      const pdfBuffer = Buffer.from(pdfBase64,'base64');
+      await page.locator('#pdfInfoFile').setInputFiles({name:'qa-one-page.pdf',mimeType:'application/pdf',buffer:pdfBuffer});
+      await page.locator('#pdfInfoBtn').click();
+      record('PDF information reads a valid one-page PDF', (await page.locator('#pdfInfoResult').textContent()).includes('Pages: 1'));
+      await page.locator('#pdfMergeFiles').setInputFiles([
+        {name:'qa-a.pdf',mimeType:'application/pdf',buffer:pdfBuffer},
+        {name:'qa-b.pdf',mimeType:'application/pdf',buffer:pdfBuffer}
+      ]);
+      const mergePromise=page.waitForEvent('download',{timeout:15000}).catch(()=>null);
+      await page.locator('#mergeBtn').click(); const merged=await mergePromise;
+      await page.waitForFunction(()=>document.querySelector('#pdfMergeStatus')?.textContent().includes('Merged 2 files'),null,{timeout:10000}).catch(()=>{});
+      record('PDF merge creates a downloadable two-page PDF', !!merged && (await page.locator('#pdfMergeStatus').textContent()).includes('Merged 2 files'));
+      await page.locator('#pdfExtractFile').setInputFiles({name:'qa-one-page.pdf',mimeType:'application/pdf',buffer:pdfBuffer});
+      await page.locator('#pdfPages').fill('1');
+      const extractPromise=page.waitForEvent('download',{timeout:15000}).catch(()=>null);
+      await page.locator('#extractBtn').click(); const extracted=await extractPromise;
+      await page.waitForFunction(()=>document.querySelector('#pdfExtractStatus')?.textContent().includes('Extracted 1 page'),null,{timeout:10000}).catch(()=>{});
+      record('PDF extraction creates a downloadable selected page', !!extracted && (await page.locator('#pdfExtractStatus').textContent()).includes('Extracted 1 page'));
+    } else record('PDF library loads for real-file tests', false, 'PDFLib CDN unavailable');
 
     await page.locator('#toolGrid [data-tool="text"]').click();
     await page.locator('#textInput').fill('hello WORLD');
