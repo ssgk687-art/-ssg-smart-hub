@@ -36,7 +36,7 @@ Test commit: 984af7b3ceaca7d77a29f133f058d67bd4a095f5
 - PDF checks use a generated one-page PDF and verify metadata, merge/extract operations and download events; complex, encrypted, scanned, large, or malformed PDFs are not covered.
 - PWA install prompt/Android home-screen installation and true offline reload/cache behavior have **not** yet been certified on a real Android device.
 - Live GitHub Pages deployment must be checked separately from the local preview used by this workflow.
-- Accessibility, full keyboard navigation, exhaustive button coverage, security headers/CSP in the deployed environment, and network audit proving selected files never leave the browser remain open checks.
+- Accessibility, full keyboard navigation, exhaustive button coverage, security headers/CSP in the deployed environment, and network audit proving selected files never leave the browser remain open checks.\n- Branding review: current header still uses a simple text-based SSG mark; a polished final logo/app icon review is still required before release.
 
 ## Re-test policy
 
