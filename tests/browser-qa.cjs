@@ -45,6 +45,73 @@ const path = require('path');
     });
     const appScript = swHref.find(x => x.endsWith('/assets/app.js'));
     record('App script loads under project path', !!appScript, String(appScript || 'not found'));
+
+    // Functional smoke tests for every remaining tool family.
+    await page.locator('#toolGrid [data-tool="qr"]').click();
+    await page.locator('#qrText').fill('https://example.com/ssg-qa');
+    await page.locator('#makeQR').click();
+    await page.waitForFunction(() => !!document.querySelector('#qrResult canvas, #qrResult img'), null, {timeout:10000}).catch(()=>{});
+    record('QR code generates an image', await page.locator('#qrResult canvas, #qrResult img').count() > 0, await page.locator('#qrStatus').textContent());
+
+    await page.locator('#toolGrid [data-tool="color"]').click();
+    await page.locator('#colorPicker').fill('#ff0000');
+    record('Color picker updates HEX and RGB values', (await page.locator('#hexColor').inputValue()).toLowerCase() === '#ff0000' && (await page.locator('#colorValues').textContent()).includes('255, 0, 0'));
+
+    await page.locator('#toolGrid [data-tool="creator"]').click();
+    await page.locator('#captionTopic').fill('browser testing');
+    await page.locator('#makeCaption').click();
+    record('Creator caption generator returns topic-based text', (await page.locator('#captionResult').textContent()).includes('browser testing'));
+    await page.locator('#hashTopic').fill('travel tips');
+    await page.locator('#makeHashtags').click();
+    record('Creator hashtag generator returns hashtags', (await page.locator('#hashResult').textContent()).includes('#traveltips'));
+
+    await page.locator('#toolGrid [data-tool="web"]').click();
+    await page.locator('#unitValue').fill('1');
+    await page.locator('#unitFrom').selectOption('km');
+    await page.locator('#unitTo').selectOption('m');
+    await page.locator('#convertUnit').click();
+    record('Unit converter calculates kilometers to meters', (await page.locator('#unitResult').textContent()).includes('1000'));
+    await page.locator('[data-web-tab="date"]').click();
+    await page.locator('#dateStart').fill('2026-01-01');
+    await page.locator('#dateEnd').fill('2026-01-11');
+    await page.locator('#dateDiff').click();
+    record('Date calculator returns correct day difference', (await page.locator('#dateResult').textContent()).includes('10'));
+    await page.locator('[data-web-tab="case"]').click();
+    await page.locator('#utilityText').fill('one\\ntwo');
+    await page.locator('#reverseText').click();
+    record('Text utility reverses text', (await page.locator('#utilityResult').textContent()) === 'owt\\neno');
+    await page.locator('#utilityText').fill('b\\na\\nb');
+    await page.locator('#sortLines').click();
+    record('Text utility sorts lines', (await page.locator('#utilityResult').textContent()) === 'a\\nb\\nb');
+    await page.locator('#removeDuplicates').click();
+    record('Text utility removes duplicate lines', (await page.locator('#utilityResult').textContent()) === 'b\\na');
+
+    await page.locator('#toolGrid [data-tool="learning"]').click();
+    record('Learning Center opens and contains guides', await page.locator('#tool-learning.active li').count() >= 4);
+
+    await page.locator('#toolGrid [data-tool="pdf"]').click();
+    await page.locator('#pdfInfoBtn').click();
+    record('PDF information reports missing file instead of crashing', (await page.locator('#pdfInfoResult').textContent()).length > 0);
+    await page.locator('#mergeBtn').click();
+    record('PDF merge reports missing files instead of crashing', (await page.locator('#pdfMergeStatus').textContent()).length > 0);
+    await page.locator('#extractBtn').click();
+    record('PDF extraction reports missing file instead of crashing', (await page.locator('#pdfExtractStatus').textContent()).length > 0);
+
+    await page.locator('#toolGrid [data-tool="text"]').click();
+    await page.locator('#textInput').fill('hello WORLD');
+    await page.locator('[data-case="upper"]').click();
+    record('Text uppercase control transforms text', (await page.locator('#textInput').inputValue()) === 'HELLO WORLD');
+    await page.locator('[data-case="lower"]').click();
+    record('Text lowercase control transforms text', (await page.locator('#textInput').inputValue()) === 'hello world');
+    await page.locator('#cleanText').click();
+    record('Text clean control remains functional', (await page.locator('#textInput').inputValue()) === 'hello world');
+
+    await page.locator('#language').selectOption('ur');
+    record('Urdu language option can be selected', await page.locator('#language').inputValue() === 'ur');
+    await page.locator('#language').selectOption('hi');
+    record('Hindi language option can be selected', await page.locator('#language').inputValue() === 'hi');
+    await page.locator('#language').selectOption('en');
+
     await page.setViewportSize({width:1280,height:900});
     record('Desktop viewport renders category grid', await page.locator('#toolGrid .tool-card').count() === 8);
     record('No uncaught browser errors', errors.length === 0, errors.join(' | '));
