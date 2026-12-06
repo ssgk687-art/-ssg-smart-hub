@@ -14,6 +14,7 @@ test('home loads with all eight SSG tool categories', async ({ page }) => {
 });
 
 test('main navigation and mobile menu operate', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.locator('#menuToggle').click();
   await expect(page.locator('#menuToggle')).toHaveAttribute('aria-expanded','true');
   await page.locator('[data-page="tools"]').click();
@@ -56,7 +57,7 @@ test('color picker updates HEX, RGB and HSL values', async ({ page }) => {
 
 test('SSG dashboard opens creator studio and generates a template', async ({ page }) => {
   await expect(page.locator('#ssgHub-dashboard')).toBeVisible();
-  await page.locator('#ssgHub-dashboard [data-open-nx="creator"]').click();
+  await page.locator('#ssgHub-dashboard .ssgHub-feature.creator').click();
   await expect(page.locator('#nx-creator')).toHaveClass(/active/);
   await page.locator('#nx-topic').fill('home bakery');
   await page.locator('#nx-generate').click();
