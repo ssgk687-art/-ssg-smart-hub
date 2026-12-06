@@ -124,6 +124,9 @@ try {
   }
 
 
+  // Extended image processing: return to the image tool after the PDF checks above.
+  await page.locator('#toolGrid [data-tool="image"]').first().click();
+
   // Extended image processing: compression, format conversion, crop bounds and downloads.
   await page.locator('[data-image-tab="compress"]').click();
   await page.locator('#imgMaxWidth').fill('1');
