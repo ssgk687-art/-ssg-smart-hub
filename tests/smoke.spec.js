@@ -194,3 +194,27 @@ test('Hindi language selection sets left-to-right layout', async ({ page }) => {
   await page.locator('#language').selectOption('hi');
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
 });
+
+test('date addition returns the expected calendar date', async ({ page }) => {
+  await page.locator('#toolGrid [data-tool="web"]').click();
+  await page.locator('[data-web-tab="date"]').click();
+  await page.locator('#dateStart').fill('2026-01-31');
+  await page.locator('#addDays').fill('1');
+  await page.locator('#addDateBtn').click();
+  await expect(page.locator('#addDateResult')).toContainText('2026-02-01');
+});
+
+test('creator caption tool produces content from entered topic', async ({ page }) => {
+  await page.locator('#toolGrid [data-tool="creator"]').click();
+  await page.locator('#captionTopic').fill('handmade candles');
+  await page.locator('#makeCaption').click();
+  await expect(page.locator('#captionResult')).not.toBeEmpty();
+});
+
+test('manual background editor exposes erase, restore, undo and redo controls', async ({ page }) => {
+  await page.locator('#toolGrid [data-tool="image"]').click();
+  await page.locator('[data-image-tab="background"]').click();
+  for (const id of ['bgSourceFile','bgErase','bgRestore','bgUndo','bgRedo','bgCanvas','downloadTransparent']) {
+    await expect(page.locator('#'+id)).toHaveCount(1);
+  }
+});
