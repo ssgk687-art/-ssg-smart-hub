@@ -71,6 +71,13 @@ test('Urdu and Hindi language direction switches correctly', async ({ page }) =>
   await page.locator('#language').selectOption('en');
 });
 
+test('QR generator validates empty input before attempting library use', async ({ page }) => {
+  await page.locator('#toolGrid [data-tool="qr"]').click();
+  await page.locator('#makeQR').click();
+  await expect(page.locator('#qrStatus')).toContainText('Enter text or a URL first.');
+  await expect(page.locator('#qrStatus')).toHaveClass(/error/);
+});
+
 test('PWA manifest and service worker files are reachable', async ({ page, request }) => {
   const manifest = await request.get('/site.webmanifest');
   expect(manifest.ok()).toBeTruthy();
@@ -79,6 +86,13 @@ test('PWA manifest and service worker files are reachable', async ({ page, reque
   const sw = await request.get('/sw.js');
   expect(sw.ok()).toBeTruthy();
   expect(await sw.text()).toContain('CACHE_NAME');
+});
+
+test('image tools show supported input and export controls', async ({ page }) => {
+  await page.locator('#toolGrid [data-tool="image"]').click();
+  await expect(page.locator('#imgFile')).toHaveAttribute('accept', /image\\/png/);
+  await expect(page.locator('#processImage')).toBeVisible();
+  await expect(page.locator('#imgResult')).toBeVisible();
 });
 
 test('no horizontal overflow at mobile width', async ({ page }) => {
