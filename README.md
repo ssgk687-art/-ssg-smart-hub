@@ -3,6 +3,7 @@
 ## Files to publish together in the existing GitHub repository
 - `index.html` — website layout, styles, navigation, tool panels and metadata.
 - `assets/app.js` — browser-side functionality for the eight tool categories.
+- `assets/ssg-expansion.js` — SSG SMART HUB dashboard, quick access, creator planner, business writing, resume draft and resource workspace.
 - `site.webmanifest` — install metadata and launcher icons.
 - `icons/icon-192.png`, `icons/icon-512.png` — PWA / Apple touch icons.
 - `sw.js` — same-origin app-shell caching for basic offline shell access.
@@ -18,6 +19,8 @@
 - Creator: local template-based captions and hashtags (not AI).
 - Web utilities: unit conversion, date calculations, reverse/sort/deduplicate text.
 - Learning Center, About, Contact, Privacy, Terms, Disclaimer and Cookie Policy pages.
+- SSG SMART HUB dashboard with six feature areas, quick access to all eight core tool categories, Social Creator Studio, 7-day content planner, small-business writing templates, resume draft builder, idea prompts and a resource area.
+- Expansion content is browser-side and template-based; it is not AI-generated. Resource and partner listings remain inactive until verified.
 - English, Urdu and Hindi interface translations. Translation is dictionary-based; browser-generated content and some technical output remain in the language of the tool.
 
 ## Privacy and costs
@@ -26,6 +29,13 @@
 - PDF-Lib and QRCode.js are loaded from pinned public cdnjs URLs; those two tools require internet access.
 - The service worker caches only the same-origin app shell. PDF and QR libraries are not cached for offline use.
 - No third-party analytics or AdSense is active in this build.
+
+## Integration verification (6 December 2026)
+- Added `assets/ssg-expansion.js` as the SSG-branded expansion module and connected it from `index.html`.
+- Service-worker app-shell cache advanced to v6 and includes the expansion script.
+- JavaScript syntax checks passed for `assets/app.js`, `assets/ssg-expansion.js` and `sw.js`.
+- Static source checks confirmed all eight core tool views/cards exist, all 110 app.js ID references resolve, and all expansion event-handler controls exist in its generated markup.
+- These are source-level checks only. Full interactive browser, live CDN, offline, and physical mobile-device tests remain pending.
 
 ## Final source correction (27 November 2026)
 - Corrected the image-dimension rejection message in `assets/app.js`: the enforced pixel-area ceiling is 24 megapixels, and the error message now also says 24 MP (not 36 MP).
