@@ -25,9 +25,10 @@ if (html) {
   const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
   check('HTML IDs are unique', duplicates.length === 0, duplicates.join(', '));
 
-  for (const asset of ['/assets/app.js', '/site.webmanifest', '/sw.js']) {
+  for (const asset of ['/assets/app.js', '/site.webmanifest']) {
     check(`HTML references ${asset}`, html.includes(asset));
   }
+  check('Service worker registration is present in app JavaScript', js.includes("serviceWorker.register('/sw.js')"));
 
   const categories = ['image', 'pdf', 'text', 'qr', 'color', 'creator', 'web', 'learning'];
   for (const category of categories) {
