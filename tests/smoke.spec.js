@@ -90,7 +90,7 @@ test('PWA manifest and service worker files are reachable', async ({ page, reque
 
 test('image tools show supported input and export controls', async ({ page }) => {
   await page.locator('#toolGrid [data-tool="image"]').click();
-  await expect(page.locator('#imgFile')).toHaveAttribute('accept', /image\\/png/);
+  await expect(page.locator('#imgFile')).toHaveAttribute('accept', /image\/png/);
   await expect(page.locator('#processImage')).toBeVisible();
   await expect(page.locator('#imgResult')).toBeVisible();
 });
