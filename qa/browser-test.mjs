@@ -9,7 +9,7 @@ const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset
 const server = http.createServer((req,res)=>{
   const pathname = decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname);
   const target = path.resolve(root, '.' + pathname);
-  if (!target.startsWith(root + path.sep) && target !== path.join(root,'index.html')) { res.writeHead(403); return res.end('Forbidden'); }
+  if (pathname !== '/' && !target.startsWith(root + path.sep)) { res.writeHead(403); return res.end('Forbidden'); }
   const file = pathname === '/' ? path.join(root,'index.html') : target;
   fs.readFile(file,(err,data)=>{ if(err){res.writeHead(404);return res.end('Not found');} res.writeHead(200,{'content-type':mime[path.extname(file)]||'application/octet-stream','cache-control':'no-store'});res.end(data);});
 });
