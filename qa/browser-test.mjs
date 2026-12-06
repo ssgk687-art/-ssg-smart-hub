@@ -10,7 +10,7 @@ const server = http.createServer((req,res)=>{
   const pathname = decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname);
   const target = path.resolve(root, '.' + pathname);
   if (pathname !== '/' && !target.startsWith(root + path.sep)) { res.writeHead(403); return res.end('Forbidden'); }
-  const file = pathname === '/' ? path.join(root,'index.html') : target;
+  const file = pathname === '/' || pathname.endsWith('/') ? path.join(target,'index.html') : target;
   fs.readFile(file,(err,data)=>{ if(err){res.writeHead(404);return res.end('Not found');} res.writeHead(200,{'content-type':mime[path.extname(file)]||'application/octet-stream','cache-control':'no-store'});res.end(data);});
 });
 const checks=[];
@@ -206,15 +206,14 @@ try {
   check('QR generator enforces 2,000-character limit',/2,000 characters/.test(await page.locator('#qrStatus').innerText()));
 
   // CDN failure should be reported to users instead of throwing.
-  await page.route('https://cdnjs.cloudflare.com/**',route=>route.abort());
   const offlineCdn=await browser.newPage();
+  await offlineCdn.route('https://cdnjs.cloudflare.com/**',route=>route.abort());
   await offlineCdn.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
   await offlineCdn.locator('#toolGrid [data-tool="qr"]').first().click();
   await offlineCdn.locator('#qrText').fill('test');
   await offlineCdn.locator('#makeQR').click();
   check('QR tool reports blocked CDN library gracefully',/QR library did not load/.test(await offlineCdn.locator('#qrStatus').innerText()));
   await offlineCdn.close();
-  await page.unroute('https://cdnjs.cloudflare.com/**');
 
   await page.locator('#language').selectOption('ur');
   check('Urdu language switches document direction',await page.locator('html').getAttribute('dir')==='rtl');
