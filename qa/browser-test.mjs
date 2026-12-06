@@ -177,6 +177,7 @@ try {
   check('Background editor exports JPG',backgroundJpg.suggestedFilename().endsWith('.jpg'));
 
   // PDF malformed inputs and page range validation.
+  await page.locator('#toolGrid [data-tool="pdf"]').first().click();
   await page.locator('#pdfInfoFile').setInputFiles({name:'bad.pdf',mimeType:'application/pdf',buffer:Buffer.from('not a PDF file')});
   await page.locator('#pdfInfoBtn').click();
   check('PDF info rejects invalid PDF header',/valid PDF header/.test(await page.locator('#pdfInfoResult').innerText()));
