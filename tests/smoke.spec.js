@@ -104,3 +104,25 @@ test('no horizontal overflow at mobile width', async ({ page }) => {
   }));
   expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport + 1);
 });
+
+test('color picker updates HEX RGB and HSL output', async ({ page }) => {
+  await page.locator('#toolGrid [data-tool="color"]').click();
+  await page.locator('#colorPicker').fill('#ff0000');
+  await expect(page.locator('#hexColor')).toHaveValue('#ff0000');
+  await expect(page.locator('#colorValues')).toContainText('RGB: 255, 0, 0');
+  await expect(page.locator('#colorValues')).toContainText('HSL: 0°, 100%, 50%');
+});
+
+test('PDF information tool validates missing file safely', async ({ page }) => {
+  await page.locator('#toolGrid [data-tool="pdf"]').click();
+  await page.locator('#pdfInfoBtn').click();
+  await expect(page.locator('#pdfInfoResult')).toContainText('Choose a PDF first.');
+});
+
+test('PDF merge tool rejects fewer than two files', async ({ page }) => {
+  await page.locator('#toolGrid [data-tool="pdf"]').click();
+  await page.locator('#pdfMergeStatus').toBeVisible();
+  await page.locator('#pdfMergeFiles').setInputFiles([]);
+  await page.locator('#mergePdfBtn').click();
+  await expect(page.locator('#pdfMergeStatus')).toContainText('Select at least two PDF files.');
+});
