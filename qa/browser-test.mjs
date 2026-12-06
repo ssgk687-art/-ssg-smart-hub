@@ -229,6 +229,27 @@ try {
   check('Mobile navigation opens',await page.locator('#navlinks').evaluate(el=>el.classList.contains('open')));
   check('Mobile layout has no horizontal page overflow',await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2));
 
+  // Owner dashboard is tested locally; deployment must still be protected by Cloudflare Access.
+  const ownerPage=await browser.newPage({viewport:{width:390,height:844},acceptDownloads:true});
+  await ownerPage.goto('http://127.0.0.1:4173/owner/',{waitUntil:'domcontentloaded'});
+  check('Owner dashboard loads with noindex protection',await ownerPage.locator('meta[name="robots"]').getAttribute('content')==='noindex,nofollow,noarchive');
+  check('Owner dashboard shows correct support email',await ownerPage.locator('#ownerEmail').getAttribute('href')==='mailto:Muhammadfaizan22@gmail.com');
+  await ownerPage.locator('[data-tab="finance"]').click();
+  await ownerPage.locator('#entryAmount').fill('12.50');
+  await ownerPage.locator('#entryNote').fill('QA income');
+  await ownerPage.locator('#financeForm button[type="submit"]').click();
+  check('Owner finance register saves a valid entry locally',await ownerPage.locator('#financeRows').innerText().then(t=>t.includes('QA income')));
+  await ownerPage.locator('[data-tab="calendar"]').click();
+  await ownerPage.locator('#taskTitle').fill('QA dashboard task');
+  await ownerPage.locator('#taskForm button[type="submit"]').click();
+  check('Owner calendar creates a task',await ownerPage.locator('#taskRows').innerText().then(t=>t.includes('QA dashboard task')));
+  await ownerPage.locator('[data-tab="adsense"]').click();
+  check('Owner launch checklist renders 22 checks',await ownerPage.locator('#launchChecks [data-check]').count()===22);
+  const [ownerBackup]=await Promise.all([ownerPage.waitForEvent('download'),ownerPage.locator('#backupData').click()]);
+  check('Owner dashboard exports JSON backup',ownerBackup.suggestedFilename().endsWith('.json'));
+  check('Owner dashboard fits mobile viewport',await ownerPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+  await ownerPage.close();
+
   check('No uncaught browser runtime exceptions',runtimeErrors.length===0,runtimeErrors.join(' | '));
 } catch (error) {
   check('Browser test execution completed',false,error.stack||error.message);
