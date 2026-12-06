@@ -244,6 +244,7 @@ try {
   check('Owner calendar creates a task',await ownerPage.locator('#taskRows').innerText().then(t=>t.includes('QA dashboard task')));
   await ownerPage.locator('[data-tab="adsense"]').click();
   check('Owner launch checklist renders 22 checks',await ownerPage.locator('#launchChecks [data-check]').count()===22);
+  await ownerPage.locator('[data-tab="finance"]').click();
   const [ownerBackup]=await Promise.all([ownerPage.waitForEvent('download'),ownerPage.locator('#backupData').click()]);
   check('Owner dashboard exports JSON backup',ownerBackup.suggestedFilename().endsWith('.json'));
   check('Owner dashboard fits mobile viewport',await ownerPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
