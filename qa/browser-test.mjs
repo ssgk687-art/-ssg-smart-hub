@@ -130,16 +130,22 @@ try {
   // Extended image processing: compression, format conversion, crop bounds and downloads.
   await page.locator('[data-image-tab="compress"]').click();
   await page.locator('#imgMaxWidth').fill('1');
-  const [compressDownload]=await Promise.all([page.waitForEvent('download'),page.locator('#processImage').click()]);
+  await page.locator('#processImage').click();
+  await page.waitForFunction(()=>document.querySelector('#imgResult a')!==null);
+  const [compressDownload]=await Promise.all([page.waitForEvent('download'),page.locator('#imgResult a').click()]);
   check('Image compression creates downloadable JPEG',compressDownload.suggestedFilename().endsWith('.jpg'));
   await page.locator('[data-image-tab="convert"]').click();
   await page.locator('#imgFormat').selectOption('image/webp');
-  const [convertDownload]=await Promise.all([page.waitForEvent('download'),page.locator('#processImage').click()]);
+  await page.locator('#processImage').click();
+  await page.waitForFunction(()=>document.querySelector('#imgResult a')!==null);
+  const [convertDownload]=await Promise.all([page.waitForEvent('download'),page.locator('#imgResult a').click()]);
   check('Image conversion creates downloadable WebP',convertDownload.suggestedFilename().endsWith('.webp'));
   await page.locator('[data-image-tab="crop"]').click();
   await page.locator('#cropX').fill('0'); await page.locator('#cropY').fill('0');
   await page.locator('#cropW').fill('1'); await page.locator('#cropH').fill('1');
-  const [cropDownload]=await Promise.all([page.waitForEvent('download'),page.locator('#processImage').click()]);
+  await page.locator('#processImage').click();
+  await page.waitForFunction(()=>document.querySelector('#imgResult a')!==null);
+  const [cropDownload]=await Promise.all([page.waitForEvent('download'),page.locator('#imgResult a').click()]);
   check('Image crop creates a valid output download',cropDownload.suggestedFilename().endsWith('.png'));
   await page.locator('#cropW').fill('9');
   await page.locator('#processImage').click();
