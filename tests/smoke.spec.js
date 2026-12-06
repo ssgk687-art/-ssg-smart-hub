@@ -126,3 +126,21 @@ test('PDF merge tool rejects fewer than two files', async ({ page }) => {
   await page.locator('#mergeBtn').click();
   await expect(page.locator('#pdfMergeStatus')).toContainText('Select at least two PDF files.');
 });
+
+test('image resize processes a real PNG sample in browser', async ({ page }) => {
+  const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p0sAAAAASUVORK5CYII=',
+    'base64'
+  );
+  await page.locator('#toolGrid [data-tool="image"]').click();
+  await page.locator('#imgFile').setInputFiles({
+    name: 'pixel.png',
+    mimeType: 'image/png',
+    buffer: png
+  });
+  await expect(page.locator('#imgStatus')).toContainText('Loaded');
+  await page.locator('#imgWidth').fill('24');
+  await page.locator('#processImage').click();
+  await expect(page.locator('#imgStatus')).toContainText('Image processed successfully.');
+  await expect(page.locator('#imgResult img')).toHaveCount(1);
+});
