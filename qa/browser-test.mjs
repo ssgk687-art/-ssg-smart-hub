@@ -14,6 +14,7 @@ const server = http.createServer((req,res)=>{
   fs.readFile(file,(err,data)=>{ if(err){res.writeHead(404);return res.end('Not found');} res.writeHead(200,{'content-type':mime[path.extname(file)]||'application/octet-stream','cache-control':'no-store'});res.end(data);});
 });
 const checks=[];
+let pdfBuffer;
 const check=(name,ok,detail='')=>{checks.push({name,ok:!!ok,detail});console.log((ok?'PASS':'FAIL')+' '+name+(detail?' — '+detail:''));};
 let browser;
 try {
@@ -106,7 +107,7 @@ try {
       const doc=await PDFLib.PDFDocument.create();doc.addPage([300,400]);doc.setTitle('SSG QA Sample');
       const bytes=await doc.save();let binary='';for(const b of bytes)binary+=String.fromCharCode(b);return btoa(binary);
     });
-    const pdfBuffer=Buffer.from(pdfBase64,'base64');
+    pdfBuffer=Buffer.from(pdfBase64,'base64');
     await page.locator('#pdfInfoFile').setInputFiles({name:'sample.pdf',mimeType:'application/pdf',buffer:pdfBuffer});
     await page.locator('#pdfInfoBtn').click();
     await page.waitForFunction(()=>document.querySelector('#pdfInfoResult').innerText.includes('Pages: 1'),{timeout:15000}).catch(()=>{});
