@@ -121,7 +121,7 @@ test('PDF information tool validates missing file safely', async ({ page }) => {
 
 test('PDF merge tool rejects fewer than two files', async ({ page }) => {
   await page.locator('#toolGrid [data-tool="pdf"]').click();
-  await page.locator('#pdfMergeStatus').toBeVisible();
+  await expect(page.locator('#pdfMergeStatus')).toBeVisible();
   await page.locator('#pdfMergeFiles').setInputFiles([]);
   await page.locator('#mergePdfBtn').click();
   await expect(page.locator('#pdfMergeStatus')).toContainText('Select at least two PDF files.');
