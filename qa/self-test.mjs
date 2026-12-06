@@ -62,6 +62,8 @@ if (exists('sw.js')) {
   const syntax = spawnSync(process.execPath, ['--check', path.join(root, 'sw.js')], { encoding: 'utf8' });
   check('Service worker syntax', syntax.status === 0, (syntax.stderr || syntax.stdout || '').trim());
   const sw = read('sw.js');
+  check('Service worker bypasses private owner dashboard', sw.includes("url.pathname.startsWith('/owner/')") && sw.includes("url.pathname === '/assets/owner.js'"));
+  const sw = read('sw.js');
   for (const asset of ['/index.html', '/site.webmanifest', '/assets/app.js', '/icons/icon-192.png', '/icons/icon-512.png']) {
     check(`Offline shell includes ${asset}`, sw.includes(asset));
   }
