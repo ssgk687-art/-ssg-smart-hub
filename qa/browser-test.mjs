@@ -153,6 +153,7 @@ try {
   check('Image crop rejects out-of-bounds rectangle',/Crop rectangle/.test(await page.locator('#imgStatus').innerText()));
 
   // Exercise actual background brush pixels, undo/redo and export.
+  await page.locator('[data-image-tab="background"]').click();
   await page.locator('#bgSourceFile').setInputFiles({name:'pixel.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
   await page.waitForFunction(()=>document.querySelector('#bgCanvas').width===1);
   const alphaBefore=await page.locator('#bgCanvas').evaluate(el=>el.getContext('2d').getImageData(0,0,1,1).data[3]);
