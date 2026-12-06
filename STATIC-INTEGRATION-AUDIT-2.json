@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-06",
+  "branch": "work/ssg-smart-hub-completion",
+  "scope": "Second static integration audit; no browser execution claimed",
+  "checks": [
+    {
+      "name": "HTML element IDs are unique (131 IDs inspected)",
+      "result": "PASS"
+    },
+    {
+      "name": "All 38 app.js direct event-handler target IDs exist in HTML",
+      "result": "PASS"
+    },
+    {
+      "name": "All 11 expansion-module direct event-handler targets exist in generated markup",
+      "result": "PASS"
+    },
+    {
+      "name": "All eight data-tool category keys have matching tool views",
+      "result": "PASS"
+    },
+    {
+      "name": "All eight category cards and views are present",
+      "result": "PASS"
+    },
+    {
+      "name": "Deferred script order is app.js then ssg-expansion.js",
+      "result": "PASS"
+    },
+    {
+      "name": "Expansion module is referenced once in HTML",
+      "result": "PASS"
+    },
+    {
+      "name": "Service worker app-shell references renamed expansion asset",
+      "result": "PASS"
+    }
+  ],
+  "totals": {
+    "pass": 8,
+    "fail": 0
+  },
+  "notRun": [
+    "Browser execution and real clicks",
+    "Image processing with sample files",
+    "PDF parsing, merge and extract with valid sample PDFs",
+    "QR rendering and downloaded image verification",
+    "Clipboard and download behavior",
+    "Unit/date calculation runtime tests",
+    "Urdu/Hindi translation coverage of newly added expansion module",
+    "Mobile touch and screen-reader tests",
+    "Offline installation and update behavior"
+  ],
+  "notes": [
+    "This is a static source audit only; it is not a functional browser test.",
+    "No duplicate HTML IDs were found.",
+    "The existing expansion module still needs a language-localization pass and real runtime testing.",
+    "main branch remains untouched."
+  ]
+}
