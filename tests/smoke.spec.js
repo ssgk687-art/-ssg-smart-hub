@@ -198,7 +198,7 @@ test('Hindi language selection sets left-to-right layout', async ({ page }) => {
 test('date addition returns the expected calendar date', async ({ page }) => {
   await page.locator('#toolGrid [data-tool="web"]').click();
   await page.locator('[data-web-tab="date"]').click();
-  await page.locator('#dateStart').fill('2026-01-31');
+  await page.locator('#addDate').fill('2026-01-31');
   await page.locator('#addDays').fill('1');
   await page.locator('#addDateBtn').click();
   await expect(page.locator('#addDateResult')).toContainText('2026-02-01');
