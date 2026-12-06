@@ -51,6 +51,10 @@ self.addEventListener('fetch', event => {
 
   if (url.origin !== self.location.origin) return;
 
+  // Never intercept or cache the private owner dashboard or its script.
+  // Cloudflare Access must protect /owner/* at the edge; this is an additional safeguard.
+  if (url.pathname === '/owner' || url.pathname.startsWith('/owner/') || url.pathname === '/assets/owner.js') return;
+
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
       try {
