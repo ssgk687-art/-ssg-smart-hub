@@ -36,6 +36,8 @@ if (html) {
   }
 
   check('No account signup or login form is advertised', !/\b(sign\s*up|create\s+account|log\s*in)\b/i.test(html));
+  check('Support email is published on Contact page', html.includes('mailto:Muhammadfaizan22@gmail.com'));
+  for (const page of ['contact', 'privacy', 'terms', 'disclaimer', 'cookies']) check(`Legal/support page exists: ${page}`, html.includes(`id="page-${page}"`));
   check('No placeholder canonical URL published', !/<link[^>]+rel=["']canonical["'][^>]+href=["']https?:\/\//i.test(html) || /OWNER SETUP REQUIRED/i.test(html));
 }
 
