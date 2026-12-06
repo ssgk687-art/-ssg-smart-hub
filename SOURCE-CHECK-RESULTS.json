@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-06",
+  "branch": "work/ssg-smart-hub-completion",
+  "scope": "Source-level checks for the SSG SMART HUB integration branch",
+  "checks": [
+    {
+      "name": "assets/app.js JavaScript syntax",
+      "result": "PASS"
+    },
+    {
+      "name": "assets/ssg-expansion.js JavaScript syntax",
+      "result": "PASS"
+    },
+    {
+      "name": "sw.js JavaScript syntax",
+      "result": "PASS"
+    },
+    {
+      "name": "Eight core tool views present",
+      "result": "PASS"
+    },
+    {
+      "name": "Eight core tool cards present",
+      "result": "PASS"
+    },
+    {
+      "name": "All 110 app.js element-ID references resolve in static HTML",
+      "result": "PASS"
+    },
+    {
+      "name": "All 11 expansion event-handler controls exist in generated module markup",
+      "result": "PASS"
+    },
+    {
+      "name": "Expansion script referenced exactly once by index.html",
+      "result": "PASS"
+    },
+    {
+      "name": "Service worker cache v6 includes expansion script",
+      "result": "PASS"
+    },
+    {
+      "name": "Retired NEXORA/LUXORA visible branding absent from expansion module",
+      "result": "PASS"
+    }
+  ],
+  "totals": {
+    "pass": 10,
+    "fail": 0
+  },
+  "notRun": [
+    "Real browser interaction",
+    "PDF/QR live CDN operation",
+    "Image/PDF file processing with real files",
+    "Offline browser cache behavior",
+    "Responsive layout in mobile browser",
+    "Screen-reader and keyboard accessibility audit",
+    "Live deployment and HTTPS/PWA installation"
+  ],
+  "note": "This report is not a browser test report or launch certification. Historical browser-test-results.json results are separate and were not rerun here."
+}
