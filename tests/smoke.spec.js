@@ -1,0 +1,91 @@
+const { test, expect } = require('@playwright/test');
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#page-home')).toHaveClass(/active/);
+});
+
+test('home loads with all eight SSG tool categories', async ({ page }) => {
+  await expect(page).toHaveTitle(/SSG SMART HUB/);
+  await expect(page.locator('#toolGrid .tool-card')).toHaveCount(8);
+  for (const category of ['image','pdf','text','qr','color','creator','web','learning']) {
+    await expect(page.locator('#toolGrid [data-tool="'+category+'"]')).toBeVisible();
+  }
+});
+
+test('main navigation and mobile menu operate', async ({ page }) => {
+  await page.locator('#menuToggle').click();
+  await expect(page.locator('#menuToggle')).toHaveAttribute('aria-expanded','true');
+  await page.locator('[data-page="tools"]').click();
+  await expect(page.locator('#page-tools')).toHaveClass(/active/);
+});
+
+test('text tool updates counts and transforms text', async ({ page }) => {
+  await page.locator('#toolGrid [data-tool="text"]').click();
+  await page.locator('#textInput').fill('hello world');
+  await expect(page.locator('#textStats')).toContainText('Words: 2');
+  await page.locator('[data-case="upper"]').click();
+  await expect(page.locator('#textInput')).toHaveValue('HELLO WORLD');
+  await page.locator('#cleanText').click();
+});
+
+test('unit conversion calculates kilometres to miles', async ({ page }) => {
+  await page.locator('#toolGrid [data-tool="web"]').click();
+  await page.locator('#unitValue').fill('1');
+  await page.locator('#unitFrom').selectOption('km');
+  await page.locator('#unitTo').selectOption('mi');
+  await page.locator('#convertUnit').click();
+  await expect(page.locator('#unitResult')).toContainText('0.621371');
+});
+
+test('date calculator computes calendar-day difference', async ({ page }) => {
+  await page.locator('#toolGrid [data-tool="web"]').click();
+  await page.locator('[data-web-tab="date"]').click();
+  await page.locator('#dateStart').fill('2026-01-01');
+  await page.locator('#dateEnd').fill('2026-01-31');
+  await page.locator('#dateDiff').click();
+  await expect(page.locator('#dateResult')).toContainText('30 day(s)');
+});
+
+test('color picker updates HEX, RGB and HSL values', async ({ page }) => {
+  await page.locator('#toolGrid [data-tool="color"]').click();
+  await page.locator('#colorPicker').fill('#ff0000');
+  await expect(page.locator('#colorValues')).toContainText('RGB: 255, 0, 0');
+  await expect(page.locator('#colorValues')).toContainText('HSL: 0°, 100%, 50%');
+});
+
+test('SSG dashboard opens creator studio and generates a template', async ({ page }) => {
+  await expect(page.locator('#ssgHub-dashboard')).toBeVisible();
+  await page.locator('#ssgHub-dashboard [data-open-nx="creator"]').click();
+  await expect(page.locator('#nx-creator')).toHaveClass(/active/);
+  await page.locator('#nx-topic').fill('home bakery');
+  await page.locator('#nx-generate').click();
+  await expect(page.locator('#nx-result')).toContainText('home bakery');
+});
+
+test('Urdu and Hindi language direction switches correctly', async ({ page }) => {
+  await page.locator('#language').selectOption('ur');
+  await expect(page.locator('html')).toHaveAttribute('dir','rtl');
+  await page.locator('#language').selectOption('hi');
+  await expect(page.locator('html')).toHaveAttribute('dir','ltr');
+  await page.locator('#language').selectOption('en');
+});
+
+test('PWA manifest and service worker files are reachable', async ({ page, request }) => {
+  const manifest = await request.get('/site.webmanifest');
+  expect(manifest.ok()).toBeTruthy();
+  const data = await manifest.json();
+  expect(data.name).toBe('SSG SMART HUB');
+  const sw = await request.get('/sw.js');
+  expect(sw.ok()).toBeTruthy();
+  expect(await sw.text()).toContain('CACHE_NAME');
+});
+
+test('no horizontal overflow at mobile width', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const dimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    content: document.documentElement.scrollWidth
+  }));
+  expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport + 1);
+});
