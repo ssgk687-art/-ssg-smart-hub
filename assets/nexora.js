@@ -44,5 +44,37 @@ $('nx-business-copy').addEventListener('click',async()=>{if(output)try{await nav
 $('nx-cv-build').addEventListener('click',()=>{const n=val('nx-cv-name'),r=val('nx-cv-role'),k=val('nx-cv-skills'),e=val('nx-cv-experience');if(!n||!r||!k||!e){show('nx-cv-result','Complete all fields using accurate information.');return;}output=n+'\nTarget role: '+r+'\n\nPROFESSIONAL SUMMARY\nApplicant seeking a '+r+' opportunity. Add a short summary based on your real experience.\n\nKEY SKILLS\n'+k+'\n\nEXPERIENCE / EDUCATION\n'+e+'\n\nREFERENCES\nAvailable upon request.';show('nx-cv-result',output);});
 $('nx-cv-download').addEventListener('click',()=>{if(output)download('resume-draft.txt',output);});
 $('nx-ideas-generate').addEventListener('click',()=>{const x=val('nx-idea-topic');if(!x){show('nx-ideas-result','Enter a topic first.');return;}output=['5 beginner mistakes about '+x+' and how to avoid them','A simple checklist for getting started with '+x,'Myth vs fact: what people misunderstand about '+x,'A step-by-step guide to '+x,'Three questions to ask before choosing '+x,'A personal story or lesson about '+x,'Compare two approaches to '+x,'Answer a frequently asked question about '+x].map((v,i)=>(i+1)+'. '+v).join('\n');show('nx-ideas-result',output);});
+
+/* NEXORA expansion visual system — scoped to this module. */
+if(!document.getElementById('nexora-design-system')){
+ const style=document.createElement('style');
+ style.id='nexora-design-system';
+ style.textContent=`
+ #nexora-expansion{margin:clamp(28px,5vw,64px) auto;padding:clamp(18px,3vw,30px);border:1px solid rgba(105,154,205,.22);border-radius:24px;background:linear-gradient(135deg,rgba(16,38,68,.96),rgba(22,25,57,.94));box-shadow:0 22px 70px rgba(0,0,0,.2)}
+ #nexora-expansion .section-head{margin-bottom:22px}
+ #nexora-expansion .eyebrow{color:#70e4ee;letter-spacing:.16em;font-weight:800}
+ #nexora-expansion h2{letter-spacing:-.025em}
+ #nexora-expansion #nx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+ #nexora-expansion .tool-card{position:relative;min-height:158px;padding:20px;border:1px solid rgba(130,175,220,.2);border-radius:18px;background:linear-gradient(145deg,rgba(35,61,96,.8),rgba(17,31,57,.95));transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;cursor:pointer}
+ #nexora-expansion .tool-card:hover,#nexora-expansion .tool-card:focus-visible{transform:translateY(-3px);border-color:#59dce9;box-shadow:0 12px 30px rgba(0,0,0,.22);outline:2px solid transparent}
+ #nexora-expansion .tool-icon{display:grid;place-items:center;width:42px;height:42px;margin-bottom:13px;border-radius:13px;background:rgba(88,218,230,.13);color:#79edf2;font-size:24px}
+ #nexora-expansion .tool-card h3{margin:0 0 7px;font-size:1.05rem}
+ #nexora-expansion .tool-card p{margin:0;color:#b8c8dc;font-size:.9rem;line-height:1.55}
+ #nexora-expansion .tool-view{display:none;margin-top:20px;padding:clamp(14px,2.5vw,22px);border:1px solid rgba(130,175,220,.2);border-radius:18px;background:rgba(6,17,34,.58)}
+ #nexora-expansion .tool-view.active{display:block}
+ #nexora-expansion .tool-title{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+ #nexora-expansion .tool-title h2{margin:0}
+ #nexora-expansion .panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+ #nexora-expansion .panel{min-width:0;padding:17px;border:1px solid rgba(130,175,220,.18);border-radius:15px;background:rgba(20,39,66,.72)}
+ #nexora-expansion .field{width:100%;max-width:100%;margin:7px 0 12px}
+ #nexora-expansion .result{overflow-wrap:anywhere;white-space:pre-wrap;min-height:54px}
+ #nexora-expansion .notice{color:#b8c8dc;font-size:.86rem}
+ #nexora-expansion .close{border:1px solid rgba(130,175,220,.3);border-radius:999px;padding:8px 13px;background:rgba(255,255,255,.06);color:inherit;cursor:pointer}
+ @media(max-width:560px){#nexora-expansion{border-radius:17px;padding:15px}#nexora-expansion .tool-card{min-height:132px;padding:16px}}
+ @media(prefers-reduced-motion:reduce){#nexora-expansion *{scroll-behavior:auto!important;transition:none!important}}
+ `;
+ document.head.appendChild(style);
+}
+
 console.info('NEXORA browser-side expansion loaded.');
 })();
