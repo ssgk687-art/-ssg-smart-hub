@@ -124,7 +124,8 @@ try {
   }
 
 
-  // Extended image processing: return to the image tool after the PDF checks above.
+  // Close the PDF tool view before returning to the image category.
+  await page.locator('#tool-pdf [data-close]').click();
   await page.locator('#toolGrid [data-tool="image"]').first().click();
 
   // Extended image processing: compression, format conversion, crop bounds and downloads.
