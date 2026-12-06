@@ -22,3 +22,9 @@ jobs:
           node-version: 22
       - name: Run SSG SMART HUB self-tests
         run: node qa/self-test.mjs
+      - name: Install Playwright
+        run: npm install --no-save playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run real browser tests
+        run: node qa/browser-test.mjs
