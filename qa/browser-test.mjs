@@ -123,6 +123,83 @@ try {
     check('PDF merge creates download',mergeDownload.suggestedFilename().includes('merged'));
   }
 
+
+  // Extended image processing: compression, format conversion, crop bounds and downloads.
+  await page.locator('[data-image-tab="compress"]').click();
+  await page.locator('#imgMaxWidth').fill('1');
+  const [compressDownload]=await Promise.all([page.waitForEvent('download'),page.locator('#processImage').click()]);
+  check('Image compression creates downloadable JPEG',compressDownload.suggestedFilename().endsWith('.jpg'));
+  await page.locator('[data-image-tab="convert"]').click();
+  await page.locator('#imgFormat').selectOption('image/webp');
+  const [convertDownload]=await Promise.all([page.waitForEvent('download'),page.locator('#processImage').click()]);
+  check('Image conversion creates downloadable WebP',convertDownload.suggestedFilename().endsWith('.webp'));
+  await page.locator('[data-image-tab="crop"]').click();
+  await page.locator('#cropX').fill('0'); await page.locator('#cropY').fill('0');
+  await page.locator('#cropW').fill('1'); await page.locator('#cropH').fill('1');
+  const [cropDownload]=await Promise.all([page.waitForEvent('download'),page.locator('#processImage').click()]);
+  check('Image crop creates a valid output download',cropDownload.suggestedFilename().endsWith('.png'));
+  await page.locator('#cropW').fill('9');
+  await page.locator('#processImage').click();
+  check('Image crop rejects out-of-bounds rectangle',/Crop rectangle/.test(await page.locator('#imgStatus').innerText()));
+
+  // Exercise actual background brush pixels, undo/redo and export.
+  await page.locator('#bgSourceFile').setInputFiles({name:'pixel.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+  await page.waitForFunction(()=>document.querySelector('#bgCanvas').width===1);
+  const alphaBefore=await page.locator('#bgCanvas').evaluate(el=>el.getContext('2d').getImageData(0,0,1,1).data[3]);
+  await page.locator('#bgErase').click();
+  await page.locator('#bgCanvas').click({position:{x:0,y:0}});
+  const alphaErased=await page.locator('#bgCanvas').evaluate(el=>el.getContext('2d').getImageData(0,0,1,1).data[3]);
+  check('Background erase brush changes canvas pixels',alphaErased<alphaBefore);
+  await page.locator('#bgUndo').click();
+  const alphaUndo=await page.locator('#bgCanvas').evaluate(el=>el.getContext('2d').getImageData(0,0,1,1).data[3]);
+  check('Background editor undo restores erased pixels',alphaUndo===alphaBefore);
+  await page.locator('#bgRedo').click();
+  const alphaRedo=await page.locator('#bgCanvas').evaluate(el=>el.getContext('2d').getImageData(0,0,1,1).data[3]);
+  check('Background editor redo reapplies erase',alphaRedo===alphaErased);
+  await page.locator('#bgRestore').click();
+  await page.locator('#bgCanvas').click({position:{x:0,y:0}});
+  const alphaRestored=await page.locator('#bgCanvas').evaluate(el=>el.getContext('2d').getImageData(0,0,1,1).data[3]);
+  check('Background restore brush restores canvas pixels',alphaRestored===255);
+  const [transparentDownload]=await Promise.all([page.waitForEvent('download'),page.locator('#downloadTransparent').click()]);
+  check('Background editor exports transparent PNG',transparentDownload.suggestedFilename().endsWith('.png'));
+  const [backgroundJpg]=await Promise.all([page.waitForEvent('download'),page.locator('#downloadJPG').click()]);
+  check('Background editor exports JPG',backgroundJpg.suggestedFilename().endsWith('.jpg'));
+
+  // PDF malformed inputs and page range validation.
+  await page.locator('#pdfInfoFile').setInputFiles({name:'bad.pdf',mimeType:'application/pdf',buffer:Buffer.from('not a PDF file')});
+  await page.locator('#pdfInfoBtn').click();
+  check('PDF info rejects invalid PDF header',/valid PDF header/.test(await page.locator('#pdfInfoResult').innerText()));
+  await page.locator('#pdfExtractFile').setInputFiles({name:'sample.pdf',mimeType:'application/pdf',buffer:pdfBuffer});
+  await page.locator('#pdfPages').fill('2');
+  await page.locator('#extractBtn').click();
+  check('PDF extraction rejects page outside document',/Page range/.test(await page.locator('#pdfExtractStatus').innerText()));
+  await page.locator('#pdfMergeFiles').setInputFiles([{name:'one.pdf',mimeType:'application/pdf',buffer:pdfBuffer}]);
+  await page.locator('#mergeBtn').click();
+  check('PDF merge requires at least two files',/at least two/.test(await page.locator('#pdfMergeStatus').innerText()));
+  await page.locator('#pdfOpenFile').setInputFiles({name:'bad.pdf',mimeType:'application/pdf',buffer:Buffer.from('not a PDF file')});
+  await page.locator('#openPdfBtn').click();
+  check('Open PDF rejects malformed file',/valid PDF header/.test(await page.locator('#pdfOpenStatus').innerText()));
+
+  // QR empty and over-limit inputs must fail safely without producing output.
+  await page.locator('#toolGrid [data-tool="qr"]').first().click();
+  await page.locator('#qrText').fill('');
+  await page.locator('#makeQR').click();
+  check('QR generator rejects empty input',/Enter text/.test(await page.locator('#qrStatus').innerText()));
+  await page.locator('#qrText').fill('x'.repeat(2001));
+  await page.locator('#makeQR').click();
+  check('QR generator enforces 2,000-character limit',/2,000 characters/.test(await page.locator('#qrStatus').innerText()));
+
+  // CDN failure should be reported to users instead of throwing.
+  await page.route('https://cdnjs.cloudflare.com/**',route=>route.abort());
+  const offlineCdn=await browser.newPage();
+  await offlineCdn.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
+  await offlineCdn.locator('#toolGrid [data-tool="qr"]').first().click();
+  await offlineCdn.locator('#qrText').fill('test');
+  await offlineCdn.locator('#makeQR').click();
+  check('QR tool reports blocked CDN library gracefully',/QR library did not load/.test(await offlineCdn.locator('#qrStatus').innerText()));
+  await offlineCdn.close();
+  await page.unroute('https://cdnjs.cloudflare.com/**');
+
   await page.locator('#language').selectOption('ur');
   check('Urdu language switches document direction',await page.locator('html').getAttribute('dir')==='rtl');
   await page.locator('#language').selectOption('hi');
