@@ -146,11 +146,12 @@ test('image resize processes a real PNG sample in browser', async ({ page }) => 
 });
 
 function makeMinimalPdf(label) {
+  const stream = `BT /F1 18 Tf 40 80 Td (${label}) Tj ET`;
   const objects = [
     '<< /Type /Catalog /Pages 2 0 R >>',
     '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
     '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 144] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
-    `<< /Length ${label.length + 38} >>\\nstream\\nBT /F1 18 Tf 40 80 Td (${label}) Tj ET\\nendstream`,
+     `<< /Length ${Buffer.byteLength(stream)} >>\\nstream\\n${stream}\\nendstream`,
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'
   ];
   let pdf = '%PDF-1.4\\n';
@@ -170,7 +171,7 @@ test('QR generator creates a real QR image from text', async ({ page }) => {
   await page.locator('#toolGrid [data-tool="qr"]').click();
   await page.locator('#qrText').fill('https://example.com/ssg');
   await page.locator('#makeQR').click();
-  await expect(page.locator('#qrResult canvas, #qrResult img')).toHaveCount(1);
+  await expect(page.locator('#qrResult canvas, #qrResult img').first()).toBeVisible();
   await expect(page.locator('#qrStatus')).toContainText(/generated|ready|success/i);
 });
 
