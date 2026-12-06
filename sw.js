@@ -4,18 +4,18 @@
 /*
  * SSG SMART HUB
  * Production Service Worker
- * Cache version: v5
+ * Cache version: v6
  */
 
 const CACHE_PREFIX = 'ssg-smart-hub-';
-const CACHE_NAME = `${CACHE_PREFIX}shell-v5`;
+const CACHE_NAME = `${CACHE_PREFIX}shell-v6`;
 
 const APP_SHELL = [
   '/',
   '/index.html',
   '/site.webmanifest',
   '/assets/app.js',
-  '/assets/nexora.js',
+  '/assets/ssg-expansion.js',
   '/icons/icon-192.png',
   '/icons/icon-512.png'
 ];
