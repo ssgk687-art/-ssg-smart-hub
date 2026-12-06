@@ -170,3 +170,27 @@ test('PDF merge creates a downloadable PDF from two valid sample files', async (
   expect(download.suggestedFilename()).toBe('ssg-merged.pdf');
   await expect(page.locator('#pdfMergeStatus')).toContainText('Merged 2 files');
 });
+
+test('PDF extract exports the requested page from a valid PDF', async ({ page }) => {
+  const { PDFDocument } = require('pdf-lib');
+  const sample = await PDFDocument.create();
+  sample.addPage([300, 144]);
+  sample.addPage([300, 144]);
+  await page.locator('#toolGrid [data-tool="pdf"]').click();
+  await page.locator('#pdfExtractFile').setInputFiles({
+    name: 'two-pages.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from(await sample.save())
+  });
+  await page.locator('#pdfPages').fill('2');
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator('#extractBtn').click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe('ssg-extracted-pages.pdf');
+  await expect(page.locator('#pdfExtractStatus')).toContainText('Extracted 1 page(s).');
+});
+
+test('Hindi language selection sets left-to-right layout', async ({ page }) => {
+  await page.locator('#language').selectOption('hi');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+});
