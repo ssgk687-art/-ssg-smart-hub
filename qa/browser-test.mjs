@@ -181,16 +181,19 @@ try {
   await page.locator('#toolGrid [data-tool="pdf"]').first().click();
   await page.locator('#pdfInfoFile').setInputFiles({name:'bad.pdf',mimeType:'application/pdf',buffer:Buffer.from('not a PDF file')});
   await page.locator('#pdfInfoBtn').click();
+  await page.waitForFunction(()=>document.querySelector('#pdfInfoResult').innerText.includes('valid PDF header'));
   check('PDF info rejects invalid PDF header',/valid PDF header/.test(await page.locator('#pdfInfoResult').innerText()));
   await page.locator('#pdfExtractFile').setInputFiles({name:'sample.pdf',mimeType:'application/pdf',buffer:pdfBuffer});
   await page.locator('#pdfPages').fill('2');
   await page.locator('#extractBtn').click();
+  await page.waitForFunction(()=>document.querySelector('#pdfExtractStatus').innerText.includes('Page range'));
   check('PDF extraction rejects page outside document',/Page range/.test(await page.locator('#pdfExtractStatus').innerText()));
   await page.locator('#pdfMergeFiles').setInputFiles([{name:'one.pdf',mimeType:'application/pdf',buffer:pdfBuffer}]);
   await page.locator('#mergeBtn').click();
   check('PDF merge requires at least two files',/at least two/.test(await page.locator('#pdfMergeStatus').innerText()));
   await page.locator('#pdfOpenFile').setInputFiles({name:'bad.pdf',mimeType:'application/pdf',buffer:Buffer.from('not a PDF file')});
   await page.locator('#openPdfBtn').click();
+  await page.waitForFunction(()=>document.querySelector('#pdfOpenStatus').innerText.includes('valid PDF header'));
   check('Open PDF rejects malformed file',/valid PDF header/.test(await page.locator('#pdfOpenStatus').innerText()));
 
   // QR empty and over-limit inputs must fail safely without producing output.
