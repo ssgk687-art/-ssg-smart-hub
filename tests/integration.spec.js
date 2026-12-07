@@ -364,6 +364,16 @@ test('quotation maker creates a downloadable draft and validates required detail
   await expect(page.locator('#nx-quote-download')).toBeDisabled();
 });
 
+test('Explore provides weather, sports and news links to external publishers', async ({ page }) => {
+  await page.locator('[data-open-nx="explore"]').first().click();
+  await expect(page.locator('#nx-weather-links a[href="https://worldweather.wmo.int/en/home.html"]')).toBeVisible();
+  await expect(page.locator('#nx-weather-links a[href="https://www.weather.gov.pk/"]')).toBeVisible();
+  await expect(page.locator('#nx-sports-links a[href="https://www.icc-cricket.com/"]')).toBeVisible();
+  await expect(page.locator('#nx-sports-links a[href="https://www.fifa.com/"]')).toBeVisible();
+  await expect(page.locator('#nx-news-links a[href="https://www.reuters.com/world/"]')).toBeVisible();
+  await expect(page.locator('#nx-news-links a[href="https://apnews.com/"]')).toBeVisible();
+});
+
 test('Explore includes practical business ideas and verified free learning/data portals', async ({ page }) => {
   await page.locator('[data-open-nx="explore"]').first().click();
   await expect(page.locator('#nx-business-ideas-library')).toContainText('Digital help');
