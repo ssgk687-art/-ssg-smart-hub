@@ -27,9 +27,9 @@ This is the main-branch record of tool-by-tool verification. A tool is marked **
 |---|---|---|---|
 | 1 | Professional Image Editor upgrade | Complete | Full desktop + mobile regression passed: [47879097082](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/47879097082) — 116/116 tests. Manual selective recoloring, undo/redo and PNG/JPG export pixel verification included. No AI. |
 | 2 | Agriculture & Farmers | Complete | [47888419100](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/47888419100) — success (126/126 passed) | Desktop + mobile; module navigation, seven learning topics, selected-tab state/content, country-specific official resource links, field-note checklist and exact TXT download, safe input limits, and mobile overflow. Educational only; no diagnosis, pesticide/fertiliser rates, or unsupported crop-calendar claims. |
-| 3 | News & Information | Planned | Dated informational summaries and trusted source links for world, science, technology, business, environment and education; no fabricated live feed. |
+| 3 | News & Information | In progress | Pending desktop + mobile A-to-Z browser verification | Added eight topic categories, trusted publisher links, source/date transparency, news-literacy guidance and a mini knowledge quiz. No fabricated live news feed; current headlines and publication dates remain on publisher websites. |
 
-All eight original tools, the Professional Image Editor upgrade, and Agriculture & Farmers have passed their recorded desktop + mobile verification. News & Information is the next module.
+All eight original tools, the Professional Image Editor upgrade, and Agriculture & Farmers have passed their recorded desktop + mobile verification. News & Information is in progress and awaiting its complete desktop + mobile test run.
 
 ## Workflow rule
 
