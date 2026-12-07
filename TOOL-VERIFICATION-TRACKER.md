@@ -6,7 +6,7 @@ This is the main-branch record of tool-by-tool verification. A tool is marked **
 
 | # | Tool | Status | Verified browser run | Coverage |
 |---|---|---|---|---|
-| 1 | Image Tools | Complete | [47826308244](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/47826308244) — success | Desktop + mobile; resize, compress, convert, crop, manual background editor; downloaded image output/pixel checks; invalid and corrupt input handling. |
+| 1 | Image Tools | Upgrade in progress | Baseline: [47826308244](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/47826308244) — success | Existing resize, compress, convert, crop and manual background editing retained. Professional manual editor upgrade planned: color adjustments/filters, text layers and styling, rotate/flip, improved undo/redo and export; no AI subject detection. New verification required after upgrade. |
 | 2 | PDF Tools | Complete | [47842482333](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/47842482333) — success | Desktop + mobile; PDF info, merge, extraction, page-range validation, file limits, open/print; exported PDF page count/order/dimensions checked. |
 | 3 | QR Tools | Complete | [47842997388](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/47842997388) — success | Desktop + mobile; empty/oversized input validation, supported sizes, PNG signature/bytes/dimensions and decodability checks. |
 
@@ -21,9 +21,15 @@ This is the main-branch record of tool-by-tool verification. A tool is marked **
 
 | 8 | Idea Generator | Complete | [47867792046](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/47867792046) — success (104/104 passed) | Desktop + mobile; empty/whitespace validation and stale-output clearing, eight distinct practical prompts, Urdu/Unicode and HTML-like plain-text safety, exact TXT download/name, output isolation from Planner and Resume Builder, input length and mobile viewport. |
 
-## Next phase
+## Current upgrade and new tools
 
-All eight tools are verified. Next: run the integrated regression suite and review the main dashboard without introducing new features.
+| Sequence | Module | Status | Scope |
+|---|---|---|---|
+| 1 | Professional Image Editor upgrade | In progress | Manual photo editing: color/light/contrast/saturation, filters, text overlay and styling, rotate/flip, background erase/restore/replacement, undo/redo and exports. No AI. |
+| 2 | Agriculture & Farmers | Planned | Free educational crop, soil, irrigation, seed, fertilizer, pest and seasonal knowledge with country-aware official references; no sales or agronomy guarantees. |
+| 3 | News & Information | Planned | Dated informational summaries and trusted source links for world, science, technology, business, environment and education; no fabricated live feed. |
+
+All eight original tools passed their baseline verification. The Image Tools baseline is being reopened for the requested professional upgrade and must be fully retested before it is marked complete again.
 
 ## Workflow rule
 
