@@ -207,33 +207,6 @@ oldExpansion.innerHTML = `
 
 categorySection?.insertAdjacentElement('afterend', oldExpansion);
 
-/* Owner Control Center: hidden until real secure owner authentication is configured. */
-const ownerCenter = document.createElement('section');
-ownerCenter.id = 'ssgHub-owner-control-center';
-ownerCenter.className = 'ssgHub-owner-center';
-ownerCenter.hidden = true;
-ownerCenter.innerHTML = `
-  <header><span class="ssgHub-kicker">PRIVATE OWNER AREA</span><h2>Owner Control Center</h2><p>Owner-only reporting. Real figures appear only after verified connections.</p><strong>Authentication required</strong></header>
-  <nav aria-label="Owner dashboard">
-    <button type="button" data-owner-tab="main" aria-selected="true">Main Dashboard</button>
-    <button type="button" data-owner-tab="analytics" aria-selected="false">Analytics</button>
-    <button type="button" data-owner-tab="business" aria-selected="false">Business</button>
-    <button type="button" data-owner-tab="skills" aria-selected="false">Skills</button>
-    <button type="button" data-owner-tab="wallet" aria-selected="false">Owner Wallet 🔒</button>
-  </nav>
-  <section data-owner-panel="main"><h3>Main Dashboard</h3><p>App views: Not connected · Tool usage: Not connected · Revenue: Not connected</p></section>
-  <section data-owner-panel="analytics" hidden><h3>Analytics Dashboard</h3><p>Top countries: Awaiting verified analytics data</p><p>Top companies/resources: Awaiting verified data</p><p>Daily · Weekly · Monthly · Device types · Popular tools · Tool use by country</p><small>Country rankings will be based on measured anonymous aggregate usage, never sample figures.</small></section>
-  <section data-owner-panel="business" hidden><h3>Business Dashboard</h3><p>Business resources, country coverage, verified partner programs, applications and performance.</p><small>Country-specific business location selection remains a separate public section.</small></section>
-  <section data-owner-panel="skills" hidden><h3>Skills Dashboard</h3><p>Learning topics, lessons, resource quality and learner engagement.</p></section>
-  <section data-owner-panel="wallet" hidden><h3>Owner Wallet 🔒</h3><p>Locked until secure owner authentication is configured.</p><p>Affiliate income · Ad revenue · Sponsorship · Tax/deductions · Expenses · Net income: Not connected</p></section>
-`;
-oldExpansion.insertAdjacentElement('afterend', ownerCenter);
-ownerCenter.querySelectorAll('[data-owner-tab]').forEach(button => button.addEventListener('click', () => {
-  const tab=button.dataset.ownerTab;
-  ownerCenter.querySelectorAll('[data-owner-tab]').forEach(item=>item.setAttribute('aria-selected',String(item===button)));
-  ownerCenter.querySelectorAll('[data-owner-panel]').forEach(panel=>panel.hidden=panel.dataset.ownerPanel!==tab);
-}));
-
 let latestOutput = '', creatorOutput = '', plannerOutput = '', businessOutput = '', resumeOutput = '', ideaOutput = '';
 const value = id => $(id)?.value?.trim() || '';
 const show = (id, text) => { if ($(id)) $(id).textContent = text; };
