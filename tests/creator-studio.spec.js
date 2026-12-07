@@ -7,8 +7,8 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function openCreator(page) {
-  // Use the same visible dashboard entry point covered by the integration suite.
-  await page.locator('#ssgHub-dashboard [data-open-nx="creator"]').first().click();
+  await page.locator('#ssgHub-dashboard [data-open-all-tools]').click();
+  await page.locator('#nx-grid [data-nx="creator"]').click();
   await expect(page.locator('#nx-creator')).toBeVisible();
 }
 
