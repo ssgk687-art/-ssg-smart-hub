@@ -10,7 +10,8 @@ test('simple home dashboard shows five clear benefit-led sections and verified c
   await expect(page.locator('#nx-grid [data-nx]')).toHaveCount(4);
   for (const label of ['CREATE & SHARE','WORK & BUSINESS','LEARN & GROW','WORLD & EVERYDAY LIFE','ESSENTIAL TOOLS'])
     await expect(page.locator('#ssgHub-dashboard')).toContainText(label);
-  await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-grid')).toHaveCount(0);\n  await expect(page.locator('#ssgHub-channels')).toContainText('Our Channels');
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-grid')).toHaveCount(0);
+  await expect(page.locator('#ssgHub-channels')).toContainText('Our Channels');
   await page.locator('#ssgHub-dashboard [data-open-tools="true"]').click();
   await expect(page.locator('.ssgHub-tools-details')).toHaveAttribute('open', '');
 });
@@ -30,7 +31,13 @@ test('Social Creator Studio generates, copies/downloads template output', async 
   expect((await download).suggestedFilename()).toBe('social-content-drafts.txt');
 });
 
-test('Explore resources opens and clearly labels information-only guidance', async ({ page }) => {\n  await page.locator('[data-open-nx="explore"]').first().click();\n  await expect(page.locator('#nx-explore')).toBeVisible();\n  await expect(page.locator('#nx-explore')).toContainText('No bookings, job placement, live deals or paid services');\n});\n\ntest('Small Business Writer validates inputs and creates a draft', async ({ page }) => {
+test('Explore resources opens and clearly labels information-only guidance', async ({ page }) => {
+  await page.locator('[data-open-nx="explore"]').first().click();
+  await expect(page.locator('#nx-explore')).toBeVisible();
+  await expect(page.locator('#nx-explore')).toContainText('No bookings, job placement, live deals or paid services');
+});
+
+test('Small Business Writer validates inputs and creates a draft', async ({ page }) => {
   await page.locator('#nx-grid [data-nx="business"]').click();
   await page.locator('#nx-business-generate').click();
   await expect(page.locator('#nx-business-result')).toContainText('Enter the product');
@@ -57,7 +64,13 @@ test('Resume builder requires real details and creates downloadable draft', asyn
   expect((await download).suggestedFilename()).toBe('resume-draft.txt');
 });
 
-test('Explore resources are clearly presented without invented live services', async ({ page }) => {\n  await page.locator('[data-open-nx="explore"]').first().click();\n  await expect(page.locator('#nx-explore')).toContainText('No bookings, job placement, live deals or paid services');\n  await expect(page.locator('#nx-explore')).toContainText('Smart shopping');\n});\n\ntest('existing Smart Hub tool buttons still open their original tools', async ({ page }) => {
+test('Explore resources are clearly presented without invented live services', async ({ page }) => {
+  await page.locator('[data-open-nx="explore"]').first().click();
+  await expect(page.locator('#nx-explore')).toContainText('No bookings, job placement, live deals or paid services');
+  await expect(page.locator('#nx-explore')).toContainText('Smart shopping');
+});
+
+test('existing Smart Hub tool buttons still open their original tools', async ({ page }) => {
   for (const tool of ['image','pdf','qr','text','color','web']) {
     await page.locator('#ssgHub-dashboard [data-open-tool="' + tool + '"]').first().click();
     await expect(page.locator('#tool-' + tool)).toBeVisible();
