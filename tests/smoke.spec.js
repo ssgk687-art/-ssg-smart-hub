@@ -277,7 +277,8 @@ test('QR generator creates a scannable-image canvas and downloads PNG', async ({
   await page.locator('#qrText').fill('https://example.com');
   await page.locator('#makeQR').click();
   await expect(page.locator('#qrStatus')).toContainText('QR code generated');
-  await expect(page.locator('#qrResult canvas, #qrResult img').first()).toBeVisible();
+  await expect(page.locator('#qrResult img')).toBeVisible();
+  await expect(page.locator('#qrResult canvas')).toHaveAttribute('width', /\d+/);
   const downloadPromise = page.waitForEvent('download');
   await page.locator('#downloadQR').click();
   const download = await downloadPromise;
