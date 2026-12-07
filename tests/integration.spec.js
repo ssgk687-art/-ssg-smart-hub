@@ -115,7 +115,14 @@ test('language switching and responsive dashboard do not overflow horizontally',
 
 test('service worker is registered and expansion asset is in the shell cache', async ({ page, context }) => {
   await page.reload();
-  await page.waitForTimeout(500);
+  await page.waitForFunction(async () => {
+    if (!('serviceWorker' in navigator)) return true;
+    const registration = await navigator.serviceWorker.getRegistration('/');
+    if (!registration) return false;
+    const names = await caches.keys();
+    for (const name of names) { const cache = await caches.open(name); if (await cache.match('/assets/ssg-expansion.js')) return true; }
+    return false;
+  }, { timeout: 12000 });
   const result = await page.evaluate(async () => {
     if (!('serviceWorker' in navigator)) return { supported: false };
     const registration = await navigator.serviceWorker.getRegistration('/');
