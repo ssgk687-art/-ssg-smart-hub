@@ -58,7 +58,35 @@ oldExpansion.innerHTML = `
   <section class="tool-view" id="nx-resume"><div class="tool-title"><h2>Resume Draft Builder</h2><button class="close" data-nx-close>✕ Close</button></div><div class="panel"><input class="field" id="nx-cv-name" placeholder="Full name"><input class="field" id="nx-cv-role" placeholder="Target role"><input class="field" id="nx-cv-skills" placeholder="Skills (comma separated)"><textarea class="field" id="nx-cv-experience" rows="4" placeholder="Accurate experience and education details"></textarea><button class="btn small" id="nx-cv-build">Build resume draft</button><div class="result" id="nx-cv-result"></div><button class="btn small" id="nx-cv-download">Download draft</button><p class="notice">Review every detail. This tool does not invent qualifications or guarantee employment.</p></div></section>
   <section class="tool-view" id="nx-ideas"><div class="tool-title"><h2>Idea Generator</h2><button class="close" data-nx-close>✕ Close</button></div><div class="panel"><input class="field" id="nx-idea-topic" placeholder="Topic or audience"><button class="btn small" id="nx-ideas-generate">Generate ideas</button><div class="result" id="nx-ideas-result"></div></div></section>
   <section class="tool-view" id="nx-explore"><div class="tool-title"><h2>Explore & Resources</h2><button class="close" data-nx-close>✕ Close</button></div><div class="panels"><div class="panel"><h3>Shopping & deals</h3><p class="muted">Partner offers will be added only after verification and clear affiliate disclosure. No live prices are shown.</p></div><div class="panel"><h3>Learning & jobs</h3><p class="muted">Curated resources are planned. Job availability will not be claimed without a current source.</p></div><div class="panel"><h3>Travel & food</h3><p class="muted">Guides and partner information will be published only when checked and dated.</p></div><div class="panel"><h3>Agriculture & discovery</h3><p class="muted">Regional information requires trusted sources and regular review.</p></div></div></section>`;
+
 categorySection?.insertAdjacentElement('afterend', oldExpansion);
+
+/* Owner Control Center: hidden until real secure owner authentication is configured. */
+const ownerCenter = document.createElement('section');
+ownerCenter.id = 'ssgHub-owner-control-center';
+ownerCenter.className = 'ssgHub-owner-center';
+ownerCenter.hidden = true;
+ownerCenter.innerHTML = `
+  <header><span class="ssgHub-kicker">PRIVATE OWNER AREA</span><h2>Owner Control Center</h2><p>Owner-only reporting. Real figures appear only after verified connections.</p><strong>Authentication required</strong></header>
+  <nav aria-label="Owner dashboard">
+    <button type="button" data-owner-tab="main" aria-selected="true">Main Dashboard</button>
+    <button type="button" data-owner-tab="analytics" aria-selected="false">Analytics</button>
+    <button type="button" data-owner-tab="business" aria-selected="false">Business</button>
+    <button type="button" data-owner-tab="skills" aria-selected="false">Skills</button>
+    <button type="button" data-owner-tab="wallet" aria-selected="false">Owner Wallet 🔒</button>
+  </nav>
+  <section data-owner-panel="main"><h3>Main Dashboard</h3><p>App views: Not connected · Tool usage: Not connected · Revenue: Not connected</p></section>
+  <section data-owner-panel="analytics" hidden><h3>Analytics Dashboard</h3><p>Top countries: Awaiting verified analytics data</p><p>Top companies/resources: Awaiting verified data</p><p>Daily · Weekly · Monthly · Device types · Popular tools · Tool use by country</p><small>Country rankings will be based on measured anonymous aggregate usage, never sample figures.</small></section>
+  <section data-owner-panel="business" hidden><h3>Business Dashboard</h3><p>Business resources, country coverage, verified partner programs, applications and performance.</p><small>Country-specific business location selection remains a separate public section.</small></section>
+  <section data-owner-panel="skills" hidden><h3>Skills Dashboard</h3><p>Learning topics, lessons, resource quality and learner engagement.</p></section>
+  <section data-owner-panel="wallet" hidden><h3>Owner Wallet 🔒</h3><p>Locked until secure owner authentication is configured.</p><p>Affiliate income · Ad revenue · Sponsorship · Tax/deductions · Expenses · Net income: Not connected</p></section>
+`;
+oldExpansion.insertAdjacentElement('afterend', ownerCenter);
+ownerCenter.querySelectorAll('[data-owner-tab]').forEach(button => button.addEventListener('click', () => {
+  const tab=button.dataset.ownerTab;
+  ownerCenter.querySelectorAll('[data-owner-tab]').forEach(item=>item.setAttribute('aria-selected',String(item===button)));
+  ownerCenter.querySelectorAll('[data-owner-panel]').forEach(panel=>panel.hidden=panel.dataset.ownerPanel!==tab);
+}));
 
 let latestOutput = '';
 const value = id => $(id)?.value?.trim() || '';
@@ -110,6 +138,7 @@ $('nx-ideas-generate').addEventListener('click',()=>{const topic=value('nx-idea-
 if (!document.getElementById('ssgHub-style')) {
  const style=document.createElement('style'); style.id='ssgHub-style';
  style.textContent=`
+ .ssgHub-owner-center{margin:28px auto;padding:22px;border:1px solid #ffffff22;border-radius:20px;background:#101e36;color:#edf5ff}.ssgHub-owner-center[hidden]{display:none!important}.ssgHub-owner-center header p,.ssgHub-owner-center small{color:#a6b8d0}.ssgHub-owner-center nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.ssgHub-owner-center nav button{padding:9px 12px;border:1px solid #29415f;border-radius:9px;background:#142642;color:#edf5ff}.ssgHub-owner-center nav button[aria-selected=true]{border-color:#31e6f2;color:#31e6f2}.ssgHub-owner-center [data-owner-panel]{padding:16px;border:1px solid #29415f;border-radius:12px;background:#0b1a30}.ssgHub-owner-center [hidden]{display:none!important}
  #ssgHub-dashboard{margin:28px auto 48px;padding:clamp(18px,3vw,30px);border:1px solid rgba(105,154,205,.22);border-radius:26px;background:linear-gradient(145deg,rgba(15,36,64,.98),rgba(20,24,53,.97));box-shadow:0 22px 70px rgba(0,0,0,.2)}
  .ssgHub-intro{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:22px}.ssgHub-kicker{color:#79e7ed;font-size:.72rem;font-weight:900;letter-spacing:.16em}.ssgHub-intro h2{margin:6px 0;font-size:clamp(25px,4vw,36px);letter-spacing:-.03em}.ssgHub-intro p{margin:0;color:#b8c8dc}.ssgHub-free{white-space:nowrap;border:1px solid #55e6a5;color:#7af0bb;border-radius:999px;padding:7px 12px;font-size:.72rem;font-weight:900}
  .ssgHub-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.ssgHub-feature{min-height:190px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:20px;border:1px solid rgba(150,180,220,.23);border-radius:19px;color:#f2f7ff;cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s;background:linear-gradient(145deg,#203a60,#142642)}.ssgHub-feature:hover,.ssgHub-feature:focus-visible{transform:translateY(-3px);border-color:#8bdde8;box-shadow:0 14px 32px #0004;outline:2px solid transparent}.ssgHub-feature.creator{background:linear-gradient(140deg,#3b286c,#20284e)}.ssgHub-feature.smart{background:linear-gradient(140deg,#12526a,#17304e)}.ssgHub-feature.learn{background:linear-gradient(140deg,#27553f,#18364a)}.ssgHub-feature.shop{background:linear-gradient(140deg,#65431f,#302a43)}.ssgHub-feature.business{background:linear-gradient(140deg,#244c68,#25304d)}.ssgHub-feature.explore{background:linear-gradient(140deg,#4c315d,#23314e)}.ssgHub-icon{width:43px;height:43px;display:grid;place-items:center;border-radius:13px;background:#ffffff18;font-size:23px}.ssgHub-label{font-size:.68rem;font-weight:900;letter-spacing:.14em;color:#d5eaff}.ssgHub-feature strong{font-size:1.13rem;line-height:1.25}.ssgHub-feature small{font-size:.83rem;color:#d0d9e7;line-height:1.45}.ssgHub-arrow{margin-top:auto;font-size:.83rem;font-weight:800;color:#9cebf0}
