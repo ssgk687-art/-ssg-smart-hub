@@ -74,8 +74,8 @@ test('Idea Generator returns ideas and Explore labels resources honestly', async
   await page.locator('#nx-ideas-generate').click();
   await expect(page.locator('#nx-ideas-result')).toContainText('gardening');
   await page.locator('[data-open-nx="explore"]').first().click();
-  await expect(page.locator('#nx-explore')).toContainText('No live prices are shown');
-  await expect(page.locator('#nx-explore')).toContainText('Job availability will not be claimed');
+  await expect(page.locator('#nx-explore')).toContainText('No live prices are claimed');
+  await expect(page.locator('#nx-explore')).toContainText('no vacancies or job placement');
 });
 
 test('existing Smart Hub tool buttons still open their original tools', async ({ page }) => {
