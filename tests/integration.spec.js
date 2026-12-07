@@ -241,7 +241,7 @@ test('all eight original tool categories remain discoverable and keyboard access
 test('free skills library searches and filters practical lessons', async ({ page }) => {
   await page.locator('#ssgHub-dashboard [data-open-nx="skills"]').click();
   await expect(page.locator('#nx-skills')).toBeVisible();
-  await expect(page.locator('#nx-skills [data-skill-category]')).toHaveCount(9);
+  await expect(page.locator('#nx-skills [data-skill-category]')).toHaveCount(12);
   await page.locator('#nx-skill-search').fill('agriculture');
   await expect(page.locator('#nx-skills [data-skill-category]:visible')).toHaveCount(1);
   await expect(page.locator('#nx-skills')).toContainText('Agriculture Starter Guide');
