@@ -250,6 +250,25 @@ test('free skills library searches and filters practical lessons', async ({ page
   await expect(page.locator('#nx-skills [data-skill-category]:visible').first()).toBeVisible();
 });
 
+test('invoice maker validates details, calculates totals and downloads a local draft', async ({ page }) => {
+  await page.locator('[data-open-nx="explore"]').first().click();
+  await page.locator('#nx-invoice-business').fill('Test Studio');
+  await page.locator('#nx-invoice-customer').fill('Sample Customer');
+  await page.locator('#nx-invoice-number').fill('INV-100');
+  await page.locator('#nx-invoice-date').fill('2026-12-07');
+  await page.locator('#nx-invoice-item').fill('Design service');
+  await page.locator('#nx-invoice-qty').fill('3');
+  await page.locator('#nx-invoice-price').fill('25');
+  await page.locator('#nx-invoice-currency').fill('USD');
+  await page.locator('#nx-invoice-create').click();
+  await expect(page.locator('#nx-invoice-result')).toContainText('TOTAL: USD 75.00');
+  await expect(page.locator('#nx-invoice-download')).toBeEnabled();
+  await page.locator('#nx-invoice-qty').fill('0');
+  await page.locator('#nx-invoice-create').click();
+  await expect(page.locator('#nx-invoice-result')).toContainText('Please complete all invoice fields');
+  await expect(page.locator('#nx-invoice-download')).toBeDisabled();
+});
+
 test('free business calculator estimates price and break-even quantity', async ({ page }) => {
   await page.locator('[data-open-nx="explore"]').first().click();
   await page.locator('#nx-biz-cost').fill('70');
