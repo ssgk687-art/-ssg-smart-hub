@@ -195,3 +195,46 @@ test('QR tool handles missing CDN library with a clear user-facing message', asy
   await page.locator('#makeQR').click();
   await expect(page.locator('#qrStatus')).toContainText('QR library did not load');
 });
+
+test('manual background editor loads a local image and exports a transparent PNG', async ({ page }) => {
+  const onePixelPng = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/S7sAAAAASUVORK5CYII=', 'base64');
+  await page.locator('#toolGrid [data-tool="image"]').click();
+  await page.locator('[data-image-tab="background"]').click();
+  await page.locator('#bgSourceFile').setInputFiles({
+    name: 'background-source.png',
+    mimeType: 'image/png',
+    buffer: onePixelPng
+  });
+  await expect(page.locator('#bgStatus')).toContainText('Loaded 1 × 1');
+  await expect(page.locator('#bgCanvas')).toHaveAttribute('width', '1');
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator('#downloadTransparent').click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe('ssg-transparent-background.png');
+  await expect(page.locator('#bgStatus')).toContainText('Transparent PNG downloaded');
+});
+
+test('PWA manifest references available launcher icons', async ({ request }) => {
+  const response = await request.get('/site.webmanifest');
+  expect(response.ok()).toBeTruthy();
+  const manifest = await response.json();
+  expect(manifest.display).toBe('standalone');
+  expect(manifest.start_url).toBe('/');
+  for (const icon of manifest.icons) {
+    const iconResponse = await request.get(icon.src);
+    expect(iconResponse.ok()).toBeTruthy();
+    expect(iconResponse.headers()['content-type']).toContain('image/png');
+  }
+});
+
+test('footer opens Privacy, Terms, Disclaimer and Cookie Policy pages', async ({ page }) => {
+  for (const [label, pageId] of [
+    ['privacy', 'page-privacy'],
+    ['terms', 'page-terms'],
+    ['disclaimer', 'page-disclaimer'],
+    ['cookies', 'page-cookies']
+  ]) {
+    await page.locator('[data-footer-page="' + label + '"]').click();
+    await expect(page.locator('#' + pageId)).toHaveClass(/active/);
+  }
+});
