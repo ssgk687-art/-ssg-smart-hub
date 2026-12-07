@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
 
 async function loadSolidRedImage(page) {
   const source = await page.evaluate(() => {
-    const c=document.createElement('canvas');c.width=80;c.height=80;
+    const c=document.createElement('canvas');c.width=64;c.height=64;
     const x=c.getContext('2d');x.fillStyle='#cc2200';x.fillRect(0,0,80,80);
     return c.toDataURL('image/png').split(',')[1];
   });
@@ -19,13 +19,12 @@ async function loadSolidRedImage(page) {
 }
 
 async function paintCenter(page) {
-  const rect=await page.locator('#bgCanvas').boundingBox();
-  await page.mouse.click(rect.x+rect.width/2,rect.y+rect.height/2);
+  await page.locator('#bgCanvas').click({position:{x:32,y:32}});
 }
 
 async function centerPixel(page) {
   return page.locator('#bgCanvas').evaluate(c=>{
-    const p=c.getContext('2d').getImageData(40,40,1,1).data;
+    const p=c.getContext('2d').getImageData(32,32,1,1).data;
     return {r:p[0],g:p[1],b:p[2],a:p[3]};
   });
 }
