@@ -146,3 +146,87 @@ test('service worker is registered and expansion asset is in the shell cache', a
   expect(result.registered).toBeTruthy();
   expect(result.cached).toBeTruthy();
 });
+
+
+test('image resize validates dimensions and exports a local image', async ({ page }) => {
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lXcAAAAASUVORK5CYII=', 'base64');
+  await page.locator('#ssgHub-dashboard [data-open-tool="image"]').click();
+  await page.locator('#imgFile').setInputFiles({ name: 'pixel.png', mimeType: 'image/png', buffer: png });
+  await expect(page.locator('#imgPreview img')).toBeVisible();
+  await page.locator('#imgWidth').fill('0');
+  await page.locator('#imgHeight').fill('1');
+  await page.locator('#processImage').click();
+  await expect(page.locator('#imgStatus')).toContainText('between 1 and 6000');
+  await page.locator('#imgWidth').fill('1');
+  await page.locator('#imgHeight').fill('1');
+  await page.locator('#processImage').click();
+  await expect(page.locator('#imgResult img')).toBeVisible();
+  await expect(page.locator('#imgResult a[download]')).toHaveAttribute('download', /pixel-resize/);
+});
+
+test('text tools count words, transform text and clear the editor', async ({ page }) => {
+  await page.locator('#ssgHub-dashboard [data-open-tool="text"]').click();
+  await page.locator('#textInput').fill('hello world');
+  await expect(page.locator('#textStats')).toContainText('Words: 2');
+  await page.locator('[data-case="upper"]').click();
+  await expect(page.locator('#textInput')).toHaveValue('HELLO WORLD');
+  await page.locator('#cleanText').click();
+  await expect(page.locator('#textInput')).toHaveValue('HELLO WORLD');
+  await page.locator('#clearText').click();
+  await expect(page.locator('#textInput')).toHaveValue('');
+  await expect(page.locator('#textStats')).toContainText('Words: 0');
+});
+
+test('unit and date calculators validate and calculate correctly', async ({ page }) => {
+  await page.locator('#ssgHub-dashboard [data-open-tool="web"]').click();
+  await page.locator('#unitValue').fill('1');
+  await page.locator('#unitFrom').selectOption('km');
+  await page.locator('#unitTo').selectOption('m');
+  await page.locator('#convertUnit').click();
+  await expect(page.locator('#unitResult')).toContainText('1000 M');
+  await page.locator('#unitTo').selectOption('kg');
+  await page.locator('#convertUnit').click();
+  await expect(page.locator('#unitResult')).toContainText('same measurement group');
+  await page.locator('[data-web-tab="date"]').click();
+  await page.locator('#dateStart').fill('2026-01-01');
+  await page.locator('#dateEnd').fill('2026-01-11');
+  await page.locator('#dateDiff').click();
+  await expect(page.locator('#dateResult')).toContainText('10 day(s)');
+  await page.locator('#addDate').fill('2026-12-01');
+  await page.locator('#addDays').fill('30');
+  await page.locator('#addDateBtn').click();
+  await expect(page.locator('#addDateResult')).toHaveText('2026-12-31');
+});
+
+test('color picker synchronizes HEX, RGB and HSL values', async ({ page }) => {
+  await page.locator('#ssgHub-dashboard [data-open-tool="color"]').click();
+  await page.locator('#hexColor').fill('#ff0000');
+  await expect(page.locator('#colorPicker')).toHaveValue('#ff0000');
+  await expect(page.locator('#colorValues')).toContainText('RGB: 255, 0, 0');
+  await expect(page.locator('#colorValues')).toContainText('HSL: 0°, 100%, 50%');
+  await expect(page.locator('#colorSwatch')).toHaveCSS('background-color', 'rgb(255, 0, 0)');
+});
+
+test('PDF tools reject invalid files safely without a false success', async ({ page }) => {
+  await page.locator('#ssgHub-dashboard [data-open-tool="pdf"]').click();
+  await page.locator('#pdfInfoFile').setInputFiles({ name: 'not-a-pdf.pdf', mimeType: 'application/pdf', buffer: Buffer.from('not a PDF document') });
+  await page.locator('#pdfInfoBtn').click();
+  await expect(page.locator('#pdfInfoResult')).toContainText('too small to be a PDF');
+  await page.locator('#pdfMergeFiles').setInputFiles([]);
+  await page.locator('#mergeBtn').click();
+  await expect(page.locator('#pdfMergeStatus')).toContainText('Select at least two PDF files');
+});
+
+test('all eight original tool categories remain discoverable and keyboard accessible', async ({ page }) => {
+  await expect(page.locator('#toolGrid .tool-card')).toHaveCount(8);
+  for (const tool of ['image','pdf','text','qr','color','creator','web','learning']) {
+    const card = page.locator('#toolGrid [data-tool="' + tool + '"]');
+    await expect(card).toHaveAttribute('tabindex', '0');
+    await expect(card).toBeVisible();
+  }
+  await page.locator('#toolSearch').fill('color');
+  await expect(page.locator('#toolGrid [data-tool="color"]')).toBeVisible();
+  await expect(page.locator('#toolGrid [data-tool="pdf"]')).toHaveClass(/hidden/);
+  await page.locator('#toolSearch').fill('');
+  await expect(page.locator('#toolGrid .tool-card')).toHaveCount(8);
+});
