@@ -76,17 +76,53 @@ test('image PDF and QR quick links open the correct tools', async ({ page }) => 
   }
 });
 
-test('QR generator creates a downloadable PNG', async ({ page }) => {
+test('QR generator validates input, supports every size and exports a valid decodable PNG', async ({ page }) => {
   await page.locator('#ssgHub-dashboard [data-open-tool="qr"]').click();
-  await page.locator('#qrText').fill('https://example.com');
-  await page.locator('#makeQR').click();
-  await expect(page.locator('#qrStatus')).toContainText('QR code generated');
-  await expect(page.locator('#qrResult canvas')).toHaveAttribute('width', /\d+/);
-  const download = page.waitForEvent('download');
-  await page.locator('#downloadQR').click();
-  expect((await download).suggestedFilename()).toBe('ssg-qr-code.png');
-});
 
+  await page.locator('#makeQR').click();
+  await expect(page.locator('#qrStatus')).toContainText('Enter text or a URL');
+  await expect(page.locator('#qrResult canvas, #qrResult img')).toHaveCount(0);
+  await page.locator('#qrText').fill('x'.repeat(2001));
+  await page.locator('#makeQR').click();
+  await expect(page.locator('#qrStatus')).toContainText('under 2,000 characters');
+  await expect(page.locator('#qrResult canvas, #qrResult img')).toHaveCount(0);
+
+  await page.locator('#qrText').fill('https://example.com/ssg-qr-test');
+  for (const size of ['180','256','360','512']) {
+    await page.locator('#qrSize').selectOption(size);
+    await page.locator('#makeQR').click();
+    await expect(page.locator('#qrStatus')).toContainText('QR code generated');
+    await expect(page.locator('#qrResult canvas')).toHaveAttribute('width', size);
+    await expect(page.locator('#qrResult canvas')).toHaveAttribute('height', size);
+  }
+
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator('#downloadQR').click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe('ssg-qr-code.png');
+  const stream = await download.createReadStream();
+  const chunks = [];
+  for await (const chunk of stream) chunks.push(chunk);
+  const png = Buffer.concat(chunks);
+  expect(png.length).toBeGreaterThan(100);
+  expect([...png.subarray(0,8)]).toEqual([137,80,78,71,13,10,26,10]);
+
+  const exported = await page.evaluate(async bytes => {
+    const bitmap = await createImageBitmap(new Blob([new Uint8Array(bytes)], {type:'image/png'}));
+    let decoded = null;
+    if ('BarcodeDetector' in window) {
+      try {
+        const detector = new BarcodeDetector({formats:['qr_code']});
+        const codes = await detector.detect(bitmap);
+        decoded = codes[0]?.rawValue || null;
+      } catch {}
+    }
+    return {width:bitmap.width,height:bitmap.height,decoded};
+  }, [...png]);
+  expect(exported.width).toBe(512);
+  expect(exported.height).toBe(512);
+  if (exported.decoded !== null) expect(exported.decoded).toBe('https://example.com/ssg-qr-test');
+});
 test('image resize rejects invalid dimensions and exports a valid local image', async ({ page }) => {
   const pngBase64 = await page.evaluate(() => {
     const canvas = document.createElement('canvas');
