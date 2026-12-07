@@ -22,5 +22,7 @@ jobs:
         if: always()
         with:
           name: integrated-playwright-report
-          path: playwright-report/
+          path: |
+            playwright-report/
+            dashboard-previews/
           retention-days: 14
