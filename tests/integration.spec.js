@@ -5,12 +5,14 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator('#ssgHub-dashboard')).toBeVisible();
 });
 
-test('NEXORA dashboard renders all six sections and quick links', async ({ page }) => {
-  await expect(page.locator('#ssgHub-dashboard .ssgHub-feature')).toHaveCount(6);
+test('simple home dashboard shows five clear benefit-led sections', async ({ page }) => {
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-feature')).toHaveCount(5);
   await expect(page.locator('#nx-grid [data-nx]')).toHaveCount(6);
-  for (const label of ['CREATE STUDIO','SMART TOOLS','LEARN & WORK','SHOPPING & DEALS','BUSINESS HUB','LIFE & EXPLORE'])
+  for (const label of ['CREATE & SHARE','WORK & BUSINESS','LEARN & GROW','WORLD & EVERYDAY LIFE','ESSENTIAL TOOLS'])
     await expect(page.locator('#ssgHub-dashboard')).toContainText(label);
-  await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-grid button')).toHaveCount(8);
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-grid')).toHaveCount(0);
+  await page.locator('#ssgHub-dashboard [data-open-tools="true"]').click();
+  await expect(page.locator('.ssgHub-tools-details')).toHaveAttribute('open', '');
 });
 
 test('Social Creator Studio generates, copies/downloads template output', async ({ page }) => {
