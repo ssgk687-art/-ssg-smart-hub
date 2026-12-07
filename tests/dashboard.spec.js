@@ -87,3 +87,9 @@ test('dedicated dashboard search filters the eight colored quick tools by name',
   await search.fill('');
   await expect(cards).toHaveCount(8);
 });
+
+test('public app does not include the private Owner Control Center or owner wallet', async ({ page }) => {
+  await expect(page.locator('#ssgHub-owner-control-center')).toHaveCount(0);
+  await expect(page.locator('[data-owner-tab]')).toHaveCount(0);
+  await expect(page.locator('#ssgHub-dashboard')).not.toContainText('Owner Wallet');
+});
