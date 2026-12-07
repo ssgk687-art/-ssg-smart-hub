@@ -14,7 +14,7 @@ This is the main-branch record of tool-by-tool verification. A tool is marked **
 
 | # | Tool | Status | Latest test run | Notes |
 |---|---|---|---|---|
-| 4 | Creator Studio | In progress | [47849024201](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/47849024201) — failed (44 passed, 12 failed) | The failures were in Creator Studio test navigation/setup: the spec did not navigate to the app before trying to click the dashboard. Test setup/navigation has been corrected in commit `4e849162e6f21995ea8a931cc0d2d684f51d7919`; awaiting the fresh browser run before completion. |
+| 4 | Creator Studio | Complete | [47850904958](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/47850904958) — success (56/56 passed) | Desktop + mobile; blank-topic validation, all six platforms and five tones, Urdu/Unicode and HTML-like input safety, profile bio validation and two suggestions, clipboard/download content verification, draft isolation from Planner, and mobile overflow. |
 
 ## Remaining sequence
 
