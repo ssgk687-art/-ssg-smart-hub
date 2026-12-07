@@ -93,3 +93,13 @@ test('public app does not include the private Owner Control Center or owner wall
   await expect(page.locator('[data-owner-tab]')).toHaveCount(0);
   await expect(page.locator('#ssgHub-dashboard')).not.toContainText('Owner Wallet');
 });
+
+test('Urdu and Hindi language changes also translate the dynamically inserted main dashboard', async ({ page }) => {
+  const featuredImage = page.locator('#ssgHub-dashboard [data-open-tool="image"] strong');
+  await page.locator('#language').selectOption('ur');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(featuredImage).toHaveText('امیج ٹولز');
+  await page.locator('#language').selectOption('hi');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+  await expect(featuredImage).toHaveText('इमेज टूल');
+});
