@@ -327,6 +327,22 @@ test('unit-price comparison identifies the better value and validates inputs', a
   await expect(page.locator('#nx-unit-result')).toContainText('positive quantities');
 });
 
+test('plot layout estimator and study planner calculate and validate inputs', async ({ page }) => {
+  await page.locator('[data-open-nx="explore"]').first().click();
+  for (const [id,val] of Object.entries({'#nx-plot-length':'10','#nx-plot-width':'5','#nx-plot-row-gap':'1','#nx-plot-plant-gap':'0.5','#nx-plot-margin':'0'})) await page.locator(id).fill(val);
+  await page.locator('#nx-plot-calculate').click();
+  await expect(page.locator('#nx-plot-result')).toContainText('Estimated total positions: 66');
+  await page.locator('#nx-plot-row-gap').fill('0');
+  await page.locator('#nx-plot-calculate').click();
+  await expect(page.locator('#nx-plot-result')).toContainText('Enter positive plot dimensions');
+  await page.locator('#nx-study-hours').fill('12');
+  await page.locator('#nx-study-days').fill('6');
+  await page.locator('#nx-study-subjects').fill('3');
+  await page.locator('#nx-study-calculate').click();
+  await expect(page.locator('#nx-study-result')).toContainText('Time per study day: 2.00 hours');
+  await expect(page.locator('#nx-study-result')).toContainText('Suggested time per topic: 40 minutes');
+});
+
 test('travel budget planner totals costs and rejects missing values', async ({ page }) => {
   await page.locator('[data-open-nx="explore"]').first().click();
   for (const [id,val] of Object.entries({'#nx-trip-transport':'100','#nx-trip-night':'50','#nx-trip-nights':'2','#nx-trip-food':'20','#nx-trip-days':'3','#nx-trip-other':'10'})) await page.locator(id).fill(val);
