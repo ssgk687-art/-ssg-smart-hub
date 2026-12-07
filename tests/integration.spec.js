@@ -324,8 +324,26 @@ test('Manual Background Editor erases, restores, undoes, replaces backgrounds an
 
   const transparent=page.waitForEvent('download');
   await page.locator('#downloadTransparent').click();
-  expect((await transparent).suggestedFilename()).toBe('ssg-transparent-background.png');
+  const transparentDownload=await transparent;
+  expect(transparentDownload.suggestedFilename()).toBe('ssg-transparent-background.png');
+  const transparentBytes=require('fs').readFileSync(await transparentDownload.path());
+  const transparentPixel=await page.evaluate(async base64=>{
+    const img=new Image();img.src='data:image/png;base64,'+base64;await img.decode();
+    const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
+    const x=c.getContext('2d');x.drawImage(img,0,0);return [...x.getImageData(32,32,1,1).data];
+  },transparentBytes.toString('base64'));
+  expect(transparentPixel[3]).toBe(0);
+
   const jpg=page.waitForEvent('download');
   await page.locator('#downloadJPG').click();
-  expect((await jpg).suggestedFilename()).toBe('ssg-background-edited.jpg');
+  const jpgDownload=await jpg;
+  expect(jpgDownload.suggestedFilename()).toBe('ssg-background-edited.jpg');
+  const jpgBytes=require('fs').readFileSync(await jpgDownload.path());
+  const jpgPixel=await page.evaluate(async base64=>{
+    const img=new Image();img.src='data:image/jpeg;base64,'+base64;await img.decode();
+    const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
+    const x=c.getContext('2d');x.drawImage(img,0,0);return [...x.getImageData(32,32,1,1).data];
+  },jpgBytes.toString('base64'));
+  expect(jpgPixel[3]).toBe(255);
+  expect(jpgPixel[1]).toBeGreaterThan(150);
 });
