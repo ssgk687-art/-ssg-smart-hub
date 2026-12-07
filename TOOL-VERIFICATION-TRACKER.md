@@ -25,12 +25,13 @@ This is the main-branch record of tool-by-tool verification. A tool is marked **
 
 ## Latest full integrated A-to-Z browser regression
 
-- Main commit tested: `f2fdded39b9e8bf5f0b7972289a17950ea251ea0`.
-- Workflow: [Integrated Desktop and Mobile Browser Tests — run 47890974654](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/47890974654).
-- Result: **136 passed, 0 failed**, Desktop Chromium + Mobile Chromium.
-- Dependency audit: `npm install` reported **0 vulnerabilities**.
-- GitHub Pages build/deployment workflow for the same commit: [run 47890970476](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/47890970476) — success.
-- The full audit scope and remaining release gates are recorded in [A-TO-Z-AUDIT-REPORT.md](./A-TO-Z-AUDIT-REPORT.md).
+- Latest completed full run: [47913606128](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/47913606128) — **158 passed, 0 failed**, Desktop Chromium + Mobile Chromium.
+- Commit tested by that run: `ab3d874a20bf00a4e6135fc2c144323f87d5bb4f`.
+- This run includes public Owner Control removal, dynamic Urdu/Hindi dashboard translation, All Tools heading preservation, and full header/footer information-page navigation.
+- Current code additionally bumps the service-worker app-shell cache to v7. Its full current-code run [47914319001](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/47914319001) is in progress; the cache-v7 assertion is not yet certified.
+- Current commit: `522852e8e35717dbf54e306a4bca07038abe8c7c`.
+- Current GitHub Pages build/deployment workflow: [47914317277](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/47914317277) — success.
+- Full launch gates and whole-site source review are recorded in [A-TO-Z-AUDIT-REPORT.md](./A-TO-Z-AUDIT-REPORT.md).
 
 ## Workflow rule
 
@@ -41,4 +42,4 @@ This is the main-branch record of tool-by-tool verification. A tool is marked **
 5. Keep all unfinished work visibly marked **In progress**; do not claim completion based on partial tests.
 6. After all tools pass, run the integrated regression suite before dashboard changes.
 
-Last updated: 2026-12-07.
+Last updated: 2026-12-08.
