@@ -6,7 +6,7 @@ This is the main-branch record of tool-by-tool verification. A tool is marked **
 
 | # | Tool | Status | Verified browser run | Coverage |
 |---|---|---|---|---|
-| 1 | Image Tools | Upgrade in progress | Previous editor suite: [47873480681](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/47873480681) — success (110/110 passed); manual recolor brush suite pending | Existing resize, compress, convert, crop and manual background editing retained. Added light/color filters, styled text overlay, manual brush recoloring of user-painted areas (clothing or other selected regions), brush strength, clear, undo/redo, and PNG/JPG export. Full regression plus recolor pixel/export tests still required; no AI subject detection. |
+| 1 | Image Tools | Complete | [47879097082](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/47879097082) — success (116/116 passed) | Desktop + mobile full regression. Existing resize, compress, convert, crop and manual background editing retained; light/color filters, styled text overlay, manual selective color brush, brush strength, clear, undo/redo, and PNG/JPG exports verified. Color-brush pixel tests confirmed selected area changes while surrounding area remains unchanged; recolored pixels verified in PNG/JPG exports. No AI subject detection. |
 | 2 | PDF Tools | Complete | [47842482333](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/47842482333) — success | Desktop + mobile; PDF info, merge, extraction, page-range validation, file limits, open/print; exported PDF page count/order/dimensions checked. |
 | 3 | QR Tools | Complete | [47842997388](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/47842997388) — success | Desktop + mobile; empty/oversized input validation, supported sizes, PNG signature/bytes/dimensions and decodability checks. |
 
@@ -25,11 +25,11 @@ This is the main-branch record of tool-by-tool verification. A tool is marked **
 
 | Sequence | Module | Status | Scope |
 |---|---|---|---|
-| 1 | Professional Image Editor upgrade | In progress | Manual photo editing: color/light/contrast/saturation, filters, text overlay and styling, selective manual color brush for clothing/objects, background erase/restore/replacement, undo/redo and PNG/JPG exports. No AI. |
+| 1 | Professional Image Editor upgrade | Complete | Full desktop + mobile regression passed: [47879097082](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/47879097082) — 116/116 tests. Manual selective recoloring, undo/redo and PNG/JPG export pixel verification included. No AI. |
 | 2 | Agriculture & Farmers | Planned | Free educational crop, soil, irrigation, seed, fertilizer, pest and seasonal knowledge with country-aware official references; no sales or agronomy guarantees. |
 | 3 | News & Information | Planned | Dated informational summaries and trusted source links for world, science, technology, business, environment and education; no fabricated live feed. |
 
-All eight original tools passed their baseline verification. The Image Tools baseline is being reopened for the requested professional upgrade and must be fully retested before it is marked complete again.
+All eight original tools and the requested Professional Image Editor upgrade have passed their recorded desktop + mobile verification. Agriculture & Farmers is the next module to begin.
 
 ## Workflow rule
 
