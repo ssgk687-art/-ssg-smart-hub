@@ -5,12 +5,21 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator('#ssgHub-dashboard')).toBeVisible();
 });
 
-test('NEXORA dashboard renders all six sections and quick links', async ({ page }) => {
-  await expect(page.locator('#ssgHub-dashboard .ssgHub-feature')).toHaveCount(6);
-  await expect(page.locator('#nx-grid [data-nx]')).toHaveCount(6);
-  for (const label of ['CREATE STUDIO','SMART TOOLS','LEARN & WORK','SHOPPING & DEALS','BUSINESS HUB','LIFE & EXPLORE'])
+test('global dashboard shows five main sections and keeps essential tools expandable', async ({ page }) => {
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-feature')).toHaveCount(5);
+  for (const label of ['CREATE & SHARE','WORK & BUSINESS','LEARN & GROW','WORLD & EVERYDAY LIFE','ESSENTIAL TOOLS'])
     await expect(page.locator('#ssgHub-dashboard')).toContainText(label);
-  await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-grid button')).toHaveCount(8);
+  await expect(page.locator('#ssgHub-channels')).toContainText('Our Channels');
+  await expect(page.locator('#ssgHub-tools-library')).toHaveAttribute('open', '');
+  await expect(page.locator('#ssgHub-tools-library #toolGrid')).toBeVisible();
+});
+
+test('owner control center keeps business, skills, analytics and wallet as separate sections', async ({ page }) => {
+  await expect(page.locator('#ssgHub-owner-control-center')).toBeHidden();
+  await expect(page.locator('#ssgHub-owner-control-center [data-owner-tab]')).toHaveCount(5);
+  await expect(page.locator('#ssgHub-owner-control-center')).toContainText('Authentication required');
+  await expect(page.locator('#ssgHub-owner-control-center')).toContainText('Affiliate income');
+  await expect(page.locator('#ssgHub-owner-control-center')).toContainText('Not connected');
 });
 
 test('Social Creator Studio generates, copies/downloads template output', async ({ page }) => {
