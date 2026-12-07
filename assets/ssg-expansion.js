@@ -149,6 +149,43 @@ oldExpansion.innerHTML = `
       <div class="result" id="nx-unit-result" aria-live="polite">Enter both prices and quantities to compare value.</div>
       <p class="small-note">Compare like with like (for example, grams with grams). This is a price comparison only; quality and suitability may differ.</p>
     </div>
+    <div class="panel" id="nx-trip-budget-tool">
+      <h3>Travel budget planner</h3>
+      <p>Estimate a trip budget from your own figures. This does not search or book travel.</p>
+      <div class="tool-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+        <label>Transport total<input class="field" id="nx-trip-transport" type="number" min="0" step="0.01"></label>
+        <label>Accommodation per night<input class="field" id="nx-trip-night" type="number" min="0" step="0.01"></label>
+        <label>Number of nights<input class="field" id="nx-trip-nights" type="number" min="0" step="1"></label>
+        <label>Daily food budget<input class="field" id="nx-trip-food" type="number" min="0" step="0.01"></label>
+        <label>Trip days<input class="field" id="nx-trip-days" type="number" min="1" step="1"></label>
+        <label>Other costs<input class="field" id="nx-trip-other" type="number" min="0" step="0.01"></label>
+      </div>
+      <button class="btn small" id="nx-trip-calculate" type="button">Estimate trip budget</button>
+      <div class="result" id="nx-trip-result" aria-live="polite">Enter your estimated costs to see a trip total.</div>
+    </div>
+    <div class="panel" id="nx-recipe-scale-tool">
+      <h3>Recipe portion scaler</h3>
+      <p>Scale ingredient quantities for a different number of servings.</p>
+      <div class="tool-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+        <label>Original servings<input class="field" id="nx-recipe-from" type="number" min="1" step="1" value="4"></label>
+        <label>New servings<input class="field" id="nx-recipe-to" type="number" min="1" step="1" value="6"></label>
+        <label>Ingredient quantity<input class="field" id="nx-recipe-qty" type="number" min="0" step="any" value="200"></label>
+        <label>Ingredient unit<input class="field" id="nx-recipe-unit" maxlength="20" value="g"></label>
+      </div>
+      <button class="btn small" id="nx-recipe-calculate" type="button">Scale ingredient</button>
+      <div class="result" id="nx-recipe-result" aria-live="polite">Enter servings and an ingredient quantity.</div>
+    </div>
+    <div class="panel" id="nx-water-tool">
+      <h3>Daily water-use estimator</h3>
+      <p>Estimate household water use from the daily amounts you enter. This is an awareness tool, not a utility meter.</p>
+      <div class="tool-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+        <label>People in household<input class="field" id="nx-water-people" type="number" min="1" step="1" value="2"></label>
+        <label>Litres per person per day<input class="field" id="nx-water-litres" type="number" min="0" step="0.1" value="100"></label>
+        <label>Days to estimate<input class="field" id="nx-water-days" type="number" min="1" step="1" value="30"></label>
+      </div>
+      <button class="btn small" id="nx-water-calculate" type="button">Estimate water use</button>
+      <div class="result" id="nx-water-result" aria-live="polite">Enter household figures to estimate water use.</div>
+    </div>
   </section>`;
 categorySection?.insertAdjacentElement('afterend', oldExpansion);
 
@@ -229,6 +266,24 @@ oldExpansion.querySelectorAll('[data-nx]').forEach(card => {
 });
 oldExpansion.querySelectorAll('[data-nx-close]').forEach(button => button.addEventListener('click', () => button.closest('.tool-view')?.classList.remove('active')));
 
+$('nx-trip-calculate')?.addEventListener('click',()=>{
+ const ids=['nx-trip-transport','nx-trip-night','nx-trip-nights','nx-trip-food','nx-trip-days','nx-trip-other'];
+ const raw=ids.map(id=>value(id)), v=raw.map(Number);
+ if(raw.some(x=>x==='')||v.some(x=>!Number.isFinite(x)||x<0)||!Number.isInteger(v[2])||!Number.isInteger(v[4])||v[4]<1){show('nx-trip-result','Enter non-negative costs, whole nights and at least one trip day.');return;}
+ const [transport,night,nights,food,days,other]=v, stay=night*nights, meals=food*days, total=transport+stay+meals+other;
+ show('nx-trip-result','Transport: '+transport.toFixed(2)+'\nAccommodation: '+stay.toFixed(2)+'\nFood: '+meals.toFixed(2)+'\nOther: '+other.toFixed(2)+'\nEstimated trip total: '+total.toFixed(2));
+});
+$('nx-recipe-calculate')?.addEventListener('click',()=>{
+ const from=Number(value('nx-recipe-from')), to=Number(value('nx-recipe-to')), qty=Number(value('nx-recipe-qty')), unit=value('nx-recipe-unit').trim();
+ if(!Number.isInteger(from)||from<1||!Number.isInteger(to)||to<1||!Number.isFinite(qty)||qty<0||!unit){show('nx-recipe-result','Enter positive whole-number servings, a non-negative quantity and a unit.');return;}
+ show('nx-recipe-result','New ingredient quantity: '+(qty*to/from).toFixed(2)+' '+unit+' (for '+to+' servings).');
+});
+$('nx-water-calculate')?.addEventListener('click',()=>{
+ const ids=['nx-water-people','nx-water-litres','nx-water-days'], raw=ids.map(id=>value(id)), v=raw.map(Number);
+ if(raw.some(x=>x==='')||v.some(x=>!Number.isFinite(x)||x<0)||!Number.isInteger(v[0])||v[0]<1||!Number.isInteger(v[2])||v[2]<1){show('nx-water-result','Enter at least one person, a non-negative daily amount and a positive whole number of days.');return;}
+ const total=v[0]*v[1]*v[2];
+ show('nx-water-result','Estimated daily household use: '+(v[0]*v[1]).toFixed(1)+' litres\nEstimated total for '+v[2]+' days: '+total.toFixed(1)+' litres.');
+});
 $('nx-unit-compare')?.addEventListener('click',()=>{
  const ids=['nx-unit-a-price','nx-unit-a-qty','nx-unit-b-price','nx-unit-b-qty'];
  const raw=ids.map(id=>value(id));
