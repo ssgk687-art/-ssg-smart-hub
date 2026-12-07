@@ -253,7 +253,7 @@ function updateMaskCanvas(){if(bgMaskCanvas.width!==bg.width||bgMaskCanvas.heigh
 function paintBG(){
   if(!original||!mask)return;
   const w=bg.width,h=bg.height;
-  bgctx.clearRect(0,0,w,h);bgctx.drawImage(original,0,0,w,h);
+  bgctx.clearRect(0,0,w,h);bgctx.filter='brightness('+($('bgBrightness')?.value||100)+'%) contrast('+($('bgContrast')?.value||100)+'%) saturate('+($('bgSaturation')?.value||100)+'%)';bgctx.drawImage(original,0,0,w,h);bgctx.filter='none';
   bgctx.globalCompositeOperation='destination-in';bgctx.drawImage(bgMaskCanvas,0,0);
   bgctx.globalCompositeOperation='destination-over';
   if($('bgUseColor').checked){bgctx.fillStyle=$('bgColor').value;bgctx.fillRect(0,0,w,h);}
