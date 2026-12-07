@@ -88,6 +88,7 @@ test('existing Smart Hub tool buttons still open their original tools', async ({
 test('original category cards and navigation remain functional', async ({ page }) => {
   await page.locator('#toolGrid [data-tool="qr"]').click();
   await expect(page.locator('#tool-qr')).toBeVisible();
+  if (await page.locator('#menuToggle').isVisible()) await page.locator('#menuToggle').click();
   await page.locator('[data-page="privacy"]').click();
   await expect(page.locator('#page-privacy')).toBeVisible();
   await page.locator('[data-page="home"]').click();
@@ -106,6 +107,7 @@ test('QR tool creates a canvas and downloadable PNG', async ({ page }) => {
 });
 
 test('language switching and responsive dashboard do not overflow horizontally', async ({ page }) => {
+  if (await page.locator('#menuToggle').isVisible()) await page.locator('#menuToggle').click();
   await page.locator('#language').selectOption('ur');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   const sizes = await page.evaluate(() => ({ width: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
