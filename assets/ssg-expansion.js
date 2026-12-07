@@ -429,5 +429,6 @@ if (!document.getElementById('ssgHub-style')) {
  `;
  document.head.appendChild(style);
 }
+if (typeof window.applySSGHubLanguage === 'function') window.applySSGHubLanguage(document.getElementById('language')?.value || 'en');
 console.info('SSG SMART HUB expansion module loaded.');
 })();
