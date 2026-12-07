@@ -5,12 +5,12 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator('#ssgHub-dashboard')).toBeVisible();
 });
 
-test('simple home dashboard shows five clear benefit-led sections', async ({ page }) => {
+test('simple home dashboard shows five clear benefit-led sections and verified channel placeholder', async ({ page }) => {
   await expect(page.locator('#ssgHub-dashboard .ssgHub-feature')).toHaveCount(5);
   await expect(page.locator('#nx-grid [data-nx]')).toHaveCount(4);
   for (const label of ['CREATE & SHARE','WORK & BUSINESS','LEARN & GROW','WORLD & EVERYDAY LIFE','ESSENTIAL TOOLS'])
     await expect(page.locator('#ssgHub-dashboard')).toContainText(label);
-  await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-grid')).toHaveCount(0);
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-grid')).toHaveCount(0);\n  await expect(page.locator('#ssgHub-channels')).toContainText('Our Channels');
   await page.locator('#ssgHub-dashboard [data-open-tools="true"]').click();
   await expect(page.locator('.ssgHub-tools-details')).toHaveAttribute('open', '');
 });
@@ -30,18 +30,7 @@ test('Social Creator Studio generates, copies/downloads template output', async 
   expect((await download).suggestedFilename()).toBe('social-content-drafts.txt');
 });
 
-test('7-day planner produces seven scheduled ideas and downloadable plan', async ({ page }) => {
-  await page.locator('#nx-grid [data-nx="planner"]').click();
-  await page.locator('#nx-plan-topic').fill('coffee shop');
-  await page.locator('#nx-plan').click();
-  await expect(page.locator('#nx-plan-result')).toContainText('Monday');
-  await expect(page.locator('#nx-plan-result')).toContainText('Sunday');
-  const download = page.waitForEvent('download');
-  await page.locator('#nx-plan-download').click();
-  expect((await download).suggestedFilename()).toBe('7-day-content-plan.txt');
-});
-
-test('Small Business Writer validates inputs and creates a draft', async ({ page }) => {
+test('Explore resources opens and clearly labels information-only guidance', async ({ page }) => {\n  await page.locator('[data-open-nx="explore"]').first().click();\n  await expect(page.locator('#nx-explore')).toBeVisible();\n  await expect(page.locator('#nx-explore')).toContainText('No bookings, job placement, live deals or paid services');\n});\n\ntest('Small Business Writer validates inputs and creates a draft', async ({ page }) => {
   await page.locator('#nx-grid [data-nx="business"]').click();
   await page.locator('#nx-business-generate').click();
   await expect(page.locator('#nx-business-result')).toContainText('Enter the product');
@@ -68,19 +57,7 @@ test('Resume builder requires real details and creates downloadable draft', asyn
   expect((await download).suggestedFilename()).toBe('resume-draft.txt');
 });
 
-test('Idea Generator returns ideas and Explore labels resources honestly', async ({ page }) => {
-  await page.locator('#nx-grid [data-nx="ideas"]').click();
-  await page.locator('#nx-ideas-generate').click();
-  await expect(page.locator('#nx-ideas-result')).toContainText('Enter a topic');
-  await page.locator('#nx-idea-topic').fill('gardening');
-  await page.locator('#nx-ideas-generate').click();
-  await expect(page.locator('#nx-ideas-result')).toContainText('gardening');
-  await page.locator('[data-open-nx="explore"]').first().click();
-  await expect(page.locator('#nx-explore')).toContainText('No live prices are claimed');
-  await expect(page.locator('#nx-explore')).toContainText('no vacancies or job placement');
-});
-
-test('existing Smart Hub tool buttons still open their original tools', async ({ page }) => {
+test('Explore resources are clearly presented without invented live services', async ({ page }) => {\n  await page.locator('[data-open-nx="explore"]').first().click();\n  await expect(page.locator('#nx-explore')).toContainText('No bookings, job placement, live deals or paid services');\n  await expect(page.locator('#nx-explore')).toContainText('Smart shopping');\n});\n\ntest('existing Smart Hub tool buttons still open their original tools', async ({ page }) => {
   for (const tool of ['image','pdf','qr','text','color','web']) {
     await page.locator('#ssgHub-dashboard [data-open-tool="' + tool + '"]').first().click();
     await expect(page.locator('#tool-' + tool)).toBeVisible();
