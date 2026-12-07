@@ -80,6 +80,24 @@ oldExpansion.innerHTML = `
       <div class="result" id="nx-biz-result" aria-live="polite">Enter your figures and calculate. Results are estimates, not a guarantee of sales or profit.</div>
       <p class="small-note">Gross margin = (selling price − item cost) ÷ selling price. Excludes taxes, payment fees, returns and other variable costs. For learning only.</p>
     </div>
+    <div class="panel" id="nx-invoice-maker">
+      <h3>Free invoice maker</h3>
+      <p>Create a simple invoice on this device and download it as a text file. No account or upload.</p>
+      <div class="tool-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+        <label>Business name<input class="field" id="nx-invoice-business" maxlength="100" placeholder="Your business"></label>
+        <label>Customer name<input class="field" id="nx-invoice-customer" maxlength="100" placeholder="Customer"></label>
+        <label>Invoice number<input class="field" id="nx-invoice-number" maxlength="40" placeholder="INV-001"></label>
+        <label>Date<input class="field" id="nx-invoice-date" type="date"></label>
+        <label>Item / service<input class="field" id="nx-invoice-item" maxlength="120" placeholder="Description"></label>
+        <label>Quantity<input class="field" id="nx-invoice-qty" type="number" min="1" step="1" value="1"></label>
+        <label>Unit price<input class="field" id="nx-invoice-price" type="number" min="0" step="0.01" placeholder="0.00"></label>
+        <label>Currency code<input class="field" id="nx-invoice-currency" maxlength="8" value="USD" placeholder="USD"></label>
+      </div>
+      <button class="btn small" id="nx-invoice-create" type="button">Create invoice</button>
+      <button class="btn small" id="nx-invoice-download" type="button" disabled>Download invoice</button>
+      <pre class="result" id="nx-invoice-result" aria-live="polite">Enter invoice details to create a draft. Check local tax and legal requirements yourself.</pre>
+      <p class="small-note">Draft template only; it does not calculate tax, collect payments, or replace local invoicing rules.</p>
+    </div>
   </section>`;
 categorySection?.insertAdjacentElement('afterend', oldExpansion);
 
@@ -160,6 +178,18 @@ oldExpansion.querySelectorAll('[data-nx]').forEach(card => {
 });
 oldExpansion.querySelectorAll('[data-nx-close]').forEach(button => button.addEventListener('click', () => button.closest('.tool-view')?.classList.remove('active')));
 
+let invoiceDraft = '';
+$('nx-invoice-create')?.addEventListener('click',()=>{
+ const business=value('nx-invoice-business'), customer=value('nx-invoice-customer'), number=value('nx-invoice-number'), date=value('nx-invoice-date'), item=value('nx-invoice-item'), currency=(value('nx-invoice-currency')||'USD').toUpperCase();
+ const qty=Number(value('nx-invoice-qty')), price=Number(value('nx-invoice-price'));
+ if(!business||!customer||!number||!date||!item||!Number.isInteger(qty)||qty<1||!Number.isFinite(price)||price<0||!/^[A-Z]{3,8}$/.test(currency)){
+   invoiceDraft=''; $('nx-invoice-download').disabled=true; show('nx-invoice-result','Please complete all invoice fields. Quantity must be a positive whole number, price cannot be negative, and currency must be a 3–8 letter code.'); return;
+ }
+ const total=qty*price;
+ invoiceDraft=['INVOICE', 'Business: '+business, 'Customer: '+customer, 'Invoice number: '+number, 'Date: '+date, '', 'Description: '+item, 'Quantity: '+qty, 'Unit price: '+currency+' '+price.toFixed(2), 'TOTAL: '+currency+' '+total.toFixed(2), '', 'Draft only. Confirm applicable tax and legal requirements.'].join('\\n');
+ show('nx-invoice-result',invoiceDraft); $('nx-invoice-download').disabled=false;
+});
+$('nx-invoice-download')?.addEventListener('click',()=>{if(invoiceDraft)download('invoice-'+(value('nx-invoice-number').replace(/[^a-z0-9_-]/gi,'-')||'draft')+'.txt',invoiceDraft);});
 $('nx-biz-calculate')?.addEventListener('click',()=>{
  const cost=Number(value('nx-biz-cost')), margin=Number(value('nx-biz-margin')), fixed=Number(value('nx-biz-fixed')), units=Number(value('nx-biz-units'));
  const out=$('nx-biz-result');
