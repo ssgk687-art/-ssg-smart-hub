@@ -74,6 +74,8 @@ function openNx(name) {
   $('nx-' + name)?.scrollIntoView({behavior:'smooth',block:'start'});
 }
 function openTool(name) {
+  const library = $('ssgHub-tools-library');
+  if (library) library.open = true;
   if (typeof window.openTool === 'function') window.openTool(name);
   else {
     document.querySelectorAll('.tool-view').forEach(view => view.classList.toggle('active', view.id === 'tool-' + name));
