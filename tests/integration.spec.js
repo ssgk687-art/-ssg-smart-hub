@@ -20,7 +20,8 @@ test('approved creator and business workspace modules open', async ({ page }) =>
     await page.locator('#ssgHub-dashboard [data-open-nx="' + name + '"]').first().click();
     await expect(page.locator('#nx-' + name)).toBeVisible();
   }
-  await expect(page.locator('#nx-grid [data-nx]')).toHaveCount(6);
+  await expect(page.locator('#nx-grid [data-nx]')).toHaveCount(7);
+  await expect(page.locator('#nx-grid [data-nx="agriculture"]')).toContainText('Agriculture & Farmers');
 });
 
 test('creator studio validates topic and creates a downloadable draft', async ({ page }) => {
