@@ -250,6 +250,15 @@ function captureMask(){const alpha=new Uint8Array(mask.width*mask.height);for(le
 function restoreMask(alpha){for(let p=0,i=3;p<alpha.length;p++,i+=4)mask.data[i]=alpha[p];}
 function snapshot(){if(!mask)return;if(undoStack.length>=3)undoStack.shift();undoStack.push(captureMask());redoStack=[];}
 function updateMaskCanvas(){if(bgMaskCanvas.width!==bg.width||bgMaskCanvas.height!==bg.height){bgMaskCanvas.width=bg.width;bgMaskCanvas.height=bg.height;}bgMaskCanvas.getContext('2d').putImageData(mask,0,0);}
+function drawPhotoText(ctx){
+  const text=$('bgText')?.value||'';if(!text.trim())return;
+  const size=Number($('bgTextSize')?.value||48),font=$('bgTextFont')?.value||'Arial';
+  const x=bg.width*Number($('bgTextX')?.value||50)/100,y=bg.height*Number($('bgTextY')?.value||88)/100;
+  ctx.save();ctx.font=($('bgTextBold')?.checked?'700 ':'400 ')+size+'px '+font;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=Math.max(2,size*.09);ctx.strokeStyle=$('bgTextOutline')?.value||'#111111';
+  if($('bgTextShadow')?.checked){ctx.shadowColor='rgba(0,0,0,.65)';ctx.shadowBlur=4;ctx.shadowOffsetX=2;ctx.shadowOffsetY=3;}
+  const lines=text.split(String.fromCharCode(10)).slice(0,5),lineHeight=size*1.25,startY=y-((lines.length-1)*lineHeight)/2;
+  lines.forEach((line,index)=>{ctx.strokeText(line,x,startY+index*lineHeight,bg.width*.9);ctx.fillStyle=$('bgTextColor')?.value||'#ffffff';ctx.fillText(line,x,startY+index*lineHeight,bg.width*.9);});ctx.restore();
+}
 function paintBG(){
   if(!original||!mask)return;
   const w=bg.width,h=bg.height;
@@ -258,7 +267,7 @@ function paintBG(){
   bgctx.globalCompositeOperation='destination-over';
   if($('bgUseColor').checked){bgctx.fillStyle=$('bgColor').value;bgctx.fillRect(0,0,w,h);}
   else if(bgImage){const scale=Math.max(w/bgImage.width,h/bgImage.height),dw=bgImage.width*scale,dh=bgImage.height*scale;bgctx.drawImage(bgImage,(w-dw)/2,(h-dh)/2,dw,dh);}
-  bgctx.globalCompositeOperation='source-over';
+  bgctx.globalCompositeOperation='source-over';drawPhotoText(bgctx);
 }
 on('bgSourceFile','change',async e=>{
   try{
