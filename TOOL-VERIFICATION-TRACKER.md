@@ -15,7 +15,7 @@ This is the main-branch record of tool-by-tool verification. A tool is marked **
 | # | Tool | Status | Latest test run | Notes |
 |---|---|---|---|---|
 | 4 | Creator Studio | Complete | [47850904958](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/47850904958) — success (56/56 passed) | Desktop + mobile; blank-topic validation, all six platforms and five tones, Urdu/Unicode and HTML-like input safety, profile bio validation and two suggestions, clipboard/download content verification, draft isolation from Planner, and mobile overflow. |
-| 5 | 7-Day Planner | In progress | [47852132542](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/47852132542) — running | Fixed shared-output state and stale-download behavior; added 180-character input limit and accessible live result region. New desktop + mobile tests cover validation, all seven ordered days and formats, Urdu/Unicode/HTML-like safety, exact downloaded file contents, cross-tool isolation, and mobile overflow. Awaiting test result before completion. |
+| 5 | 7-Day Planner | Complete | [47852132542](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/47852132542) — success (68/68 passed) | Desktop + mobile. Six dedicated Planner checks plus full regression suite: empty/whitespace validation and stale-output clearing, seven ordered days with correct formats, Urdu/Unicode/HTML-like safety, exact TXT download contents/name, output isolation from Business Writer, and mobile overflow. |
 
 ## Remaining sequence
 
