@@ -211,3 +211,125 @@ test('service worker registers and caches the expansion asset', async ({ page })
   expect(result.registered).toBeTruthy();
   expect(result.cached).toBeTruthy();
 });
+
+
+test('Image Tools compress, convert and crop produce correctly sized downloadable files', async ({ page }) => {
+  const png = await page.evaluate(() => {
+    const c=document.createElement('canvas'); c.width=64; c.height=32;
+    const x=c.getContext('2d'); x.fillStyle='#336699'; x.fillRect(0,0,64,32);
+    return c.toDataURL('image/png').split(',')[1];
+  });
+  await page.locator('#ssgHub-dashboard [data-open-tool="image"]').first().click();
+  await page.locator('#imgFile').setInputFiles({name:'sample.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+
+  await page.locator('[data-image-tab="compress"]').click();
+  await page.locator('#imgMaxWidth').fill('32');
+  await page.locator('#imgQuality').fill('65');
+  await page.locator('#processImage').click();
+  await expect(page.locator('#imgResult img')).toBeVisible();
+  await expect(page.locator('#imgResult p')).toContainText('32 × 16');
+  await expect(page.locator('#imgResult p')).toContainText('image/jpeg');
+  const compressed=page.waitForEvent('download');
+  await page.locator('#imgResult a').click();
+  expect((await compressed).suggestedFilename()).toBe('sample-compress.jpg');
+
+  await page.locator('[data-image-tab="convert"]').click();
+  await page.locator('#imgFormat').selectOption('image/webp');
+  await page.locator('#processImage').click();
+  await expect(page.locator('#imgResult p')).toContainText('image/webp');
+  const converted=page.waitForEvent('download');
+  await page.locator('#imgResult a').click();
+  expect((await converted).suggestedFilename()).toBe('sample-convert.webp');
+
+  await page.locator('[data-image-tab="crop"]').click();
+  await page.locator('#cropX').fill('4');
+  await page.locator('#cropY').fill('2');
+  await page.locator('#cropW').fill('20');
+  await page.locator('#cropH').fill('10');
+  await page.locator('#processImage').click();
+  await expect(page.locator('#imgResult p')).toContainText('20 × 10');
+  await expect(page.locator('#imgStatus')).toContainText('Image processed successfully');
+});
+
+test('Image Tools reject unsupported and corrupt images and invalid crop rectangles', async ({ page }) => {
+  await page.locator('#ssgHub-dashboard [data-open-tool="image"]').first().click();
+  await page.locator('#imgFile').setInputFiles({name:'notes.txt',mimeType:'text/plain',buffer:Buffer.from('not an image')});
+  await expect(page.locator('#imgStatus')).toContainText('Please choose a JPG, PNG or WebP image');
+  await page.locator('#imgFile').setInputFiles({name:'broken.png',mimeType:'image/png',buffer:Buffer.from('broken image bytes')});
+  await expect(page.locator('#imgStatus')).toContainText('could not be opened');
+
+  const png = await page.evaluate(() => {
+    const c=document.createElement('canvas'); c.width=16; c.height=16;
+    c.getContext('2d').fillRect(0,0,16,16);
+    return c.toDataURL('image/png').split(',')[1];
+  });
+  await page.locator('#imgFile').setInputFiles({name:'valid.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+  await page.locator('[data-image-tab="crop"]').click();
+  await page.locator('#cropX').fill('12');
+  await page.locator('#cropY').fill('0');
+  await page.locator('#cropW').fill('8');
+  await page.locator('#cropH').fill('8');
+  await page.locator('#processImage').click();
+  await expect(page.locator('#imgStatus')).toContainText('Crop rectangle must fit inside the original image');
+  await page.locator('#cropX').fill('-1');
+  await page.locator('#processImage').click();
+  await expect(page.locator('#imgStatus')).toContainText('Crop rectangle must fit inside the original image');
+});
+
+test('Manual Background Editor erases, restores, undoes, replaces backgrounds and exports', async ({ page }) => {
+  const source = await page.evaluate(() => {
+    const c=document.createElement('canvas'); c.width=64; c.height=64;
+    const x=c.getContext('2d'); x.fillStyle='#cc2200'; x.fillRect(0,0,64,64);
+    return c.toDataURL('image/png').split(',')[1];
+  });
+  const replacement = await page.evaluate(() => {
+    const c=document.createElement('canvas'); c.width=8; c.height=8;
+    const x=c.getContext('2d'); x.fillStyle='#00cc44'; x.fillRect(0,0,8,8);
+    return c.toDataURL('image/png').split(',')[1];
+  });
+  await page.locator('#ssgHub-dashboard [data-open-tool="image"]').first().click();
+  await page.locator('[data-image-tab="background"]').click();
+  await page.locator('#bgSourceFile').setInputFiles({name:'source.png',mimeType:'image/png',buffer:Buffer.from(source,'base64')});
+  await expect(page.locator('#bgStatus')).toContainText('Paint to erase or restore');
+  const pixel = () => page.locator('#bgCanvas').evaluate(c => [...c.getContext('2d').getImageData(32,32,1,1).data]);
+  expect((await pixel())[3]).toBe(255);
+
+  await page.locator('#bgBrushSize').fill('4');
+  await page.locator('#bgErase').click();
+  const bounds=await page.locator('#bgCanvas').boundingBox();
+  await page.mouse.move(bounds.x+bounds.width/2,bounds.y+bounds.height/2);
+  await page.mouse.down(); await page.mouse.up();
+  expect((await pixel())[3]).toBe(0);
+
+  await page.locator('#bgUndo').click();
+  expect((await pixel())[3]).toBe(255);
+  await page.locator('#bgRedo').click();
+  expect((await pixel())[3]).toBe(0);
+  await page.locator('#bgRestore').click();
+  await page.mouse.move(bounds.x+bounds.width/2,bounds.y+bounds.height/2);
+  await page.mouse.down(); await page.mouse.up();
+  expect((await pixel())[3]).toBe(255);
+
+  await page.locator('#bgErase').click();
+  await page.mouse.move(bounds.x+bounds.width/2,bounds.y+bounds.height/2);
+  await page.mouse.down(); await page.mouse.up();
+  await page.locator('#bgColor').fill('#0000ff');
+  await page.locator('#bgUseColor').check();
+  const colored=await pixel();
+  expect(colored[2]).toBeGreaterThan(200);
+  expect(colored[3]).toBe(255);
+
+  await page.locator('#bgUseColor').uncheck();
+  await page.locator('#bgImageFile').setInputFiles({name:'replacement.png',mimeType:'image/png',buffer:Buffer.from(replacement,'base64')});
+  await expect(page.locator('#bgStatus')).toContainText('Replacement background applied');
+  const replaced=await pixel();
+  expect(replaced[1]).toBeGreaterThan(150);
+  expect(replaced[3]).toBe(255);
+
+  const transparent=page.waitForEvent('download');
+  await page.locator('#downloadTransparent').click();
+  expect((await transparent).suggestedFilename()).toBe('ssg-transparent-background.png');
+  const jpg=page.waitForEvent('download');
+  await page.locator('#downloadJPG').click();
+  expect((await jpg).suggestedFilename()).toBe('ssg-background-edited.jpg');
+});
