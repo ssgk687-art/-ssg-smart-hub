@@ -88,7 +88,7 @@ ownerCenter.querySelectorAll('[data-owner-tab]').forEach(button => button.addEve
   ownerCenter.querySelectorAll('[data-owner-panel]').forEach(panel=>panel.hidden=panel.dataset.ownerPanel!==tab);
 }));
 
-let latestOutput = '';
+let latestOutput = '', creatorOutput = '';
 const value = id => $(id)?.value?.trim() || '';
 const show = (id, text) => { if ($(id)) $(id).textContent = text; };
 function openNx(name) {
@@ -121,11 +121,11 @@ const templates = {
 $('nx-generate').addEventListener('click', () => {
  const topic=value('nx-topic'); if(!topic){show('nx-result','Enter a topic first.');return;}
  const tone=value('nx-tone'), platform=value('nx-platform'), words=topic.toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}\s]/gu,'').trim().split(/\s+/).filter(Boolean);
- latestOutput=platform+' content ideas for '+topic+'\n\n'+(templates[tone]||templates.Friendly).map(line=>line.replaceAll('{x}',topic)).join('\n\n')+'\n\nHook: Have you ever wondered how '+topic+' could make a difference?\n\nHashtags: #'+words.join('')+' #'+words.join('')+'Tips #'+words.join('')+'Ideas #CreativeContent';
- show('nx-result',latestOutput);
+ creatorOutput=platform+' content ideas for '+topic+'\n\n'+(templates[tone]||templates.Friendly).map(line=>line.replaceAll('{x}',topic)).join('\n\n')+'\n\nHook: Have you ever wondered how '+topic+' could make a difference?\n\nHashtags: #'+words.join('')+' #'+words.join('')+'Tips #'+words.join('')+'Ideas #CreativeContent';
+ show('nx-result',creatorOutput);
 });
-$('nx-copy').addEventListener('click',async()=>{if(latestOutput)try{await navigator.clipboard.writeText(latestOutput);show('nx-result',latestOutput+'\n\nCopied.');}catch{show('nx-result',latestOutput+'\n\nClipboard unavailable.');}});
-$('nx-download').addEventListener('click',()=>{if(latestOutput)download('social-content-drafts.txt',latestOutput);});
+$('nx-copy').addEventListener('click',async()=>{if(creatorOutput)try{await navigator.clipboard.writeText(creatorOutput);show('nx-result',creatorOutput+'\n\nCopied.');}catch{show('nx-result',creatorOutput+'\n\nClipboard unavailable.');}});
+$('nx-download').addEventListener('click',()=>{if(creatorOutput)download('social-content-drafts.txt',creatorOutput);});
 $('nx-bio').addEventListener('click',()=>{const name=value('nx-name'),niche=value('nx-niche');show('nx-bio-result',!name||!niche?'Enter both fields.':name+' | '+niche+'. Sharing useful ideas, updates and inspiration.\n\n'+name+' — helping people discover more about '+niche+'.');});
 $('nx-plan').addEventListener('click',()=>{const topic=value('nx-plan-topic');if(!topic){show('nx-plan-result','Enter a topic first.');return;}latestOutput=['Monday — Helpful tip','Tuesday — Behind the scenes','Wednesday — Answer a common question','Thursday — Product or service spotlight','Friday — Short video demonstration','Saturday — Community question','Sunday — Weekly recap'].map((day,i)=>day+'\nTopic: '+topic+'\nFormat: '+['Carousel or text post','Photo or short clip','FAQ post','Product photo or demo','Short-form video','Question or testimonial with permission','Story or recap'][i]).join('\n\n');show('nx-plan-result',latestOutput);});
 $('nx-plan-download').addEventListener('click',()=>{if(latestOutput)download('7-day-content-plan.txt',latestOutput);});
