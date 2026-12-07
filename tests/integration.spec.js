@@ -89,6 +89,13 @@ test('Idea Generator returns ideas and Explore labels resources honestly', async
   await expect(page.locator('#nx-explore')).toContainText('Job availability will not be claimed');
 });
 
+test('quick tool shortcuts open the collapsed Essential Tools library', async ({ page }) => {
+  await expect(page.locator('#ssgHub-tools-library')).not.toHaveAttribute('open', '');
+  await page.locator('#ssgHub-dashboard [data-open-tool="pdf"]').click();
+  await expect(page.locator('#ssgHub-tools-library')).toHaveAttribute('open', '');
+  await expect(page.locator('#tool-pdf')).toBeVisible();
+});
+
 test('existing Smart Hub tool buttons still open their original tools', async ({ page }) => {
   for (const tool of ['image','pdf','qr','text','color','web','learning']) {
     await page.locator('#ssgHub-dashboard [data-open-tool="' + tool + '"]').first().click();
