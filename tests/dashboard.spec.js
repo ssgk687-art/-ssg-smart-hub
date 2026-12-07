@@ -1,0 +1,74 @@
+const { test, expect } = require('@playwright/test');
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#ssgHub-dashboard')).toBeVisible();
+});
+
+test('primary dashboard buttons open Image Tools and PDF Tools', async ({ page }) => {
+  await page.locator('#ssgHub-dashboard [data-open-tool="image"]').click();
+  await expect(page.locator('#tool-image')).toBeVisible();
+  await page.goto('/');
+  await page.locator('#ssgHub-dashboard [data-open-tool="pdf"]').click();
+  await expect(page.locator('#tool-pdf')).toBeVisible();
+});
+
+test('quick access opens QR, Agriculture and News modules', async ({ page }) => {
+  await page.locator('#ssgHub-dashboard [data-open-tool="qr"]').click();
+  await expect(page.locator('#tool-qr')).toBeVisible();
+  await page.goto('/');
+  await page.locator('#ssgHub-dashboard [data-open-nx="agriculture"]').click();
+  await expect(page.locator('#nx-agriculture')).toBeVisible();
+  await page.goto('/');
+  await page.locator('#ssgHub-dashboard [data-open-nx="news"]').click();
+  await expect(page.locator('#nx-news')).toBeVisible();
+});
+
+test('All Tools shortcut points to the complete tools directory', async ({ page }) => {
+  await page.locator('#ssgHub-dashboard [data-open-all-tools]').click();
+  await expect(page.locator('#ssgHub-all-tools')).toBeVisible();
+  await expect(page.locator('#toolGrid .tool-card')).toHaveCount(3);
+  await expect(page.locator('#nx-grid .tool-card')).toHaveCount(8);
+  await expect(page.locator('#ssgHub-all-tools')).toContainText('All Tools & Categories');
+});
+
+test('Connect With Us lists six official channels without invented URLs', async ({ page }) => {
+  const area=page.locator('#ssgHub-dashboard .ssgHub-social-grid');
+  await expect(area.locator('.ssgHub-social-item')).toHaveCount(6);
+  for (const channel of ['YouTube','Facebook','TikTok','Instagram','WhatsApp','Telegram']) await expect(area).toContainText(channel);
+  await expect(area.locator('a')).toHaveCount(0);
+  await expect(area).toContainText('Official link coming soon');
+});
+
+test('desktop and mobile dashboards use distinct responsive layouts without overflow', async ({ page }) => {
+  const primary=page.locator('#ssgHub-dashboard .ssgHub-primary-grid');
+  const quick=page.locator('#ssgHub-dashboard .ssgHub-quick-grid');
+  await page.setViewportSize({width:1440,height:900});
+  const desktop=await page.evaluate(()=>{
+    const p=getComputedStyle(document.querySelector('.ssgHub-primary-grid')).gridTemplateColumns.split(' ').length;
+    const q=getComputedStyle(document.querySelector('.ssgHub-quick-grid')).gridTemplateColumns.split(' ').length;
+    return {p,q,scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth};
+  });
+  expect(desktop.p).toBe(2);
+  expect(desktop.q).toBe(4);
+  expect(desktop.scroll).toBeLessThanOrEqual(desktop.client+1);
+
+  await page.setViewportSize({width:390,height:844});
+  const mobile=await page.evaluate(()=>{
+    const p=getComputedStyle(document.querySelector('.ssgHub-primary-grid')).gridTemplateColumns.split(' ').length;
+    const q=getComputedStyle(document.querySelector('.ssgHub-quick-grid')).gridTemplateColumns.split(' ').length;
+    return {p,q,scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth};
+  });
+  expect(mobile.p).toBe(1);
+  expect(mobile.q).toBe(2);
+  expect(mobile.scroll).toBeLessThanOrEqual(mobile.client+1);
+  await expect(primary).toBeVisible();
+  await expect(quick).toBeVisible();
+});
+
+test('dashboard controls are keyboard-focusable and old NEXORA branding is absent', async ({ page }) => {
+  await expect(page.locator('#ssgHub-dashboard button')).toHaveCount(6);
+  await expect(page.locator('#ssgHub-dashboard')).not.toContainText('NEXORA');
+  await page.locator('#ssgHub-dashboard [data-open-tool="image"]').focus();
+  await expect(page.locator('#ssgHub-dashboard [data-open-tool="image"]')).toBeFocused();
+});
