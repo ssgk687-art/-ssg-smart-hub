@@ -348,6 +348,7 @@ on('bgErase','click',()=>setBrush('erase'));on('bgRestore','click',()=>setBrush(
 on('bgUndo','click',()=>{if(!undoStack.length||!mask)return;redoStack.push(captureState());restoreState(undoStack.pop());updateMaskCanvas();paintBG();});
 on('bgRedo','click',()=>{if(!redoStack.length||!mask)return;undoStack.push(captureState());restoreState(redoStack.pop());updateMaskCanvas();paintBG();});
 on('bgClearRecolor','click',()=>{if(!recolorStrokes.length)return;snapshot();recolorStrokes.length=0;redrawRecolor();paintBG();bgMessage('Manual color changes cleared.');});
+on('bgRecolorOpacity','input',()=>{$('bgRecolorOpacityValue').textContent=$('bgRecolorOpacity').value+'%';});
 on('zoomIn','click',()=>{zoom=Math.min(2,zoom+.1);if(original)bg.style.width=Math.min(bg.width,900)*zoom+'px';});
 on('zoomOut','click',()=>{zoom=Math.max(.3,zoom-.1);if(original)bg.style.width=Math.min(bg.width,900)*zoom+'px';});
 on('zoomReset','click',()=>{zoom=1;if(original)bg.style.width=Math.min(bg.width,900)+'px';});
