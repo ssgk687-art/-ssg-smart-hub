@@ -327,6 +327,30 @@ test('unit-price comparison identifies the better value and validates inputs', a
   await expect(page.locator('#nx-unit-result')).toContainText('positive quantities');
 });
 
+test('travel budget planner totals costs and rejects missing values', async ({ page }) => {
+  await page.locator('[data-open-nx="explore"]').first().click();
+  for (const [id,val] of Object.entries({'#nx-trip-transport':'100','#nx-trip-night':'50','#nx-trip-nights':'2','#nx-trip-food':'20','#nx-trip-days':'3','#nx-trip-other':'10'})) await page.locator(id).fill(val);
+  await page.locator('#nx-trip-calculate').click();
+  await expect(page.locator('#nx-trip-result')).toContainText('Estimated trip total: 270.00');
+  await page.locator('#nx-trip-days').fill('');
+  await page.locator('#nx-trip-calculate').click();
+  await expect(page.locator('#nx-trip-result')).toContainText('Enter non-negative costs');
+});
+
+test('recipe scaler and water estimator calculate independent daily-life estimates', async ({ page }) => {
+  await page.locator('[data-open-nx="explore"]').first().click();
+  await page.locator('#nx-recipe-from').fill('4');
+  await page.locator('#nx-recipe-to').fill('6');
+  await page.locator('#nx-recipe-qty').fill('200');
+  await page.locator('#nx-recipe-calculate').click();
+  await expect(page.locator('#nx-recipe-result')).toContainText('300.00 g');
+  await page.locator('#nx-water-people').fill('3');
+  await page.locator('#nx-water-litres').fill('80');
+  await page.locator('#nx-water-days').fill('10');
+  await page.locator('#nx-water-calculate').click();
+  await expect(page.locator('#nx-water-result')).toContainText('2400.0 litres');
+});
+
 test('stock calculator reports remaining inventory and validates impossible sales', async ({ page }) => {
   await page.locator('[data-open-nx="explore"]').first().click();
   await page.locator('#nx-stock-name').fill('Notebook');
