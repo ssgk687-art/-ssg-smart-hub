@@ -244,19 +244,34 @@ on('processImage','click',async()=>{
   }catch(err){status('imgStatus',err.message||'Image processing failed.',true);}
 });
 
-// Manual brush background editor with reversible edits
+// Manual photo editor: background masking, brush recoloring, filters and text
 const bg=$('bgCanvas'), bgctx=bg?.getContext('2d',{willReadFrequently:true});
-let original=null, mask=null, bgImage=null, brush='erase', zoom=1, drawing=false, last=null, undoStack=[], redoStack=[];
+let original=null, mask=null, bgImage=null, brush='erase', zoom=1, drawing=false, last=null, activeRecolorStroke=null, undoStack=[], redoStack=[];
 const bgMaskCanvas=document.createElement('canvas');
+const recolorCanvas=document.createElement('canvas');
+const recolorStrokes=[];
 function bgMessage(m,err=false){status('bgStatus',m,err);}
 function captureMask(){const alpha=new Uint8Array(mask.width*mask.height);for(let p=0,i=3;p<alpha.length;p++,i+=4)alpha[p]=mask.data[i];return alpha;}
 function restoreMask(alpha){for(let p=0,i=3;p<alpha.length;p++,i+=4)mask.data[i]=alpha[p];}
-function snapshot(){if(!mask)return;if(undoStack.length>=3)undoStack.shift();undoStack.push(captureMask());redoStack=[];}
+function captureState(){return {mask:captureMask(),strokes:recolorStrokes.map(s=>({points:s.points.map(p=>({x:p.x,y:p.y})),color:s.color,size:s.size,opacity:s.opacity}))};}
+function redrawRecolor(){
+  const ctx=recolorCanvas.getContext('2d');ctx.clearRect(0,0,recolorCanvas.width,recolorCanvas.height);
+  for(const s of recolorStrokes)drawRecolorStroke(s);
+}
+function restoreState(state){restoreMask(state.mask);recolorStrokes.splice(0,recolorStrokes.length,...state.strokes);redrawRecolor();}
+function snapshot(){if(!mask)return;if(undoStack.length>=20)undoStack.shift();undoStack.push(captureState());redoStack=[];}
 function updateMaskCanvas(){if(bgMaskCanvas.width!==bg.width||bgMaskCanvas.height!==bg.height){bgMaskCanvas.width=bg.width;bgMaskCanvas.height=bg.height;}bgMaskCanvas.getContext('2d').putImageData(mask,0,0);}
 function photoFilter(){
   const presets={none:'',vivid:'contrast(1.12) saturate(1.28)',warm:'sepia(.16) saturate(1.12)',cool:'hue-rotate(8deg) saturate(1.08)',grayscale:'grayscale(1)',sepia:'sepia(1)'};
   const preset=$('bgFilter')?.value||'none';
   return 'brightness('+($('bgBrightness')?.value||100)+'%) contrast('+($('bgContrast')?.value||100)+'%) saturate('+($('bgSaturation')?.value||100)+'%) '+(presets[preset]||'');
+}
+function drawRecolorStroke(s){
+  if(!s.points.length)return;
+  const ctx=recolorCanvas.getContext('2d');ctx.save();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=s.opacity;ctx.strokeStyle=s.color;ctx.fillStyle=s.color;ctx.lineWidth=s.size;ctx.lineCap='round';ctx.lineJoin='round';
+  if(s.points.length===1){ctx.beginPath();ctx.arc(s.points[0].x,s.points[0].y,s.size/2,0,Math.PI*2);ctx.fill();}
+  else{ctx.beginPath();ctx.moveTo(s.points[0].x,s.points[0].y);for(let i=1;i<s.points.length;i++)ctx.lineTo(s.points[i].x,s.points[i].y);ctx.stroke();}
+  ctx.restore();
 }
 function drawPhotoText(ctx){
   const text=$('bgText')?.value||'';if(!text.trim())return;
@@ -271,6 +286,7 @@ function paintBG(){
   if(!original||!mask)return;
   const w=bg.width,h=bg.height;
   bgctx.clearRect(0,0,w,h);bgctx.filter=photoFilter();bgctx.drawImage(original,0,0,w,h);bgctx.filter='none';
+  bgctx.globalCompositeOperation='color';bgctx.drawImage(recolorCanvas,0,0);bgctx.globalCompositeOperation='source-over';
   bgctx.globalCompositeOperation='destination-in';bgctx.drawImage(bgMaskCanvas,0,0);
   bgctx.globalCompositeOperation='destination-over';
   if($('bgUseColor').checked){bgctx.fillStyle=$('bgColor').value;bgctx.fillRect(0,0,w,h);}
@@ -285,8 +301,10 @@ on('bgSourceFile','change',async e=>{
     const tmp=document.createElement('canvas');tmp.width=bg.width;tmp.height=bg.height;
     const t=tmp.getContext('2d');mask=t.createImageData(bg.width,bg.height);
     for(let i=3;i<mask.data.length;i+=4)mask.data[i]=255;
+    bgMaskCanvas.width=bg.width;bgMaskCanvas.height=bg.height;
+    recolorCanvas.width=bg.width;recolorCanvas.height=bg.height;recolorStrokes.length=0;
     updateMaskCanvas();undoStack=[];redoStack=[];bgImage=null;$('bgUseColor').checked=false;paintBG();
-    bg.style.width=`${Math.min(bg.width,900)*zoom}px`;bgMessage(`Loaded ${bg.width} × ${bg.height}. Paint to erase or restore.`);
+    bg.style.width=Math.min(bg.width,900)*zoom+'px';bgMessage('Loaded '+bg.width+' × '+bg.height+'. Choose Erase, Restore or Recolor brush.');
   }catch(err){bgMessage(err.message,true);}
 });
 function canvasPoint(e){
@@ -305,27 +323,40 @@ function stroke(a,b){
   }
   updateMaskCanvas();paintBG();
 }
+function setBrush(which){
+  brush=which;
+  $('bgErase').setAttribute('aria-pressed',String(which==='erase'));
+  $('bgRestore').setAttribute('aria-pressed',String(which==='restore'));
+  $('bgRecolor').setAttribute('aria-pressed',String(which==='recolor'));
+  bgMessage(which==='recolor'?'Recolor brush selected. Paint over the area whose color you want to change.':' '+(which==='erase'?'Erase':'Restore')+' brush selected.');
+}
 bg?.addEventListener('pointerdown',e=>{
-  if(!mask)return;drawing=true;bg.setPointerCapture(e.pointerId);snapshot();last=canvasPoint(e);stroke(last,last);
+  if(!mask)return;drawing=true;bg.setPointerCapture(e.pointerId);snapshot();last=canvasPoint(e);
+  if(brush==='recolor'){
+    activeRecolorStroke={points:[last],color:$('bgRecolorColor').value,size:Number($('bgBrushSize').value),opacity:Number($('bgRecolorOpacity').value)/100};
+    recolorStrokes.push(activeRecolorStroke);drawRecolorStroke(activeRecolorStroke);paintBG();
+  }else stroke(last,last);
 });
 bg?.addEventListener('pointermove',e=>{
-  if(!drawing||!last)return;const p=canvasPoint(e);stroke(last,p);last=p;
+  if(!drawing||!last)return;const p=canvasPoint(e);
+  if(brush==='recolor'&&activeRecolorStroke){activeRecolorStroke.points.push(p);drawRecolorStroke({points:[last,p],color:activeRecolorStroke.color,size:activeRecolorStroke.size,opacity:activeRecolorStroke.opacity});paintBG();}
+  else stroke(last,p);
+  last=p;
 });
-['pointerup','pointercancel','lostpointercapture'].forEach(ev=>bg?.addEventListener(ev,()=>{drawing=false;last=null;}));
-
-function setBrush(which){brush=which;$('bgErase').setAttribute('aria-pressed',String(which==='erase'));$('bgRestore').setAttribute('aria-pressed',String(which==='restore'));}
-on('bgErase','click',()=>setBrush('erase'));on('bgRestore','click',()=>setBrush('restore'));
-on('bgUndo','click',()=>{if(!undoStack.length||!mask)return;redoStack.push(captureMask());restoreMask(undoStack.pop());updateMaskCanvas();paintBG();});
-on('bgRedo','click',()=>{if(!redoStack.length||!mask)return;undoStack.push(captureMask());restoreMask(redoStack.pop());updateMaskCanvas();paintBG();});
-on('zoomIn','click',()=>{zoom=Math.min(2,zoom+.1);if(original)bg.style.width=`${Math.min(bg.width,900)*zoom}px`;});
-on('zoomOut','click',()=>{zoom=Math.max(.3,zoom-.1);if(original)bg.style.width=`${Math.min(bg.width,900)*zoom}px`;});
-on('zoomReset','click',()=>{zoom=1;if(original)bg.style.width=`${Math.min(bg.width,900)}px`;});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>bg?.addEventListener(ev,()=>{drawing=false;last=null;activeRecolorStroke=null;}));
+on('bgErase','click',()=>setBrush('erase'));on('bgRestore','click',()=>setBrush('restore'));on('bgRecolor','click',()=>setBrush('recolor'));
+on('bgUndo','click',()=>{if(!undoStack.length||!mask)return;redoStack.push(captureState());restoreState(undoStack.pop());updateMaskCanvas();paintBG();});
+on('bgRedo','click',()=>{if(!redoStack.length||!mask)return;undoStack.push(captureState());restoreState(redoStack.pop());updateMaskCanvas();paintBG();});
+on('bgClearRecolor','click',()=>{if(!recolorStrokes.length)return;snapshot();recolorStrokes.length=0;redrawRecolor();paintBG();bgMessage('Manual color changes cleared.');});
+on('zoomIn','click',()=>{zoom=Math.min(2,zoom+.1);if(original)bg.style.width=Math.min(bg.width,900)*zoom+'px';});
+on('zoomOut','click',()=>{zoom=Math.max(.3,zoom-.1);if(original)bg.style.width=Math.min(bg.width,900)*zoom+'px';});
+on('zoomReset','click',()=>{zoom=1;if(original)bg.style.width=Math.min(bg.width,900)+'px';});
 on('bgColor','input',()=>{if($('bgUseColor').checked)paintBG();});
 on('bgUseColor','change',paintBG);
-['bgBrightness','bgContrast','bgSaturation','bgFilter','bgText','bgTextFont','bgTextSize','bgTextColor','bgTextOutline','bgTextX','bgTextY','bgTextBold','bgTextShadow'].forEach(id=>{on(id,'input',()=>{if(id==='bgBrightness')$('bgBrightnessValue').textContent=$('bgBrightness').value+'%';if(id==='bgContrast')$('bgContrastValue').textContent=$('bgContrast').value+'%';if(id==='bgSaturation')$('bgSaturationValue').textContent=$('bgSaturation').value+'%';if(id==='bgTextSize')$('bgTextSizeValue').textContent=$('bgTextSize').value+' px';paintBG();});on(id,'change',paintBG);});
-on('bgResetColor','click',()=>{$('bgBrightness').value=100;$('bgContrast').value=100;$('bgSaturation').value=100;$('bgFilter').value='none';$('bgBrightnessValue').textContent='100%';$('bgContrastValue').textContent='100%';$('bgSaturationValue').textContent='100%';paintBG();});
-on('bgClearText','click',()=>{$('bgText').value='';paintBG();});
-['bgBrightness','bgContrast','bgSaturation','bgFilter','bgText','bgTextFont','bgTextSize','bgTextColor','bgTextOutline','bgTextX','bgTextY','bgTextBold','bgTextShadow'].forEach(id=>{on(id,'input',()=>{if(id==='bgBrightness')$('bgBrightnessValue').textContent=$('bgBrightness').value+'%';if(id==='bgContrast')$('bgContrastValue').textContent=$('bgContrast').value+'%';if(id==='bgSaturation')$('bgSaturationValue').textContent=$('bgSaturation').value+'%';if(id==='bgTextSize')$('bgTextSizeValue').textContent=$('bgTextSize').value+' px';paintBG();});on(id,'change',paintBG);});
+['bgBrightness','bgContrast','bgSaturation','bgFilter','bgText','bgTextFont','bgTextSize','bgTextColor','bgTextOutline','bgTextX','bgTextY','bgTextBold','bgTextShadow'].forEach(id=>{
+  on(id,'input',()=>{if(id==='bgBrightness')$('bgBrightnessValue').textContent=$('bgBrightness').value+'%';if(id==='bgContrast')$('bgContrastValue').textContent=$('bgContrast').value+'%';if(id==='bgSaturation')$('bgSaturationValue').textContent=$('bgSaturation').value+'%';if(id==='bgTextSize')$('bgTextSizeValue').textContent=$('bgTextSize').value+' px';paintBG();});
+  on(id,'change',paintBG);
+});
 on('bgResetColor','click',()=>{$('bgBrightness').value=100;$('bgContrast').value=100;$('bgSaturation').value=100;$('bgFilter').value='none';$('bgBrightnessValue').textContent='100%';$('bgContrastValue').textContent='100%';$('bgSaturationValue').textContent='100%';paintBG();});
 on('bgClearText','click',()=>{$('bgText').value='';paintBG();});
 on('bgImageFile','change',async e=>{
@@ -337,11 +368,17 @@ on('downloadTransparent','click',async()=>{
   if(!original){bgMessage('Choose an image first.',true);return;}
   try{
     const c=document.createElement('canvas');c.width=bg.width;c.height=bg.height;
-    const x=c.getContext('2d');x.filter=photoFilter();x.drawImage(original,0,0);x.filter='none';x.globalCompositeOperation='destination-in';x.drawImage(bgMaskCanvas,0,0);x.globalCompositeOperation='source-over';drawPhotoText(x);
+    const x=c.getContext('2d');x.filter=photoFilter();x.drawImage(original,0,0);x.filter='none';
+    x.globalCompositeOperation='color';x.drawImage(recolorCanvas,0,0);x.globalCompositeOperation='source-over';
+    x.globalCompositeOperation='destination-in';x.drawImage(bgMaskCanvas,0,0);x.globalCompositeOperation='source-over';drawPhotoText(x);
     downloadBlob(await canvasBlob(c),'ssg-transparent-background.png');bgMessage('Transparent PNG downloaded.');
   }catch(err){bgMessage(err.message,true);}
 });
-on('downloadJPG','click',async()=>{if(!original){bgMessage('Choose an image first.',true);return;}try{const c=document.createElement('canvas');c.width=bg.width;c.height=bg.height;const x=c.getContext('2d');x.fillStyle=$('bgUseColor').checked?$('bgColor').value:'#ffffff';x.fillRect(0,0,c.width,c.height);x.drawImage(bg,0,0);downloadBlob(await canvasBlob(c,'image/jpeg',.92),'ssg-background-edited.jpg');bgMessage('JPG downloaded.');}catch(err){bgMessage(err.message,true);}});
+on('downloadJPG','click',async()=>{
+  if(!original){bgMessage('Choose an image first.',true);return;}
+  try{const c=document.createElement('canvas');c.width=bg.width;c.height=bg.height;const x=c.getContext('2d');x.fillStyle=$('bgUseColor').checked?$('bgColor').value:'#ffffff';x.fillRect(0,0,c.width,c.height);x.drawImage(bg,0,0);downloadBlob(await canvasBlob(c,'image/jpeg',.92),'ssg-background-edited.jpg');bgMessage('JPG downloaded.');}
+  catch(err){bgMessage(err.message,true);}
+});
 
 // PDF tools. PDF-Lib is loaded from the pinned CDN script in index.html.
 function pdfLib(){if(!window.PDFLib)throw new Error('PDF library did not load. Check your internet connection and reload the page.');return window.PDFLib;}
