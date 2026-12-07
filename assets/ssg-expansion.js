@@ -52,6 +52,7 @@ oldExpansion.innerHTML = `
     <div class="tool-card" role="button" tabindex="0" data-nx="ideas"><div class="tool-icon">✧</div><h3>Idea Generator</h3><p>Generate useful content angles and prompts.</p></div>
     <div class="tool-card" role="button" tabindex="0" data-nx="explore"><div class="tool-icon">⌕</div><h3>Explore & Resources</h3><p>Shopping, learning, jobs, travel and useful guides.</p></div>
     <div class="tool-card" role="button" tabindex="0" data-nx="agriculture"><div class="tool-icon">🌱</div><h3>Agriculture & Farmers</h3><p>Practical learning about crops, soil, water, seeds and farm care.</p></div>
+    <div class="tool-card" role="button" tabindex="0" data-nx="news"><div class="tool-icon">📰</div><h3>News & Information</h3><p>Trusted news publishers, useful updates and quick knowledge.</p></div>
   </div>
   <section class="tool-view" id="nx-creator"><div class="tool-title"><h2>Social Creator Studio</h2><button class="close" data-nx-close>✕ Close</button></div><div class="panels"><div class="panel"><h3>Create content</h3><label class="field-label">Platform</label><select class="field" id="nx-platform"><option>Instagram</option><option>Facebook</option><option>TikTok</option><option>YouTube</option><option>WhatsApp</option><option>LinkedIn</option></select><label class="field-label">Tone</label><select class="field" id="nx-tone"><option>Friendly</option><option>Professional</option><option>Funny</option><option>Inspirational</option><option>Promotional</option></select><label class="field-label">Topic / product</label><input class="field" id="nx-topic" maxlength="180" placeholder="e.g. home bakery"><button class="btn small" id="nx-generate">Generate content</button><div class="result" id="nx-result" aria-live="polite">Template-based suggestions, not AI-generated facts.</div><button class="btn small" id="nx-copy">Copy</button> <button class="btn small" id="nx-download">Download</button></div><div class="panel"><h3>Profile bio ideas</h3><input class="field" id="nx-name" placeholder="Name or brand" maxlength="100"><input class="field" id="nx-niche" placeholder="What you do" maxlength="150"><button class="btn small" id="nx-bio">Create bio ideas</button><div class="result" id="nx-bio-result"></div></div></div></section>
   <section class="tool-view" id="nx-planner"><div class="tool-title"><h2>7-Day Content Planner</h2><button class="close" data-nx-close>✕ Close</button></div><div class="panel"><input class="field" id="nx-plan-topic" maxlength="180" placeholder="Your topic or business" aria-label="Your topic or business"><button class="btn small" id="nx-plan">Build plan</button><div class="result" id="nx-plan-result" aria-live="polite"></div><button class="btn small" id="nx-plan-download">Download plan</button></div></section>
@@ -109,6 +110,43 @@ oldExpansion.innerHTML = `
       </ul>
     </div>
     <p class="notice">Safety: Never mix or apply pesticides without reading the approved product label and local regulations. Use trained local agricultural extension services for diagnosis and treatment decisions.</p>
+  </section>
+  <section class="tool-view" id="nx-news" aria-labelledby="news-title">
+    <div class="tool-title"><h2 id="news-title">News & Information</h2><button class="close" data-nx-close type="button">✕ Close</button></div>
+    <p class="muted">Explore trusted publishers by topic. Headlines, publication dates and live updates are provided by each publisher; SSG SMART HUB does not invent or present an unverified live news feed.</p>
+    <div class="news-intro panel"><strong>How to use this news desk</strong><p>Choose a topic, then open a trusted source. Check the article date, author and original reporting before sharing important information.</p><p class="notice">External publisher pages may use their own cookies, subscriptions or advertising. Links open in a new tab.</p></div>
+    <div class="news-category-tabs" role="group" aria-label="News and information categories">
+      <button type="button" class="tab active" data-news-category="world" aria-pressed="true">World</button>
+      <button type="button" class="tab" data-news-category="science" aria-pressed="false">Science</button>
+      <button type="button" class="tab" data-news-category="technology" aria-pressed="false">Technology</button>
+      <button type="button" class="tab" data-news-category="business" aria-pressed="false">Business</button>
+      <button type="button" class="tab" data-news-category="environment" aria-pressed="false">Environment</button>
+      <button type="button" class="tab" data-news-category="education" aria-pressed="false">Education</button>
+      <button type="button" class="tab" data-news-category="sports" aria-pressed="false">Sports</button>
+      <button type="button" class="tab" data-news-category="daily" aria-pressed="false">Health & daily life</button>
+    </div>
+    <section class="panel news-sources" aria-live="polite">
+      <div class="news-source-heading"><div><span class="ssgHub-kicker">TRUSTED PUBLISHERS</span><h3 id="news-category-title">World news</h3></div><span id="news-opened-date" class="news-date"></span></div>
+      <p id="news-category-description" class="muted">International reporting and updates from established news organisations.</p>
+      <ul id="news-source-list">
+        <li><a href="https://news.un.org/en/" target="_blank" rel="noopener noreferrer">UN News</a> — updates and reporting from the United Nations.</li>
+        <li><a href="https://www.reuters.com/world/" target="_blank" rel="noopener noreferrer">Reuters World</a> — international reporting and developing stories.</li>
+      </ul>
+    </section>
+    <section class="panel news-literacy">
+      <h3>Read news responsibly</h3>
+      <ul><li>Check when the article was published and last updated.</li><li>Compare important claims with a second reliable source.</li><li>Look for original documents, named sources and clear evidence.</li><li>Do not forward alarming claims before verifying them.</li></ul>
+    </section>
+    <section class="panel news-quiz">
+      <span class="ssgHub-kicker">QUICK KNOWLEDGE</span><h3>Mini quiz</h3>
+      <p>Which gas makes up the largest share of Earth's atmosphere?</p>
+      <div class="news-quiz-options" role="group" aria-label="Mini quiz answers">
+        <button type="button" data-news-answer="oxygen">Oxygen</button>
+        <button type="button" data-news-answer="nitrogen">Nitrogen</button>
+        <button type="button" data-news-answer="carbon-dioxide">Carbon dioxide</button>
+      </div>
+      <p id="news-quiz-feedback" class="muted" aria-live="polite">Choose an answer to check your knowledge.</p>
+    </section>
   </section>`;
 
 categorySection?.insertAdjacentElement('afterend', oldExpansion);
@@ -232,10 +270,41 @@ $('agri-build-notes')?.addEventListener('click',()=>{
 $('agri-download-notes')?.addEventListener('click',()=>{if(agricultureNotes)download('ssg-farmer-field-notes.txt',agricultureNotes);});
 showAgricultureTopic('soil'); updateAgriResources();
 
+const newsCategories={
+ world:{title:'World news',description:'International reporting and updates from established news organisations.',sources:[['UN News','https://news.un.org/en/','Updates and reporting from the United Nations.'],['Reuters World','https://www.reuters.com/world/','International reporting and developing stories.']]},
+ science:{title:'Science',description:'Research, space, nature and scientific discoveries. Read original research carefully and distinguish studies from headlines.',sources:[['NASA Science','https://science.nasa.gov/','Space, Earth and scientific mission updates.'],['Nature News','https://www.nature.com/news','Science reporting and research developments.']]},
+ technology:{title:'Technology',description:'Technology research, digital innovation and cyber-safety information.',sources:[['MIT Technology Review','https://www.technologyreview.com/','Reporting on emerging technologies and their impact.'],['CISA News','https://www.cisa.gov/news-events','Official cybersecurity alerts and guidance from the US Cybersecurity and Infrastructure Security Agency.']]},
+ business:{title:'Business & economy',description:'Economic developments, policy updates and international development information.',sources:[['World Bank News','https://www.worldbank.org/en/news','Development, economic and country updates.'],['IMF News','https://www.imf.org/en/News','International monetary and economic policy updates.']]},
+ environment:{title:'Environment & climate',description:'Climate, weather, biodiversity and environmental reporting from international organisations.',sources:[['UN Environment Programme','https://www.unep.org/news-and-stories','Environmental news, analysis and stories.'],['World Meteorological Organization','https://wmo.int/news','Official weather, climate and water information.']]},
+ education:{title:'Education & learning',description:'Education policy, learning opportunities and child-focused education information.',sources:[['UNESCO News','https://www.unesco.org/en/articles','Education, science and culture updates.'],['UNICEF Education','https://www.unicef.org/education','Education information and learning initiatives.']]},
+ sports:{title:'Sports',description:'Sports organisation updates, competition information and official announcements.',sources:[['Olympics News','https://olympics.com/en/news','Olympic movement news and athlete stories.'],['FIFA News','https://www.fifa.com/news','International football organisation news and announcements.']]},
+ daily:{title:'Health & daily life',description:'Public health guidance and practical safety information. For personal medical advice, consult a qualified professional.',sources:[['World Health Organization','https://www.who.int/news','Public health news and official guidance.'],['Ready.gov','https://www.ready.gov/','Practical emergency preparedness information.']]}
+};
+const newsButtons=[...oldExpansion.querySelectorAll('[data-news-category]')];
+function showNewsCategory(category){
+ const item=newsCategories[category]||newsCategories.world;
+ show('news-category-title',item.title);show('news-category-description',item.description);
+ const list=$('news-source-list');
+ if(list)list.replaceChildren(...item.sources.map(([name,url,description])=>{
+  const li=document.createElement('li'),a=document.createElement('a'),span=document.createElement('span');
+  a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=name;
+  span.textContent=' — '+description;li.append(a,span);return li;
+ }));
+ newsButtons.forEach(button=>{const active=button.dataset.newsCategory===category;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
+}
+newsButtons.forEach(button=>button.addEventListener('click',()=>showNewsCategory(button.dataset.newsCategory)));
+show('news-opened-date','Opened: '+new Intl.DateTimeFormat('en',{dateStyle:'medium'}).format(new Date()));
+showNewsCategory('world');
+oldExpansion.querySelectorAll('[data-news-answer]').forEach(button=>button.addEventListener('click',()=>{
+ const correct=button.dataset.newsAnswer==='nitrogen';
+ show('news-quiz-feedback',correct?'Correct! Nitrogen makes up about 78% of Earth’s dry atmosphere.':'Not quite. The correct answer is nitrogen, at about 78% of Earth’s dry atmosphere.');
+}));
+
 if (!document.getElementById('ssgHub-style')) {
  const style=document.createElement('style'); style.id='ssgHub-style';
  style.textContent=`
 
+ #nx-news .news-intro{margin:16px 0}#nx-news .news-intro p{margin:8px 0}#nx-news .news-category-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}#nx-news .news-category-tabs .tab{min-height:40px}#nx-news .news-sources{margin:16px 0;min-height:220px}#nx-news .news-source-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}#nx-news .news-source-heading h3{margin:6px 0}#nx-news .news-date{font-size:.78rem;color:#a9bed6;white-space:nowrap}#nx-news .news-sources li{margin:13px 0;color:#dbe8f7;line-height:1.5}#nx-news .news-sources a{color:#8ceaf0;font-weight:700;overflow-wrap:anywhere}#nx-news .news-literacy,#nx-news .news-quiz{margin:16px 0}#nx-news .news-literacy li{margin:8px 0;color:#dbe8f7}#nx-news .news-quiz-options{display:flex;flex-wrap:wrap;gap:9px}#nx-news .news-quiz-options button{padding:10px 14px;border:1px solid #ffffff30;border-radius:10px;background:#ffffff0b;color:#edf5ff;cursor:pointer}#nx-news .news-quiz-options button:hover,#nx-news .news-quiz-options button:focus-visible{border-color:#79e7ed;outline:2px solid transparent}@media(max-width:640px){#nx-news .news-source-heading{flex-direction:column}#nx-news .news-category-tabs .tab{flex:1 1 calc(50% - 8px)}}
  #nx-agriculture .agri-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
  #nx-agriculture .agri-check{display:flex;align-items:flex-start;gap:9px;margin:10px 0;color:#dbe8f7;font-size:.9rem}
  #nx-agriculture .agri-check input{margin-top:4px;accent-color:#31e6f2}
