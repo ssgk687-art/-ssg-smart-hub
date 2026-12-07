@@ -15,21 +15,28 @@ const dashboard = document.createElement('section');
 dashboard.id = 'ssgHub-dashboard';
 dashboard.className = 'ssgHub-dashboard';
 dashboard.innerHTML = `
-  <div class="ssgHub-intro"><div><span class="ssgHub-kicker">SSG SMART HUB · ONE PLACE</span><h2>Smart tools for everyday life.</h2><p>Create, work, learn and get everyday tasks done in one place.</p></div><span class="ssgHub-free">FREE TO USE</span></div>
+  <div class="ssgHub-intro"><div><span class="ssgHub-kicker">SSG SMART HUB · GLOBAL PLATFORM</span><h2>Everything useful, in one place.</h2><p>Create, work, learn, explore and get everyday tasks done — wherever you are.</p></div><span class="ssgHub-free">FREE TO USE</span></div>
   <div class="ssgHub-feature-grid" aria-label="Main sections">
-    <button class="ssgHub-feature creator" data-open-nx="creator"><span class="ssgHub-icon">✦</span><span class="ssgHub-label">CREATE STUDIO</span><strong>Make content that connects</strong><small>Captions, ideas, bios and creator planning</small><span class="ssgHub-arrow">Explore →</span></button>
-    <button class="ssgHub-feature smart" data-open-tool="image"><span class="ssgHub-icon">▧</span><span class="ssgHub-label">SMART TOOLS</span><strong>Get everyday tasks done</strong><small>Image, PDF, QR, text, color and utilities</small><span class="ssgHub-arrow">Explore →</span></button>
-    <button class="ssgHub-feature learn" data-open-tool="learning"><span class="ssgHub-icon">▣</span><span class="ssgHub-label">LEARN & WORK</span><strong>Build skills and opportunities</strong><small>Guides, resume drafts and job resources</small><span class="ssgHub-arrow">Explore →</span></button>
-    <button class="ssgHub-feature shop" data-open-nx="explore"><span class="ssgHub-icon">◇</span><span class="ssgHub-label">SHOPPING & DEALS</span><strong>Discover useful finds</strong><small>Curated shopping resources — partner offers later</small><span class="ssgHub-arrow">Explore →</span></button>
-    <button class="ssgHub-feature business" data-open-nx="business"><span class="ssgHub-icon">▥</span><span class="ssgHub-label">BUSINESS HUB</span><strong>Grow your small business</strong><small>Product copy, promotion drafts and planning</small><span class="ssgHub-arrow">Explore →</span></button>
-    <button class="ssgHub-feature explore" data-open-nx="explore"><span class="ssgHub-icon">⌖</span><span class="ssgHub-label">LIFE & EXPLORE</span><strong>Explore more possibilities</strong><small>Travel, food, agriculture and daily discovery</small><span class="ssgHub-arrow">Explore →</span></button>
+    <button class="ssgHub-feature creator" data-open-nx="creator"><span class="ssgHub-icon">✦</span><span class="ssgHub-label">CREATE & SHARE</span><strong>Create content with ease</strong><small>Useful creator tools and content support</small><span class="ssgHub-arrow">Explore →</span></button>
+    <button class="ssgHub-feature business" data-open-nx="business"><span class="ssgHub-icon">▥</span><span class="ssgHub-label">WORK & BUSINESS</span><strong>Build your next step</strong><small>Practical small-business and work resources</small><span class="ssgHub-arrow">Explore →</span></button>
+    <button class="ssgHub-feature learn" data-open-tool="learning"><span class="ssgHub-icon">▣</span><span class="ssgHub-label">LEARN & GROW</span><strong>Build useful skills</strong><small>Learning resources, CV and interview guidance</small><span class="ssgHub-arrow">Explore →</span></button>
+    <button class="ssgHub-feature explore" data-open-nx="explore"><span class="ssgHub-icon">⌖</span><span class="ssgHub-label">WORLD & EVERYDAY LIFE</span><strong>Discover more of the world</strong><small>Country, travel, food, agriculture and daily knowledge</small><span class="ssgHub-arrow">Explore →</span></button>
+    <button class="ssgHub-feature smart" data-open-tools="true"><span class="ssgHub-icon">▧</span><span class="ssgHub-label">ESSENTIAL TOOLS</span><strong>Get everyday tasks done</strong><small>Image, PDF, QR, text, color and web utilities</small><span class="ssgHub-arrow">Browse tools ↓</span></button>
   </div>
-  <div class="ssgHub-popular"><div><span class="ssgHub-kicker">QUICK ACCESS</span><h3>Popular tools</h3></div><div class="ssgHub-quick-grid">
-    <button data-open-tool="image">▧ <span>Image Tools</span></button><button data-open-tool="pdf">▤ <span>PDF Tools</span></button><button data-open-tool="qr">▦ <span>QR Generator</span></button><button data-open-nx="creator">✦ <span>Social Creator</span></button><button data-open-tool="text">T <span>Text Tools</span></button><button data-open-tool="color">◉ <span>Color Tools</span></button><button data-open-tool="web">⌁ <span>Web Utilities</span></button><button data-open-nx="resume">▤ <span>Resume Builder</span></button>
-  </div></div>`;
+  <div class="ssgHub-channels" id="ssgHub-channels"><div><span class="ssgHub-kicker">FOLLOW SSG SMART HUB</span><h3>Our Channels</h3><p>Official social links will appear here after each channel is verified.</p></div><span class="ssgHub-channel-note">Official links coming soon</span></div>
+`;
+hero.insertAdjacentElement('afterend', dashboard);
 hero.insertAdjacentElement('afterend', dashboard);
 
 const categorySection = home.querySelector('#toolGrid')?.closest('.section');
+if (categorySection) {
+  const toolsLibrary = document.createElement('details');
+  toolsLibrary.className = 'ssgHub-tools-details';
+  toolsLibrary.id = 'ssgHub-tools-library';
+  toolsLibrary.innerHTML = '<summary>Open the full Essential Tools library</summary>';
+  dashboard.insertAdjacentElement('afterend', toolsLibrary);
+  toolsLibrary.appendChild(categorySection);
+}
 if (categorySection) {
   const heading = categorySection.querySelector('.section-head h2');
   if (heading) heading.textContent = 'All smart tools';
@@ -58,7 +65,7 @@ oldExpansion.innerHTML = `
   <section class="tool-view" id="nx-resume"><div class="tool-title"><h2>Resume Draft Builder</h2><button class="close" data-nx-close>✕ Close</button></div><div class="panel"><input class="field" id="nx-cv-name" placeholder="Full name"><input class="field" id="nx-cv-role" placeholder="Target role"><input class="field" id="nx-cv-skills" placeholder="Skills (comma separated)"><textarea class="field" id="nx-cv-experience" rows="4" placeholder="Accurate experience and education details"></textarea><button class="btn small" id="nx-cv-build">Build resume draft</button><div class="result" id="nx-cv-result"></div><button class="btn small" id="nx-cv-download">Download draft</button><p class="notice">Review every detail. This tool does not invent qualifications or guarantee employment.</p></div></section>
   <section class="tool-view" id="nx-ideas"><div class="tool-title"><h2>Idea Generator</h2><button class="close" data-nx-close>✕ Close</button></div><div class="panel"><input class="field" id="nx-idea-topic" placeholder="Topic or audience"><button class="btn small" id="nx-ideas-generate">Generate ideas</button><div class="result" id="nx-ideas-result"></div></div></section>
   <section class="tool-view" id="nx-explore"><div class="tool-title"><h2>Explore & Resources</h2><button class="close" data-nx-close>✕ Close</button></div><div class="panels"><div class="panel"><h3>Shopping & deals</h3><p class="muted">Partner offers will be added only after verification and clear affiliate disclosure. No live prices are shown.</p></div><div class="panel"><h3>Learning & jobs</h3><p class="muted">Curated resources are planned. Job availability will not be claimed without a current source.</p></div><div class="panel"><h3>Travel & food</h3><p class="muted">Guides and partner information will be published only when checked and dated.</p></div><div class="panel"><h3>Agriculture & discovery</h3><p class="muted">Regional information requires trusted sources and regular review.</p></div></div></section>`;
-categorySection?.insertAdjacentElement('afterend', oldExpansion);
+(dashboard.nextElementSibling?.id === 'ssgHub-tools-library' ? dashboard.nextElementSibling : dashboard).insertAdjacentElement('afterend', oldExpansion);
 
 let latestOutput = '';
 const value = id => $(id)?.value?.trim() || '';
@@ -107,9 +114,43 @@ $('nx-cv-build').addEventListener('click',()=>{const name=value('nx-cv-name'),ro
 $('nx-cv-download').addEventListener('click',()=>{if(latestOutput)download('resume-draft.txt',latestOutput);});
 $('nx-ideas-generate').addEventListener('click',()=>{const topic=value('nx-idea-topic');if(!topic){show('nx-ideas-result','Enter a topic first.');return;}latestOutput=['5 beginner mistakes about '+topic+' and how to avoid them','A simple checklist for getting started with '+topic,'Myth vs fact: what people misunderstand about '+topic,'A step-by-step guide to '+topic,'Three questions to ask before choosing '+topic,'A personal story or lesson about '+topic,'Compare two approaches to '+topic,'Answer a frequently asked question about '+topic].map((line,i)=>(i+1)+'. '+line).join('\n');show('nx-ideas-result',latestOutput);});
 
+
+/* Owner Control Center: deliberately not exposed until a real owner-authentication
+   provider is configured. Front-end-only passwords are not an acceptable security boundary. */
+const ownerCenter = document.createElement('section');
+ownerCenter.id = 'ssgHub-owner-control-center';
+ownerCenter.className = 'ssgHub-owner-center';
+ownerCenter.hidden = true;
+ownerCenter.innerHTML = `
+  <header class="ssgHub-owner-header"><div><span class="ssgHub-kicker">PRIVATE ADMINISTRATION</span><h2>Owner Control Center</h2><p>Private reporting and management for the site owner</p></div><span class="ssgHub-owner-status">Authentication required</span></header>
+  <nav class="ssgHub-owner-nav" aria-label="Owner dashboard sections">
+    <button type="button" data-owner-tab="overview" aria-selected="true">Main Dashboard</button>
+    <button type="button" data-owner-tab="analytics" aria-selected="false">Analytics</button>
+    <button type="button" data-owner-tab="business" aria-selected="false">Business</button>
+    <button type="button" data-owner-tab="skills" aria-selected="false">Skills</button>
+    <button type="button" data-owner-tab="wallet" aria-selected="false">Owner Wallet 🔒</button>
+  </nav>
+  <section class="ssgHub-owner-panel" data-owner-panel="overview"><h3>Main Dashboard</h3><div class="ssgHub-owner-stats"><article><span>Total app views</span><strong>Not connected</strong></article><article><span>Today's views</span><strong>Not connected</strong></article><article><span>Tool uses</span><strong>Not connected</strong></article><article><span>Net income</span><strong>Not connected</strong></article></div><p class="ssgHub-owner-note">Live figures will appear only after verified analytics and revenue sources are connected.</p></section>
+  <section class="ssgHub-owner-panel" data-owner-panel="analytics" hidden><h3>Analytics Dashboard</h3><div class="ssgHub-owner-stats"><article><span>Top countries</span><strong>Awaiting data</strong></article><article><span>Popular tools</span><strong>Awaiting data</strong></article><article><span>Device types</span><strong>Awaiting data</strong></article></div><div class="ssgHub-owner-periods"><span>Daily</span><span>Weekly</span><span>Monthly</span></div><p class="ssgHub-owner-note">Country rankings, daily/weekly/monthly views and separate tool-use counts require analytics integration. No sample or invented numbers are shown.</p></section>
+  <section class="ssgHub-owner-panel" data-owner-panel="business" hidden><h3>Business Dashboard</h3><p>Business resources, verified partner programs, application status and performance reporting will be managed here.</p><p class="ssgHub-owner-note">No partner earnings or application status is assumed until connected and verified.</p></section>
+  <section class="ssgHub-owner-panel" data-owner-panel="skills" hidden><h3>Skills Dashboard</h3><p>Manage learning topics, published lessons, resource quality checks and learner engagement reporting.</p><p class="ssgHub-owner-note">Learner analytics will appear only when a privacy-respecting measurement source is connected.</p></section>
+  <section class="ssgHub-owner-panel" data-owner-panel="wallet" hidden><h3>Owner Wallet</h3><div class="ssgHub-wallet-lock"><strong>🔒 Wallet access is locked</strong><p>Secure owner authentication must be configured before income or financial records can be opened.</p></div><div class="ssgHub-owner-stats"><article><span>Affiliate income</span><strong>Not connected</strong></article><article><span>Ad revenue</span><strong>Not connected</strong></article><article><span>Sponsorship</span><strong>Not connected</strong></article><article><span>Tax & deductions</span><strong>Not connected</strong></article><article><span>Fees & expenses</span><strong>Not connected</strong></article><article><span>Net income</span><strong>Not connected</strong></article></div></section>
+`;
+oldExpansion.insertAdjacentElement('afterend', ownerCenter);
+ownerCenter.querySelectorAll('[data-owner-tab]').forEach(button => button.addEventListener('click', () => {
+  const tab=button.dataset.ownerTab;
+  ownerCenter.querySelectorAll('[data-owner-tab]').forEach(item=>item.setAttribute('aria-selected',String(item===button)));
+  ownerCenter.querySelectorAll('[data-owner-panel]').forEach(panel=>panel.hidden=panel.dataset.ownerPanel!==tab);
+}));
+
 if (!document.getElementById('ssgHub-style')) {
  const style=document.createElement('style'); style.id='ssgHub-style';
  style.textContent=`
+ #ssgHub-channels{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:20px 0 0;padding:17px 20px;border:1px solid rgba(105,154,205,.22);border-radius:17px;background:linear-gradient(120deg,#10233b,#17213c)}#ssgHub-channels h3{margin:5px 0;font-size:1.2rem}#ssgHub-channels p{margin:0;color:#b8c8dc;font-size:.88rem}.ssgHub-channel-note{color:#9cebf0;font-size:.78rem;font-weight:800;border:1px solid #ffffff22;border-radius:999px;padding:8px 12px}
+ .ssgHub-tools-details{margin:18px 0 24px;padding:14px 16px;border:1px solid #ffffff20;border-radius:14px;background:#ffffff08}.ssgHub-tools-details>summary{cursor:pointer;color:#9cebf0;font-weight:850}.ssgHub-tools-details[open]>summary{margin-bottom:14px}.ssgHub-tools-details>.section{margin:0}
+ .ssgHub-owner-center{margin:30px auto;padding:24px;border:1px solid #ffffff22;border-radius:22px;background:linear-gradient(145deg,#101d34,#17233e);color:#eef5ff}.ssgHub-owner-center[hidden]{display:none!important}.ssgHub-owner-header{display:flex;justify-content:space-between;gap:16px;align-items:center}.ssgHub-owner-header h2{margin:6px 0}.ssgHub-owner-header p,.ssgHub-owner-note{color:#b8c8dc}.ssgHub-owner-status{font-size:.78rem;border:1px solid #d7a34b;color:#f3c978;border-radius:999px;padding:8px 12px;white-space:nowrap}.ssgHub-owner-nav{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}.ssgHub-owner-nav button{padding:10px 14px;border:1px solid #ffffff24;border-radius:10px;background:#ffffff0a;color:#eaf2ff;cursor:pointer}.ssgHub-owner-nav button[aria-selected=true]{background:#164d61;border-color:#66dce5;color:white}.ssgHub-owner-panel{padding:20px;border:1px solid #ffffff1c;border-radius:16px;background:#ffffff08}.ssgHub-owner-panel[hidden]{display:none}.ssgHub-owner-panel h3{margin-top:0}.ssgHub-owner-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.ssgHub-owner-stats article{padding:14px;border:1px solid #ffffff1c;border-radius:12px;background:#ffffff08}.ssgHub-owner-stats article span{display:block;color:#b8c8dc;font-size:.8rem}.ssgHub-owner-stats article strong{display:block;margin-top:9px;font-size:1rem}.ssgHub-owner-periods{display:flex;gap:8px;margin:15px 0}.ssgHub-owner-periods span{padding:7px 12px;border-radius:999px;background:#ffffff12;color:#bfeef0;font-size:.8rem}.ssgHub-wallet-lock{padding:15px;border:1px solid #d7a34b55;border-radius:12px;background:#5b431b33;margin-bottom:16px}.ssgHub-wallet-lock p{margin-bottom:0;color:#d9dce3}
+ @media(max-width:650px){#ssgHub-channels,.ssgHub-owner-header{align-items:flex-start;flex-direction:column}.ssgHub-owner-center{padding:15px}.ssgHub-owner-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.ssgHub-owner-nav button{flex:1 1 42%}}
+
  #ssgHub-dashboard{margin:28px auto 48px;padding:clamp(18px,3vw,30px);border:1px solid rgba(105,154,205,.22);border-radius:26px;background:linear-gradient(145deg,rgba(15,36,64,.98),rgba(20,24,53,.97));box-shadow:0 22px 70px rgba(0,0,0,.2)}
  .ssgHub-intro{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:22px}.ssgHub-kicker{color:#79e7ed;font-size:.72rem;font-weight:900;letter-spacing:.16em}.ssgHub-intro h2{margin:6px 0;font-size:clamp(25px,4vw,36px);letter-spacing:-.03em}.ssgHub-intro p{margin:0;color:#b8c8dc}.ssgHub-free{white-space:nowrap;border:1px solid #55e6a5;color:#7af0bb;border-radius:999px;padding:7px 12px;font-size:.72rem;font-weight:900}
  .ssgHub-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.ssgHub-feature{min-height:190px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:20px;border:1px solid rgba(150,180,220,.23);border-radius:19px;color:#f2f7ff;cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s;background:linear-gradient(145deg,#203a60,#142642)}.ssgHub-feature:hover,.ssgHub-feature:focus-visible{transform:translateY(-3px);border-color:#8bdde8;box-shadow:0 14px 32px #0004;outline:2px solid transparent}.ssgHub-feature.creator{background:linear-gradient(140deg,#3b286c,#20284e)}.ssgHub-feature.smart{background:linear-gradient(140deg,#12526a,#17304e)}.ssgHub-feature.learn{background:linear-gradient(140deg,#27553f,#18364a)}.ssgHub-feature.shop{background:linear-gradient(140deg,#65431f,#302a43)}.ssgHub-feature.business{background:linear-gradient(140deg,#244c68,#25304d)}.ssgHub-feature.explore{background:linear-gradient(140deg,#4c315d,#23314e)}.ssgHub-icon{width:43px;height:43px;display:grid;place-items:center;border-radius:13px;background:#ffffff18;font-size:23px}.ssgHub-label{font-size:.68rem;font-weight:900;letter-spacing:.14em;color:#d5eaff}.ssgHub-feature strong{font-size:1.13rem;line-height:1.25}.ssgHub-feature small{font-size:.83rem;color:#d0d9e7;line-height:1.45}.ssgHub-arrow{margin-top:auto;font-size:.83rem;font-weight:800;color:#9cebf0}
