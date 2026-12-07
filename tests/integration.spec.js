@@ -3,6 +3,7 @@ const { test, expect } = require('@playwright/test');
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#ssgHub-dashboard')).toBeVisible();
+  await page.locator('#ssgHub-dashboard [data-open-all-tools]').click();
 });
 
 test('Main Dashboard shows two primary tools and four approved quick-access buttons', async ({ page }) => {
