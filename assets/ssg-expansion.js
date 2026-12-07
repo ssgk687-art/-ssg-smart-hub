@@ -10,6 +10,7 @@ const download = (name, value) => {
 const home = document.querySelector('#page-home .shell');
 const hero = home?.querySelector('.hero');
 if (!home || !hero || $('ssgHub-dashboard')) return;
+hero.hidden = true;
 
 const dashboard = document.createElement('section');
 dashboard.id = 'ssgHub-dashboard';
@@ -22,6 +23,15 @@ dashboard.innerHTML = `
       <p>Choose a tool to get started. Free to use, with no account required.</p>
     </div>
     <span class="ssgHub-free">FREE TO USE</span>
+  </div>
+  <div class="ssgHub-welcome-banner">
+    <div><span class="ssgHub-welcome-kicker">✨ CREATE · EDIT · PLAN · LEARN · GROW ✨</span><h2>👋 Welcome to SSG SMART HUB!</h2><p>Choose a tool below to get started. Work smart, save time!</p></div>
+    <div class="ssgHub-welcome-art" aria-hidden="true"><span>▣</span><small>Smart Tools<br>Brighter Future</small></div>
+  </div>
+  <div class="ssgHub-search-row">
+    <label for="ssgHub-tool-search">Search all tools</label>
+    <input id="ssgHub-tool-search" type="search" placeholder="Search Image, PDF, QR, Creator, Agriculture..." autocomplete="off">
+    <span class="ssgHub-search-hint">Find a tool quickly</span>
   </div>
   <div class="ssgHub-primary-grid" aria-label="Main tools">
     <button type="button" class="ssgHub-primary-card image" data-open-tool="image" aria-label="Open Image Tools">
@@ -41,14 +51,18 @@ dashboard.innerHTML = `
   </div>
   <section class="ssgHub-quick-access" aria-labelledby="ssgHub-quick-title">
     <div class="ssgHub-section-heading">
-      <div><span class="ssgHub-kicker">QUICK ACCESS</span><h3 id="ssgHub-quick-title">More useful tools</h3></div>
-      <span class="ssgHub-section-note">Your everyday shortcuts</span>
+      <div><span class="ssgHub-kicker">QUICK ACCESS</span><h3 id="ssgHub-quick-title">More Useful Tools</h3></div>
+      <button type="button" class="ssgHub-all-tools-link" data-open-all-tools>View All Tools →</button>
     </div>
-    <div class="ssgHub-quick-grid">
-      <button type="button" data-open-tool="qr"><span class="ssgHub-quick-icon" aria-hidden="true">▦</span><span>QR Tools</span></button>
-      <button type="button" data-open-nx="agriculture"><span class="ssgHub-quick-icon" aria-hidden="true">🌱</span><span>Agriculture & Farmers</span></button>
-      <button type="button" data-open-nx="news"><span class="ssgHub-quick-icon" aria-hidden="true">📰</span><span>News & Information</span></button>
-      <button type="button" data-open-all-tools><span class="ssgHub-quick-icon" aria-hidden="true">☷</span><span>All Tools</span></button>
+    <div class="ssgHub-quick-grid" aria-label="Eight quick tools">
+      <button type="button" class="qr" data-open-tool="qr"><span class="ssgHub-quick-icon" aria-hidden="true">▦</span><strong>QR Tools</strong><small>Create QR Codes</small></button>
+      <button type="button" class="agri" data-open-nx="agriculture"><span class="ssgHub-quick-icon" aria-hidden="true">🌾</span><strong>Agriculture & Farmers</strong><small>Farming Tips & Info</small></button>
+      <button type="button" class="news" data-open-nx="news"><span class="ssgHub-quick-icon" aria-hidden="true">🌐</span><strong>News & Information</strong><small>Latest News & Facts</small></button>
+      <button type="button" class="creator" data-open-nx="creator"><span class="ssgHub-quick-icon" aria-hidden="true">🎬</span><strong>Creator Studio</strong><small>Social Media Content</small></button>
+      <button type="button" class="planner" data-open-nx="planner"><span class="ssgHub-quick-icon" aria-hidden="true">🗓️</span><strong>7-Day Planner</strong><small>Plan Your Week</small></button>
+      <button type="button" class="business" data-open-nx="business"><span class="ssgHub-quick-icon" aria-hidden="true">💼</span><strong>Business Writer</strong><small>Write Business Content</small></button>
+      <button type="button" class="resume" data-open-nx="resume"><span class="ssgHub-quick-icon" aria-hidden="true">🧑‍💼</span><strong>Resume Builder</strong><small>Create Your CV</small></button>
+      <button type="button" class="ideas" data-open-nx="ideas"><span class="ssgHub-quick-icon" aria-hidden="true">💡</span><strong>Idea Generator</strong><small>Get New Ideas</small></button>
     </div>
   </section>
   <section class="ssgHub-connect" aria-labelledby="ssgHub-connect-title">
@@ -70,6 +84,8 @@ hero.insertAdjacentElement('afterend', dashboard);
 
 const categorySection = home.querySelector('#toolGrid')?.closest('.section');
 if (categorySection) {
+  const legacySearch = categorySection.querySelector('#toolSearch');
+  if (legacySearch) legacySearch.closest('.section-head')?.classList.add('ssgHub-legacy-search-hidden');
   categorySection.id = 'ssgHub-all-tools';
   const heading = categorySection.querySelector('.section-head h2');
   if (heading) heading.textContent = 'All Tools & Categories';
@@ -235,6 +251,15 @@ function openTool(name) {
 dashboard.querySelectorAll('[data-open-nx]').forEach(button => button.addEventListener('click', () => {openNx(button.dataset.openNx); oldExpansion.scrollIntoView({behavior:'smooth',block:'start'});}));
 dashboard.querySelectorAll('[data-open-tool]').forEach(button => button.addEventListener('click', () => openTool(button.dataset.openTool)));
 dashboard.querySelector('[data-open-all-tools]')?.addEventListener('click', () => categorySection?.scrollIntoView({behavior:'smooth',block:'start'}));
+const dashboardSearch = dashboard.querySelector('#ssgHub-tool-search');
+dashboardSearch?.addEventListener('input', () => {
+  const query = dashboardSearch.value.trim().toLowerCase();
+  const groups = [dashboard.querySelectorAll('.ssgHub-quick-grid button'), home.querySelectorAll('#toolGrid .tool-card'), oldExpansion.querySelectorAll('#nx-grid .tool-card')];
+  groups.forEach(cards => cards.forEach(card => {
+    const haystack = (card.textContent + ' ' + (card.dataset.search || '') + ' ' + (card.dataset.tool || '') + ' ' + (card.dataset.nx || '')).toLowerCase();
+    card.hidden = !!query && !haystack.includes(query);
+  }));
+});
 oldExpansion.querySelectorAll('[data-nx]').forEach(card => {
   const activate = () => openNx(card.dataset.nx);
   card.addEventListener('click', activate);
@@ -357,6 +382,25 @@ if (!document.getElementById('ssgHub-style')) {
  #nx-agriculture .agri-resources li{margin:10px 0}
  #nx-agriculture .agri-resources a{overflow-wrap:anywhere}
  @media(max-width:640px){#nx-agriculture .agri-controls{grid-template-columns:1fr}#nx-agriculture .agri-topic-tabs .tab{flex:1 1 calc(50% - 8px);min-height:42px}}
+
+ /* Dashboard refresh: light blue canvas, pastel tool tiles and a dedicated search row. */
+ .topbar{background:linear-gradient(105deg,#123b83,#087bd0 58%,#079be0);border-bottom:1px solid #8ecdf5}
+ .topbar .brand,.topbar .brand small{color:#fff}.topbar .logo{background:linear-gradient(135deg,#32e8ed,#9475ff,#ffd166);color:#09214a}
+ body:has(#ssgHub-dashboard){background:#edf4ff;color:#10234c}
+ #ssgHub-dashboard{margin:18px auto 38px;padding:clamp(16px,2.4vw,28px);border:1px solid #c7d8f4;border-radius:22px;background:linear-gradient(145deg,#f9fbff,#e8f2ff);box-shadow:0 14px 38px rgba(35,82,150,.12);color:#10234c}
+ #ssgHub-dashboard .ssgHub-intro{margin-bottom:16px}#ssgHub-dashboard .ssgHub-intro h2{color:#10234c}#ssgHub-dashboard .ssgHub-intro p{color:#334b78}#ssgHub-dashboard .ssgHub-kicker{color:#1554a5}
+ #ssgHub-dashboard .ssgHub-free{border-color:#31a56a;color:#167846;background:#e7faef}
+ .ssgHub-welcome-banner{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:150px;margin:12px 0 18px;padding:22px 26px;border:1px solid #b6d7f8;border-radius:18px;background:linear-gradient(110deg,#e5edff,#d9f2ff 62%,#c6e8ff);box-shadow:0 5px 16px #3869a51a}
+ .ssgHub-welcome-banner h2{margin:8px 0 4px;color:#10234c;font-size:clamp(1.35rem,2.4vw,2rem)}.ssgHub-welcome-banner p{margin:0;color:#1c315c;font-size:1rem}.ssgHub-welcome-kicker{color:#1554a5;font-weight:850;font-size:.82rem;letter-spacing:.04em}
+ .ssgHub-welcome-art{display:flex;align-items:center;gap:14px;color:#10234c}.ssgHub-welcome-art>span{display:grid;place-items:center;width:100px;height:82px;border:5px solid #176bd0;border-radius:12px;background:linear-gradient(135deg,#fff,#c7e9ff);font-size:2.8rem;color:#1883cf;box-shadow:0 8px 18px #315b8b25}.ssgHub-welcome-art small{font-weight:900;font-size:1rem;font-style:italic}
+ .ssgHub-search-row{display:grid;grid-template-columns:auto minmax(220px,1fr) auto;align-items:center;gap:14px;margin:0 0 20px;padding:13px 17px;border:1px solid #c4d6f1;border-radius:14px;background:#fff;box-shadow:0 4px 13px #315b8b12}.ssgHub-search-row label{font-weight:850;color:#173b79}.ssgHub-search-row input{width:100%;min-width:0;padding:12px 15px;border:1px solid #b9cde9;border-radius:10px;background:#f7faff;color:#10234c;outline:none}.ssgHub-search-row input:focus{border-color:#2389df;box-shadow:0 0 0 3px #2389df22}.ssgHub-search-hint{color:#62799d;font-size:.82rem;white-space:nowrap}
+ .ssgHub-primary-card{min-height:210px;padding:22px;color:#111b46;border-radius:18px;box-shadow:0 6px 18px #253f7620}.ssgHub-primary-card.image{background:linear-gradient(125deg,#e6d8ff,#c9b2ff);border-color:#b69be9}.ssgHub-primary-card.pdf{background:linear-gradient(125deg,#ffdce5,#ffb7c7);border-color:#e99aae}.ssgHub-primary-icon{background:#ffffffb8;color:#1757a9}.ssgHub-primary-card strong{color:#111b46}.ssgHub-primary-card small{color:#26345f}.ssgHub-primary-action{padding:10px 18px;border-radius:10px;background:#5324c8;color:#fff}.ssgHub-primary-card.pdf .ssgHub-primary-action{background:#d7192d;color:#fff}
+ .ssgHub-quick-access,.ssgHub-connect{border-color:#c9d9ef}.ssgHub-section-heading h3{color:#10234c}.ssgHub-section-note{color:#48628c}.ssgHub-all-tools-link{padding:8px 12px;border:1px solid #aac6e9;border-radius:9px;background:#fff;color:#174b93;font-weight:800}
+ .ssgHub-quick-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.ssgHub-quick-grid button{min-height:112px;align-items:flex-start;text-align:left;padding:14px 15px;color:#10234c;background:#fff;border-color:#c4d6ef;box-shadow:0 4px 12px #284a7912}.ssgHub-quick-grid button strong{font-size:.98rem;line-height:1.25;color:#10234c}.ssgHub-quick-grid button small{font-size:.77rem;color:#405777}.ssgHub-quick-icon{font-size:1.6rem}.ssgHub-quick-grid button.qr{background:#e0f8ee;border-color:#a7dfc8}.ssgHub-quick-grid button.agri{background:#fff2df;border-color:#e9d1aa}.ssgHub-quick-grid button.news{background:#e0f1ff;border-color:#a8d0f3}.ssgHub-quick-grid button.creator{background:#eee5ff;border-color:#c9b5f2}.ssgHub-quick-grid button.planner{background:#e0faff;border-color:#a8e1e9}.ssgHub-quick-grid button.business{background:#e1f7f1;border-color:#a9dece}.ssgHub-quick-grid button.resume{background:#fff1df;border-color:#e9d1ae}.ssgHub-quick-grid button.ideas{background:#eaeaff;border-color:#c3c2ef}
+ .ssgHub-social-item{background:#fff;border-color:#cad9ed}.ssgHub-social-item strong{color:#173b79}.ssgHub-social-item small{color:#607797}
+ .ssgHub-legacy-search-hidden{display:none!important}
+ @media(max-width:900px){.ssgHub-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ssgHub-social-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+ @media(max-width:600px){.ssgHub-welcome-banner{min-height:0;padding:17px;align-items:flex-start}.ssgHub-welcome-art{display:none}.ssgHub-search-row{grid-template-columns:1fr;gap:7px;padding:12px}.ssgHub-search-hint{display:none}.ssgHub-primary-grid{grid-template-columns:1fr}.ssgHub-primary-card{min-height:180px}.ssgHub-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ssgHub-quick-grid button{min-height:112px;padding:12px 10px}.ssgHub-section-heading{flex-direction:row;align-items:center}.ssgHub-all-tools-link{white-space:nowrap}}
  .ssgHub-owner-center{margin:28px auto;padding:22px;border:1px solid #ffffff22;border-radius:20px;background:#101e36;color:#edf5ff}.ssgHub-owner-center[hidden]{display:none!important}.ssgHub-owner-center header p,.ssgHub-owner-center small{color:#a6b8d0}.ssgHub-owner-center nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.ssgHub-owner-center nav button{padding:9px 12px;border:1px solid #29415f;border-radius:9px;background:#142642;color:#edf5ff}.ssgHub-owner-center nav button[aria-selected=true]{border-color:#31e6f2;color:#31e6f2}.ssgHub-owner-center [data-owner-panel]{padding:16px;border:1px solid #29415f;border-radius:12px;background:#0b1a30}.ssgHub-owner-center [hidden]{display:none!important}
  #ssgHub-dashboard{margin:28px auto 48px;padding:clamp(18px,3vw,30px);border:1px solid rgba(105,154,205,.22);border-radius:26px;background:linear-gradient(145deg,rgba(15,36,64,.98),rgba(20,24,53,.97));box-shadow:0 22px 70px rgba(0,0,0,.2)}
  .ssgHub-intro{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:22px}.ssgHub-kicker{color:#79e7ed;font-size:.72rem;font-weight:900;letter-spacing:.16em}.ssgHub-intro h2{margin:6px 0;font-size:clamp(25px,4vw,36px);letter-spacing:-.03em}.ssgHub-intro p{margin:0;color:#b8c8dc}.ssgHub-free{white-space:nowrap;border:1px solid #55e6a5;color:#7af0bb;border-radius:999px;padding:7px 12px;font-size:.72rem;font-weight:900}
