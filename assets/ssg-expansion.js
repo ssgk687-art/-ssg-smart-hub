@@ -83,6 +83,10 @@ function openTool(name) {
 }
 dashboard.querySelectorAll('[data-open-nx]').forEach(button => button.addEventListener('click', () => {openNx(button.dataset.openNx); oldExpansion.scrollIntoView({behavior:'smooth',block:'start'});}));
 dashboard.querySelectorAll('[data-open-tool]').forEach(button => button.addEventListener('click', () => openTool(button.dataset.openTool)));
+dashboard.querySelector('[data-open-tools]')?.addEventListener('click', () => {
+  const details=$('ssgHub-tools-library');
+  if(details){details.open=true;details.scrollIntoView({behavior:'smooth',block:'start'});}
+});
 oldExpansion.querySelectorAll('[data-nx]').forEach(card => {
   const activate = () => openNx(card.dataset.nx);
   card.addEventListener('click', activate);
