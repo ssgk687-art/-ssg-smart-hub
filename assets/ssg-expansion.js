@@ -88,11 +88,11 @@ if (categorySection) {
   if (legacySearch) legacySearch.closest('.section-head')?.classList.add('ssgHub-legacy-search-hidden');
   categorySection.id = 'ssgHub-all-tools';
   const heading = categorySection.querySelector('.section-head h2');
-  if (heading) heading.textContent = 'All Tools & Categories';
+  if (heading) { heading.textContent = 'All Tools & Categories'; heading.removeAttribute('data-i18n'); }
   const eyebrow = categorySection.querySelector('.eyebrow');
-  if (eyebrow) eyebrow.textContent = 'TOOLS LIBRARY';
+  if (eyebrow) { eyebrow.textContent = 'TOOLS LIBRARY'; eyebrow.removeAttribute('data-i18n'); }
   const description = categorySection.querySelector('.muted');
-  if (description) description.textContent = 'Browse the complete tool library and additional learning modules below.';
+  if (description) { description.textContent = 'Browse the complete tool library and additional learning modules below.'; description.removeAttribute('data-i18n'); }
 }
 
 const oldExpansion = document.createElement('section');
