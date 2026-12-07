@@ -100,7 +100,7 @@ test('QR tool creates a canvas and downloadable PNG', async ({ page }) => {
   await page.locator('#qrText').fill('https://example.com');
   await page.locator('#makeQR').click();
   await expect(page.locator('#qrStatus')).toContainText('QR code generated');
-  await expect(page.locator('#qrResult canvas')).toHaveAttribute('width', /\\d+/);
+  await expect(page.locator('#qrResult canvas')).toHaveAttribute('width', /\d+/);
   const download = page.waitForEvent('download');
   await page.locator('#downloadQR').click();
   expect((await download).suggestedFilename()).toBe('ssg-qr-code.png');
