@@ -326,7 +326,7 @@ test('Manual Background Editor erases, restores, undoes, replaces backgrounds an
   await page.locator('#ssgHub-dashboard [data-open-tool="image"]').first().click();
   await page.locator('[data-image-tab="background"]').click();
   await page.locator('#bgSourceFile').setInputFiles({name:'source.png',mimeType:'image/png',buffer:Buffer.from(source,'base64')});
-  await expect(page.locator('#bgStatus')).toContainText('Paint to erase or restore');
+  await expect(page.locator('#bgStatus')).toContainText('Choose Erase, Restore or Recolor brush.');
   const pixel = () => page.locator('#bgCanvas').evaluate(c => [...c.getContext('2d').getImageData(32,32,1,1).data]);
   expect((await pixel())[3]).toBe(255);
 
