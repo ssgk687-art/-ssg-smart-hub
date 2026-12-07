@@ -73,3 +73,75 @@ test('no horizontal overflow on the current viewport', async ({ page }) => {
   }));
   expect(sizes.scroll).toBeLessThanOrEqual(sizes.width + 1);
 });
+
+
+test('PDF information reader reports page count from a real PDF', async ({ page }) => {
+  const { PDFDocument } = require('pdf-lib');
+  const pdf = await PDFDocument.create();
+  pdf.addPage([300, 144]);
+  pdf.addPage([300, 144]);
+  await page.locator('#toolGrid [data-tool="pdf"]').click();
+  await page.locator('#pdfInfoFile').setInputFiles({
+    name: 'two-pages.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from(await pdf.save())
+  });
+  await page.locator('#pdfInfoBtn').click();
+  await expect(page.locator('#pdfInfoResult')).toContainText('Pages: 2');
+});
+
+test('PDF merge creates a downloadable PDF from two valid files', async ({ page }) => {
+  const { PDFDocument } = require('pdf-lib');
+  const first = await PDFDocument.create();
+  first.addPage([300, 144]);
+  const second = await PDFDocument.create();
+  second.addPage([300, 144]);
+  second.addPage([300, 144]);
+  await page.locator('#toolGrid [data-tool="pdf"]').click();
+  await page.locator('#pdfMergeFiles').setInputFiles([
+    { name: 'first.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await first.save()) },
+    { name: 'second.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await second.save()) }
+  ]);
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator('#mergeBtn').click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe('ssg-merged.pdf');
+  await expect(page.locator('#pdfMergeStatus')).toContainText('Merged 2 files (3 pages)');
+});
+
+test('PDF extract creates a downloadable selected-page PDF', async ({ page }) => {
+  const { PDFDocument } = require('pdf-lib');
+  const source = await PDFDocument.create();
+  source.addPage([300, 144]);
+  source.addPage([300, 144]);
+  source.addPage([300, 144]);
+  await page.locator('#toolGrid [data-tool="pdf"]').click();
+  await page.locator('#pdfExtractFile').setInputFiles({
+    name: 'three-pages.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from(await source.save())
+  });
+  await page.locator('#pdfPages').fill('1,3');
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator('#extractBtn').click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe('ssg-extracted-pages.pdf');
+  await expect(page.locator('#pdfExtractStatus')).toContainText('Extracted 2 page(s)');
+});
+
+test('color picker updates HEX and RGB/HSL values', async ({ page }) => {
+  await page.locator('#toolGrid [data-tool="color"]').click();
+  await page.locator('#colorPicker').fill('#ff0000');
+  await expect(page.locator('#hexColor')).toHaveValue('#ff0000');
+  await expect(page.locator('#colorValues')).toContainText('RGB');
+  await expect(page.locator('#colorValues')).toContainText('255');
+});
+
+test('unit converter returns the expected kilometer to mile conversion', async ({ page }) => {
+  await page.locator('#toolGrid [data-tool="web"]').click();
+  await page.locator('#unitValue').fill('10');
+  await page.locator('#unitFrom').selectOption('km');
+  await page.locator('#unitTo').selectOption('mi');
+  await page.locator('#convertUnit').click();
+  await expect(page.locator('#unitResult')).toContainText('6.21');
+});
