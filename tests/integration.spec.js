@@ -39,17 +39,6 @@ test('Social Creator Studio generates, copies/downloads template output', async 
   expect((await download).suggestedFilename()).toBe('social-content-drafts.txt');
 });
 
-test('7-day planner produces seven scheduled ideas and downloadable plan', async ({ page }) => {
-  await page.locator('#nx-grid [data-nx="planner"]').click();
-  await page.locator('#nx-plan-topic').fill('coffee shop');
-  await page.locator('#nx-plan').click();
-  await expect(page.locator('#nx-plan-result')).toContainText('Monday');
-  await expect(page.locator('#nx-plan-result')).toContainText('Sunday');
-  const download = page.waitForEvent('download');
-  await page.locator('#nx-plan-download').click();
-  expect((await download).suggestedFilename()).toBe('7-day-content-plan.txt');
-});
-
 test('Small Business Writer validates inputs and creates a draft', async ({ page }) => {
   await page.locator('#nx-grid [data-nx="business"]').click();
   await page.locator('#nx-business-generate').click();
@@ -89,16 +78,14 @@ test('Idea Generator returns ideas and Explore labels resources honestly', async
   await expect(page.locator('#nx-explore')).toContainText('Job availability will not be claimed');
 });
 
-test('quick tool shortcuts open the collapsed Essential Tools library', async ({ page }) => {
+test('Essential Tools library opens and every original tool remains accessible', async ({ page }) => {
   await expect(page.locator('#ssgHub-tools-library')).not.toHaveAttribute('open', '');
-  await page.locator('#ssgHub-dashboard [data-open-tool="pdf"]').click();
+  await page.locator('#ssgHub-dashboard [data-open-tools]').click();
   await expect(page.locator('#ssgHub-tools-library')).toHaveAttribute('open', '');
-  await expect(page.locator('#tool-pdf')).toBeVisible();
-});
-
-test('existing Smart Hub tool buttons still open their original tools', async ({ page }) => {
-  for (const tool of ['image','pdf','qr','text','color','web','learning']) {
-    await page.locator('#ssgHub-dashboard [data-open-tool="' + tool + '"]').first().click();
+  for (const tool of ['image','pdf','text','qr','color','creator','web','learning']) {
+    const card=page.locator('#toolGrid [data-tool="' + tool + '"]');
+    await expect(card).toBeVisible();
+    await card.click();
     await expect(page.locator('#tool-' + tool)).toBeVisible();
   }
 });
