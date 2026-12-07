@@ -223,13 +223,13 @@ function updateAgriResources(){
  const list=$('agri-resource-list'); if(!list)return;
  list.replaceChildren(...links.map(([label,url])=>{const li=document.createElement('li'),a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;li.appendChild(a);return li;}));
 }
-on('agri-country','change',updateAgriResources);
-on('agri-build-notes','click',()=>{
+$('agri-country')?.addEventListener('change',updateAgriResources);
+$('agri-build-notes')?.addEventListener('click',()=>{
  const crop=value('agri-crop'),checks=[...oldExpansion.querySelectorAll('#nx-agriculture input[type="checkbox"]:checked')].map(input=>input.value);
  agricultureNotes='SSG SMART HUB — Farmer Field Notes\nCountry: '+(value('agri-country')||'Pakistan')+'\nCrop / activity: '+(crop||'Not specified')+'\nDate recorded: '+new Date().toISOString().slice(0,10)+'\n\nCompleted checks:\n'+(checks.length?checks.map(item=>'[x] '+item).join('\n'):'No checks selected')+'\n\nReminder: Educational checklist only. Confirm field decisions with local agricultural extension advice.';
  show('agri-notes-result',agricultureNotes); if($('agri-download-notes'))$('agri-download-notes').disabled=false;
 });
-on('agri-download-notes','click',()=>{if(agricultureNotes)download('ssg-farmer-field-notes.txt',agricultureNotes);});
+$('agri-download-notes')?.addEventListener('click',()=>{if(agricultureNotes)download('ssg-farmer-field-notes.txt',agricultureNotes);});
 showAgricultureTopic('soil'); updateAgriResources();
 
 if (!document.getElementById('ssgHub-style')) {
