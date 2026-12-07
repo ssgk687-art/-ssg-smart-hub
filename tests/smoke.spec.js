@@ -238,3 +238,37 @@ test('footer opens Privacy, Terms, Disclaimer and Cookie Policy pages', async ({
     await expect(page.locator('#' + pageId)).toHaveClass(/active/);
   }
 });
+
+test('service worker serves the app shell after the browser goes offline', async ({ page, context }) => {
+  await page.evaluate(async () => {
+    if (!('serviceWorker' in navigator)) throw new Error('Service workers are not supported');
+    await navigator.serviceWorker.register('/sw.js');
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page).toHaveTitle(/SSG SMART HUB/);
+  await expect(page.locator('#page-home')).toHaveClass(/active/);
+  await context.setOffline(false);
+});
+
+test('local image processing does not send uploaded file contents to a server', async ({ page }) => {
+  const onePixelPng = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/S7sAAAAASUVORK5CYII=', 'base64');
+  const nonGetRequests = [];
+  page.on('request', request => {
+    if (!['GET', 'HEAD'].includes(request.method())) {
+      nonGetRequests.push({ url: request.url(), method: request.method() });
+    }
+  });
+  await page.locator('#toolGrid [data-tool="image"]').click();
+  await page.locator('#imgFile').setInputFiles({
+    name: 'private-local-test.png',
+    mimeType: 'image/png',
+    buffer: onePixelPng
+  });
+  await page.locator('#processImage').click();
+  await expect(page.locator('#imgStatus')).toContainText('processed successfully');
+  expect(nonGetRequests).toEqual([]);
+});
