@@ -25,7 +25,7 @@ dashboard.innerHTML = `
     <button class="ssgHub-feature explore" data-open-nx="explore"><span class="ssgHub-icon">⌖</span><span class="ssgHub-label">LIFE & EXPLORE</span><strong>Explore more possibilities</strong><small>Travel, food, agriculture and daily discovery</small><span class="ssgHub-arrow">Explore →</span></button>
   </div>
   <div class="ssgHub-popular"><div><span class="ssgHub-kicker">QUICK ACCESS</span><h3>Popular tools</h3></div><div class="ssgHub-quick-grid">
-    <button data-open-tool="image">▧ <span>Image Tools</span></button><button data-open-tool="pdf">▤ <span>PDF Tools</span></button><button data-open-tool="qr">▦ <span>QR Generator</span></button><button data-open-nx="creator">✦ <span>Social Creator</span></button><button data-open-tool="text">T <span>Text Tools</span></button><button data-open-tool="color">◉ <span>Color Tools</span></button><button data-open-tool="web">⌁ <span>Web Utilities</span></button><button data-open-nx="resume">▤ <span>Resume Builder</span></button>
+    <button data-open-tool="image">▧ <span>Image Tools</span></button><button data-open-tool="pdf">▤ <span>PDF Tools</span></button><button data-open-tool="qr">▦ <span>QR Generator</span></button><button data-open-nx="creator">✦ <span>Social Creator Studio</span></button>
   </div></div>`;
 hero.insertAdjacentElement('afterend', dashboard);
 
@@ -36,7 +36,7 @@ if (categorySection) {
   const eyebrow = categorySection.querySelector('.eyebrow');
   if (eyebrow) eyebrow.textContent = 'TOOLS LIBRARY';
   const description = categorySection.querySelector('.muted');
-  if (description) description.textContent = 'Browse all eight practical tool categories.';
+  if (description) description.textContent = 'Browse the three essential tool categories: Image, PDF and QR.';
 }
 
 const oldExpansion = document.createElement('section');
