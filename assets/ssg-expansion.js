@@ -52,17 +52,17 @@ oldExpansion.innerHTML = `
   <div class="section-head"><div><div class="ssgHub-kicker">CREATE · PLAN · GROW</div><h2>Creator & business workspace</h2><div class="muted">Useful browser-based helpers. No account required.</div></div></div>
   <div class="tool-grid" id="nx-grid">
     <div class="tool-card" role="button" tabindex="0" data-nx="creator"><div class="tool-icon">✦</div><h3>Social Creator Studio</h3><p>Captions, hashtags, hooks and platform ideas.</p></div>
-    <div class="tool-card" role="button" tabindex="0" data-nx="planner"><div class="tool-icon">▦</div><h3>7-Day Content Planner</h3><p>Build a practical weekly posting plan.</p></div>
+    
     <div class="tool-card" role="button" tabindex="0" data-nx="business"><div class="tool-icon">▣</div><h3>Small Business Writer</h3><p>Product descriptions and promotional drafts.</p></div>
     <div class="tool-card" role="button" tabindex="0" data-nx="resume"><div class="tool-icon">▤</div><h3>Resume Draft Builder</h3><p>Create an editable first draft from your details.</p></div>
-    <div class="tool-card" role="button" tabindex="0" data-nx="ideas"><div class="tool-icon">✧</div><h3>Idea Generator</h3><p>Generate useful content angles and prompts.</p></div>
+    
     <div class="tool-card" role="button" tabindex="0" data-nx="explore"><div class="tool-icon">⌕</div><h3>Explore & Resources</h3><p>Shopping, learning, jobs, travel and useful guides.</p></div>
   </div>
   <section class="tool-view" id="nx-creator"><div class="tool-title"><h2>Social Creator Studio</h2><button class="close" data-nx-close>✕ Close</button></div><div class="panels"><div class="panel"><h3>Create content</h3><label class="field-label">Platform</label><select class="field" id="nx-platform"><option>Instagram</option><option>Facebook</option><option>TikTok</option><option>YouTube</option><option>WhatsApp</option><option>LinkedIn</option></select><label class="field-label">Tone</label><select class="field" id="nx-tone"><option>Friendly</option><option>Professional</option><option>Funny</option><option>Inspirational</option><option>Promotional</option></select><label class="field-label">Topic / product</label><input class="field" id="nx-topic" maxlength="180" placeholder="e.g. home bakery"><button class="btn small" id="nx-generate">Generate content</button><div class="result" id="nx-result" aria-live="polite">Template-based suggestions, not AI-generated facts.</div><button class="btn small" id="nx-copy">Copy</button> <button class="btn small" id="nx-download">Download</button></div><div class="panel"><h3>Profile bio ideas</h3><input class="field" id="nx-name" placeholder="Name or brand" maxlength="100"><input class="field" id="nx-niche" placeholder="What you do" maxlength="150"><button class="btn small" id="nx-bio">Create bio ideas</button><div class="result" id="nx-bio-result"></div></div></div></section>
-  <section class="tool-view" id="nx-planner"><div class="tool-title"><h2>7-Day Content Planner</h2><button class="close" data-nx-close>✕ Close</button></div><div class="panel"><input class="field" id="nx-plan-topic" placeholder="Your topic or business"><button class="btn small" id="nx-plan">Build plan</button><div class="result" id="nx-plan-result"></div><button class="btn small" id="nx-plan-download">Download plan</button></div></section>
+  
   <section class="tool-view" id="nx-business"><div class="tool-title"><h2>Small Business Writer</h2><button class="close" data-nx-close>✕ Close</button></div><div class="panel"><input class="field" id="nx-product" placeholder="Product or service"><input class="field" id="nx-benefit" placeholder="Main customer benefit"><select class="field" id="nx-business-type"><option>Product description</option><option>Promotional post</option><option>Customer thank-you</option><option>Polite delay response</option></select><button class="btn small" id="nx-business-generate">Create draft</button><div class="result" id="nx-business-result"></div><button class="btn small" id="nx-business-copy">Copy draft</button></div></section>
   <section class="tool-view" id="nx-resume"><div class="tool-title"><h2>Resume Draft Builder</h2><button class="close" data-nx-close>✕ Close</button></div><div class="panel"><input class="field" id="nx-cv-name" placeholder="Full name"><input class="field" id="nx-cv-role" placeholder="Target role"><input class="field" id="nx-cv-skills" placeholder="Skills (comma separated)"><textarea class="field" id="nx-cv-experience" rows="4" placeholder="Accurate experience and education details"></textarea><button class="btn small" id="nx-cv-build">Build resume draft</button><div class="result" id="nx-cv-result"></div><button class="btn small" id="nx-cv-download">Download draft</button><p class="notice">Review every detail. This tool does not invent qualifications or guarantee employment.</p></div></section>
-  <section class="tool-view" id="nx-ideas"><div class="tool-title"><h2>Idea Generator</h2><button class="close" data-nx-close>✕ Close</button></div><div class="panel"><input class="field" id="nx-idea-topic" placeholder="Topic or audience"><button class="btn small" id="nx-ideas-generate">Generate ideas</button><div class="result" id="nx-ideas-result"></div></div></section>
+  
   <section class="tool-view" id="nx-explore">
     <div class="tool-title"><div><span class="ssgHub-kicker">FREE EVERYDAY KNOWLEDGE</span><h2>Explore & Resources</h2><p class="muted">Practical information and learning guides. No bookings, job placement, live deals or paid services.</p></div><button class="close" data-nx-close>✕ Close</button></div>
     <div class="panels">
@@ -70,7 +70,7 @@ oldExpansion.innerHTML = `
       <div class="panel"><h3>Work & learning</h3><p>Build practical skills for work without misleading job promises.</p><ul><li>Prepare a truthful CV and practise interviews</li><li>Improve computer, email and spreadsheet skills</li><li>Learn basic budgeting and customer communication</li></ul><button class="btn small" type="button" data-open-nx="skills">Open free skills lessons</button><p class="small-note">Educational guidance only; no vacancies or job placement.</p></div>
       <div class="panel"><h3>Travel planning</h3><p>Plan responsibly before spending money.</p><ul><li>Verify entry rules with official government sources</li><li>Check passport validity, baggage and cancellation terms</li><li>Prepare a realistic transport, food and emergency budget</li></ul><p class="small-note">This is travel education, not ticketing or reservations.</p></div>
       <div class="panel"><h3>Food & kitchen safety</h3><p>Simple habits help make food preparation safer.</p><ul><li>Wash hands and clean food-contact surfaces</li><li>Keep raw foods separate from ready-to-eat foods</li><li>Follow safe storage instructions and use-by dates</li></ul><p class="small-note">General education only, not personal medical or dietary advice.</p></div>
-      <div class="panel" id="nx-business-ideas-library"><h3>Business ideas for different communities</h3><p>Starter ideas to research locally. Demand, permissions, skills and costs vary by area—validate before investing.</p><ul><li><strong>Digital help:</strong> CV formatting, document design, translation or basic computer support.</li><li><strong>Local learning:</strong> tutoring, language practice or beginner computer lessons.</li><li><strong>Small-business support:</strong> product photography, catalogue setup or social media scheduling.</li><li><strong>Repair and reuse:</strong> clothing alterations, bicycle repair or device setup support where qualified.</li><li><strong>Home and neighbourhood:</strong> plant care, tailoring, cleaning checklists or made-to-order crafts, subject to local rules.</li><li><strong>Food preparation:</strong> small-batch snacks or meal preparation only after checking food safety and licensing rules.</li><li><strong>Farm support:</strong> seedling nursery, compost education or irrigation maintenance with suitable local knowledge.</li><li><strong>Online learning support:</strong> help people navigate free courses and practise digital skills.</li></ul><p class="small-note">For each idea: identify one customer group, interview potential customers, compare local alternatives, estimate startup costs and test demand on a small scale.</p></div>
+      
       <div class="panel" id="nx-free-learning-portals"><h3>Free courses from trusted learning platforms</h3><p>Open these free learning libraries directly. Course availability, language and certificates vary by provider.</p><ul><li><a href="https://ocw.mit.edu/" target="_blank" rel="noopener noreferrer">MIT OpenCourseWare</a> — open course materials across many subjects; no enrolment required.</li><li><a href="https://www.open.edu/openlearn/free-courses" target="_blank" rel="noopener noreferrer">OpenLearn</a> — hundreds of free short courses from The Open University.</li><li><a href="https://www.khanacademy.org/" target="_blank" rel="noopener noreferrer">Khan Academy</a> — free lessons and practice in core academic subjects.</li><li><a href="https://learn.microsoft.com/training/" target="_blank" rel="noopener noreferrer">Microsoft Learn</a> — free technical and workplace learning paths.</li></ul><p class="small-note">SSG SMART HUB links to providers; it does not claim to own or host their course content.</p></div>
       <div class="panel" id="nx-open-data-sources"><h3>Global business and development data</h3><p>Use open statistics to understand industries, countries and small-business environments—not as a guarantee of profit.</p><ul><li><a href="https://data.worldbank.org/" target="_blank" rel="noopener noreferrer">World Bank Open Data</a> — country and development indicators.</li><li><a href="https://www.oecd.org/en/data/dashboards/oecd-data-lake-on-smes-and-entrepreneurship.html" target="_blank" rel="noopener noreferrer">OECD SME & Entrepreneurship Data Lake</a> — research and indicators about small businesses and entrepreneurship.</li></ul></div>
       <div class="panel" id="nx-weather-links"><h3>Weather & climate updates</h3><p>Check local forecasts and official warnings from recognized meteorological services. Always follow your country's emergency instructions.</p><ul><li><a href="https://worldweather.wmo.int/en/home.html" target="_blank" rel="noopener noreferrer">World Meteorological Organization — World Weather Information Service</a> — official forecasts from national weather services for many cities.</li><li><a href="https://www.weather.gov/" target="_blank" rel="noopener noreferrer">US National Weather Service</a> — forecasts and alerts for the United States.</li><li><a href="https://www.weather.gov.pk/" target="_blank" rel="noopener noreferrer">Pakistan Meteorological Department</a> — forecasts, warnings and climate information for Pakistan.</li><li><a href="https://www.metoffice.gov.uk/" target="_blank" rel="noopener noreferrer">UK Met Office</a> — forecasts and weather warnings for the United Kingdom.</li><li><a href="https://www.ncm.ae/" target="_blank" rel="noopener noreferrer">UAE National Center of Meteorology</a> — local forecasts and official UAE weather updates.</li></ul><p class="small-note">Forecast pages open at the provider. Coverage and language vary by country.</p></div>
@@ -79,19 +79,7 @@ oldExpansion.innerHTML = `
       <div class="panel"><h3>Farming & agriculture</h3><p>Good crop decisions depend on local conditions.</p><ul><li>Check soil drainage, texture and salinity</li><li>Choose seeds and planting times suited to the region</li><li>Monitor soil moisture and crop growth regularly</li></ul><p class="small-note">For local crop or pest decisions, confirm with trusted agricultural extension services.</p></div>
       <div class="panel"><h3>Weather literacy</h3><p>Read forecasts carefully and use official warnings.</p><ul><li>Check the forecast location and issue time</li><li>Understand rain probability and wind direction</li><li>Follow local authority alerts during severe weather</li></ul><p class="small-note">Educational guide only; no live forecast or emergency alert is provided here.</p></div>
     </div>
-    <div class="panel" id="nx-business-calculator">
-      <h3>Free small-business calculator</h3>
-      <p>Estimate a selling price, gross profit and break-even quantity. Enter amounts in your own currency.</p>
-      <div class="tool-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
-        <label>Cost per item<input class="field" id="nx-biz-cost" type="number" min="0.01" step="0.01" placeholder="e.g. 25"></label>
-        <label>Target gross margin (%)<input class="field" id="nx-biz-margin" type="number" min="0" max="90" step="0.1" value="30"></label>
-        <label>Monthly fixed costs<input class="field" id="nx-biz-fixed" type="number" min="0" step="0.01" value="0"></label>
-        <label>Expected monthly sales (units)<input class="field" id="nx-biz-units" type="number" min="1" step="1" value="100"></label>
-      </div>
-      <button class="btn small" id="nx-biz-calculate" type="button">Calculate estimates</button>
-      <div class="result" id="nx-biz-result" aria-live="polite">Enter your figures and calculate. Results are estimates, not a guarantee of sales or profit.</div>
-      <p class="small-note">Gross margin = (selling price − item cost) ÷ selling price. Excludes taxes, payment fees, returns and other variable costs. For learning only.</p>
-    </div>
+    
     <div class="panel" id="nx-invoice-maker">
       <h3>Free invoice maker</h3>
       <p>Create a simple invoice on this device and download it as a text file. No account or upload.</p>
@@ -110,160 +98,18 @@ oldExpansion.innerHTML = `
       <pre class="result" id="nx-invoice-result" aria-live="polite">Enter invoice details to create a draft. Check local tax and legal requirements yourself.</pre>
       <p class="small-note">Draft template only; it does not calculate tax, collect payments, or replace local invoicing rules.</p>
     </div>
-    <div class="panel" id="nx-business-math">
-      <h3>Free business quick calculators</h3>
-      <p>Estimate a discount price or add a tax rate that you enter yourself. These are arithmetic helpers, not tax guidance.</p>
-      <div class="tool-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
-        <label>Original price<input class="field" id="nx-math-price" type="number" min="0" step="0.01" placeholder="100"></label>
-        <label>Discount (%)<input class="field" id="nx-math-discount" type="number" min="0" max="100" step="0.1" value="10"></label>
-        <label>Your tax rate (%)<input class="field" id="nx-math-tax" type="number" min="0" max="100" step="0.1" value="0"></label>
-      </div>
-      <button class="btn small" id="nx-math-calculate" type="button">Calculate final price</button>
-      <div class="result" id="nx-math-result" aria-live="polite">Enter values to estimate the discounted price and optional tax.</div>
-    </div>
-    <div class="panel" id="nx-cashflow-tool">
-      <h3>Monthly cash-flow snapshot</h3>
-      <p>Compare expected income with regular and one-off expenses. Values stay in this page only.</p>
-      <div class="tool-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
-        <label>Sales / income<input class="field" id="nx-cash-income" type="number" min="0" step="0.01" placeholder="0"></label>
-        <label>Operating expenses<input class="field" id="nx-cash-operating" type="number" min="0" step="0.01" placeholder="0"></label>
-        <label>Other expenses<input class="field" id="nx-cash-other" type="number" min="0" step="0.01" placeholder="0"></label>
-      </div>
-      <button class="btn small" id="nx-cash-calculate" type="button">Calculate monthly balance</button>
-      <div class="result" id="nx-cash-result" aria-live="polite">Enter monthly amounts to see the estimated balance.</div>
-      <p class="small-note">A simple estimate, not accounting advice. Excludes any items you do not enter.</p>
-    </div>
-    <div class="panel" id="nx-stock-tool">
-      <h3>Simple stock / inventory calculator</h3>
-      <p>Estimate stock remaining and see whether it has reached your reorder level. Nothing is saved or uploaded.</p>
-      <div class="tool-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
-        <label>Product name<input class="field" id="nx-stock-name" maxlength="100" placeholder="Product name"></label>
-        <label>Opening stock<input class="field" id="nx-stock-opening" type="number" min="0" step="1" placeholder="0"></label>
-        <label>Stock received<input class="field" id="nx-stock-received" type="number" min="0" step="1" placeholder="0"></label>
-        <label>Units sold / used<input class="field" id="nx-stock-sold" type="number" min="0" step="1" placeholder="0"></label>
-        <label>Reorder level<input class="field" id="nx-stock-reorder" type="number" min="0" step="1" value="5"></label>
-      </div>
-      <button class="btn small" id="nx-stock-calculate" type="button">Check stock</button>
-      <div class="result" id="nx-stock-result" aria-live="polite">Enter stock quantities to calculate remaining inventory.</div>
-      <p class="small-note">This is a one-time estimate, not a saved inventory or accounting system.</p>
-    </div>
-    <div class="panel" id="nx-unit-price-tool">
-      <h3>Unit-price comparison</h3>
-      <p>Compare two package sizes by cost per unit or per 100 g / 100 ml. Enter matching units for a fair comparison.</p>
-      <div class="tool-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
-        <label>Option A price<input class="field" id="nx-unit-a-price" type="number" min="0" step="0.01" placeholder="e.g. 8.50"></label>
-        <label>Option A quantity<input class="field" id="nx-unit-a-qty" type="number" min="0.001" step="any" placeholder="e.g. 500"></label>
-        <label>Option B price<input class="field" id="nx-unit-b-price" type="number" min="0" step="0.01" placeholder="e.g. 12"></label>
-        <label>Option B quantity<input class="field" id="nx-unit-b-qty" type="number" min="0.001" step="any" placeholder="e.g. 800"></label>
-        <label>Quantity unit<input class="field" id="nx-unit-label" maxlength="20" value="g" placeholder="g, ml, pieces"></label>
-      </div>
-      <button class="btn small" id="nx-unit-compare" type="button">Compare unit prices</button>
-      <div class="result" id="nx-unit-result" aria-live="polite">Enter both prices and quantities to compare value.</div>
-      <p class="small-note">Compare like with like (for example, grams with grams). This is a price comparison only; quality and suitability may differ.</p>
-    </div>
-    <div class="panel" id="nx-trip-budget-tool">
-      <h3>Travel budget planner</h3>
-      <p>Estimate a trip budget from your own figures. This does not search or book travel.</p>
-      <div class="tool-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
-        <label>Transport total<input class="field" id="nx-trip-transport" type="number" min="0" step="0.01"></label>
-        <label>Accommodation per night<input class="field" id="nx-trip-night" type="number" min="0" step="0.01"></label>
-        <label>Number of nights<input class="field" id="nx-trip-nights" type="number" min="0" step="1"></label>
-        <label>Daily food budget<input class="field" id="nx-trip-food" type="number" min="0" step="0.01"></label>
-        <label>Trip days<input class="field" id="nx-trip-days" type="number" min="1" step="1"></label>
-        <label>Other costs<input class="field" id="nx-trip-other" type="number" min="0" step="0.01"></label>
-      </div>
-      <button class="btn small" id="nx-trip-calculate" type="button">Estimate trip budget</button>
-      <div class="result" id="nx-trip-result" aria-live="polite">Enter your estimated costs to see a trip total.</div>
-    </div>
-    <div class="panel" id="nx-recipe-scale-tool">
-      <h3>Recipe portion scaler</h3>
-      <p>Scale ingredient quantities for a different number of servings.</p>
-      <div class="tool-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
-        <label>Original servings<input class="field" id="nx-recipe-from" type="number" min="1" step="1" value="4"></label>
-        <label>New servings<input class="field" id="nx-recipe-to" type="number" min="1" step="1" value="6"></label>
-        <label>Ingredient quantity<input class="field" id="nx-recipe-qty" type="number" min="0" step="any" value="200"></label>
-        <label>Ingredient unit<input class="field" id="nx-recipe-unit" maxlength="20" value="g"></label>
-      </div>
-      <button class="btn small" id="nx-recipe-calculate" type="button">Scale ingredient</button>
-      <div class="result" id="nx-recipe-result" aria-live="polite">Enter servings and an ingredient quantity.</div>
-    </div>
-    <div class="panel" id="nx-water-tool">
-      <h3>Daily water-use estimator</h3>
-      <p>Estimate household water use from the daily amounts you enter. This is an awareness tool, not a utility meter.</p>
-      <div class="tool-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
-        <label>People in household<input class="field" id="nx-water-people" type="number" min="1" step="1" value="2"></label>
-        <label>Litres per person per day<input class="field" id="nx-water-litres" type="number" min="0" step="0.1" value="100"></label>
-        <label>Days to estimate<input class="field" id="nx-water-days" type="number" min="1" step="1" value="30"></label>
-      </div>
-      <button class="btn small" id="nx-water-calculate" type="button">Estimate water use</button>
-      <div class="result" id="nx-water-result" aria-live="polite">Enter household figures to estimate water use.</div>
-    </div>
-    <div class="panel" id="nx-plot-layout-tool">
-      <h3>Garden / crop plot layout estimator</h3>
-      <p>Estimate planting positions from dimensions and spacing that you choose. Confirm suitable spacing for your crop and local conditions with agricultural guidance.</p>
-      <div class="tool-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
-        <label>Plot length (m)<input class="field" id="nx-plot-length" type="number" min="0.01" step="any" placeholder="10"></label>
-        <label>Plot width (m)<input class="field" id="nx-plot-width" type="number" min="0.01" step="any" placeholder="5"></label>
-        <label>Row spacing (m)<input class="field" id="nx-plot-row-gap" type="number" min="0.01" step="any" placeholder="0.5"></label>
-        <label>Plant spacing (m)<input class="field" id="nx-plot-plant-gap" type="number" min="0.01" step="any" placeholder="0.3"></label>
-        <label>Edge margin (m)<input class="field" id="nx-plot-margin" type="number" min="0" step="any" value="0"></label>
-      </div>
-      <button class="btn small" id="nx-plot-calculate" type="button">Estimate planting positions</button>
-      <div class="result" id="nx-plot-result" aria-live="polite">Enter plot dimensions and chosen spacing.</div>
-    </div>
-    <div class="panel" id="nx-study-plan-tool">
-      <h3>Weekly study-time planner</h3>
-      <p>Turn a weekly study target into a simple daily schedule.</p>
-      <div class="tool-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
-        <label>Weekly study hours<input class="field" id="nx-study-hours" type="number" min="0.1" step="0.1" placeholder="10"></label>
-        <label>Study days per week<input class="field" id="nx-study-days" type="number" min="1" max="7" step="1" value="5"></label>
-        <label>Subjects / topics<input class="field" id="nx-study-subjects" type="number" min="1" step="1" value="2"></label>
-      </div>
-      <button class="btn small" id="nx-study-calculate" type="button">Build study plan</button>
-      <div class="result" id="nx-study-result" aria-live="polite">Enter your weekly target and available days.</div>
-    </div>
-    <div class="panel" id="nx-energy-cost-tool">
-      <h3>Electricity cost estimator</h3>
-      <p>Estimate a bill from meter units and the rate you enter. Actual bills may include fixed fees, taxes and tiered rates.</p>
-      <div class="tool-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
-        <label>Units used (kWh)<input class="field" id="nx-energy-units" type="number" min="0" step="any" placeholder="250"></label>
-        <label>Price per unit<input class="field" id="nx-energy-rate" type="number" min="0" step="any" placeholder="0.30"></label>
-        <label>Other fixed charges<input class="field" id="nx-energy-fixed" type="number" min="0" step="any" value="0"></label>
-        <label>Currency code<input class="field" id="nx-energy-currency" maxlength="8" value="AED"></label>
-      </div>
-      <button class="btn small" id="nx-energy-calculate" type="button">Estimate electricity cost</button>
-      <div class="result" id="nx-energy-result" aria-live="polite">Enter meter units and your tariff.</div>
-    </div>
-    <div class="panel" id="nx-grocery-budget-tool">
-      <h3>Grocery budget planner</h3>
-      <p>Split a shopping budget across categories and see the planned total and remaining amount.</p>
-      <div class="tool-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
-        <label>Total budget<input class="field" id="nx-grocery-budget" type="number" min="0" step="0.01" placeholder="500"></label>
-        <label>Fresh food<input class="field" id="nx-grocery-fresh" type="number" min="0" step="0.01" value="0"></label>
-        <label>Pantry items<input class="field" id="nx-grocery-pantry" type="number" min="0" step="0.01" value="0"></label>
-        <label>Household items<input class="field" id="nx-grocery-home" type="number" min="0" step="0.01" value="0"></label>
-        <label>Other items<input class="field" id="nx-grocery-other" type="number" min="0" step="0.01" value="0"></label>
-      </div>
-      <button class="btn small" id="nx-grocery-calculate" type="button">Check grocery budget</button>
-      <div class="result" id="nx-grocery-result" aria-live="polite">Enter your budget and planned category amounts.</div>
-    </div>
-    <div class="panel" id="nx-quote-tool">
-      <h3>Business quotation maker</h3>
-      <p>Create and download a simple price quotation draft. No customer details are uploaded or saved.</p>
-      <div class="tool-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
-        <label>Business name<input class="field" id="nx-quote-business" maxlength="100"></label>
-        <label>Customer name<input class="field" id="nx-quote-customer" maxlength="100"></label>
-        <label>Quote reference<input class="field" id="nx-quote-ref" maxlength="40" placeholder="Q-001"></label>
-        <label>Valid until<input class="field" id="nx-quote-valid" type="date"></label>
-        <label>Service / product<input class="field" id="nx-quote-item" maxlength="120"></label>
-        <label>Quantity<input class="field" id="nx-quote-qty" type="number" min="1" step="1" value="1"></label>
-        <label>Unit price<input class="field" id="nx-quote-price" type="number" min="0" step="0.01"></label>
-        <label>Currency code<input class="field" id="nx-quote-currency" maxlength="8" value="AED"></label>
-      </div>
-      <button class="btn small" id="nx-quote-create" type="button">Create quotation</button>
-      <button class="btn small" id="nx-quote-download" type="button" disabled>Download quotation</button>
-      <pre class="result" id="nx-quote-result" aria-live="polite">Enter quotation details to create a draft.</pre>
-    </div>
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
   </section>`;
 categorySection?.insertAdjacentElement('afterend', oldExpansion);
 
@@ -471,13 +317,13 @@ $('nx-generate').addEventListener('click', () => {
 $('nx-copy').addEventListener('click',async()=>{if(latestOutput)try{await navigator.clipboard.writeText(latestOutput);show('nx-result',latestOutput+'\n\nCopied.');}catch{show('nx-result',latestOutput+'\n\nClipboard unavailable.');}});
 $('nx-download').addEventListener('click',()=>{if(latestOutput)download('social-content-drafts.txt',latestOutput);});
 $('nx-bio').addEventListener('click',()=>{const name=value('nx-name'),niche=value('nx-niche');show('nx-bio-result',!name||!niche?'Enter both fields.':name+' | '+niche+'. Sharing useful ideas, updates and inspiration.\n\n'+name+' — helping people discover more about '+niche+'.');});
-$('nx-plan').addEventListener('click',()=>{const topic=value('nx-plan-topic');if(!topic){show('nx-plan-result','Enter a topic first.');return;}latestOutput=['Monday — Helpful tip','Tuesday — Behind the scenes','Wednesday — Answer a common question','Thursday — Product or service spotlight','Friday — Short video demonstration','Saturday — Community question','Sunday — Weekly recap'].map((day,i)=>day+'\nTopic: '+topic+'\nFormat: '+['Carousel or text post','Photo or short clip','FAQ post','Product photo or demo','Short-form video','Question or testimonial with permission','Story or recap'][i]).join('\n\n');show('nx-plan-result',latestOutput);});
-$('nx-plan-download').addEventListener('click',()=>{if(latestOutput)download('7-day-content-plan.txt',latestOutput);});
+$('nx-plan')?.addEventListener('click',()=>{const topic=value('nx-plan-topic');if(!topic){show('nx-plan-result','Enter a topic first.');return;}latestOutput=['Monday — Helpful tip','Tuesday — Behind the scenes','Wednesday — Answer a common question','Thursday — Product or service spotlight','Friday — Short video demonstration','Saturday — Community question','Sunday — Weekly recap'].map((day,i)=>day+'\nTopic: '+topic+'\nFormat: '+['Carousel or text post','Photo or short clip','FAQ post','Product photo or demo','Short-form video','Question or testimonial with permission','Story or recap'][i]).join('\n\n');show('nx-plan-result',latestOutput);});
+$('nx-plan-download')?.addEventListener('click',()=>{if(latestOutput)download('7-day-content-plan.txt',latestOutput);});
 $('nx-business-generate').addEventListener('click',()=>{const product=value('nx-product'),benefit=value('nx-benefit'),type=value('nx-business-type');if(!product||!benefit){show('nx-business-result','Enter the product and its main benefit.');return;}latestOutput=type==='Product description'?product+'\n\nDesigned for people who want '+benefit+'. Contact us for details, availability and current pricing.':type==='Promotional post'?'Discover '+product+'.\n\nThe key benefit: '+benefit+'.\n\nMessage us to learn more. Availability and terms may apply.':type==='Customer thank-you'?'Thank you for choosing '+product+'. We appreciate your support.':'Thank you for your patience. We are checking the details and will share an update as soon as possible.';show('nx-business-result',latestOutput);});
 $('nx-business-copy').addEventListener('click',async()=>{if(latestOutput)try{await navigator.clipboard.writeText(latestOutput);}catch{}});
 $('nx-cv-build').addEventListener('click',()=>{const name=value('nx-cv-name'),role=value('nx-cv-role'),skills=value('nx-cv-skills'),experience=value('nx-cv-experience');if(!name||!role||!skills||!experience){show('nx-cv-result','Complete all fields using accurate information.');return;}latestOutput=name+'\nTarget role: '+role+'\n\nPROFESSIONAL SUMMARY\nApplicant seeking a '+role+' opportunity. Add a short summary based on your real experience.\n\nKEY SKILLS\n'+skills+'\n\nEXPERIENCE / EDUCATION\n'+experience+'\n\nREFERENCES\nAvailable upon request.';show('nx-cv-result',latestOutput);});
 $('nx-cv-download').addEventListener('click',()=>{if(latestOutput)download('resume-draft.txt',latestOutput);});
-$('nx-ideas-generate').addEventListener('click',()=>{const topic=value('nx-idea-topic');if(!topic){show('nx-ideas-result','Enter a topic first.');return;}latestOutput=['5 beginner mistakes about '+topic+' and how to avoid them','A simple checklist for getting started with '+topic,'Myth vs fact: what people misunderstand about '+topic,'A step-by-step guide to '+topic,'Three questions to ask before choosing '+topic,'A personal story or lesson about '+topic,'Compare two approaches to '+topic,'Answer a frequently asked question about '+topic].map((line,i)=>(i+1)+'. '+line).join('\n');show('nx-ideas-result',latestOutput);});
+$('nx-ideas-generate')?.addEventListener('click',()=>{const topic=value('nx-idea-topic');if(!topic){show('nx-ideas-result','Enter a topic first.');return;}latestOutput=['5 beginner mistakes about '+topic+' and how to avoid them','A simple checklist for getting started with '+topic,'Myth vs fact: what people misunderstand about '+topic,'A step-by-step guide to '+topic,'Three questions to ask before choosing '+topic,'A personal story or lesson about '+topic,'Compare two approaches to '+topic,'Answer a frequently asked question about '+topic].map((line,i)=>(i+1)+'. '+line).join('\n');show('nx-ideas-result',latestOutput);});
 
 if (!document.getElementById('ssgHub-style')) {
  const style=document.createElement('style'); style.id='ssgHub-style';
