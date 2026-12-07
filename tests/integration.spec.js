@@ -347,3 +347,103 @@ test('Manual Background Editor erases, restores, undoes, replaces backgrounds an
   expect(jpgPixel[3]).toBe(255);
   expect(jpgPixel[1]).toBeGreaterThan(150);
 });
+
+
+test('PDF merge preserves page count, dimensions and selected file order in the exported PDF', async ({ page }) => {
+  const sources = await page.evaluate(async () => {
+    const make = async sizes => {
+      const doc = await window.PDFLib.PDFDocument.create();
+      for (const [w,h] of sizes) doc.addPage([w,h]);
+      return Array.from(await doc.save());
+    };
+    return {
+      first: await make([[111,222],[123,234]]),
+      second: await make([[333,444]])
+    };
+  });
+  await page.locator('#ssgHub-dashboard [data-open-tool="pdf"]').click();
+  await page.locator('#pdfMergeFiles').setInputFiles([
+    {name:'first.pdf',mimeType:'application/pdf',buffer:Buffer.from(sources.first)},
+    {name:'second.pdf',mimeType:'application/pdf',buffer:Buffer.from(sources.second)}
+  ]);
+  const downloadPromise=page.waitForEvent('download');
+  await page.locator('#mergeBtn').click();
+  const download=await downloadPromise;
+  expect(download.suggestedFilename()).toBe('ssg-merged.pdf');
+  const fileBytes=require('fs').readFileSync(await download.path());
+  const result=await page.evaluate(async base64=>{
+    const doc=await window.PDFLib.PDFDocument.load(Uint8Array.from(atob(base64),c=>c.charCodeAt(0)));
+    return doc.getPages().map(p=>{const s=p.getSize();return [Math.round(s.width),Math.round(s.height)];});
+  },fileBytes.toString('base64'));
+  expect(result).toEqual([[111,222],[123,234],[333,444]]);
+  await expect(page.locator('#pdfMergeStatus')).toContainText('Merged 2 files (3 pages)');
+});
+
+test('PDF extraction deduplicates and orders page ranges and exports a valid PDF', async ({ page }) => {
+  const source=await page.evaluate(async()=>{
+    const doc=await window.PDFLib.PDFDocument.create();
+    for(const [w,h] of [[101,201],[102,202],[103,203]])doc.addPage([w,h]);
+    return Array.from(await doc.save());
+  });
+  await page.locator('#ssgHub-dashboard [data-open-tool="pdf"]').click();
+  await page.locator('#pdfExtractFile').setInputFiles({name:'three-pages.pdf',mimeType:'application/pdf',buffer:Buffer.from(source)});
+  await page.locator('#pdfPages').fill('3,1-2,2');
+  const downloadPromise=page.waitForEvent('download');
+  await page.locator('#extractBtn').click();
+  const download=await downloadPromise;
+  expect(download.suggestedFilename()).toBe('ssg-extracted-pages.pdf');
+  const fileBytes=require('fs').readFileSync(await download.path());
+  const result=await page.evaluate(async base64=>{
+    const doc=await window.PDFLib.PDFDocument.load(Uint8Array.from(atob(base64),c=>c.charCodeAt(0)));
+    return doc.getPages().map(p=>{const s=p.getSize();return [Math.round(s.width),Math.round(s.height)];});
+  },fileBytes.toString('base64'));
+  expect(result).toEqual([[101,201],[102,202],[103,203]]);
+  await expect(page.locator('#pdfExtractStatus')).toContainText('Extracted 3 page');
+});
+
+test('PDF controls reject blank, malformed, reversed, zero and out-of-range page selections', async ({ page }) => {
+  const source=await page.evaluate(async()=>{
+    const doc=await window.PDFLib.PDFDocument.create();doc.addPage([200,300]);doc.addPage([200,300]);doc.addPage([200,300]);
+    return Array.from(await doc.save());
+  });
+  await page.locator('#ssgHub-dashboard [data-open-tool="pdf"]').click();
+  await page.locator('#pdfExtractFile').setInputFiles({name:'three.pdf',mimeType:'application/pdf',buffer:Buffer.from(source)});
+  for(const value of ['', '0', '4', '3-1', '1,,2', 'abc']) {
+    await page.locator('#pdfPages').fill(value);
+    await page.locator('#extractBtn').click();
+    await expect(page.locator('#pdfExtractStatus')).toContainText(value===''?'page numbers':(value==='3-1'||value==='0'||value==='4'?'between 1 and 3':'page numbers'));
+  }
+  await page.locator('#pdfInfoFile').setInputFiles({name:'truncated.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.7\nnot a complete PDF')});
+  await page.locator('#pdfInfoBtn').click();
+  await expect(page.locator('#pdfInfoResult')).not.toContainText('Pages:');
+});
+
+test('PDF merge enforces the maximum file count and reports missing input for each action', async ({ page }) => {
+  const bytes=await page.evaluate(async()=>{
+    const doc=await window.PDFLib.PDFDocument.create();doc.addPage([100,100]);return Array.from(await doc.save());
+  });
+  await page.locator('#ssgHub-dashboard [data-open-tool="pdf"]').click();
+  const files=Array.from({length:11},(_,i)=>({name:'file-'+i+'.pdf',mimeType:'application/pdf',buffer:Buffer.from(bytes)}));
+  await page.locator('#pdfMergeFiles').setInputFiles(files);
+  await page.locator('#mergeBtn').click();
+  await expect(page.locator('#pdfMergeStatus')).toContainText('Maximum 10 PDFs');
+  await page.locator('#pdfInfoBtn').click();
+  await expect(page.locator('#pdfInfoResult')).toContainText('Choose a PDF first');
+  await page.locator('#extractBtn').click();
+  await expect(page.locator('#pdfExtractStatus')).toContainText('Choose a PDF first');
+  await page.locator('#openPdfBtn').click();
+  await expect(page.locator('#pdfOpenStatus')).toContainText('Choose a PDF first');
+});
+
+test('PDF open or print opens the selected local PDF in a separate tab', async ({ page }) => {
+  const bytes=await page.evaluate(async()=>{
+    const doc=await window.PDFLib.PDFDocument.create();doc.addPage([200,300]);return Array.from(await doc.save());
+  });
+  await page.locator('#ssgHub-dashboard [data-open-tool="pdf"]').click();
+  await page.locator('#pdfOpenFile').setInputFiles({name:'open-me.pdf',mimeType:'application/pdf',buffer:Buffer.from(bytes)});
+  const popupPromise=page.waitForEvent('popup');
+  await page.locator('#openPdfBtn').click();
+  const popup=await popupPromise;
+  await expect.poll(()=>popup.url()).toMatch(/^blob:/);
+  await expect(page.locator('#pdfOpenStatus')).toContainText('open request sent');
+});
