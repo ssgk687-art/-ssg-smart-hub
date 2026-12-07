@@ -67,6 +67,19 @@ oldExpansion.innerHTML = `
       <div class="panel"><h3>Farming & agriculture</h3><p>Good crop decisions depend on local conditions.</p><ul><li>Check soil drainage, texture and salinity</li><li>Choose seeds and planting times suited to the region</li><li>Monitor soil moisture and crop growth regularly</li></ul><p class="small-note">For local crop or pest decisions, confirm with trusted agricultural extension services.</p></div>
       <div class="panel"><h3>Weather literacy</h3><p>Read forecasts carefully and use official warnings.</p><ul><li>Check the forecast location and issue time</li><li>Understand rain probability and wind direction</li><li>Follow local authority alerts during severe weather</li></ul><p class="small-note">Educational guide only; no live forecast or emergency alert is provided here.</p></div>
     </div>
+    <div class="panel" id="nx-business-calculator">
+      <h3>Free small-business calculator</h3>
+      <p>Estimate a selling price, gross profit and break-even quantity. Enter amounts in your own currency.</p>
+      <div class="tool-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+        <label>Cost per item<input class="field" id="nx-biz-cost" type="number" min="0.01" step="0.01" placeholder="e.g. 25"></label>
+        <label>Target gross margin (%)<input class="field" id="nx-biz-margin" type="number" min="0" max="90" step="0.1" value="30"></label>
+        <label>Monthly fixed costs<input class="field" id="nx-biz-fixed" type="number" min="0" step="0.01" value="0"></label>
+        <label>Expected monthly sales (units)<input class="field" id="nx-biz-units" type="number" min="1" step="1" value="100"></label>
+      </div>
+      <button class="btn small" id="nx-biz-calculate" type="button">Calculate estimates</button>
+      <div class="result" id="nx-biz-result" aria-live="polite">Enter your figures and calculate. Results are estimates, not a guarantee of sales or profit.</div>
+      <p class="small-note">Gross margin = (selling price − item cost) ÷ selling price. Excludes taxes, payment fees, returns and other variable costs. For learning only.</p>
+    </div>
   </section>`;
 categorySection?.insertAdjacentElement('afterend', oldExpansion);
 
@@ -147,6 +160,17 @@ oldExpansion.querySelectorAll('[data-nx]').forEach(card => {
 });
 oldExpansion.querySelectorAll('[data-nx-close]').forEach(button => button.addEventListener('click', () => button.closest('.tool-view')?.classList.remove('active')));
 
+$('nx-biz-calculate')?.addEventListener('click',()=>{
+ const cost=Number(value('nx-biz-cost')), margin=Number(value('nx-biz-margin')), fixed=Number(value('nx-biz-fixed')), units=Number(value('nx-biz-units'));
+ const out=$('nx-biz-result');
+ if(!Number.isFinite(cost)||cost<=0||!Number.isFinite(margin)||margin<0||margin>90||!Number.isFinite(fixed)||fixed<0||!Number.isFinite(units)||units<1){
+   show('nx-biz-result','Please enter a unit cost above zero, a margin from 0 to 90%, non-negative fixed costs and at least one expected unit.');return;
+ }
+ const price=cost/(1-margin/100), contribution=price-cost, breakEven=contribution>0?Math.ceil(fixed/contribution):null;
+ const money=n=>n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+ const result='Estimated selling price per item: '+money(price)+'\nGross profit per item: '+money(contribution)+'\nEstimated monthly revenue at '+Math.floor(units)+' units: '+money(price*units)+'\nEstimated contribution after item costs: '+money(contribution*units)+'\nBreak-even quantity for fixed costs: '+(breakEven===null?'Not available':breakEven+' units');
+ show('nx-biz-result',result+'\n\nEstimate only. Check all local costs, taxes and market prices before making business decisions.');
+});
 const templates = {
  Friendly:['A little inspiration for {x} ✨','Let’s make progress together with {x}.','Small steps, meaningful results: {x}.'],
  Professional:['Discover a practical approach to {x}.','Focused on quality, clarity and value: {x}.','Here is what to know about {x}.'],
