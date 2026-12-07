@@ -210,6 +210,48 @@ oldExpansion.innerHTML = `
       <button class="btn small" id="nx-study-calculate" type="button">Build study plan</button>
       <div class="result" id="nx-study-result" aria-live="polite">Enter your weekly target and available days.</div>
     </div>
+    <div class="panel" id="nx-energy-cost-tool">
+      <h3>Electricity cost estimator</h3>
+      <p>Estimate a bill from meter units and the rate you enter. Actual bills may include fixed fees, taxes and tiered rates.</p>
+      <div class="tool-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+        <label>Units used (kWh)<input class="field" id="nx-energy-units" type="number" min="0" step="any" placeholder="250"></label>
+        <label>Price per unit<input class="field" id="nx-energy-rate" type="number" min="0" step="any" placeholder="0.30"></label>
+        <label>Other fixed charges<input class="field" id="nx-energy-fixed" type="number" min="0" step="any" value="0"></label>
+        <label>Currency code<input class="field" id="nx-energy-currency" maxlength="8" value="AED"></label>
+      </div>
+      <button class="btn small" id="nx-energy-calculate" type="button">Estimate electricity cost</button>
+      <div class="result" id="nx-energy-result" aria-live="polite">Enter meter units and your tariff.</div>
+    </div>
+    <div class="panel" id="nx-grocery-budget-tool">
+      <h3>Grocery budget planner</h3>
+      <p>Split a shopping budget across categories and see the planned total and remaining amount.</p>
+      <div class="tool-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+        <label>Total budget<input class="field" id="nx-grocery-budget" type="number" min="0" step="0.01" placeholder="500"></label>
+        <label>Fresh food<input class="field" id="nx-grocery-fresh" type="number" min="0" step="0.01" value="0"></label>
+        <label>Pantry items<input class="field" id="nx-grocery-pantry" type="number" min="0" step="0.01" value="0"></label>
+        <label>Household items<input class="field" id="nx-grocery-home" type="number" min="0" step="0.01" value="0"></label>
+        <label>Other items<input class="field" id="nx-grocery-other" type="number" min="0" step="0.01" value="0"></label>
+      </div>
+      <button class="btn small" id="nx-grocery-calculate" type="button">Check grocery budget</button>
+      <div class="result" id="nx-grocery-result" aria-live="polite">Enter your budget and planned category amounts.</div>
+    </div>
+    <div class="panel" id="nx-quote-tool">
+      <h3>Business quotation maker</h3>
+      <p>Create and download a simple price quotation draft. No customer details are uploaded or saved.</p>
+      <div class="tool-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+        <label>Business name<input class="field" id="nx-quote-business" maxlength="100"></label>
+        <label>Customer name<input class="field" id="nx-quote-customer" maxlength="100"></label>
+        <label>Quote reference<input class="field" id="nx-quote-ref" maxlength="40" placeholder="Q-001"></label>
+        <label>Valid until<input class="field" id="nx-quote-valid" type="date"></label>
+        <label>Service / product<input class="field" id="nx-quote-item" maxlength="120"></label>
+        <label>Quantity<input class="field" id="nx-quote-qty" type="number" min="1" step="1" value="1"></label>
+        <label>Unit price<input class="field" id="nx-quote-price" type="number" min="0" step="0.01"></label>
+        <label>Currency code<input class="field" id="nx-quote-currency" maxlength="8" value="AED"></label>
+      </div>
+      <button class="btn small" id="nx-quote-create" type="button">Create quotation</button>
+      <button class="btn small" id="nx-quote-download" type="button" disabled>Download quotation</button>
+      <pre class="result" id="nx-quote-result" aria-live="polite">Enter quotation details to create a draft.</pre>
+    </div>
   </section>`;
 categorySection?.insertAdjacentElement('afterend', oldExpansion);
 
@@ -290,6 +332,27 @@ oldExpansion.querySelectorAll('[data-nx]').forEach(card => {
 });
 oldExpansion.querySelectorAll('[data-nx-close]').forEach(button => button.addEventListener('click', () => button.closest('.tool-view')?.classList.remove('active')));
 
+$('nx-energy-calculate')?.addEventListener('click',()=>{
+ const ids=['nx-energy-units','nx-energy-rate','nx-energy-fixed'], raw=ids.map(id=>value(id)), v=raw.map(Number), currency=value('nx-energy-currency').trim().toUpperCase();
+ if(raw.some(x=>x==='')||v.some(x=>!Number.isFinite(x)||x<0)||! /^[A-Z]{3,8}$/.test(currency)){show('nx-energy-result','Enter non-negative units, rate and charges, plus a 3–8 letter currency code.');return;}
+ const usage=v[0]*v[1], total=usage+v[2];
+ show('nx-energy-result','Energy charge: '+currency+' '+usage.toFixed(2)+'\nFixed charges: '+currency+' '+v[2].toFixed(2)+'\nEstimated total: '+currency+' '+total.toFixed(2)+'\nEstimate only; check your actual utility tariff and bill.');
+});
+$('nx-grocery-calculate')?.addEventListener('click',()=>{
+ const ids=['nx-grocery-budget','nx-grocery-fresh','nx-grocery-pantry','nx-grocery-home','nx-grocery-other'], raw=ids.map(id=>value(id)), v=raw.map(Number);
+ if(raw.some(x=>x==='')||v.some(x=>!Number.isFinite(x)||x<0)){show('nx-grocery-result','Enter a total budget and non-negative amounts for every category.');return;}
+ const spent=v.slice(1).reduce((sum,x)=>sum+x,0), remaining=v[0]-spent;
+ show('nx-grocery-result','Planned shopping total: '+spent.toFixed(2)+'\n'+(remaining>=0?'Budget remaining: '+remaining.toFixed(2):'Over budget by: '+Math.abs(remaining).toFixed(2)));
+});
+let quotationDraft='';
+$('nx-quote-create')?.addEventListener('click',()=>{
+ const business=value('nx-quote-business').trim(), customer=value('nx-quote-customer').trim(), ref=value('nx-quote-ref').trim(), valid=value('nx-quote-valid'), item=value('nx-quote-item').trim(), currency=value('nx-quote-currency').trim().toUpperCase(), qty=Number(value('nx-quote-qty')), price=Number(value('nx-quote-price'));
+ if(!business||!customer||!ref||!valid||!item||!Number.isInteger(qty)||qty<1||!Number.isFinite(price)||price<0||!/^[A-Z]{3,8}$/.test(currency)){quotationDraft='';$('nx-quote-download').disabled=true;show('nx-quote-result','Complete all fields. Quantity must be a positive whole number, price non-negative and currency a 3–8 letter code.');return;}
+ const total=qty*price;
+ quotationDraft=['QUOTATION','Business: '+business,'Prepared for: '+customer,'Reference: '+ref,'Valid until: '+valid,'','Item / service: '+item,'Quantity: '+qty,'Unit price: '+currency+' '+price.toFixed(2),'Estimated total: '+currency+' '+total.toFixed(2),'','Draft quotation. Confirm scope, validity, applicable taxes and terms before sending.'].join('\n');
+ show('nx-quote-result',quotationDraft);$('nx-quote-download').disabled=false;
+});
+$('nx-quote-download')?.addEventListener('click',()=>{if(quotationDraft)download('quotation-'+(value('nx-quote-ref').replace(/[^a-z0-9_-]/gi,'-')||'draft')+'.txt',quotationDraft);});
 $('nx-plot-calculate')?.addEventListener('click',()=>{
  const ids=['nx-plot-length','nx-plot-width','nx-plot-row-gap','nx-plot-plant-gap','nx-plot-margin'], raw=ids.map(id=>value(id)), v=raw.map(Number);
  if(raw.some(x=>x==='')||v.some(x=>!Number.isFinite(x))||v[0]<=0||v[1]<=0||v[2]<=0||v[3]<=0||v[4]<0||v[4]*2>=v[0]||v[4]*2>=v[1]){show('nx-plot-result','Enter positive plot dimensions and spacing, with an edge margin smaller than half of each plot dimension.');return;}
