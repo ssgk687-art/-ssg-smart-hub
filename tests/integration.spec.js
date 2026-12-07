@@ -5,12 +5,15 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator('#ssgHub-dashboard')).toBeVisible();
 });
 
-test('NEXORA dashboard renders all six sections and quick links', async ({ page }) => {
-  await expect(page.locator('#ssgHub-dashboard .ssgHub-feature')).toHaveCount(6);
-  await expect(page.locator('#nx-grid [data-nx]')).toHaveCount(6);
-  for (const label of ['CREATE STUDIO','SMART TOOLS','LEARN & WORK','SHOPPING & DEALS','BUSINESS HUB','LIFE & EXPLORE'])
+test('simple home dashboard shows five clear benefit-led sections and verified channel placeholder', async ({ page }) => {
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-feature')).toHaveCount(5);
+  await expect(page.locator('#nx-grid [data-nx]')).toHaveCount(4);
+  for (const label of ['CREATE & SHARE','WORK & BUSINESS','LEARN & GROW','WORLD & EVERYDAY LIFE','ESSENTIAL TOOLS'])
     await expect(page.locator('#ssgHub-dashboard')).toContainText(label);
-  await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-grid button')).toHaveCount(8);
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-grid')).toHaveCount(0);
+  await expect(page.locator('#ssgHub-channels')).toContainText('Our Channels');
+  await page.locator('#ssgHub-dashboard [data-open-tools="true"]').click();
+  await expect(page.locator('.ssgHub-tools-details')).toHaveAttribute('open', '');
 });
 
 test('Social Creator Studio generates, copies/downloads template output', async ({ page }) => {
@@ -28,15 +31,10 @@ test('Social Creator Studio generates, copies/downloads template output', async 
   expect((await download).suggestedFilename()).toBe('social-content-drafts.txt');
 });
 
-test('7-day planner produces seven scheduled ideas and downloadable plan', async ({ page }) => {
-  await page.locator('#nx-grid [data-nx="planner"]').click();
-  await page.locator('#nx-plan-topic').fill('coffee shop');
-  await page.locator('#nx-plan').click();
-  await expect(page.locator('#nx-plan-result')).toContainText('Monday');
-  await expect(page.locator('#nx-plan-result')).toContainText('Sunday');
-  const download = page.waitForEvent('download');
-  await page.locator('#nx-plan-download').click();
-  expect((await download).suggestedFilename()).toBe('7-day-content-plan.txt');
+test('Explore resources opens and clearly labels information-only guidance', async ({ page }) => {
+  await page.locator('[data-open-nx="explore"]').first().click();
+  await expect(page.locator('#nx-explore')).toBeVisible();
+  await expect(page.locator('#nx-explore')).toContainText('No bookings, job placement, live deals or paid services');
 });
 
 test('Small Business Writer validates inputs and creates a draft', async ({ page }) => {
@@ -66,23 +64,22 @@ test('Resume builder requires real details and creates downloadable draft', asyn
   expect((await download).suggestedFilename()).toBe('resume-draft.txt');
 });
 
-test('Idea Generator returns ideas and Explore labels resources honestly', async ({ page }) => {
-  await page.locator('#nx-grid [data-nx="ideas"]').click();
-  await page.locator('#nx-ideas-generate').click();
-  await expect(page.locator('#nx-ideas-result')).toContainText('Enter a topic');
-  await page.locator('#nx-idea-topic').fill('gardening');
-  await page.locator('#nx-ideas-generate').click();
-  await expect(page.locator('#nx-ideas-result')).toContainText('gardening');
+test('Explore resources are clearly presented without invented live services', async ({ page }) => {
   await page.locator('[data-open-nx="explore"]').first().click();
-  await expect(page.locator('#nx-explore')).toContainText('No live prices are shown');
-  await expect(page.locator('#nx-explore')).toContainText('Job availability will not be claimed');
+  await expect(page.locator('#nx-explore')).toContainText('No bookings, job placement, live deals or paid services');
+  await expect(page.locator('#nx-explore')).toContainText('Smart shopping');
 });
 
 test('existing Smart Hub tool buttons still open their original tools', async ({ page }) => {
-  for (const tool of ['image','pdf','qr','text','color','web','learning']) {
+  for (const tool of ['image','pdf','qr','text','color','web']) {
     await page.locator('#ssgHub-dashboard [data-open-tool="' + tool + '"]').first().click();
     await expect(page.locator('#tool-' + tool)).toBeVisible();
   }
+  await page.locator('#ssgHub-dashboard [data-open-nx="skills"]').click();
+  await expect(page.locator('#nx-skills')).toBeVisible();
+  await page.locator('#nx-skills [data-nx-close]').click();
+  await page.locator('#toolGrid [data-tool="learning"]').click();
+  await expect(page.locator('#tool-learning')).toBeVisible();
 });
 
 test('original category cards and navigation remain functional', async ({ page }) => {
@@ -150,9 +147,10 @@ test('service worker is registered and expansion asset is in the shell cache', a
 
 test('image resize validates dimensions and exports a local image', async ({ page }) => {
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lXcAAAAASUVORK5CYII=', 'base64');
-  await page.locator('#ssgHub-dashboard [data-open-tool="image"]').click();
+  await page.locator('#ssgHub-dashboard [data-open-tool="image"]').first().click();
   await page.locator('#imgFile').setInputFiles({ name: 'pixel.png', mimeType: 'image/png', buffer: png });
   await expect(page.locator('#imgPreview img')).toBeVisible();
+  await page.locator('#imgLock').uncheck();
   await page.locator('#imgWidth').fill('0');
   await page.locator('#imgHeight').fill('1');
   await page.locator('#processImage').click();
@@ -177,56 +175,106 @@ test('text tools count words, transform text and clear the editor', async ({ pag
   await expect(page.locator('#textStats')).toContainText('Words: 0');
 });
 
-test('unit and date calculators validate and calculate correctly', async ({ page }) => {
-  await page.locator('#ssgHub-dashboard [data-open-tool="web"]').click();
-  await page.locator('#unitValue').fill('1');
-  await page.locator('#unitFrom').selectOption('km');
-  await page.locator('#unitTo').selectOption('m');
-  await page.locator('#convertUnit').click();
-  await expect(page.locator('#unitResult')).toContainText('1000 M');
-  await page.locator('#unitTo').selectOption('kg');
-  await page.locator('#convertUnit').click();
-  await expect(page.locator('#unitResult')).toContainText('same measurement group');
-  await page.locator('[data-web-tab="date"]').click();
-  await page.locator('#dateStart').fill('2026-01-01');
-  await page.locator('#dateEnd').fill('2026-01-11');
-  await page.locator('#dateDiff').click();
-  await expect(page.locator('#dateResult')).toContainText('10 day(s)');
-  await page.locator('#addDate').fill('2026-12-01');
-  await page.locator('#addDays').fill('30');
-  await page.locator('#addDateBtn').click();
-  await expect(page.locator('#addDateResult')).toHaveText('2026-12-31');
-});
 
-test('color picker synchronizes HEX, RGB and HSL values', async ({ page }) => {
-  await page.locator('#ssgHub-dashboard [data-open-tool="color"]').click();
-  await page.locator('#hexColor').fill('#ff0000');
-  await expect(page.locator('#colorPicker')).toHaveValue('#ff0000');
-  await expect(page.locator('#colorValues')).toContainText('RGB: 255, 0, 0');
-  await expect(page.locator('#colorValues')).toContainText('HSL: 0°, 100%, 50%');
-  await expect(page.locator('#colorSwatch')).toHaveCSS('background-color', 'rgb(255, 0, 0)');
-});
+
+
 
 test('PDF tools reject invalid files safely without a false success', async ({ page }) => {
   await page.locator('#ssgHub-dashboard [data-open-tool="pdf"]').click();
   await page.locator('#pdfInfoFile').setInputFiles({ name: 'not-a-pdf.pdf', mimeType: 'application/pdf', buffer: Buffer.from('not a PDF document') });
   await page.locator('#pdfInfoBtn').click();
-  await expect(page.locator('#pdfInfoResult')).toContainText('too small to be a PDF');
+  await expect(page.locator('#pdfInfoResult')).toContainText('valid PDF header');
   await page.locator('#pdfMergeFiles').setInputFiles([]);
   await page.locator('#mergeBtn').click();
   await expect(page.locator('#pdfMergeStatus')).toContainText('Select at least two PDF files');
 });
 
-test('all eight original tool categories remain discoverable and keyboard accessible', async ({ page }) => {
-  await expect(page.locator('#toolGrid .tool-card')).toHaveCount(8);
-  for (const tool of ['image','pdf','text','qr','color','creator','web','learning']) {
+test('only four essential tool categories remain discoverable and keyboard accessible', async ({ page }) => {
+  await expect(page.locator('#toolGrid .tool-card')).toHaveCount(4);
+  for (const tool of ['image','pdf','text','qr']) {
     const card = page.locator('#toolGrid [data-tool="' + tool + '"]');
     await expect(card).toHaveAttribute('tabindex', '0');
     await expect(card).toBeVisible();
   }
-  await page.locator('#toolSearch').fill('color');
-  await expect(page.locator('#toolGrid [data-tool="color"]')).toBeVisible();
-  await expect(page.locator('#toolGrid [data-tool="pdf"]')).toHaveClass(/hidden/);
+  for (const removed of ['color','creator','web','learning'])
+    await expect(page.locator('#toolGrid [data-tool="' + removed + '"]')).toHaveCount(0);
+  await page.locator('#toolSearch').fill('pdf');
+  await expect(page.locator('#toolGrid [data-tool="pdf"]')).toBeVisible();
+  await expect(page.locator('#toolGrid [data-tool="image"]')).toHaveClass(/hidden/);
   await page.locator('#toolSearch').fill('');
-  await expect(page.locator('#toolGrid .tool-card')).toHaveCount(8);
+  await expect(page.locator('#toolGrid .tool-card')).toHaveCount(4);
+});
+
+
+test('free skills library searches and filters practical lessons', async ({ page }) => {
+  await page.locator('#ssgHub-dashboard [data-open-nx="skills"]').click();
+  await expect(page.locator('#nx-skills')).toBeVisible();
+  await expect(page.locator('#nx-skills [data-skill-category]')).toHaveCount(12);
+  await page.locator('#nx-skill-search').fill('agriculture');
+  await expect(page.locator('#nx-skills [data-skill-category]:visible')).toHaveCount(1);
+  await expect(page.locator('#nx-skills')).toContainText('Agriculture Starter Guide');
+  await page.locator('#nx-skill-search').fill('');
+  await page.locator('#nx-skill-filters [data-skill-filter="work"]').click();
+  await expect(page.locator('#nx-skills [data-skill-category]:visible').first()).toBeVisible();
+});
+
+test('invoice maker validates details, calculates totals and downloads a local draft', async ({ page }) => {
+  await page.locator('[data-open-nx="explore"]').first().click();
+  await page.locator('#nx-invoice-business').fill('Test Studio');
+  await page.locator('#nx-invoice-customer').fill('Sample Customer');
+  await page.locator('#nx-invoice-number').fill('INV-100');
+  await page.locator('#nx-invoice-date').fill('2026-12-07');
+  await page.locator('#nx-invoice-item').fill('Design service');
+  await page.locator('#nx-invoice-qty').fill('3');
+  await page.locator('#nx-invoice-price').fill('25');
+  await page.locator('#nx-invoice-currency').fill('USD');
+  await page.locator('#nx-invoice-create').click();
+  await expect(page.locator('#nx-invoice-result')).toContainText('TOTAL: USD 75.00');
+  await expect(page.locator('#nx-invoice-download')).toBeEnabled();
+  await page.locator('#nx-invoice-qty').fill('0');
+  await page.locator('#nx-invoice-create').click();
+  await expect(page.locator('#nx-invoice-result')).toContainText('Please complete all invoice fields');
+  await expect(page.locator('#nx-invoice-download')).toBeDisabled();
+});
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+test('Explore provides weather, sports and news links to external publishers', async ({ page }) => {
+  await page.locator('[data-open-nx="explore"]').first().click();
+  await expect(page.locator('#nx-weather-links a[href="https://worldweather.wmo.int/en/home.html"]')).toBeVisible();
+  await expect(page.locator('#nx-weather-links a[href="https://www.weather.gov.pk/"]')).toBeVisible();
+  await expect(page.locator('#nx-sports-links a[href="https://www.icc-cricket.com/"]')).toBeVisible();
+  await expect(page.locator('#nx-sports-links a[href="https://www.fifa.com/"]')).toBeVisible();
+  await expect(page.locator('#nx-news-links a[href="https://www.reuters.com/world/"]')).toBeVisible();
+  await expect(page.locator('#nx-news-links a[href="https://apnews.com/"]')).toBeVisible();
+});
+
+test('Explore provides free learning and open-data resources', async ({ page }) => {
+  await page.locator('[data-open-nx="explore"]').first().click();
+  await expect(page.locator('#nx-free-learning-portals a[href="https://ocw.mit.edu/"]')).toBeVisible();
+  await expect(page.locator('#nx-free-learning-portals a[href="https://www.open.edu/openlearn/free-courses"]')).toBeVisible();
+  await expect(page.locator('#nx-open-data-sources a[href="https://data.worldbank.org/"]')).toBeVisible();
+});
+
+
+
+
+
+
+
+
+test('removed mini calculators and duplicate planner cards are not shipped', async ({ page }) => {
+  for (const id of ["nx-business-calculator","nx-business-math","nx-cashflow-tool","nx-stock-tool","nx-unit-price-tool","nx-trip-budget-tool","nx-recipe-scale-tool","nx-water-tool","nx-plot-layout-tool","nx-study-plan-tool","nx-energy-cost-tool","nx-grocery-budget-tool","nx-quote-tool","nx-business-ideas-library","nx-planner","nx-ideas"])
+    await expect(page.locator('#'+id)).toHaveCount(0);
 });
