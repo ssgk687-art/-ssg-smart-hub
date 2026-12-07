@@ -96,6 +96,7 @@ test('public app does not include the private Owner Control Center or owner wall
 
 test('Urdu and Hindi language changes also translate the dynamically inserted main dashboard', async ({ page }) => {
   const featuredImage = page.locator('#ssgHub-dashboard [data-open-tool="image"] strong');
+  if (await page.locator('#menuToggle').isVisible()) await page.locator('#menuToggle').click();
   await page.locator('#language').selectOption('ur');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(featuredImage).toHaveText('امیج ٹولز');
