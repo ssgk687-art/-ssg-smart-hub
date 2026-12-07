@@ -55,7 +55,7 @@ test('business writer and resume builder validate user-provided details', async 
   await expect(page.locator('#nx-business-result')).toContainText('handmade candles');
   await page.locator('#nx-grid [data-nx="resume"]').click();
   await page.locator('#nx-cv-build').click();
-  await expect(page.locator('#nx-cv-result')).toContainText('Complete all fields');
+  await expect(page.locator('#nx-cv-result')).toContainText('Complete all four fields');
 });
 
 test('only the three approved legacy tool categories are visible', async ({ page }) => {
