@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
 
 test('simple home dashboard shows five clear benefit-led sections', async ({ page }) => {
   await expect(page.locator('#ssgHub-dashboard .ssgHub-feature')).toHaveCount(5);
-  await expect(page.locator('#nx-grid [data-nx]')).toHaveCount(6);
+  await expect(page.locator('#nx-grid [data-nx]')).toHaveCount(4);
   for (const label of ['CREATE & SHARE','WORK & BUSINESS','LEARN & GROW','WORLD & EVERYDAY LIFE','ESSENTIAL TOOLS'])
     await expect(page.locator('#ssgHub-dashboard')).toContainText(label);
   await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-grid')).toHaveCount(0);
@@ -185,35 +185,9 @@ test('text tools count words, transform text and clear the editor', async ({ pag
   await expect(page.locator('#textStats')).toContainText('Words: 0');
 });
 
-test('unit and date calculators validate and calculate correctly', async ({ page }) => {
-  await page.locator('#ssgHub-dashboard [data-open-tool="web"]').click();
-  await page.locator('#unitValue').fill('1');
-  await page.locator('#unitFrom').selectOption('km');
-  await page.locator('#unitTo').selectOption('m');
-  await page.locator('#convertUnit').click();
-  await expect(page.locator('#unitResult')).toContainText('1000 M');
-  await page.locator('#unitTo').selectOption('kg');
-  await page.locator('#convertUnit').click();
-  await expect(page.locator('#unitResult')).toContainText('same measurement group');
-  await page.locator('[data-web-tab="date"]').click();
-  await page.locator('#dateStart').fill('2026-01-01');
-  await page.locator('#dateEnd').fill('2026-01-11');
-  await page.locator('#dateDiff').click();
-  await expect(page.locator('#dateResult')).toContainText('10 day(s)');
-  await page.locator('#addDate').fill('2026-12-01');
-  await page.locator('#addDays').fill('30');
-  await page.locator('#addDateBtn').click();
-  await expect(page.locator('#addDateResult')).toHaveText('2026-12-31');
-});
 
-test('color picker synchronizes HEX, RGB and HSL values', async ({ page }) => {
-  await page.locator('#ssgHub-dashboard [data-open-tool="color"]').click();
-  await page.locator('#hexColor').fill('#ff0000');
-  await expect(page.locator('#colorPicker')).toHaveValue('#ff0000');
-  await expect(page.locator('#colorValues')).toContainText('RGB: 255, 0, 0');
-  await expect(page.locator('#colorValues')).toContainText('HSL: 0°, 100%, 50%');
-  await expect(page.locator('#colorSwatch')).toHaveCSS('background-color', 'rgb(255, 0, 0)');
-});
+
+
 
 test('PDF tools reject invalid files safely without a false success', async ({ page }) => {
   await page.locator('#ssgHub-dashboard [data-open-tool="pdf"]').click();
@@ -225,18 +199,20 @@ test('PDF tools reject invalid files safely without a false success', async ({ p
   await expect(page.locator('#pdfMergeStatus')).toContainText('Select at least two PDF files');
 });
 
-test('all eight original tool categories remain discoverable and keyboard accessible', async ({ page }) => {
-  await expect(page.locator('#toolGrid .tool-card')).toHaveCount(8);
-  for (const tool of ['image','pdf','text','qr','color','creator','web','learning']) {
+test('only four essential tool categories remain discoverable and keyboard accessible', async ({ page }) => {
+  await expect(page.locator('#toolGrid .tool-card')).toHaveCount(4);
+  for (const tool of ['image','pdf','text','qr']) {
     const card = page.locator('#toolGrid [data-tool="' + tool + '"]');
     await expect(card).toHaveAttribute('tabindex', '0');
     await expect(card).toBeVisible();
   }
-  await page.locator('#toolSearch').fill('color');
-  await expect(page.locator('#toolGrid [data-tool="color"]')).toBeVisible();
-  await expect(page.locator('#toolGrid [data-tool="pdf"]')).toHaveClass(/hidden/);
+  for (const removed of ['color','creator','web','learning'])
+    await expect(page.locator('#toolGrid [data-tool="' + removed + '"]')).toHaveCount(0);
+  await page.locator('#toolSearch').fill('pdf');
+  await expect(page.locator('#toolGrid [data-tool="pdf"]')).toBeVisible();
+  await expect(page.locator('#toolGrid [data-tool="image"]')).toHaveClass(/hidden/);
   await page.locator('#toolSearch').fill('');
-  await expect(page.locator('#toolGrid .tool-card')).toHaveCount(8);
+  await expect(page.locator('#toolGrid .tool-card')).toHaveCount(4);
 });
 
 
@@ -271,100 +247,18 @@ test('invoice maker validates details, calculates totals and downloads a local d
   await expect(page.locator('#nx-invoice-download')).toBeDisabled();
 });
 
-test('free business calculator estimates price and break-even quantity', async ({ page }) => {
-  await page.locator('[data-open-nx="explore"]').first().click();
-  await page.locator('#nx-biz-cost').fill('70');
-  await page.locator('#nx-biz-margin').fill('30');
-  await page.locator('#nx-biz-fixed').fill('600');
-  await page.locator('#nx-biz-units').fill('100');
-  await page.locator('#nx-biz-calculate').click();
-  await expect(page.locator('#nx-biz-result')).toContainText('100.00');
-  await expect(page.locator('#nx-biz-result')).toContainText('30.00');
-  await expect(page.locator('#nx-biz-result')).toContainText('20 units');
-  await page.locator('#nx-biz-margin').fill('95');
-  await page.locator('#nx-biz-calculate').click();
-  await expect(page.locator('#nx-biz-result')).toContainText('margin from 0 to 90%');
-});
 
 
-test('discount and user-entered tax calculator validates and estimates final price', async ({ page }) => {
-  await page.locator('[data-open-nx="explore"]').first().click();
-  await page.locator('#nx-math-price').fill('100');
-  await page.locator('#nx-math-discount').fill('10');
-  await page.locator('#nx-math-tax').fill('5');
-  await page.locator('#nx-math-calculate').click();
-  await expect(page.locator('#nx-math-result')).toContainText('After discount: 90.00');
-  await expect(page.locator('#nx-math-result')).toContainText('Tax amount (your entered rate): 4.50');
-  await expect(page.locator('#nx-math-result')).toContainText('Estimated total: 94.50');
-  await page.locator('#nx-math-discount').fill('101');
-  await page.locator('#nx-math-calculate').click();
-  await expect(page.locator('#nx-math-result')).toContainText('rates from 0 to 100%');
-});
 
-test('monthly cash flow calculator calculates net balance and rejects negatives', async ({ page }) => {
-  await page.locator('[data-open-nx="explore"]').first().click();
-  await page.locator('#nx-cash-income').fill('1500');
-  await page.locator('#nx-cash-operating').fill('800');
-  await page.locator('#nx-cash-other').fill('200');
-  await page.locator('#nx-cash-calculate').click();
-  await expect(page.locator('#nx-cash-result')).toContainText('Total expenses: 1000.00');
-  await expect(page.locator('#nx-cash-result')).toContainText('Estimated monthly balance: 500.00');
-  await page.locator('#nx-cash-other').fill('-1');
-  await page.locator('#nx-cash-calculate').click();
-  await expect(page.locator('#nx-cash-result')).toContainText('Enter all three amounts as zero or more');
-});
 
-test('unit-price comparison identifies the better value and validates inputs', async ({ page }) => {
-  await page.locator('[data-open-nx="explore"]').first().click();
-  await page.locator('#nx-unit-a-price').fill('8.5');
-  await page.locator('#nx-unit-a-qty').fill('500');
-  await page.locator('#nx-unit-b-price').fill('12');
-  await page.locator('#nx-unit-b-qty').fill('800');
-  await page.locator('#nx-unit-label').fill('g');
-  await page.locator('#nx-unit-compare').click();
-  await expect(page.locator('#nx-unit-result')).toContainText('Option A: 0.0170 per g');
-  await expect(page.locator('#nx-unit-result')).toContainText('Option B is cheaper per g');
-  await page.locator('#nx-unit-b-qty').fill('0');
-  await page.locator('#nx-unit-compare').click();
-  await expect(page.locator('#nx-unit-result')).toContainText('positive quantities');
-});
 
-test('electricity estimator and grocery budget planner calculate and validate', async ({ page }) => {
-  await page.locator('[data-open-nx="explore"]').first().click();
-  await page.locator('#nx-energy-units').fill('250');
-  await page.locator('#nx-energy-rate').fill('0.3');
-  await page.locator('#nx-energy-fixed').fill('10');
-  await page.locator('#nx-energy-calculate').click();
-  await expect(page.locator('#nx-energy-result')).toContainText('Estimated total: AED 85.00');
-  await page.locator('#nx-energy-rate').fill('-1');
-  await page.locator('#nx-energy-calculate').click();
-  await expect(page.locator('#nx-energy-result')).toContainText('Enter non-negative units');
-  await page.locator('#nx-grocery-budget').fill('500');
-  await page.locator('#nx-grocery-fresh').fill('150');
-  await page.locator('#nx-grocery-pantry').fill('100');
-  await page.locator('#nx-grocery-home').fill('80');
-  await page.locator('#nx-grocery-other').fill('20');
-  await page.locator('#nx-grocery-calculate').click();
-  await expect(page.locator('#nx-grocery-result')).toContainText('Budget remaining: 150.00');
-});
 
-test('quotation maker creates a downloadable draft and validates required details', async ({ page }) => {
-  await page.locator('[data-open-nx="explore"]').first().click();
-  await page.locator('#nx-quote-business').fill('Demo Studio');
-  await page.locator('#nx-quote-customer').fill('Sample Client');
-  await page.locator('#nx-quote-ref').fill('Q-101');
-  await page.locator('#nx-quote-valid').fill('2027-01-31');
-  await page.locator('#nx-quote-item').fill('Website design');
-  await page.locator('#nx-quote-qty').fill('2');
-  await page.locator('#nx-quote-price').fill('150');
-  await page.locator('#nx-quote-create').click();
-  await expect(page.locator('#nx-quote-result')).toContainText('Estimated total: AED 300.00');
-  await expect(page.locator('#nx-quote-download')).toBeEnabled();
-  await page.locator('#nx-quote-qty').fill('0');
-  await page.locator('#nx-quote-create').click();
-  await expect(page.locator('#nx-quote-result')).toContainText('Complete all fields');
-  await expect(page.locator('#nx-quote-download')).toBeDisabled();
-});
+
+
+
+
+
+
 
 test('Explore provides weather, sports and news links to external publishers', async ({ page }) => {
   await page.locator('[data-open-nx="explore"]').first().click();
@@ -385,57 +279,14 @@ test('Explore includes practical business ideas and verified free learning/data 
   await expect(page.locator('#nx-open-data-sources a[href="https://data.worldbank.org/"]')).toBeVisible();
 });
 
-test('plot layout estimator and study planner calculate and validate inputs', async ({ page }) => {
-  await page.locator('[data-open-nx="explore"]').first().click();
-  for (const [id,val] of Object.entries({'#nx-plot-length':'10','#nx-plot-width':'5','#nx-plot-row-gap':'1','#nx-plot-plant-gap':'0.5','#nx-plot-margin':'0'})) await page.locator(id).fill(val);
-  await page.locator('#nx-plot-calculate').click();
-  await expect(page.locator('#nx-plot-result')).toContainText('Estimated total positions: 66');
-  await page.locator('#nx-plot-row-gap').fill('0');
-  await page.locator('#nx-plot-calculate').click();
-  await expect(page.locator('#nx-plot-result')).toContainText('Enter positive plot dimensions');
-  await page.locator('#nx-study-hours').fill('12');
-  await page.locator('#nx-study-days').fill('6');
-  await page.locator('#nx-study-subjects').fill('3');
-  await page.locator('#nx-study-calculate').click();
-  await expect(page.locator('#nx-study-result')).toContainText('Time per study day: 2.00 hours');
-  await expect(page.locator('#nx-study-result')).toContainText('Suggested time per topic: 40 minutes');
-});
 
-test('travel budget planner totals costs and rejects missing values', async ({ page }) => {
-  await page.locator('[data-open-nx="explore"]').first().click();
-  for (const [id,val] of Object.entries({'#nx-trip-transport':'100','#nx-trip-night':'50','#nx-trip-nights':'2','#nx-trip-food':'20','#nx-trip-days':'3','#nx-trip-other':'10'})) await page.locator(id).fill(val);
-  await page.locator('#nx-trip-calculate').click();
-  await expect(page.locator('#nx-trip-result')).toContainText('Estimated trip total: 270.00');
-  await page.locator('#nx-trip-days').fill('');
-  await page.locator('#nx-trip-calculate').click();
-  await expect(page.locator('#nx-trip-result')).toContainText('Enter non-negative costs');
-});
 
-test('recipe scaler and water estimator calculate independent daily-life estimates', async ({ page }) => {
-  await page.locator('[data-open-nx="explore"]').first().click();
-  await page.locator('#nx-recipe-from').fill('4');
-  await page.locator('#nx-recipe-to').fill('6');
-  await page.locator('#nx-recipe-qty').fill('200');
-  await page.locator('#nx-recipe-calculate').click();
-  await expect(page.locator('#nx-recipe-result')).toContainText('300.00 g');
-  await page.locator('#nx-water-people').fill('3');
-  await page.locator('#nx-water-litres').fill('80');
-  await page.locator('#nx-water-days').fill('10');
-  await page.locator('#nx-water-calculate').click();
-  await expect(page.locator('#nx-water-result')).toContainText('2400.0 litres');
-});
 
-test('stock calculator reports remaining inventory and validates impossible sales', async ({ page }) => {
-  await page.locator('[data-open-nx="explore"]').first().click();
-  await page.locator('#nx-stock-name').fill('Notebook');
-  await page.locator('#nx-stock-opening').fill('20');
-  await page.locator('#nx-stock-received').fill('10');
-  await page.locator('#nx-stock-sold').fill('24');
-  await page.locator('#nx-stock-reorder').fill('6');
-  await page.locator('#nx-stock-calculate').click();
-  await expect(page.locator('#nx-stock-result')).toContainText('Remaining stock: 6');
-  await expect(page.locator('#nx-stock-result')).toContainText('Reorder alert');
-  await page.locator('#nx-stock-sold').fill('31');
-  await page.locator('#nx-stock-calculate').click();
-  await expect(page.locator('#nx-stock-result')).toContainText('cannot exceed available stock');
+
+
+
+
+test('removed mini calculators and duplicate planner cards are not shipped', async ({ page }) => {
+  for (const id of ["nx-business-calculator","nx-business-math","nx-cashflow-tool","nx-stock-tool","nx-unit-price-tool","nx-trip-budget-tool","nx-recipe-scale-tool","nx-water-tool","nx-plot-layout-tool","nx-study-plan-tool","nx-energy-cost-tool","nx-grocery-budget-tool","nx-quote-tool","nx-business-ideas-library","nx-planner","nx-ideas"])
+    await expect(page.locator('#'+id)).toHaveCount(0);
 });
