@@ -1,84 +1,92 @@
-# SSG SMART HUB — Upgraded A-to-Z Test & Readiness Report
+# SSG SMART HUB — Upgraded A-to-Z Website Audit
 
-**Report updated:** 8 December 2026 (UAE time)  
-**Public repository:** https://github.com/ssgk687-art/-ssg-smart-hub  
+**Audit updated:** 8 December 2026  
+**Repository:** https://github.com/ssgk687-art/-ssg-smart-hub  
 **Branch:** `main`  
-**Application commit tested:** `50ebc1859bf4105145c498a8206aad1eaa094819`  
-**Latest verified integrated run:** [47906590547](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/47906590547)  
-**Test environment:** GitHub Actions, Node.js 22, Playwright, Chromium Desktop + Pixel 7 Mobile emulation
+**Latest completed full regression:** [Run 47913606128](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/47913606128) — **158 passed, 0 failed**  
+**Commit tested in that run:** `ab3d874a20bf00a4e6135fc2c144323f87d5bb4f`  
+**Current code after PWA cache update:** `522852e8e35717dbf54e306a4bca07038abe8c7c`  
+**Current-code verification:** [Run 47914319001](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/47914319001) — in progress when this report was written. This run includes the new service-worker cache-version assertion.
 
-## 1. Verified result
+## 1. Executive result
 
-**PASS — 152 tests passed, 0 failed.**
+The completed regression on commit `ab3d874` passed **158/158 tests** across Desktop Chromium and Mobile Chromium.
 
-The run completed successfully. The browser test job, npm installation, Chromium installation, Playwright suite and report-artifact upload all completed. The report artifact is [integrated-playwright-report](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/47906590547/artifacts/16099821079) and is retained by GitHub until 21 December 2026.
+The latest current-code change after that passing run bumps the service-worker cache from v6 to v7 and adds an assertion for the new cache name. Its dedicated workflow is still in progress; therefore, the v7 change is not yet certified by a completed browser run in this report.
 
-This is a verified automated regression result for the exact application commit above. It is not a claim that every real-world browser, device, hosting configuration or launch requirement has been tested.
+GitHub Pages build/deployment workflow for current commit `522852e`: [Run 47914317277](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/47914317277) — success.
 
-## 2. Main Dashboard — verified checks
+## 2. Tool-by-tool audit coverage
 
-The suite includes dedicated public-dashboard checks for:
-- Opening Image Tools and PDF Tools from the two primary dashboard cards.
-- Opening quick-access tools and learning modules.
-- Opening the All Tools directory and checking its expected tool cards.
-- Dedicated search filtering of the eight quick-access tools.
-- Six social-channel labels without invented or premature official URLs.
-- Desktop layout at 1440px: two primary columns and four quick-access columns.
-- Mobile layout at 390px: one primary column and two quick-access columns.
-- Horizontal overflow checks at desktop and mobile sizes.
-- Keyboard focus on dashboard controls and removal of old NEXORA branding.
-- Desktop and mobile dashboard preview capture.
+The existing test suite exercises all core tools and additional learning modules in Desktop Chromium and Mobile Chromium:
 
-## 3. Tool and module coverage
+- **Image Tools:** resize, compress, convert, crop, invalid dimensions, unsupported/corrupt files, manual background erase/restore, replacement backgrounds, undo/redo, manual color brush, filters, text overlay and exported image checks.
+- **PDF Tools:** metadata, merge, extraction, page-range validation, file/page limits, selected file order, output page counts/dimensions, malformed files and open/print.
+- **QR Tools:** empty/oversized input validation, supported output sizes and valid/decodable PNG export.
+- **Text Tools:** text transforms, counts, cleanup, copy and download behavior.
+- **Color Tools:** HEX/RGB/HSL conversion and color output.
+- **Creator Studio:** topic validation, platform/tone options, template disclosure, safe Unicode/Urdu input and copy/download behavior.
+- **7-Day Planner:** validation, seven ordered days, output/download correctness and isolation.
+- **Business Writer:** all draft types, validation, Urdu/Unicode safety, clipboard behavior and output isolation.
+- **Resume Builder:** required-field validation, accurate draft generation without invented qualifications, safe input and download correctness.
+- **Idea Generator:** validation, distinct ideas, safe input, downloads and output isolation.
+- **Agriculture & Farmers:** learning topics, tabs, country-specific official resources, field-note checklist, download and responsive layout.
+- **News & Information:** eight categories, trusted publisher links, HTTPS/new-tab safety, live-feed disclosure, quiz feedback and responsive layout.
+- **Main Dashboard:** primary and quick-access navigation, search, All Tools directory, six social placeholders without invented URLs, responsive desktop/mobile layout and keyboard focus.
+- **Public navigation:** header and footer links to all information pages are tested.
+- **Languages:** Urdu RTL and Hindi direction plus dynamically inserted dashboard labels are tested.
+- **PWA:** service-worker registration and app-shell caching are tested; the new v7 cache assertion is included in the currently running workflow.
 
-The integrated suite exercises the following areas in both Desktop Chromium and Mobile Chromium:
-- Image Tools: resize, compression, conversion, crop validation, corrupt/unsupported input handling, manual background erase/restore, replacement backgrounds, undo/redo and export.
-- Professional Image Editor: brightness, filters, styled text overlay, manual selective color brush, undo/redo and PNG/JPG export checks.
-- PDF Tools: metadata, malformed PDF handling, merge, extraction, page-range validation, file/page limits, output order/dimensions and open/print.
-- QR Tools: input validation, supported sizes and decodable PNG export.
-- Creator Studio, Planner, Business Writer, Resume Builder and Idea Generator: validation, generated output, download/clipboard behavior, output isolation, Urdu/Unicode and HTML-like input safety.
-- Agriculture & Farmers: learning content, tabs, country-specific official resources, checklist and text download.
-- News & Information: categories, trusted publisher links, HTTPS safety, source/live-feed disclosure, quiz feedback and responsive layout.
-- Shared navigation, Urdu direction, service-worker registration and horizontal overflow.
+## 3. Audit fixes made
 
-## 4. Dependency and workflow observations
+1. Removed an obsolete, hidden Owner Control Center prototype from the public expansion JavaScript. The separate private Owner Control project remains separate. The public browser test confirms there is no owner-control section or owner-wallet UI in the public app.
+2. Fixed the dynamic dashboard translation path so Urdu/Hindi selection also applies to the dashboard injected by the expansion module.
+3. Fixed the All Tools directory heading so the translation pass does not overwrite its updated heading.
+4. Added desktop/mobile checks for header and footer navigation to the public information pages.
+5. Bumped the service-worker app-shell cache from v6 to v7 so updated app assets can be fetched by a newly installed service worker. The matching cache-version test is included in current run 47914319001; its final result is pending.
 
-- The latest successful run completed `npm install` and the Playwright browser installation.
-- The log shows deprecation warnings for Node's `punycode` module and `url.parse()`.
-- GitHub Actions also reported that the current checkout/setup-node/upload-artifact action versions use a Node 20 runtime that GitHub is moving to Node 24. These were warnings, not failed tests.
-- The previous baseline dependency audit reported zero npm vulnerabilities; that result should be refreshed whenever dependencies are changed. The current run's passing status alone is not a new vulnerability scan.
-- The app remains a static browser-side project; selected user files are processed in the browser, not uploaded to an SSG application server.
+## 4. Whole-site source/configuration review
 
-## 5. Not yet certified by this automated run
+- Static browser-side architecture remains in place: no public user accounts, signup, user database, user wallet, paid API or server-side SSG file uploads.
+- Image and PDF files are processed in the visitor's browser.
+- No active AdSense, advertising script, analytics integration, payment processor or premium subscription system is present in the current public app source.
+- The public homepage/dashboard and Owner Dashboard have no active advertising code. Any later approved ads must remain separate and nonintrusive inside individual tool pages only.
+- Content Security Policy and security headers are present in the repository's `_headers` file. The HTML also has a CSP meta policy. No inline JavaScript event handlers were found in the active app HTML.
+- PDF-Lib and QRCode.js are pinned to public CDN versions. They require an internet connection and are not cached for offline operation. Consider Subresource Integrity or self-hosting these pinned libraries before launch.
+- The service worker caches the same-origin app shell only. Offline shell behavior is not the same as full offline availability of PDF/QR tools.
+- `robots.txt` exists and permits public crawling.
+- The web manifest contains standalone display metadata and 192px/512px icons.
+- Canonical URL, `og:url` and sitemap are not yet configured because the final HTTPS domain has not been selected. Do not add placeholder URLs.
+- The Contact page still needs the final public support contact to be published. The current page explicitly says contact details must be configured before launch.
+- Privacy, Terms, Disclaimer and Cookie Policy pages exist, but are starter text and must be reviewed against the actual host, CDN, analytics, advertising and applicable legal requirements.
 
-1. Physical Android phone test: real touch input, file picker, downloads, browser back, install-to-home-screen and PWA behavior.
-2. Live HTTPS hosting: actual domain, certificate, headers, CSP, cache behavior, service-worker update and offline behavior on the production host.
-3. CDN-dependent PDF/QR operations on the live domain and a constrained connection.
-4. Firefox, Safari and iOS browser compatibility; this workflow tests Chromium only.
-5. Final-domain canonical URL, `og:url`, sitemap and domain-specific SEO.
-6. Final review of Privacy, Terms, Disclaimer and Cookie Policy against actual hosting, CDN, analytics and advertising choices.
-7. Premium / Ads Off: no active subscription, payment verification or premium entitlement system is certified by this run. Keep this as a planned feature; do not show a working premium claim until the full flow is implemented and tested.
-8. Owner Control: this is a separate private project. Do not treat hiding an owner page or a frontend-only password as production security. Real owner-only access requires server/hosting-enforced authentication and protected storage before any sensitive records are used.
-9. Real visitor analytics: do not display invented figures as live analytics.
+## 5. Premium / Ads Off status
 
-## 6. Remaining work order
+**Not implemented or active.** There is no Settings page/section, Ads Off toggle, premium subscription, payment verification or premium entitlement enforcement in the current public app. This remains planned work after the core app audit and should not be represented as an available paid feature yet.
 
-1. Preserve the currently passing public dashboard and its tests.
-2. Continue the full tool-by-tool functional audit; record evidence and fix only reproducible defects, then rerun regression.
-3. Complete cross-page navigation, links, translations, accessibility and responsive checks.
-4. Plan and implement the Settings Premium / Ads Off feature only after core app verification; include a real subscription/payment entitlement flow, or leave it clearly disabled until that exists. Ads must remain off the public homepage/dashboard and owner dashboard; any future approved ads belong only in separate, nonintrusive areas inside individual tool pages.
-5. Perform real Android phone and live-host checks after HTTPS hosting is configured.
-6. Complete legal/policy, SEO and PWA launch gates.
-7. Configure and test secure Owner Control separately before connecting real private records.
-8. Purchase/configure the final domain and proceed to launch only after the launch gates pass.
+When implemented, a genuine Ads Off plan requires a payment/subscription provider and server-verified entitlement. A frontend-only toggle must not grant paid access. Advertising placement must follow the approved rule: no ads on the public dashboard or Owner Dashboard; only separate, noninterruptive placements inside individual tool pages.
+
+## 6. Remaining launch gates
+
+1. Complete current v7 service-worker browser run [47914319001](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/47914319001) and fix any failure before physical-device testing.
+2. Test on the actual Android phone: open hosted HTTPS URL, touch/navigation, file picker, image/PDF processing, downloads, browser back, install-to-home-screen and standalone launch.
+3. Verify the actual production host: HTTPS certificate, CSP/security headers, caching, service-worker update and offline app shell.
+4. Test CDN-dependent PDF/QR features on the live domain and a constrained connection.
+5. Test Firefox, Safari and iOS; the current automated suite is Chromium only.
+6. Add final-domain canonical URL, `og:url` and sitemap after domain setup.
+7. Publish and verify the support email; review legal/policy pages against the actual deployment.
+8. Implement Settings / Premium / Ads Off only after the core audit, with real payment and server-verified entitlements.
+9. Keep Owner Control in its separate private project and configure server/hosting-enforced authentication before any sensitive owner records are connected.
 
 ## 7. Audit decision
 
-- **Public Main Dashboard automated regression:** PASS (dashboard-specific tests included in the 152-test run).
-- **Integrated desktop/mobile Chromium regression:** PASS (152 passed, 0 failed).
-- **All real devices and browsers:** NOT YET VERIFIED.
-- **Live production hosting / HTTPS:** NOT YET VERIFIED.
-- **Premium / Ads Off subscription system:** NOT YET VERIFIED / NOT CERTIFIED ACTIVE.
-- **Whole-site public launch readiness:** NOT YET CERTIFIED.
+- **Core tools and learning modules:** automated functional coverage present; latest completed regression 158/158 passed on commit `ab3d874`.
+- **Public Dashboard and navigation:** 158-test run passed, including new navigation and localization tests.
+- **Private Owner prototype removal from public code:** verified by passing desktop/mobile test.
+- **PWA cache v7 update:** implemented; current-code regression still pending.
+- **Real Android installation and physical-device use:** not yet tested.
+- **Live production hosting / HTTPS:** not yet certified.
+- **Premium / Ads Off:** not implemented.
+- **Whole-site launch readiness:** not certified until the remaining gates above are complete.
 
-This report distinguishes completed automated checks from work that still requires a live host, physical devices, additional browsers or new implementation. A passing CI suite is strong progress, but it is not a blanket launch or security certification.
+This report separates verified automated results from source-review findings and work that still requires the final domain, live hosting or a physical device.
