@@ -239,10 +239,9 @@ test('footer opens Privacy, Terms, Disclaimer and Cookie Policy pages', async ({
   }
 });
 
-test('service worker serves the app shell after the browser goes offline', async ({ page, context }) => {
+test('app automatically registers its service worker and serves the app shell offline', async ({ page, context }) => {
   await page.evaluate(async () => {
     if (!('serviceWorker' in navigator)) throw new Error('Service workers are not supported');
-    await navigator.serviceWorker.register('/sw.js');
     await navigator.serviceWorker.ready;
   });
   await page.reload();
