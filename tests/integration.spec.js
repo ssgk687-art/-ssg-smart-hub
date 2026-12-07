@@ -20,8 +20,9 @@ test('approved creator and business workspace modules open', async ({ page }) =>
     await page.locator('#ssgHub-dashboard [data-open-nx="' + name + '"]').first().click();
     await expect(page.locator('#nx-' + name)).toBeVisible();
   }
-  await expect(page.locator('#nx-grid [data-nx]')).toHaveCount(7);
+  await expect(page.locator('#nx-grid [data-nx]')).toHaveCount(8);
   await expect(page.locator('#nx-grid [data-nx="agriculture"]')).toContainText('Agriculture & Farmers');
+  await expect(page.locator('#nx-grid [data-nx="news"]')).toContainText('News & Information');
 });
 
 test('creator studio validates topic and creates a downloadable draft', async ({ page }) => {
