@@ -79,10 +79,15 @@ test('Idea Generator returns ideas and Explore labels resources honestly', async
 });
 
 test('existing Smart Hub tool buttons still open their original tools', async ({ page }) => {
-  for (const tool of ['image','pdf','qr','text','color','web','learning']) {
+  for (const tool of ['image','pdf','qr','text','color','web']) {
     await page.locator('#ssgHub-dashboard [data-open-tool="' + tool + '"]').first().click();
     await expect(page.locator('#tool-' + tool)).toBeVisible();
   }
+  await page.locator('#ssgHub-dashboard [data-open-nx="skills"]').click();
+  await expect(page.locator('#nx-skills')).toBeVisible();
+  await page.locator('#nx-skills [data-nx-close]').click();
+  await page.locator('#toolGrid [data-tool="learning"]').click();
+  await expect(page.locator('#tool-learning')).toBeVisible();
 });
 
 test('original category cards and navigation remain functional', async ({ page }) => {
@@ -153,6 +158,7 @@ test('image resize validates dimensions and exports a local image', async ({ pag
   await page.locator('#ssgHub-dashboard [data-open-tool="image"]').first().click();
   await page.locator('#imgFile').setInputFiles({ name: 'pixel.png', mimeType: 'image/png', buffer: png });
   await expect(page.locator('#imgPreview img')).toBeVisible();
+  await page.locator('#imgLock').uncheck();
   await page.locator('#imgWidth').fill('0');
   await page.locator('#imgHeight').fill('1');
   await page.locator('#processImage').click();
@@ -229,4 +235,17 @@ test('all eight original tool categories remain discoverable and keyboard access
   await expect(page.locator('#toolGrid [data-tool="pdf"]')).toHaveClass(/hidden/);
   await page.locator('#toolSearch').fill('');
   await expect(page.locator('#toolGrid .tool-card')).toHaveCount(8);
+});
+
+
+test('free skills library searches and filters practical lessons', async ({ page }) => {
+  await page.locator('#ssgHub-dashboard [data-open-nx="skills"]').click();
+  await expect(page.locator('#nx-skills')).toBeVisible();
+  await expect(page.locator('#nx-skills [data-skill-card]')).toHaveCount(9);
+  await page.locator('#nx-skill-search').fill('agriculture');
+  await expect(page.locator('#nx-skills [data-skill-card]:visible')).toHaveCount(1);
+  await expect(page.locator('#nx-skills')).toContainText('Agriculture Starter Guide');
+  await page.locator('#nx-skill-search').fill('');
+  await page.locator('#nx-skill-filters [data-skill-filter="work"]').click();
+  await expect(page.locator('#nx-skills [data-skill-card]:visible').first()).toBeVisible();
 });
