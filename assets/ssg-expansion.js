@@ -135,6 +135,20 @@ oldExpansion.innerHTML = `
       <div class="result" id="nx-stock-result" aria-live="polite">Enter stock quantities to calculate remaining inventory.</div>
       <p class="small-note">This is a one-time estimate, not a saved inventory or accounting system.</p>
     </div>
+    <div class="panel" id="nx-unit-price-tool">
+      <h3>Unit-price comparison</h3>
+      <p>Compare two package sizes by cost per unit or per 100 g / 100 ml. Enter matching units for a fair comparison.</p>
+      <div class="tool-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+        <label>Option A price<input class="field" id="nx-unit-a-price" type="number" min="0" step="0.01" placeholder="e.g. 8.50"></label>
+        <label>Option A quantity<input class="field" id="nx-unit-a-qty" type="number" min="0.001" step="any" placeholder="e.g. 500"></label>
+        <label>Option B price<input class="field" id="nx-unit-b-price" type="number" min="0" step="0.01" placeholder="e.g. 12"></label>
+        <label>Option B quantity<input class="field" id="nx-unit-b-qty" type="number" min="0.001" step="any" placeholder="e.g. 800"></label>
+        <label>Quantity unit<input class="field" id="nx-unit-label" maxlength="20" value="g" placeholder="g, ml, pieces"></label>
+      </div>
+      <button class="btn small" id="nx-unit-compare" type="button">Compare unit prices</button>
+      <div class="result" id="nx-unit-result" aria-live="polite">Enter both prices and quantities to compare value.</div>
+      <p class="small-note">Compare like with like (for example, grams with grams). This is a price comparison only; quality and suitability may differ.</p>
+    </div>
   </section>`;
 categorySection?.insertAdjacentElement('afterend', oldExpansion);
 
@@ -215,6 +229,18 @@ oldExpansion.querySelectorAll('[data-nx]').forEach(card => {
 });
 oldExpansion.querySelectorAll('[data-nx-close]').forEach(button => button.addEventListener('click', () => button.closest('.tool-view')?.classList.remove('active')));
 
+$('nx-unit-compare')?.addEventListener('click',()=>{
+ const ids=['nx-unit-a-price','nx-unit-a-qty','nx-unit-b-price','nx-unit-b-qty'];
+ const raw=ids.map(id=>value(id));
+ const [priceA,qtyA,priceB,qtyB]=raw.map(Number), unit=value('nx-unit-label').trim();
+ if(raw.some(v=>v==='')||raw.some(v=>!Number.isFinite(Number(v)))||priceA<0||priceB<0||qtyA<=0||qtyB<=0||!unit){
+   show('nx-unit-result','Enter non-negative prices, positive quantities and a unit label.');return;
+ }
+ const rateA=priceA/qtyA, rateB=priceB/qtyB;
+ const money=n=>n.toFixed(4);
+ const winner= Math.abs(rateA-rateB)<1e-10 ? 'Both options have the same unit price.' : (rateA<rateB?'Option A is cheaper per '+unit+'.':'Option B is cheaper per '+unit+'.');
+ show('nx-unit-result','Option A: '+money(rateA)+' per '+unit+'\nOption B: '+money(rateB)+' per '+unit+'\n'+winner);
+});
 $('nx-math-calculate')?.addEventListener('click',()=>{
  const price=Number(value('nx-math-price')), discount=Number(value('nx-math-discount')), tax=Number(value('nx-math-tax'));
  if(value('nx-math-price')===''||!Number.isFinite(price)||price<0||!Number.isFinite(discount)||discount<0||discount>100||!Number.isFinite(tax)||tax<0||tax>100){show('nx-math-result','Enter a non-negative price and discount/tax rates from 0 to 100%.');return;}
