@@ -6,13 +6,13 @@ test.beforeEach(async ({ page }) => {
   await page.locator('#ssgHub-dashboard [data-open-all-tools]').click();
 });
 
-test('Main Dashboard shows two primary tools and four approved quick-access buttons', async ({ page }) => {
+test('Main Dashboard shows two primary tools and eight colored quick-access tools', async ({ page }) => {
   await expect(page.locator('#ssgHub-dashboard .ssgHub-primary-card')).toHaveCount(2);
   await expect(page.locator('#ssgHub-dashboard [data-open-tool="image"]')).toContainText('Image Tools');
   await expect(page.locator('#ssgHub-dashboard [data-open-tool="pdf"]')).toContainText('PDF Tools');
   const quick = page.locator('#ssgHub-dashboard .ssgHub-quick-grid button');
-  await expect(quick).toHaveCount(4);
-  await expect(quick).toContainText(['QR Tools','Agriculture & Farmers','News & Information','All Tools']);
+  await expect(quick).toHaveCount(8);
+  await expect(quick).toContainText(['QR Tools','Agriculture & Farmers','News & Information','Creator Studio','7-Day Planner','Business Writer','Resume Builder','Idea Generator']);
   await expect(page.locator('#ssgHub-connect-title')).toHaveText('Connect With Us');
 });
 
@@ -224,7 +224,7 @@ test('Urdu direction and mobile layout do not overflow horizontally', async ({ p
   }));
   expect(sizes.scroll).toBeLessThanOrEqual(sizes.width + 2);
   await expect(page.locator('#ssgHub-dashboard .ssgHub-primary-card')).toHaveCount(2);
-  await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-grid button')).toHaveCount(4);
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-grid button')).toHaveCount(8);
 });
 
 test('service worker registers and caches the expansion asset', async ({ page }) => {
