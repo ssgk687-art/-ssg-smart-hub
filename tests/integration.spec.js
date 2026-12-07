@@ -311,3 +311,18 @@ test('monthly cash flow calculator calculates net balance and rejects negatives'
   await page.locator('#nx-cash-calculate').click();
   await expect(page.locator('#nx-cash-result')).toContainText('Enter all three amounts as zero or more');
 });
+
+test('stock calculator reports remaining inventory and validates impossible sales', async ({ page }) => {
+  await page.locator('[data-open-nx="explore"]').first().click();
+  await page.locator('#nx-stock-name').fill('Notebook');
+  await page.locator('#nx-stock-opening').fill('20');
+  await page.locator('#nx-stock-received').fill('10');
+  await page.locator('#nx-stock-sold').fill('24');
+  await page.locator('#nx-stock-reorder').fill('6');
+  await page.locator('#nx-stock-calculate').click();
+  await expect(page.locator('#nx-stock-result')).toContainText('Remaining stock: 6');
+  await expect(page.locator('#nx-stock-result')).toContainText('Reorder alert');
+  await page.locator('#nx-stock-sold').fill('31');
+  await page.locator('#nx-stock-calculate').click();
+  await expect(page.locator('#nx-stock-result')).toContainText('cannot exceed available stock');
+});
