@@ -26,7 +26,6 @@ dashboard.innerHTML = `
   <div class="ssgHub-channels" id="ssgHub-channels"><div><span class="ssgHub-kicker">FOLLOW SSG SMART HUB</span><h3>Our Channels</h3><p>Official social links will appear here after each channel is verified.</p></div><span class="ssgHub-channel-note">Official links coming soon</span></div>
 `;
 hero.insertAdjacentElement('afterend', dashboard);
-hero.insertAdjacentElement('afterend', dashboard);
 
 const categorySection = home.querySelector('#toolGrid')?.closest('.section');
 if (categorySection) {
