@@ -52,7 +52,6 @@ test('Business Writer creates the correct text for all four draft types', async 
   await page.locator('#nx-business-generate').click();
   await expect(result).toHaveText('Thank you for choosing Handmade soap. We are glad it helps with gentle everyday cleansing.');
 
-  await page.locator('#nx-business-product').fill(''); // no-op when the optional input is empty
   await page.locator('#nx-product').fill('');
   await page.locator('#nx-business-type').selectOption({ label: 'Customer thank-you' });
   await page.locator('#nx-business-generate').click();
