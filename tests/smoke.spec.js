@@ -272,3 +272,34 @@ test('local image processing does not send uploaded file contents to a server', 
   await expect(page.locator('#imgStatus')).toContainText('processed successfully');
   expect(nonGetRequests).toEqual([]);
 });
+
+test('QR generator creates a scannable-image canvas and downloads PNG', async ({ page }) => {
+  await page.locator('#toolGrid [data-tool="qr"]').click();
+  await page.locator('#qrText').fill('https://example.com');
+  await page.locator('#makeQR').click();
+  await expect(page.locator('#qrStatus')).toContainText('QR code generated');
+  await expect(page.locator('#qrResult canvas, #qrResult img').first()).toBeVisible();
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator('#downloadQR').click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe('ssg-qr-code.png');
+});
+
+test('date calculator returns the exact difference between two dates', async ({ page }) => {
+  await page.locator('#toolGrid [data-tool="web"]').click();
+  await page.locator('[data-web-tab="date"]').click();
+  await page.locator('#dateStart').fill('2026-01-01');
+  await page.locator('#dateEnd').fill('2026-01-11');
+  await page.locator('#dateDiff').click();
+  await expect(page.locator('#dateResult')).toContainText('10 day(s)');
+});
+
+test('text utility sorts lines and removes duplicate lines', async ({ page }) => {
+  await page.locator('#toolGrid [data-tool="web"]').click();
+  await page.locator('[data-web-tab="case"]').click();
+  await page.locator('#utilityText').fill('pear\napple\npear\nbanana');
+  await page.locator('#sortLines').click();
+  await expect(page.locator('#utilityResult')).toHaveText('apple\nbanana\npear\npear');
+  await page.locator('#removeDuplicates').click();
+  await expect(page.locator('#utilityResult')).toHaveText('pear\napple\nbanana');
+});
