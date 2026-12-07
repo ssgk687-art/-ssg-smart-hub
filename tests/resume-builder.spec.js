@@ -7,7 +7,8 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function openResume(page) {
-  await page.locator('#ssgHub-dashboard [data-open-nx="resume"]').click();
+  await page.locator('#ssgHub-dashboard [data-open-all-tools]').click();
+  await page.locator('#nx-grid [data-nx="resume"]').click();
   await expect(page.locator('#nx-resume')).toBeVisible();
 }
 
