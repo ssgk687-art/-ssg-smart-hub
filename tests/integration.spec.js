@@ -327,6 +327,43 @@ test('unit-price comparison identifies the better value and validates inputs', a
   await expect(page.locator('#nx-unit-result')).toContainText('positive quantities');
 });
 
+test('electricity estimator and grocery budget planner calculate and validate', async ({ page }) => {
+  await page.locator('[data-open-nx="explore"]').first().click();
+  await page.locator('#nx-energy-units').fill('250');
+  await page.locator('#nx-energy-rate').fill('0.3');
+  await page.locator('#nx-energy-fixed').fill('10');
+  await page.locator('#nx-energy-calculate').click();
+  await expect(page.locator('#nx-energy-result')).toContainText('Estimated total: AED 85.00');
+  await page.locator('#nx-energy-rate').fill('-1');
+  await page.locator('#nx-energy-calculate').click();
+  await expect(page.locator('#nx-energy-result')).toContainText('Enter non-negative units');
+  await page.locator('#nx-grocery-budget').fill('500');
+  await page.locator('#nx-grocery-fresh').fill('150');
+  await page.locator('#nx-grocery-pantry').fill('100');
+  await page.locator('#nx-grocery-home').fill('80');
+  await page.locator('#nx-grocery-other').fill('20');
+  await page.locator('#nx-grocery-calculate').click();
+  await expect(page.locator('#nx-grocery-result')).toContainText('Budget remaining: 150.00');
+});
+
+test('quotation maker creates a downloadable draft and validates required details', async ({ page }) => {
+  await page.locator('[data-open-nx="explore"]').first().click();
+  await page.locator('#nx-quote-business').fill('Demo Studio');
+  await page.locator('#nx-quote-customer').fill('Sample Client');
+  await page.locator('#nx-quote-ref').fill('Q-101');
+  await page.locator('#nx-quote-valid').fill('2027-01-31');
+  await page.locator('#nx-quote-item').fill('Website design');
+  await page.locator('#nx-quote-qty').fill('2');
+  await page.locator('#nx-quote-price').fill('150');
+  await page.locator('#nx-quote-create').click();
+  await expect(page.locator('#nx-quote-result')).toContainText('Estimated total: AED 300.00');
+  await expect(page.locator('#nx-quote-download')).toBeEnabled();
+  await page.locator('#nx-quote-qty').fill('0');
+  await page.locator('#nx-quote-create').click();
+  await expect(page.locator('#nx-quote-result')).toContainText('Complete all fields');
+  await expect(page.locator('#nx-quote-download')).toBeDisabled();
+});
+
 test('plot layout estimator and study planner calculate and validate inputs', async ({ page }) => {
   await page.locator('[data-open-nx="explore"]').first().click();
   for (const [id,val] of Object.entries({'#nx-plot-length':'10','#nx-plot-width':'5','#nx-plot-row-gap':'1','#nx-plot-plant-gap':'0.5','#nx-plot-margin':'0'})) await page.locator(id).fill(val);
