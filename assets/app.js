@@ -250,6 +250,11 @@ function captureMask(){const alpha=new Uint8Array(mask.width*mask.height);for(le
 function restoreMask(alpha){for(let p=0,i=3;p<alpha.length;p++,i+=4)mask.data[i]=alpha[p];}
 function snapshot(){if(!mask)return;if(undoStack.length>=3)undoStack.shift();undoStack.push(captureMask());redoStack=[];}
 function updateMaskCanvas(){if(bgMaskCanvas.width!==bg.width||bgMaskCanvas.height!==bg.height){bgMaskCanvas.width=bg.width;bgMaskCanvas.height=bg.height;}bgMaskCanvas.getContext('2d').putImageData(mask,0,0);}
+function photoFilter(){
+  const presets={none:'',vivid:'contrast(1.12) saturate(1.28)',warm:'sepia(.16) saturate(1.12)',cool:'hue-rotate(8deg) saturate(1.08)',grayscale:'grayscale(1)',sepia:'sepia(1)'};
+  const preset=$('bgFilter')?.value||'none';
+  return 'brightness('+($('bgBrightness')?.value||100)+'%) contrast('+($('bgContrast')?.value||100)+'%) saturate('+($('bgSaturation')?.value||100)+'%) '+(presets[preset]||'');
+}
 function drawPhotoText(ctx){
   const text=$('bgText')?.value||'';if(!text.trim())return;
   const size=Number($('bgTextSize')?.value||48),font=$('bgTextFont')?.value||'Arial';
@@ -262,7 +267,7 @@ function drawPhotoText(ctx){
 function paintBG(){
   if(!original||!mask)return;
   const w=bg.width,h=bg.height;
-  bgctx.clearRect(0,0,w,h);bgctx.filter='brightness('+($('bgBrightness')?.value||100)+'%) contrast('+($('bgContrast')?.value||100)+'%) saturate('+($('bgSaturation')?.value||100)+'%)';bgctx.drawImage(original,0,0,w,h);bgctx.filter='none';
+  bgctx.clearRect(0,0,w,h);bgctx.filter=photoFilter();bgctx.drawImage(original,0,0,w,h);bgctx.filter='none';
   bgctx.globalCompositeOperation='destination-in';bgctx.drawImage(bgMaskCanvas,0,0);
   bgctx.globalCompositeOperation='destination-over';
   if($('bgUseColor').checked){bgctx.fillStyle=$('bgColor').value;bgctx.fillRect(0,0,w,h);}
@@ -314,6 +319,9 @@ on('zoomOut','click',()=>{zoom=Math.max(.3,zoom-.1);if(original)bg.style.width=`
 on('zoomReset','click',()=>{zoom=1;if(original)bg.style.width=`${Math.min(bg.width,900)}px`;});
 on('bgColor','input',()=>{if($('bgUseColor').checked)paintBG();});
 on('bgUseColor','change',paintBG);
+['bgBrightness','bgContrast','bgSaturation','bgFilter','bgText','bgTextFont','bgTextSize','bgTextColor','bgTextOutline','bgTextX','bgTextY','bgTextBold','bgTextShadow'].forEach(id=>{on(id,'input',()=>{if(id==='bgBrightness')$('bgBrightnessValue').textContent=$('bgBrightness').value+'%';if(id==='bgContrast')$('bgContrastValue').textContent=$('bgContrast').value+'%';if(id==='bgSaturation')$('bgSaturationValue').textContent=$('bgSaturation').value+'%';if(id==='bgTextSize')$('bgTextSizeValue').textContent=$('bgTextSize').value+' px';paintBG();});on(id,'change',paintBG);});
+on('bgResetColor','click',()=>{$('bgBrightness').value=100;$('bgContrast').value=100;$('bgSaturation').value=100;$('bgFilter').value='none';$('bgBrightnessValue').textContent='100%';$('bgContrastValue').textContent='100%';$('bgSaturationValue').textContent='100%';paintBG();});
+on('bgClearText','click',()=>{$('bgText').value='';paintBG();});
 on('bgImageFile','change',async e=>{
   try{const im=await readImage(e.target.files?.[0]);bgImage=im;$('bgUseColor').checked=false;paintBG();bgMessage('Replacement background applied.');}
   catch(err){bgMessage(err.message,true);}
@@ -323,7 +331,7 @@ on('downloadTransparent','click',async()=>{
   if(!original){bgMessage('Choose an image first.',true);return;}
   try{
     const c=document.createElement('canvas');c.width=bg.width;c.height=bg.height;
-    const x=c.getContext('2d');x.drawImage(original,0,0);x.globalCompositeOperation='destination-in';x.drawImage(bgMaskCanvas,0,0);x.globalCompositeOperation='source-over';
+    const x=c.getContext('2d');x.filter=photoFilter();x.drawImage(original,0,0);x.filter='none';x.globalCompositeOperation='destination-in';x.drawImage(bgMaskCanvas,0,0);x.globalCompositeOperation='source-over';drawPhotoText(x);
     downloadBlob(await canvasBlob(c),'ssg-transparent-background.png');bgMessage('Transparent PNG downloaded.');
   }catch(err){bgMessage(err.message,true);}
 });
