@@ -11,7 +11,7 @@ test('Main Dashboard shows two primary tools and four approved quick-access butt
   await expect(page.locator('#ssgHub-dashboard [data-open-tool="pdf"]')).toContainText('PDF Tools');
   const quick = page.locator('#ssgHub-dashboard .ssgHub-quick-grid button');
   await expect(quick).toHaveCount(4);
-  for (const label of ['QR Tools','Agriculture & Farmers','News & Information','All Tools']) await expect(quick).toContainText(label);
+  await expect(quick).toContainText(['QR Tools','Agriculture & Farmers','News & Information','All Tools']);
   await expect(page.locator('#ssgHub-connect-title')).toHaveText('Connect With Us');
 });
 
@@ -27,7 +27,8 @@ test('all additional workspace modules remain available from All Tools', async (
 });
 
 test('creator studio validates topic and creates a downloadable draft', async ({ page }) => {
-  await page.locator('#ssgHub-dashboard [data-open-nx="creator"]').first().click();
+  await page.locator('#ssgHub-dashboard [data-open-all-tools]').click();
+  await page.locator('#nx-grid [data-nx="creator"]').click();
   await page.locator('#nx-generate').click();
   await expect(page.locator('#nx-result')).toContainText('Enter a topic');
   await page.locator('#nx-topic').fill('home bakery');
@@ -221,7 +222,8 @@ test('Urdu direction and mobile layout do not overflow horizontally', async ({ p
     scroll: document.documentElement.scrollWidth
   }));
   expect(sizes.scroll).toBeLessThanOrEqual(sizes.width + 2);
-  await expect(page.locator('#ssgHub-dashboard .ssgHub-feature')).toHaveCount(5);
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-primary-card')).toHaveCount(2);
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-grid button')).toHaveCount(4);
 });
 
 test('service worker registers and caches the expansion asset', async ({ page }) => {
