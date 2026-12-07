@@ -103,3 +103,18 @@ test('Urdu and Hindi language changes also translate the dynamically inserted ma
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
   await expect(featuredImage).toHaveText('इमेज टूल');
 });
+
+test('public header and footer navigation open every information page', async ({ page }) => {
+  for (const name of ['tools','about','contact','privacy','terms']) {
+    if (await page.locator('#menuToggle').isVisible()) {
+      await page.locator('#menuToggle').click();
+      await expect(page.locator('#navlinks')).toBeVisible();
+    }
+    await page.locator('[data-page="' + name + '"]').click();
+    await expect(page.locator('#page-' + name)).toHaveClass(/active/);
+  }
+  for (const name of ['about','contact','privacy','terms','disclaimer','cookies']) {
+    await page.locator('[data-footer-page="' + name + '"]').click();
+    await expect(page.locator('#page-' + name)).toHaveClass(/active/);
+  }
+});
