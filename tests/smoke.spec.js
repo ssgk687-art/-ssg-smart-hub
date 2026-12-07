@@ -145,3 +145,53 @@ test('unit converter returns the expected kilometer to mile conversion', async (
   await page.locator('#convertUnit').click();
   await expect(page.locator('#unitResult')).toContainText('6.21');
 });
+
+test('image resize processes a real local image and exposes a downloadable PNG', async ({ page }) => {
+  const onePixelPng = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/S7sAAAAASUVORK5CYII=', 'base64');
+  await page.locator('#toolGrid [data-tool="image"]').click();
+  await page.locator('#imgFile').setInputFiles({
+    name: 'one-pixel.png',
+    mimeType: 'image/png',
+    buffer: onePixelPng
+  });
+  await expect(page.locator('#imgWidth')).toHaveValue('1');
+  await expect(page.locator('#imgHeight')).toHaveValue('1');
+  await page.locator('#processImage').click();
+  await expect(page.locator('#imgStatus')).toContainText('processed successfully');
+  const link = page.locator('#imgResult a[download]');
+  await expect(link).toBeVisible();
+  await expect(link).toHaveAttribute('download', /resize\.png$/);
+  const downloadPromise = page.waitForEvent('download');
+  await link.click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toMatch(/resize\.png$/);
+});
+
+test('creator generates caption and hashtag suggestions from entered topic', async ({ page }) => {
+  await page.locator('#toolGrid [data-tool="creator"]').click();
+  await page.locator('#captionTopic').fill('small business');
+  await page.locator('#makeCaption').click();
+  await expect(page.locator('#captionResult')).toContainText('small business');
+  await page.locator('#hashTopic').fill('small business');
+  await page.locator('#makeHashtags').click();
+  await expect(page.locator('#hashResult')).toContainText('#smallbusiness');
+  await expect(page.locator('#hashResult')).toContainText('#SSGSmartHub');
+});
+
+test('learning center shows practical guides for image, QR and PDF tools', async ({ page }) => {
+  await page.locator('#toolGrid [data-tool="learning"]').click();
+  await expect(page.locator('#tool-learning')).toHaveClass(/active/);
+  await expect(page.locator('#tool-learning')).toContainText('Compress an image');
+  await expect(page.locator('#tool-learning')).toContainText('Edit an image background');
+  await expect(page.locator('#tool-learning')).toContainText('Create a QR code');
+  await expect(page.locator('#tool-learning')).toContainText('PDF tips');
+});
+
+test('QR tool handles missing CDN library with a clear user-facing message', async ({ page }) => {
+  await page.route('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js', route => route.abort());
+  await page.reload();
+  await page.locator('#toolGrid [data-tool="qr"]').click();
+  await page.locator('#qrText').fill('https://example.com');
+  await page.locator('#makeQR').click();
+  await expect(page.locator('#qrStatus')).toContainText('QR library did not load');
+});
