@@ -249,3 +249,18 @@ test('free skills library searches and filters practical lessons', async ({ page
   await page.locator('#nx-skill-filters [data-skill-filter="work"]').click();
   await expect(page.locator('#nx-skills [data-skill-category]:visible').first()).toBeVisible();
 });
+
+test('free business calculator estimates price and break-even quantity', async ({ page }) => {
+  await page.locator('[data-open-nx="explore"]').first().click();
+  await page.locator('#nx-biz-cost').fill('70');
+  await page.locator('#nx-biz-margin').fill('30');
+  await page.locator('#nx-biz-fixed').fill('600');
+  await page.locator('#nx-biz-units').fill('100');
+  await page.locator('#nx-biz-calculate').click();
+  await expect(page.locator('#nx-biz-result')).toContainText('100.00');
+  await expect(page.locator('#nx-biz-result')).toContainText('30.00');
+  await expect(page.locator('#nx-biz-result')).toContainText('20 units');
+  await page.locator('#nx-biz-margin').fill('95');
+  await page.locator('#nx-biz-calculate').click();
+  await expect(page.locator('#nx-biz-result')).toContainText('margin from 0 to 90%');
+});
