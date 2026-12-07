@@ -1,9 +1,14 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 
+test.beforeEach(async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#ssgHub-dashboard')).toBeVisible();
+});
+
 async function openCreator(page) {
-  // Open through the Creator Studio workspace card; the dashboard quick-link is tested separately.
-  await page.locator('#nx-grid [data-nx="creator"]').click();
+  // Use the same visible dashboard entry point covered by the integration suite.
+  await page.locator('#ssgHub-dashboard [data-open-nx="creator"]').first().click();
   await expect(page.locator('#nx-creator')).toBeVisible();
 }
 
