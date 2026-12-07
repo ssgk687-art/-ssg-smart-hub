@@ -19,6 +19,8 @@ This is the main-branch record of tool-by-tool verification. A tool is marked **
 | 6 | Business Writer | Complete | [47855174606](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/47855174606) — success (80/80 passed) | Desktop + mobile; all four draft types and per-type validation, stale-output clearing, Urdu/Unicode/HTML-like plain-text safety, exact clipboard content and success/failure feedback, isolation from Planner and Resume Builder, input limits and mobile viewport. |
 | 7 | Resume Builder | Complete | [47860277169](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/47860277169) — success (92/92 passed) | Desktop + mobile; required-field and whitespace validation, stale-draft clearing, accurate structured resume without fabricated qualifications, Urdu/Unicode/HTML-like plain-text safety, exact TXT download/name, cross-tool output isolation, input limits and mobile viewport. |
 
+| 8 | Idea Generator | In progress | Pending | Auditing topic validation, eight useful idea prompts, Urdu/Unicode and plain-text safety, exact TXT download, stale-output handling, output isolation and desktop/mobile layout. |
+
 ## Remaining sequence
 
 8. Idea Generator
