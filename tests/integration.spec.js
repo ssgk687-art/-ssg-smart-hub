@@ -312,6 +312,21 @@ test('monthly cash flow calculator calculates net balance and rejects negatives'
   await expect(page.locator('#nx-cash-result')).toContainText('Enter all three amounts as zero or more');
 });
 
+test('unit-price comparison identifies the better value and validates inputs', async ({ page }) => {
+  await page.locator('[data-open-nx="explore"]').first().click();
+  await page.locator('#nx-unit-a-price').fill('8.5');
+  await page.locator('#nx-unit-a-qty').fill('500');
+  await page.locator('#nx-unit-b-price').fill('12');
+  await page.locator('#nx-unit-b-qty').fill('800');
+  await page.locator('#nx-unit-label').fill('g');
+  await page.locator('#nx-unit-compare').click();
+  await expect(page.locator('#nx-unit-result')).toContainText('Option A: 0.0170 per g');
+  await expect(page.locator('#nx-unit-result')).toContainText('Option B is cheaper per g');
+  await page.locator('#nx-unit-b-qty').fill('0');
+  await page.locator('#nx-unit-compare').click();
+  await expect(page.locator('#nx-unit-result')).toContainText('positive quantities');
+});
+
 test('stock calculator reports remaining inventory and validates impossible sales', async ({ page }) => {
   await page.locator('[data-open-nx="explore"]').first().click();
   await page.locator('#nx-stock-name').fill('Notebook');
