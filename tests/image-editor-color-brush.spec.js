@@ -34,7 +34,7 @@ test('manual color brush recolors a selected area while leaving the rest untouch
   await loadSolidRedImage(page);
   const before=await centerPixel(page);
   await page.locator('#bgRecolorColor').fill('#0044ff');
-  await page.locator('#bgRecolorOpacity').fill('100');
+  await page.locator('#bgRecolorOpacity').evaluate(el=>{el.value='100';el.dispatchEvent(new Event('input',{bubbles:true}));});
   await page.locator('#bgRecolor').click();
   await paintCenter(page);
   const after=await centerPixel(page);
