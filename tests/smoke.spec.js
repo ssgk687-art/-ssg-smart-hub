@@ -218,3 +218,79 @@ test('manual background editor exposes erase, restore, undo and redo controls', 
     await expect(page.locator('#'+id)).toHaveCount(1);
   }
 });
+
+
+test('Urdu language switches direction and displays translated interface', async ({ page }) => {
+  await page.locator('#language').selectOption('ur');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(page.locator('[data-page="home"]')).not.toContainText('Home');
+  await page.locator('#language').selectOption('en');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+});
+
+test('manual background editor loads an image and supports brush actions', async ({ page }) => {
+  const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p0sAAAAASUVORK5CYII=',
+    'base64'
+  );
+  await page.locator('#toolGrid [data-tool="image"]').click();
+  await page.locator('[data-image-tab="background"]').click();
+  await page.locator('#bgSourceFile').setInputFiles({
+    name: 'background-sample.png', mimeType: 'image/png', buffer: png
+  });
+  await expect(page.locator('#bgCanvas')).toBeVisible();
+  await expect(page.locator('#bgErase')).toBeEnabled();
+  await expect(page.locator('#bgRestore')).toBeEnabled();
+  await page.locator('#bgErase').click();
+  await page.locator('#bgUndo').click();
+  await page.locator('#bgRedo').click();
+  await expect(page.locator('#downloadTransparent')).toBeEnabled();
+});
+
+test('image conversion exports a downloadable WebP file', async ({ page }) => {
+  const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p0sAAAAASUVORK5CYII=',
+    'base64'
+  );
+  await page.locator('#toolGrid [data-tool="image"]').click();
+  await page.locator('#imgFile').setInputFiles({name:'convert.png',mimeType:'image/png',buffer:png});
+  await page.locator('#imgFormat').selectOption('image/webp');
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator('#processImage').click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toMatch(/\.webp$/i);
+});
+
+test('QR generator download action produces a PNG', async ({ page }) => {
+  await page.locator('#toolGrid [data-tool="qr"]').click();
+  await page.locator('#qrText').fill('SSG SMART HUB test');
+  await page.locator('#makeQR').click();
+  await expect(page.locator('#qrResult img')).toBeVisible();
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator('#downloadQR').click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toMatch(/\.png$/i);
+});
+
+test('PDF extract rejects invalid page selections', async ({ page }) => {
+  const { PDFDocument } = require('pdf-lib');
+  const sample = await PDFDocument.create();
+  sample.addPage([300,144]);
+  await page.locator('#toolGrid [data-tool="pdf"]').click();
+  await page.locator('#pdfExtractFile').setInputFiles({
+    name:'one-page.pdf',mimeType:'application/pdf',buffer:Buffer.from(await sample.save())
+  });
+  await page.locator('#pdfPages').fill('3');
+  await page.locator('#extractBtn').click();
+  await expect(page.locator('#pdfExtractStatus')).toContainText(/invalid|range|page/i);
+});
+
+test('text utility removes duplicate lines and sorts entries', async ({ page }) => {
+  await page.locator('#toolGrid [data-tool="web"]').click();
+  await page.locator('#utilityText').fill('pear\napple\npear');
+  await page.locator('#removeDuplicates').click();
+  await expect(page.locator('#utilityResult')).toContainText('pear');
+  await expect(page.locator('#utilityResult')).not.toContainText('pear\npear');
+  await page.locator('#sortLines').click();
+  await expect(page.locator('#utilityResult')).toHaveText('apple\npear');
+});
