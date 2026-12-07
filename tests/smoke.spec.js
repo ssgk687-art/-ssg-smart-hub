@@ -253,6 +253,7 @@ test('image conversion exports a downloadable WebP file', async ({ page }) => {
     'base64'
   );
   await page.locator('#toolGrid [data-tool="image"]').click();
+  await page.locator('[data-image-tab="convert"]').click();
   await page.locator('#imgFile').setInputFiles({name:'convert.png',mimeType:'image/png',buffer:png});
   await page.locator('#imgFormat').selectOption('image/webp');
   const downloadPromise = page.waitForEvent('download');
@@ -287,6 +288,7 @@ test('PDF extract rejects invalid page selections', async ({ page }) => {
 
 test('text utility removes duplicate lines and sorts entries', async ({ page }) => {
   await page.locator('#toolGrid [data-tool="web"]').click();
+  await page.locator('[data-web-tab="case"]').click();
   await page.locator('#utilityText').fill('pear\napple\npear');
   await page.locator('#removeDuplicates').click();
   await expect(page.locator('#utilityResult')).toContainText('pear');
