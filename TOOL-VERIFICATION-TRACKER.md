@@ -17,10 +17,10 @@ This is the main-branch record of tool-by-tool verification. A tool is marked **
 | 4 | Creator Studio | Complete | [47850904958](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/47850904958) — success (56/56 passed) | Desktop + mobile; blank-topic validation, all six platforms and five tones, Urdu/Unicode and HTML-like input safety, profile bio validation and two suggestions, clipboard/download content verification, draft isolation from Planner, and mobile overflow. |
 | 5 | 7-Day Planner | Complete | [47852132542](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/47852132542) — success (68/68 passed) | Desktop + mobile. Six dedicated Planner checks plus full regression suite: empty/whitespace validation and stale-output clearing, seven ordered days with correct formats, Urdu/Unicode/HTML-like safety, exact TXT download contents/name, output isolation from Business Writer, and mobile overflow. |
 | 6 | Business Writer | Complete | [47855174606](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/47855174606) — success (80/80 passed) | Desktop + mobile; all four draft types and per-type validation, stale-output clearing, Urdu/Unicode/HTML-like plain-text safety, exact clipboard content and success/failure feedback, isolation from Planner and Resume Builder, input limits and mobile viewport. |
+| 7 | Resume Builder | In progress | Pending | Auditing required-field validation, accurate draft generation, Unicode/plain-text safety, exact TXT download, stale-output handling, cross-tool isolation and desktop/mobile layout. |
 
 ## Remaining sequence
 
-6. Business Writer  
 7. Resume Builder  
 8. Idea Generator
 
