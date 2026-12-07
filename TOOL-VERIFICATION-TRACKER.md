@@ -19,7 +19,6 @@ This is the main-branch record of tool-by-tool verification. A tool is marked **
 
 ## Remaining sequence
 
-5. 7-Day Planner  
 6. Business Writer  
 7. Resume Builder  
 8. Idea Generator
