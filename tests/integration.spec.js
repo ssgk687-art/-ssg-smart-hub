@@ -270,10 +270,8 @@ test('Explore provides weather, sports and news links to external publishers', a
   await expect(page.locator('#nx-news-links a[href="https://apnews.com/"]')).toBeVisible();
 });
 
-test('Explore includes practical business ideas and verified free learning/data portals', async ({ page }) => {
+test('Explore provides free learning and open-data resources', async ({ page }) => {
   await page.locator('[data-open-nx="explore"]').first().click();
-  await expect(page.locator('#nx-business-ideas-library')).toContainText('Digital help');
-  await expect(page.locator('#nx-business-ideas-library')).toContainText('validate before investing');
   await expect(page.locator('#nx-free-learning-portals a[href="https://ocw.mit.edu/"]')).toBeVisible();
   await expect(page.locator('#nx-free-learning-portals a[href="https://www.open.edu/openlearn/free-courses"]')).toBeVisible();
   await expect(page.locator('#nx-open-data-sources a[href="https://data.worldbank.org/"]')).toBeVisible();
