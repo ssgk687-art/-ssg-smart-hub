@@ -13,7 +13,11 @@ test('home page loads and all eight tool categories exist', async ({ page }) => 
   }
 });
 
-test('navigation opens the tools page', async ({ page }) => {
+test('navigation opens the tools page on desktop and mobile', async ({ page }) => {
+  if (await page.locator('#menuToggle').isVisible()) {
+    await page.locator('#menuToggle').click();
+    await expect(page.locator('#menuToggle')).toHaveAttribute('aria-expanded', 'true');
+  }
   await page.locator('[data-page="tools"]').click();
   await expect(page.locator('#page-tools')).toHaveClass(/active/);
 });
@@ -42,6 +46,10 @@ test('web utilities and date controls are present', async ({ page }) => {
 });
 
 test('language selector switches to Urdu RTL and back', async ({ page }) => {
+  if (await page.locator('#menuToggle').isVisible()) {
+    await page.locator('#menuToggle').click();
+    await expect(page.locator('#menuToggle')).toHaveAttribute('aria-expanded', 'true');
+  }
   await page.locator('#language').selectOption('ur');
   await expect(page.locator('html')).toHaveAttribute('dir','rtl');
   await page.locator('#language').selectOption('en');
