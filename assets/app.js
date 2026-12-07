@@ -172,6 +172,7 @@ function applyLanguage(lang){
 }
 $('language')?.addEventListener('change',e=>applyLanguage(e.target.value));
 applyLanguage($('language')?.value||'en');
+window.applySSGHubLanguage = applyLanguage;
 
 
 // Image tools: resize, compress, convert and crop
