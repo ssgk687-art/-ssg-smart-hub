@@ -88,9 +88,18 @@ test('existing Smart Hub tool buttons still open their original tools', async ({
 test('original category cards and navigation remain functional', async ({ page }) => {
   await page.locator('#toolGrid [data-tool="qr"]').click();
   await expect(page.locator('#tool-qr')).toBeVisible();
-  if (await page.locator('#menuToggle').isVisible()) await page.locator('#menuToggle').click();
+  const mobileMenu = page.locator('#menuToggle');
+  if (await mobileMenu.isVisible()) {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await mobileMenu.click();
+    await expect(page.locator('#navlinks')).toBeVisible();
+  }
   await page.locator('[data-page="privacy"]').click();
   await expect(page.locator('#page-privacy')).toBeVisible();
+  if (await mobileMenu.isVisible()) {
+    await mobileMenu.click();
+    await expect(page.locator('#navlinks')).toBeVisible();
+  }
   await page.locator('[data-page="home"]').click();
   await expect(page.locator('#ssgHub-dashboard')).toBeVisible();
 });
