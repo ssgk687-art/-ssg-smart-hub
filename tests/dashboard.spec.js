@@ -3,6 +3,7 @@ const { test, expect } = require('@playwright/test');
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#ssgHub-dashboard')).toBeVisible();
+  await expect(page.locator('#ssgHub-tool-search')).toBeVisible();
 });
 
 test('primary dashboard buttons open Image Tools and PDF Tools', async ({ page }) => {
@@ -13,15 +14,17 @@ test('primary dashboard buttons open Image Tools and PDF Tools', async ({ page }
   await expect(page.locator('#tool-pdf')).toBeVisible();
 });
 
-test('quick access opens QR, Agriculture and News modules', async ({ page }) => {
+test('quick access opens all eight dashboard tools', async ({ page }) => {
   await page.locator('#ssgHub-dashboard [data-open-tool="qr"]').click();
   await expect(page.locator('#tool-qr')).toBeVisible();
   await page.goto('/');
   await page.locator('#ssgHub-dashboard [data-open-nx="agriculture"]').click();
   await expect(page.locator('#nx-agriculture')).toBeVisible();
-  await page.goto('/');
-  await page.locator('#ssgHub-dashboard [data-open-nx="news"]').click();
-  await expect(page.locator('#nx-news')).toBeVisible();
+  for (const [key,id] of [['agriculture','nx-agriculture'],['news','nx-news'],['creator','nx-creator'],['planner','nx-planner'],['business','nx-business'],['resume','nx-resume'],['ideas','nx-ideas']]) {
+    await page.goto('/');
+    await page.locator('#ssgHub-dashboard [data-open-nx="'+key+'"]').click();
+    await expect(page.locator('#'+id)).toBeVisible();
+  }
 });
 
 test('All Tools shortcut points to the complete tools directory', async ({ page }) => {
@@ -67,8 +70,20 @@ test('desktop and mobile dashboards use distinct responsive layouts without over
 });
 
 test('dashboard controls are keyboard-focusable and old NEXORA branding is absent', async ({ page }) => {
-  await expect(page.locator('#ssgHub-dashboard button')).toHaveCount(6);
+  await expect(page.locator('#ssgHub-dashboard button')).toHaveCount(11);
   await expect(page.locator('#ssgHub-dashboard')).not.toContainText('NEXORA');
   await page.locator('#ssgHub-dashboard [data-open-tool="image"]').focus();
   await expect(page.locator('#ssgHub-dashboard [data-open-tool="image"]')).toBeFocused();
+});
+
+
+test('dedicated dashboard search filters the eight colored quick tools by name', async ({ page }) => {
+  const search=page.locator('#ssgHub-tool-search');
+  const cards=page.locator('#ssgHub-dashboard .ssgHub-quick-grid button');
+  await expect(cards).toHaveCount(8);
+  await search.fill('agriculture');
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-grid button:visible')).toHaveCount(1);
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-grid button:visible')).toContainText('Agriculture & Farmers');
+  await search.fill('');
+  await expect(cards).toHaveCount(8);
 });
