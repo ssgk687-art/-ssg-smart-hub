@@ -98,6 +98,29 @@ oldExpansion.innerHTML = `
       <pre class="result" id="nx-invoice-result" aria-live="polite">Enter invoice details to create a draft. Check local tax and legal requirements yourself.</pre>
       <p class="small-note">Draft template only; it does not calculate tax, collect payments, or replace local invoicing rules.</p>
     </div>
+    <div class="panel" id="nx-business-math">
+      <h3>Free business quick calculators</h3>
+      <p>Estimate a discount price or add a tax rate that you enter yourself. These are arithmetic helpers, not tax guidance.</p>
+      <div class="tool-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+        <label>Original price<input class="field" id="nx-math-price" type="number" min="0" step="0.01" placeholder="100"></label>
+        <label>Discount (%)<input class="field" id="nx-math-discount" type="number" min="0" max="100" step="0.1" value="10"></label>
+        <label>Your tax rate (%)<input class="field" id="nx-math-tax" type="number" min="0" max="100" step="0.1" value="0"></label>
+      </div>
+      <button class="btn small" id="nx-math-calculate" type="button">Calculate final price</button>
+      <div class="result" id="nx-math-result" aria-live="polite">Enter values to estimate the discounted price and optional tax.</div>
+    </div>
+    <div class="panel" id="nx-cashflow-tool">
+      <h3>Monthly cash-flow snapshot</h3>
+      <p>Compare expected income with regular and one-off expenses. Values stay in this page only.</p>
+      <div class="tool-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+        <label>Sales / income<input class="field" id="nx-cash-income" type="number" min="0" step="0.01" placeholder="0"></label>
+        <label>Operating expenses<input class="field" id="nx-cash-operating" type="number" min="0" step="0.01" placeholder="0"></label>
+        <label>Other expenses<input class="field" id="nx-cash-other" type="number" min="0" step="0.01" placeholder="0"></label>
+      </div>
+      <button class="btn small" id="nx-cash-calculate" type="button">Calculate monthly balance</button>
+      <div class="result" id="nx-cash-result" aria-live="polite">Enter monthly amounts to see the estimated balance.</div>
+      <p class="small-note">A simple estimate, not accounting advice. Excludes any items you do not enter.</p>
+    </div>
   </section>`;
 categorySection?.insertAdjacentElement('afterend', oldExpansion);
 
@@ -178,6 +201,18 @@ oldExpansion.querySelectorAll('[data-nx]').forEach(card => {
 });
 oldExpansion.querySelectorAll('[data-nx-close]').forEach(button => button.addEventListener('click', () => button.closest('.tool-view')?.classList.remove('active')));
 
+$('nx-math-calculate')?.addEventListener('click',()=>{
+ const price=Number(value('nx-math-price')), discount=Number(value('nx-math-discount')), tax=Number(value('nx-math-tax'));
+ if(value('nx-math-price')===''||!Number.isFinite(price)||price<0||!Number.isFinite(discount)||discount<0||discount>100||!Number.isFinite(tax)||tax<0||tax>100){show('nx-math-result','Enter a non-negative price and discount/tax rates from 0 to 100%.');return;}
+ const discounted=price*(1-discount/100), total=discounted*(1+tax/100);
+ show('nx-math-result','After discount: '+discounted.toFixed(2)+'\\nTax amount (your entered rate): '+(total-discounted).toFixed(2)+'\\nEstimated total: '+total.toFixed(2));
+});
+$('nx-cash-calculate')?.addEventListener('click',()=>{
+ const ids=['nx-cash-income','nx-cash-operating','nx-cash-other'];
+ if(ids.some(id=>value(id)===''||!Number.isFinite(Number(value(id)))||Number(value(id))<0)){show('nx-cash-result','Enter all three amounts as zero or more.');return;}
+ const [income,operating,other]=ids.map(id=>Number(value(id))), balance=income-operating-other;
+ show('nx-cash-result','Total income: '+income.toFixed(2)+'\\nTotal expenses: '+(operating+other).toFixed(2)+'\\nEstimated monthly balance: '+balance.toFixed(2));
+});
 let invoiceDraft = '';
 $('nx-invoice-create')?.addEventListener('click',()=>{
  const business=value('nx-invoice-business'), customer=value('nx-invoice-customer'), number=value('nx-invoice-number'), date=value('nx-invoice-date'), item=value('nx-invoice-item'), currency=(value('nx-invoice-currency')||'USD').toUpperCase();
