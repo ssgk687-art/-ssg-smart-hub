@@ -17,14 +17,14 @@ test('new SSG SMART HUB dashboard shows exactly five approved pillars', async ({
 
 test('approved creator and business workspace modules open', async ({ page }) => {
   for (const name of ['creator','business','resume','explore']) {
-    await page.locator('#ssgHub-dashboard [data-open-nx="' + name + '"]').click();
+    await page.locator('#ssgHub-dashboard [data-open-nx="' + name + '"]').first().click();
     await expect(page.locator('#nx-' + name)).toBeVisible();
   }
   await expect(page.locator('#nx-grid [data-nx]')).toHaveCount(6);
 });
 
 test('creator studio validates topic and creates a downloadable draft', async ({ page }) => {
-  await page.locator('#ssgHub-dashboard [data-open-nx="creator"]').click();
+  await page.locator('#ssgHub-dashboard [data-open-nx="creator"]').first().click();
   await page.locator('#nx-generate').click();
   await expect(page.locator('#nx-result')).toContainText('Enter a topic');
   await page.locator('#nx-topic').fill('home bakery');
@@ -95,7 +95,7 @@ test('image resize rejects invalid dimensions and exports a valid local image', 
     ctx.fillStyle = '#336699'; ctx.fillRect(0,0,8,8);
     return canvas.toDataURL('image/png').split(',')[1];
   });
-  await page.locator('#ssgHub-dashboard [data-open-tool="image"]').click();
+  await page.locator('#ssgHub-dashboard [data-open-tool="image"]').first().click();
   await page.locator('#imgFile').setInputFiles({ name: 'pixel.png', mimeType: 'image/png', buffer: Buffer.from(pngBase64,'base64') });
   await expect(page.locator('#imgPreview img')).toBeVisible();
   await page.locator('#imgWidth').fill('0');
@@ -172,6 +172,7 @@ test('PDF page range parser rejects invalid and out-of-range pages', async ({ pa
 });
 
 test('Urdu direction and mobile layout do not overflow horizontally', async ({ page }) => {
+  if (await page.locator('#menuToggle').isVisible()) await page.locator('#menuToggle').click();
   await page.locator('#language').selectOption('ur');
   await expect(page.locator('html')).toHaveAttribute('dir','rtl');
   const sizes = await page.evaluate(() => ({
