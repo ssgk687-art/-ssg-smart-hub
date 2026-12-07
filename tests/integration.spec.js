@@ -150,7 +150,7 @@ test('service worker is registered and expansion asset is in the shell cache', a
 
 test('image resize validates dimensions and exports a local image', async ({ page }) => {
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lXcAAAAASUVORK5CYII=', 'base64');
-  await page.locator('#ssgHub-dashboard [data-open-tool="image"]').click();
+  await page.locator('#ssgHub-dashboard [data-open-tool="image"]').first().click();
   await page.locator('#imgFile').setInputFiles({ name: 'pixel.png', mimeType: 'image/png', buffer: png });
   await expect(page.locator('#imgPreview img')).toBeVisible();
   await page.locator('#imgWidth').fill('0');
@@ -211,7 +211,7 @@ test('PDF tools reject invalid files safely without a false success', async ({ p
   await page.locator('#ssgHub-dashboard [data-open-tool="pdf"]').click();
   await page.locator('#pdfInfoFile').setInputFiles({ name: 'not-a-pdf.pdf', mimeType: 'application/pdf', buffer: Buffer.from('not a PDF document') });
   await page.locator('#pdfInfoBtn').click();
-  await expect(page.locator('#pdfInfoResult')).toContainText('too small to be a PDF');
+  await expect(page.locator('#pdfInfoResult')).toContainText('valid PDF header');
   await page.locator('#pdfMergeFiles').setInputFiles([]);
   await page.locator('#mergeBtn').click();
   await expect(page.locator('#pdfMergeStatus')).toContainText('Select at least two PDF files');
