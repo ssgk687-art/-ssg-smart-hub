@@ -10,6 +10,8 @@ test('global dashboard shows five main sections and keeps essential tools expand
   for (const label of ['CREATE & SHARE','WORK & BUSINESS','LEARN & GROW','WORLD & EVERYDAY LIFE','ESSENTIAL TOOLS'])
     await expect(page.locator('#ssgHub-dashboard')).toContainText(label);
   await expect(page.locator('#ssgHub-channels')).toContainText('Our Channels');
+  await expect(page.locator('#ssgHub-tools-library')).not.toHaveAttribute('open', '');
+  await page.locator('#ssgHub-dashboard [data-open-tools]').click();
   await expect(page.locator('#ssgHub-tools-library')).toHaveAttribute('open', '');
   await expect(page.locator('#ssgHub-tools-library #toolGrid')).toBeVisible();
 });
