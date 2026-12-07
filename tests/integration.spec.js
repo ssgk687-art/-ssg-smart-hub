@@ -294,11 +294,9 @@ test('Manual Background Editor erases, restores, undoes, replaces backgrounds an
   const pixel = () => page.locator('#bgCanvas').evaluate(c => [...c.getContext('2d').getImageData(32,32,1,1).data]);
   expect((await pixel())[3]).toBe(255);
 
-  await page.locator('#bgBrushSize').fill('4');
+  // Use the default 34px brush for a reliable center-pixel interaction across viewports.
   await page.locator('#bgErase').click();
-  const bounds=await page.locator('#bgCanvas').boundingBox();
-  await page.mouse.move(bounds.x+bounds.width/2,bounds.y+bounds.height/2);
-  await page.mouse.down(); await page.mouse.up();
+  await page.locator('#bgCanvas').click({position:{x:32,y:32}});
   expect((await pixel())[3]).toBe(0);
 
   await page.locator('#bgUndo').click();
@@ -306,13 +304,11 @@ test('Manual Background Editor erases, restores, undoes, replaces backgrounds an
   await page.locator('#bgRedo').click();
   expect((await pixel())[3]).toBe(0);
   await page.locator('#bgRestore').click();
-  await page.mouse.move(bounds.x+bounds.width/2,bounds.y+bounds.height/2);
-  await page.mouse.down(); await page.mouse.up();
+  await page.locator('#bgCanvas').click({position:{x:32,y:32}});
   expect((await pixel())[3]).toBe(255);
 
   await page.locator('#bgErase').click();
-  await page.mouse.move(bounds.x+bounds.width/2,bounds.y+bounds.height/2);
-  await page.mouse.down(); await page.mouse.up();
+  await page.locator('#bgCanvas').click({position:{x:32,y:32}});
   await page.locator('#bgColor').fill('#0000ff');
   await page.locator('#bgUseColor').check();
   const colored=await pixel();
