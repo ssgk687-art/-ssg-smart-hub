@@ -89,7 +89,8 @@ test('Business Writer copies the exact generated draft and reports clipboard sta
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(expected);
 });
 
-test('Business Writer draft stays isolated after Planner and Resume Builder generate output', async ({ page }) => {
+test('Business Writer draft stays isolated after Planner and Resume Builder generate output', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await openBusiness(page);
   await page.locator('#nx-product').fill('Local craft candles');
   await page.locator('#nx-benefit').fill('a relaxing home atmosphere');
