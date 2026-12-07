@@ -430,6 +430,9 @@ if (!document.getElementById('ssgHub-style')) {
  .ssgHub-quick-grid button{min-width:0;min-height:104px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:1px solid #ffffff22;border-radius:15px;background:#ffffff0a;color:#edf5ff;font-weight:750;cursor:pointer;text-align:center;transition:border-color .18s,background .18s}
  .ssgHub-quick-grid button:hover,.ssgHub-quick-grid button:focus-visible{border-color:#79e7ed;background:#ffffff14;outline:2px solid transparent}
  #ssgHub-dashboard .ssgHub-quick-grid button[hidden]{display:none!important}
+ #ssgHub-dashboard .ssgHub-intro h2,#ssgHub-dashboard .ssgHub-section-heading h3,#ssgHub-dashboard .ssgHub-connect h3{color:#f2f7ff!important}
+ #ssgHub-dashboard .ssgHub-section-note,#ssgHub-dashboard .ssgHub-connect-copy{color:#b8c8dc!important}
+ #ssgHub-dashboard .ssgHub-kicker{color:#79e7ed!important}
  .ssgHub-quick-icon{font-size:1.55rem;color:#8ceaf0;line-height:1}
  .ssgHub-connect-copy{margin:0 0 14px;color:#b8c8dc;font-size:.9rem}
  .ssgHub-social-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
