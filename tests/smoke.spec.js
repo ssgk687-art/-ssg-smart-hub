@@ -256,8 +256,10 @@ test('image conversion exports a downloadable WebP file', async ({ page }) => {
   await page.locator('[data-image-tab="convert"]').click();
   await page.locator('#imgFile').setInputFiles({name:'convert.png',mimeType:'image/png',buffer:png});
   await page.locator('#imgFormat').selectOption('image/webp');
-  const downloadPromise = page.waitForEvent('download');
   await page.locator('#processImage').click();
+  await expect(page.locator('#imgStatus')).toContainText('successfully');
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator('#imgResult a[download]').click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toMatch(/\.webp$/i);
 });
@@ -293,6 +295,7 @@ test('text utility removes duplicate lines and sorts entries', async ({ page }) 
   await page.locator('#removeDuplicates').click();
   await expect(page.locator('#utilityResult')).toContainText('pear');
   await expect(page.locator('#utilityResult')).not.toContainText('pear\npear');
+  await page.locator('#utilityText').fill('pear\napple');
   await page.locator('#sortLines').click();
   await expect(page.locator('#utilityResult')).toHaveText('apple\npear');
 });
