@@ -6,7 +6,8 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function openBusiness(page) {
-  await page.locator('#ssgHub-dashboard [data-open-nx="business"]').first().click();
+  await page.locator('#ssgHub-dashboard [data-open-all-tools]').click();
+  await page.locator('#nx-grid [data-nx="business"]').click();
   await expect(page.locator('#nx-business')).toBeVisible();
 }
 
