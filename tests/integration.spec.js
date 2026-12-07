@@ -5,19 +5,20 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator('#ssgHub-dashboard')).toBeVisible();
 });
 
-test('new SSG SMART HUB dashboard shows exactly five approved pillars', async ({ page }) => {
-  const pillars = page.locator('#ssgHub-dashboard .ssgHub-feature');
-  await expect(pillars).toHaveCount(5);
-  for (const label of ['CREATE & SHARE','WORK & BUSINESS','LEARN & GROW','WORLD & EVERYDAY LIFE','ESSENTIAL TOOLS']) {
-    await expect(page.locator('#ssgHub-dashboard')).toContainText(label);
-  }
-  await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-grid button')).toHaveCount(4);
-  await expect(page.locator('#ssgHub-country')).toBeVisible();
+test('Main Dashboard shows two primary tools and four approved quick-access buttons', async ({ page }) => {
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-primary-card')).toHaveCount(2);
+  await expect(page.locator('#ssgHub-dashboard [data-open-tool="image"]')).toContainText('Image Tools');
+  await expect(page.locator('#ssgHub-dashboard [data-open-tool="pdf"]')).toContainText('PDF Tools');
+  const quick = page.locator('#ssgHub-dashboard .ssgHub-quick-grid button');
+  await expect(quick).toHaveCount(4);
+  for (const label of ['QR Tools','Agriculture & Farmers','News & Information','All Tools']) await expect(quick).toContainText(label);
+  await expect(page.locator('#ssgHub-connect-title')).toHaveText('Connect With Us');
 });
 
-test('approved creator and business workspace modules open', async ({ page }) => {
-  for (const name of ['creator','business','resume','explore']) {
-    await page.locator('#ssgHub-dashboard [data-open-nx="' + name + '"]').first().click();
+test('all additional workspace modules remain available from All Tools', async ({ page }) => {
+  await page.locator('#ssgHub-dashboard [data-open-all-tools]').click();
+  for (const name of ['creator','planner','business','resume','ideas','explore']) {
+    await page.locator('#nx-grid [data-nx="' + name + '"]').click();
     await expect(page.locator('#nx-' + name)).toBeVisible();
   }
   await expect(page.locator('#nx-grid [data-nx]')).toHaveCount(8);
