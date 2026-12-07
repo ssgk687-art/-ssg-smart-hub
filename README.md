@@ -1,3 +1,7 @@
+## Tool verification progress
+
+See [TOOL-VERIFICATION-TRACKER.md](./TOOL-VERIFICATION-TRACKER.md) for the main-branch completion record, browser test evidence, and the remaining tool sequence.
+
 # SSG SMART HUB — repaired static web app
 
 ## Files to publish together in the existing GitHub repository
