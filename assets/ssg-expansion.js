@@ -121,6 +121,20 @@ oldExpansion.innerHTML = `
       <div class="result" id="nx-cash-result" aria-live="polite">Enter monthly amounts to see the estimated balance.</div>
       <p class="small-note">A simple estimate, not accounting advice. Excludes any items you do not enter.</p>
     </div>
+    <div class="panel" id="nx-stock-tool">
+      <h3>Simple stock / inventory calculator</h3>
+      <p>Estimate stock remaining and see whether it has reached your reorder level. Nothing is saved or uploaded.</p>
+      <div class="tool-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+        <label>Product name<input class="field" id="nx-stock-name" maxlength="100" placeholder="Product name"></label>
+        <label>Opening stock<input class="field" id="nx-stock-opening" type="number" min="0" step="1" placeholder="0"></label>
+        <label>Stock received<input class="field" id="nx-stock-received" type="number" min="0" step="1" placeholder="0"></label>
+        <label>Units sold / used<input class="field" id="nx-stock-sold" type="number" min="0" step="1" placeholder="0"></label>
+        <label>Reorder level<input class="field" id="nx-stock-reorder" type="number" min="0" step="1" value="5"></label>
+      </div>
+      <button class="btn small" id="nx-stock-calculate" type="button">Check stock</button>
+      <div class="result" id="nx-stock-result" aria-live="polite">Enter stock quantities to calculate remaining inventory.</div>
+      <p class="small-note">This is a one-time estimate, not a saved inventory or accounting system.</p>
+    </div>
   </section>`;
 categorySection?.insertAdjacentElement('afterend', oldExpansion);
 
@@ -206,6 +220,15 @@ $('nx-math-calculate')?.addEventListener('click',()=>{
  if(value('nx-math-price')===''||!Number.isFinite(price)||price<0||!Number.isFinite(discount)||discount<0||discount>100||!Number.isFinite(tax)||tax<0||tax>100){show('nx-math-result','Enter a non-negative price and discount/tax rates from 0 to 100%.');return;}
  const discounted=price*(1-discount/100), total=discounted*(1+tax/100);
  show('nx-math-result','After discount: '+discounted.toFixed(2)+'\\nTax amount (your entered rate): '+(total-discounted).toFixed(2)+'\\nEstimated total: '+total.toFixed(2));
+});
+$('nx-stock-calculate')?.addEventListener('click',()=>{
+ const name=value('nx-stock-name').trim();
+ const ids=['nx-stock-opening','nx-stock-received','nx-stock-sold','nx-stock-reorder'];
+ const vals=ids.map(id=>value(id));
+ if(!name||vals.some(v=>v===''||!Number.isSafeInteger(Number(v))||Number(v)<0)){show('nx-stock-result','Enter a product name and whole-number quantities of zero or more.');return;}
+ const [opening,received,sold,reorder]=vals.map(Number), remaining=opening+received-sold;
+ if(remaining<0){show('nx-stock-result','Sold / used quantity cannot exceed available stock.');return;}
+ show('nx-stock-result','Product: '+name+'\\nRemaining stock: '+remaining+'\\n'+(remaining<=reorder?'Reorder alert: stock is at or below your reorder level.':'Stock is above your reorder level.'));
 });
 $('nx-cash-calculate')?.addEventListener('click',()=>{
  const ids=['nx-cash-income','nx-cash-operating','nx-cash-other'];
