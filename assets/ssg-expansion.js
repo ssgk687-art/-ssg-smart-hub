@@ -15,18 +15,14 @@ const dashboard = document.createElement('section');
 dashboard.id = 'ssgHub-dashboard';
 dashboard.className = 'ssgHub-dashboard';
 dashboard.innerHTML = `
-  <div class="ssgHub-intro"><div><span class="ssgHub-kicker">SSG SMART HUB · ONE PLACE</span><h2>Smart tools for everyday life.</h2><p>Create, work, learn and get everyday tasks done in one place.</p></div><span class="ssgHub-free">FREE TO USE</span></div>
+  <div class="ssgHub-intro"><div><span class="ssgHub-kicker">SSG SMART HUB · ONE PLACE</span><h2>Useful things. Made simple.</h2><p>Choose what you need. Learn, create, grow and explore without clutter.</p></div><span class="ssgHub-free">FREE TO USE</span></div>
   <div class="ssgHub-feature-grid" aria-label="Main sections">
-    <button class="ssgHub-feature creator" data-open-nx="creator"><span class="ssgHub-icon">✦</span><span class="ssgHub-label">CREATE STUDIO</span><strong>Make content that connects</strong><small>Captions, ideas, bios and creator planning</small><span class="ssgHub-arrow">Explore →</span></button>
-    <button class="ssgHub-feature smart" data-open-tool="image"><span class="ssgHub-icon">▧</span><span class="ssgHub-label">SMART TOOLS</span><strong>Get everyday tasks done</strong><small>Image, PDF, QR, text, color and utilities</small><span class="ssgHub-arrow">Explore →</span></button>
-    <button class="ssgHub-feature learn" data-open-nx="skills"><span class="ssgHub-icon">▣</span><span class="ssgHub-label">LEARN & WORK</span><strong>Build practical skills</strong><small>Free lessons for work, business and everyday life</small><span class="ssgHub-arrow">Explore →</span></button>
-    <button class="ssgHub-feature shop" data-open-nx="explore"><span class="ssgHub-icon">◇</span><span class="ssgHub-label">SHOPPING & DEALS</span><strong>Discover useful finds</strong><small>Curated shopping resources — partner offers later</small><span class="ssgHub-arrow">Explore →</span></button>
-    <button class="ssgHub-feature business" data-open-nx="business"><span class="ssgHub-icon">▥</span><span class="ssgHub-label">BUSINESS HUB</span><strong>Grow your small business</strong><small>Product copy, promotion drafts and planning</small><span class="ssgHub-arrow">Explore →</span></button>
-    <button class="ssgHub-feature explore" data-open-nx="explore"><span class="ssgHub-icon">⌖</span><span class="ssgHub-label">LIFE & EXPLORE</span><strong>Explore more possibilities</strong><small>Travel, food, agriculture and daily discovery</small><span class="ssgHub-arrow">Explore →</span></button>
-  </div>
-  <div class="ssgHub-popular"><div><span class="ssgHub-kicker">QUICK ACCESS</span><h3>Popular tools</h3></div><div class="ssgHub-quick-grid">
-    <button data-open-tool="image">▧ <span>Image Tools</span></button><button data-open-tool="pdf">▤ <span>PDF Tools</span></button><button data-open-tool="qr">▦ <span>QR Generator</span></button><button data-open-nx="creator">✦ <span>Social Creator</span></button><button data-open-tool="text">T <span>Text Tools</span></button><button data-open-tool="color">◉ <span>Color Tools</span></button><button data-open-tool="web">⌁ <span>Web Utilities</span></button><button data-open-nx="resume">▤ <span>Resume Builder</span></button>
-  </div></div>`;
+    <button class="ssgHub-feature creator" data-open-nx="creator"><span class="ssgHub-icon">✦</span><span class="ssgHub-label">CREATE & SHARE</span><strong>Make content with ease</strong><small>Useful content, profile and creator support in one place</small><span class="ssgHub-arrow">Open section →</span></button>
+    <button class="ssgHub-feature business" data-open-nx="business"><span class="ssgHub-icon">▥</span><span class="ssgHub-label">WORK & BUSINESS</span><strong>Build your next step</strong><small>Practical business support, planning and work resources</small><span class="ssgHub-arrow">Open section →</span></button>
+    <button class="ssgHub-feature learn" data-open-nx="skills"><span class="ssgHub-icon">▣</span><span class="ssgHub-label">LEARN & GROW</span><strong>Build useful skills</strong><small>Simple lessons for work, digital life and everyday needs</small><span class="ssgHub-arrow">Open section →</span></button>
+    <button class="ssgHub-feature explore" data-open-nx="explore"><span class="ssgHub-icon">⌖</span><span class="ssgHub-label">WORLD & EVERYDAY LIFE</span><strong>Discover what matters</strong><small>Helpful knowledge about travel, food, farming and the world</small><span class="ssgHub-arrow">Open section →</span></button>
+    <button class="ssgHub-feature smart" data-open-tools="true"><span class="ssgHub-icon">▧</span><span class="ssgHub-label">ESSENTIAL TOOLS</span><strong>Get a task done quickly</strong><small>Image, PDF, QR, text and other practical tools</small><span class="ssgHub-arrow">See useful tools →</span></button>
+  </div>`;
 hero.insertAdjacentElement('afterend', dashboard);
 
 const categorySection = home.querySelector('#toolGrid')?.closest('.section');
@@ -36,7 +32,17 @@ if (categorySection) {
   const eyebrow = categorySection.querySelector('.eyebrow');
   if (eyebrow) eyebrow.textContent = 'TOOLS LIBRARY';
   const description = categorySection.querySelector('.muted');
-  if (description) description.textContent = 'Browse all eight practical tool categories.';
+  if (description) description.textContent = 'A simple library of practical tools. Open only what you need.';
+  const toolGrid = categorySection.querySelector('#toolGrid');
+  if (toolGrid && !categorySection.querySelector('.ssgHub-tools-details')) {
+    const details = document.createElement('details');
+    details.className = 'ssgHub-tools-details';
+    const summary = document.createElement('summary');
+    summary.textContent = 'Browse the tools library';
+    details.appendChild(summary);
+    toolGrid.parentNode.insertBefore(details, toolGrid);
+    details.appendChild(toolGrid);
+  }
 }
 
 const oldExpansion = document.createElement('section');
@@ -331,6 +337,10 @@ function openTool(name) {
 }
 dashboard.querySelectorAll('[data-open-nx]').forEach(button => button.addEventListener('click', () => {openNx(button.dataset.openNx); oldExpansion.scrollIntoView({behavior:'smooth',block:'start'});}));
 dashboard.querySelectorAll('[data-open-tool]').forEach(button => button.addEventListener('click', () => openTool(button.dataset.openTool)));
+dashboard.querySelectorAll('[data-open-tools]').forEach(button => button.addEventListener('click', () => {
+  const details = home.querySelector('.ssgHub-tools-details');
+  if (details) { details.open = true; details.scrollIntoView({behavior:'smooth',block:'start'}); }
+}));
 oldExpansion.querySelectorAll('[data-nx]').forEach(card => {
   const activate = () => openNx(card.dataset.nx);
   card.addEventListener('click', activate);
@@ -475,11 +485,11 @@ if (!document.getElementById('ssgHub-style')) {
  #ssgHub-dashboard{margin:28px auto 48px;padding:clamp(18px,3vw,30px);border:1px solid rgba(105,154,205,.22);border-radius:26px;background:linear-gradient(145deg,rgba(15,36,64,.98),rgba(20,24,53,.97));box-shadow:0 22px 70px rgba(0,0,0,.2)}
  .ssgHub-intro{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:22px}.ssgHub-kicker{color:#79e7ed;font-size:.72rem;font-weight:900;letter-spacing:.16em}.ssgHub-intro h2{margin:6px 0;font-size:clamp(25px,4vw,36px);letter-spacing:-.03em}.ssgHub-intro p{margin:0;color:#b8c8dc}.ssgHub-free{white-space:nowrap;border:1px solid #55e6a5;color:#7af0bb;border-radius:999px;padding:7px 12px;font-size:.72rem;font-weight:900}
  .ssgHub-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.ssgHub-feature{min-height:190px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:20px;border:1px solid rgba(150,180,220,.23);border-radius:19px;color:#f2f7ff;cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s;background:linear-gradient(145deg,#203a60,#142642)}.ssgHub-feature:hover,.ssgHub-feature:focus-visible{transform:translateY(-3px);border-color:#8bdde8;box-shadow:0 14px 32px #0004;outline:2px solid transparent}.ssgHub-feature.creator{background:linear-gradient(140deg,#3b286c,#20284e)}.ssgHub-feature.smart{background:linear-gradient(140deg,#12526a,#17304e)}.ssgHub-feature.learn{background:linear-gradient(140deg,#27553f,#18364a)}.ssgHub-feature.shop{background:linear-gradient(140deg,#65431f,#302a43)}.ssgHub-feature.business{background:linear-gradient(140deg,#244c68,#25304d)}.ssgHub-feature.explore{background:linear-gradient(140deg,#4c315d,#23314e)}.ssgHub-icon{width:43px;height:43px;display:grid;place-items:center;border-radius:13px;background:#ffffff18;font-size:23px}.ssgHub-label{font-size:.68rem;font-weight:900;letter-spacing:.14em;color:#d5eaff}.ssgHub-feature strong{font-size:1.13rem;line-height:1.25}.ssgHub-feature small{font-size:.83rem;color:#d0d9e7;line-height:1.45}.ssgHub-arrow{margin-top:auto;font-size:.83rem;font-weight:800;color:#9cebf0}
- .ssgHub-popular{margin-top:28px;padding-top:22px;border-top:1px solid #ffffff20}.ssgHub-popular h3{margin:4px 0 14px;font-size:1.35rem}.ssgHub-quick-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:9px}.ssgHub-quick-grid button{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:13px 5px;border:1px solid #ffffff20;border-radius:13px;background:#ffffff0a;color:#9cebf0;font-size:1.25rem;cursor:pointer}.ssgHub-quick-grid button span{font-size:.72rem;color:#e7effa;text-align:center}.ssgHub-quick-grid button:hover,.ssgHub-quick-grid button:focus-visible{border-color:#8bdde8;background:#ffffff14;outline:2px solid transparent}
+ .ssgHub-tools-details{margin-top:18px;padding:14px 16px;border:1px solid #ffffff20;border-radius:14px;background:#ffffff08}.ssgHub-tools-details>summary{cursor:pointer;color:#9cebf0;font-weight:850;font-size:1rem}.ssgHub-tools-details[open]>summary{margin-bottom:14px}.ssgHub-popular h3{margin:4px 0 14px;font-size:1.35rem}.ssgHub-quick-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:9px}.ssgHub-quick-grid button{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:13px 5px;border:1px solid #ffffff20;border-radius:13px;background:#ffffff0a;color:#9cebf0;font-size:1.25rem;cursor:pointer}.ssgHub-quick-grid button span{font-size:.72rem;color:#e7effa;text-align:center}.ssgHub-quick-grid button:hover,.ssgHub-quick-grid button:focus-visible{border-color:#8bdde8;background:#ffffff14;outline:2px solid transparent}
  .nx-skill-grid{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px}.nx-skill-grid .tool-card{cursor:default}.nx-skill-grid details{margin-top:12px;border-top:1px solid #ffffff24;padding-top:10px;color:#e6effb}.nx-skill-grid summary{cursor:pointer;color:#8fe9ee;font-weight:800}.nx-skill-grid ol{padding-left:20px;color:#d1deed;font-size:.9rem}.nx-skill-grid li{margin:7px 0}.nx-skill-grid details p{font-size:.88rem;color:#d1deed}.nx-skill-grid [hidden]{display:none!important}
  .ssgHub-workspace{margin-top:30px;padding:25px;border-radius:22px;background:linear-gradient(145deg,#10233b,#111d34);border:1px solid #ffffff18}.ssgHub-workspace .tool-view{display:none}.ssgHub-workspace .tool-view.active{display:block}.ssgHub-workspace .tool-card:focus-visible{outline:2px solid #79e7ed;outline-offset:3px}
  @media(max-width:900px){.nx-skill-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ssgHub-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ssgHub-quick-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
- @media(max-width:560px){.nx-skill-grid{grid-template-columns:1fr}#ssgHub-dashboard{padding:15px;border-radius:18px;margin:18px auto 32px}.ssgHub-intro{align-items:flex-start;flex-direction:column}.ssgHub-feature-grid{grid-template-columns:1fr 1fr;gap:9px}.ssgHub-feature{min-height:176px;padding:14px}.ssgHub-feature strong{font-size:.98rem}.ssgHub-feature small{font-size:.76rem}.ssgHub-quick-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.ssgHub-quick-grid button{padding:11px 3px}.ssgHub-workspace{padding:14px}}
+ @media(max-width:560px){.nx-skill-grid{grid-template-columns:1fr}#ssgHub-dashboard{padding:15px;border-radius:18px;margin:18px auto 32px}.ssgHub-intro{align-items:flex-start;flex-direction:column}.ssgHub-feature-grid{grid-template-columns:1fr;gap:10px}.ssgHub-feature{min-height:145px;padding:17px}.ssgHub-feature strong{font-size:1.05rem}.ssgHub-feature small{font-size:.82rem}.ssgHub-workspace{padding:14px}}
  @media(prefers-reduced-motion:reduce){#ssgHub-dashboard *{scroll-behavior:auto!important;transition:none!important}}
  `;
  document.head.appendChild(style);
