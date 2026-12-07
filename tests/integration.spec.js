@@ -5,12 +5,23 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator('#ssgHub-dashboard')).toBeVisible();
 });
 
-test('NEXORA dashboard renders all six sections and quick links', async ({ page }) => {
-  await expect(page.locator('#ssgHub-dashboard .ssgHub-feature')).toHaveCount(6);
-  await expect(page.locator('#nx-grid [data-nx]')).toHaveCount(6);
-  for (const label of ['CREATE STUDIO','SMART TOOLS','LEARN & WORK','SHOPPING & DEALS','BUSINESS HUB','LIFE & EXPLORE'])
+test('global dashboard shows five main sections and keeps essential tools expandable', async ({ page }) => {
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-feature')).toHaveCount(5);
+  for (const label of ['CREATE & SHARE','WORK & BUSINESS','LEARN & GROW','WORLD & EVERYDAY LIFE','ESSENTIAL TOOLS'])
     await expect(page.locator('#ssgHub-dashboard')).toContainText(label);
-  await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-grid button')).toHaveCount(8);
+  await expect(page.locator('#ssgHub-channels')).toContainText('Our Channels');
+  await expect(page.locator('#ssgHub-tools-library')).not.toHaveAttribute('open', '');
+  await page.locator('#ssgHub-dashboard [data-open-tools]').click();
+  await expect(page.locator('#ssgHub-tools-library')).toHaveAttribute('open', '');
+  await expect(page.locator('#ssgHub-tools-library #toolGrid')).toBeVisible();
+});
+
+test('owner control center keeps business, skills, analytics and wallet as separate sections', async ({ page }) => {
+  await expect(page.locator('#ssgHub-owner-control-center')).toBeHidden();
+  await expect(page.locator('#ssgHub-owner-control-center [data-owner-tab]')).toHaveCount(5);
+  await expect(page.locator('#ssgHub-owner-control-center')).toContainText('Authentication required');
+  await expect(page.locator('#ssgHub-owner-control-center')).toContainText('Affiliate income');
+  await expect(page.locator('#ssgHub-owner-control-center')).toContainText('Not connected');
 });
 
 test('Social Creator Studio generates, copies/downloads template output', async ({ page }) => {
@@ -26,17 +37,6 @@ test('Social Creator Studio generates, copies/downloads template output', async 
   const download = page.waitForEvent('download');
   await page.locator('#nx-download').click();
   expect((await download).suggestedFilename()).toBe('social-content-drafts.txt');
-});
-
-test('7-day planner produces seven scheduled ideas and downloadable plan', async ({ page }) => {
-  await page.locator('#nx-grid [data-nx="planner"]').click();
-  await page.locator('#nx-plan-topic').fill('coffee shop');
-  await page.locator('#nx-plan').click();
-  await expect(page.locator('#nx-plan-result')).toContainText('Monday');
-  await expect(page.locator('#nx-plan-result')).toContainText('Sunday');
-  const download = page.waitForEvent('download');
-  await page.locator('#nx-plan-download').click();
-  expect((await download).suggestedFilename()).toBe('7-day-content-plan.txt');
 });
 
 test('Small Business Writer validates inputs and creates a draft', async ({ page }) => {
@@ -78,9 +78,14 @@ test('Idea Generator returns ideas and Explore labels resources honestly', async
   await expect(page.locator('#nx-explore')).toContainText('Job availability will not be claimed');
 });
 
-test('existing Smart Hub tool buttons still open their original tools', async ({ page }) => {
-  for (const tool of ['image','pdf','qr','text','color','web','learning']) {
-    await page.locator('#ssgHub-dashboard [data-open-tool="' + tool + '"]').first().click();
+test('Essential Tools library opens and every original tool remains accessible', async ({ page }) => {
+  await expect(page.locator('#ssgHub-tools-library')).not.toHaveAttribute('open', '');
+  await page.locator('#ssgHub-dashboard [data-open-tools]').click();
+  await expect(page.locator('#ssgHub-tools-library')).toHaveAttribute('open', '');
+  for (const tool of ['image','pdf','text','qr','color','creator','web','learning']) {
+    const card=page.locator('#toolGrid [data-tool="' + tool + '"]');
+    await expect(card).toBeVisible();
+    await card.click();
     await expect(page.locator('#tool-' + tool)).toBeVisible();
   }
 });
