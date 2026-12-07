@@ -364,6 +364,15 @@ test('quotation maker creates a downloadable draft and validates required detail
   await expect(page.locator('#nx-quote-download')).toBeDisabled();
 });
 
+test('Explore includes practical business ideas and verified free learning/data portals', async ({ page }) => {
+  await page.locator('[data-open-nx="explore"]').first().click();
+  await expect(page.locator('#nx-business-ideas-library')).toContainText('Digital help');
+  await expect(page.locator('#nx-business-ideas-library')).toContainText('validate before investing');
+  await expect(page.locator('#nx-free-learning-portals a[href="https://ocw.mit.edu/"]')).toBeVisible();
+  await expect(page.locator('#nx-free-learning-portals a[href="https://www.open.edu/openlearn/free-courses"]')).toBeVisible();
+  await expect(page.locator('#nx-open-data-sources a[href="https://data.worldbank.org/"]')).toBeVisible();
+});
+
 test('plot layout estimator and study planner calculate and validate inputs', async ({ page }) => {
   await page.locator('[data-open-nx="explore"]').first().click();
   for (const [id,val] of Object.entries({'#nx-plot-length':'10','#nx-plot-width':'5','#nx-plot-row-gap':'1','#nx-plot-plant-gap':'0.5','#nx-plot-margin':'0'})) await page.locator(id).fill(val);
