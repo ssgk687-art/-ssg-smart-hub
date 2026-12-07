@@ -186,6 +186,30 @@ oldExpansion.innerHTML = `
       <button class="btn small" id="nx-water-calculate" type="button">Estimate water use</button>
       <div class="result" id="nx-water-result" aria-live="polite">Enter household figures to estimate water use.</div>
     </div>
+    <div class="panel" id="nx-plot-layout-tool">
+      <h3>Garden / crop plot layout estimator</h3>
+      <p>Estimate planting positions from dimensions and spacing that you choose. Confirm suitable spacing for your crop and local conditions with agricultural guidance.</p>
+      <div class="tool-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+        <label>Plot length (m)<input class="field" id="nx-plot-length" type="number" min="0.01" step="any" placeholder="10"></label>
+        <label>Plot width (m)<input class="field" id="nx-plot-width" type="number" min="0.01" step="any" placeholder="5"></label>
+        <label>Row spacing (m)<input class="field" id="nx-plot-row-gap" type="number" min="0.01" step="any" placeholder="0.5"></label>
+        <label>Plant spacing (m)<input class="field" id="nx-plot-plant-gap" type="number" min="0.01" step="any" placeholder="0.3"></label>
+        <label>Edge margin (m)<input class="field" id="nx-plot-margin" type="number" min="0" step="any" value="0"></label>
+      </div>
+      <button class="btn small" id="nx-plot-calculate" type="button">Estimate planting positions</button>
+      <div class="result" id="nx-plot-result" aria-live="polite">Enter plot dimensions and chosen spacing.</div>
+    </div>
+    <div class="panel" id="nx-study-plan-tool">
+      <h3>Weekly study-time planner</h3>
+      <p>Turn a weekly study target into a simple daily schedule.</p>
+      <div class="tool-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+        <label>Weekly study hours<input class="field" id="nx-study-hours" type="number" min="0.1" step="0.1" placeholder="10"></label>
+        <label>Study days per week<input class="field" id="nx-study-days" type="number" min="1" max="7" step="1" value="5"></label>
+        <label>Subjects / topics<input class="field" id="nx-study-subjects" type="number" min="1" step="1" value="2"></label>
+      </div>
+      <button class="btn small" id="nx-study-calculate" type="button">Build study plan</button>
+      <div class="result" id="nx-study-result" aria-live="polite">Enter your weekly target and available days.</div>
+    </div>
   </section>`;
 categorySection?.insertAdjacentElement('afterend', oldExpansion);
 
@@ -266,6 +290,18 @@ oldExpansion.querySelectorAll('[data-nx]').forEach(card => {
 });
 oldExpansion.querySelectorAll('[data-nx-close]').forEach(button => button.addEventListener('click', () => button.closest('.tool-view')?.classList.remove('active')));
 
+$('nx-plot-calculate')?.addEventListener('click',()=>{
+ const ids=['nx-plot-length','nx-plot-width','nx-plot-row-gap','nx-plot-plant-gap','nx-plot-margin'], raw=ids.map(id=>value(id)), v=raw.map(Number);
+ if(raw.some(x=>x==='')||v.some(x=>!Number.isFinite(x))||v[0]<=0||v[1]<=0||v[2]<=0||v[3]<=0||v[4]<0||v[4]*2>=v[0]||v[4]*2>=v[1]){show('nx-plot-result','Enter positive plot dimensions and spacing, with an edge margin smaller than half of each plot dimension.');return;}
+ const rows=Math.floor((v[1]-2*v[4])/v[2])+1, perRow=Math.floor((v[0]-2*v[4])/v[3])+1;
+ show('nx-plot-result','Estimated rows: '+rows+'\nPlanting positions per row: '+perRow+'\nEstimated total positions: '+(rows*perRow)+'\nLayout estimate only; follow crop-specific local spacing advice.');
+});
+$('nx-study-calculate')?.addEventListener('click',()=>{
+ const raw=[value('nx-study-hours'),value('nx-study-days'),value('nx-study-subjects')], v=raw.map(Number);
+ if(raw.some(x=>x==='')||!Number.isFinite(v[0])||v[0]<=0||!Number.isInteger(v[1])||v[1]<1||v[1]>7||!Number.isInteger(v[2])||v[2]<1){show('nx-study-result','Enter positive weekly hours, 1–7 study days and at least one subject.');return;}
+ const daily=v[0]/v[1], perTopic=daily/v[2];
+ show('nx-study-result','Study days: '+v[1]+' per week\nTime per study day: '+daily.toFixed(2)+' hours\nTopics per day: '+v[2]+'\nSuggested time per topic: '+(perTopic*60).toFixed(0)+' minutes.');
+});
 $('nx-trip-calculate')?.addEventListener('click',()=>{
  const ids=['nx-trip-transport','nx-trip-night','nx-trip-nights','nx-trip-food','nx-trip-days','nx-trip-other'];
  const raw=ids.map(id=>value(id)), v=raw.map(Number);
