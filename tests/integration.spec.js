@@ -283,3 +283,31 @@ test('free business calculator estimates price and break-even quantity', async (
   await page.locator('#nx-biz-calculate').click();
   await expect(page.locator('#nx-biz-result')).toContainText('margin from 0 to 90%');
 });
+
+
+test('discount and user-entered tax calculator validates and estimates final price', async ({ page }) => {
+  await page.locator('[data-open-nx="explore"]').first().click();
+  await page.locator('#nx-math-price').fill('100');
+  await page.locator('#nx-math-discount').fill('10');
+  await page.locator('#nx-math-tax').fill('5');
+  await page.locator('#nx-math-calculate').click();
+  await expect(page.locator('#nx-math-result')).toContainText('After discount: 90.00');
+  await expect(page.locator('#nx-math-result')).toContainText('Tax amount (your entered rate): 4.50');
+  await expect(page.locator('#nx-math-result')).toContainText('Estimated total: 94.50');
+  await page.locator('#nx-math-discount').fill('101');
+  await page.locator('#nx-math-calculate').click();
+  await expect(page.locator('#nx-math-result')).toContainText('rates from 0 to 100%');
+});
+
+test('monthly cash flow calculator calculates net balance and rejects negatives', async ({ page }) => {
+  await page.locator('[data-open-nx="explore"]').first().click();
+  await page.locator('#nx-cash-income').fill('1500');
+  await page.locator('#nx-cash-operating').fill('800');
+  await page.locator('#nx-cash-other').fill('200');
+  await page.locator('#nx-cash-calculate').click();
+  await expect(page.locator('#nx-cash-result')).toContainText('Total expenses: 1000.00');
+  await expect(page.locator('#nx-cash-result')).toContainText('Estimated monthly balance: 500.00');
+  await page.locator('#nx-cash-other').fill('-1');
+  await page.locator('#nx-cash-calculate').click();
+  await expect(page.locator('#nx-cash-result')).toContainText('Enter all three amounts as zero or more');
+});
