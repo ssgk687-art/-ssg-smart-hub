@@ -35,12 +35,9 @@ test('All Tools shortcut points to the complete tools directory', async ({ page 
   await expect(page.locator('#ssgHub-all-tools')).toContainText('All Tools & Categories');
 });
 
-test('Connect With Us lists six official channels without invented URLs', async ({ page }) => {
-  const area=page.locator('#ssgHub-dashboard .ssgHub-social-grid');
-  await expect(area.locator('.ssgHub-social-item')).toHaveCount(6);
-  for (const channel of ['YouTube','Facebook','TikTok','Instagram','WhatsApp','Telegram']) await expect(area).toContainText(channel);
-  await expect(area.locator('a')).toHaveCount(0);
-  await expect(area).toContainText('Official link coming soon');
+test('dashboard omits unverified social-link placeholders', async ({ page }) => {
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-connect')).toHaveCount(0);
+  await expect(page.locator('#ssgHub-dashboard')).not.toContainText('Official link coming soon');
 });
 
 test('desktop and mobile dashboards use distinct responsive layouts without overflow', async ({ page }) => {
@@ -70,7 +67,7 @@ test('desktop and mobile dashboards use distinct responsive layouts without over
 });
 
 test('dashboard controls are keyboard-focusable and old NEXORA branding is absent', async ({ page }) => {
-  await expect(page.locator('#ssgHub-dashboard button')).toHaveCount(11);
+  await expect(page.locator('#ssgHub-dashboard button')).toHaveCount(12);
   await expect(page.locator('#ssgHub-dashboard')).not.toContainText('NEXORA');
   await page.locator('#ssgHub-dashboard [data-open-tool="image"]').focus();
   await expect(page.locator('#ssgHub-dashboard [data-open-tool="image"]')).toBeFocused();
