@@ -24,8 +24,11 @@ run_suite "08/10 — Business Writer" tests/business-writer.spec.js
 run_suite "09/10 — Resume Builder" tests/resume-builder.spec.js
 run_suite "10/10 — Idea Generator" tests/idea-generator.spec.js
 
-# After all ten individual suites pass, verify dashboard navigation/search
-# and run the full cross-tool integration regression.
+# After all ten individual suites pass, sweep every dashboard entry point,
+# close action, and natural-language search route on Desktop and Mobile.
+run_suite "Ten-tool open/close and dashboard search sweep" tests/ten-tool-navigation-audit.spec.js
+
+# Then verify dashboard navigation/search and run the full cross-tool regression.
 run_suite "Main Dashboard — ten entry points, search and navigation" tests/dashboard.spec.js
 run_suite "Cross-tool integration regression" tests/integration.spec.js
 run_suite "Dashboard desktop/mobile visual preview" tests/dashboard-preview.spec.js
