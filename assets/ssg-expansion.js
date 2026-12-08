@@ -34,6 +34,7 @@ dashboard.innerHTML = `
     <button type="button" id="ssgHub-search-clear" class="ssgHub-search-clear" hidden>Clear</button>
     <output id="ssgHub-search-feedback" class="ssgHub-search-hint" aria-live="polite">Search by tool name or task</output>
   </div>
+  <div id="ssgHub-search-results" class="ssgHub-search-results" hidden aria-label="Search results"></div>
   <div class="ssgHub-primary-grid" aria-label="Main tools">
     <button type="button" class="ssgHub-primary-card image" data-open-tool="image" aria-label="Open Image Tools">
       <span class="ssgHub-primary-icon" aria-hidden="true">▧</span>
@@ -219,6 +220,7 @@ dashboard.querySelector('[data-open-all-tools]')?.addEventListener('click', () =
 const dashboardSearch = dashboard.querySelector('#ssgHub-tool-search');
 const searchClear = dashboard.querySelector('#ssgHub-search-clear');
 const searchFeedback = dashboard.querySelector('#ssgHub-search-feedback');
+const searchResults = dashboard.querySelector('#ssgHub-search-results');
 const searchTerms = {
  image:'image photo resize resizer compress compressor convert crop background erase remove restore brush recolor filter brightness contrast saturation text overlay png jpg webp',
  pdf:'pdf document merge combine join extract pages split information info print open',
@@ -243,16 +245,42 @@ function runDashboardSearch(){
   home.querySelectorAll('#toolGrid .tool-card'),
   oldExpansion.querySelectorAll('#nx-grid .tool-card')
  ];
- let total=0;
+ const matches=new Map();
  groups.forEach(cards=>cards.forEach(card=>{
+  const action=card.dataset.openTool?'tool':card.dataset.openNx?'nx':card.dataset.tool?'tool':'nx';
   const key=card.dataset.openTool||card.dataset.openNx||card.dataset.tool||card.dataset.nx||'';
   const haystack=(card.textContent+' '+(card.dataset.search||'')+' '+key+' '+(searchTerms[key]||'')).toLocaleLowerCase();
   const match=!query||haystack.includes(query);
   card.hidden=!match;
-  if(match)total++;
+  if(match&&query){
+   const identity=action+':'+key;
+   if(!matches.has(identity))matches.set(identity,{card,action,key});
+  }
  }));
  if(searchClear)searchClear.hidden=!query;
- if(searchFeedback)searchFeedback.textContent=query?(total?String(total)+' matching tools or categories':'No matching tools. Try a simpler keyword.'):'Search by tool name or task';
+ if(searchFeedback)searchFeedback.textContent=query?(matches.size?String(matches.size)+' matching tools':'No matching tools. Try a simpler keyword.'):'Search by tool name or task';
+ if(searchResults){
+  searchResults.replaceChildren();
+  searchResults.hidden=!query;
+  if(query&&matches.size){
+   matches.forEach(({card,action,key})=>{
+    const button=document.createElement('button');
+    button.type='button';button.className='ssgHub-search-result';
+    button.dataset.searchResult=action+':'+key;
+    const title=card.querySelector('strong,h3')?.textContent?.trim()||card.textContent.trim().split('\n')[0]||key;
+    const description=card.querySelector('small,p')?.textContent?.trim()||'Open this workspace';
+    const heading=document.createElement('strong');heading.textContent=title;
+    const detail=document.createElement('small');detail.textContent=description;
+    const arrow=document.createElement('span');arrow.textContent='Open →';arrow.setAttribute('aria-hidden','true');
+    button.append(heading,detail,arrow);
+    button.addEventListener('click',()=>action==='tool'?openTool(key):openNx(key));
+    searchResults.appendChild(button);
+   });
+  }else if(query){
+   const empty=document.createElement('p');empty.className='ssgHub-search-empty';empty.textContent='No matching tool found. Try another word, such as image, PDF, text, color or QR.';
+   searchResults.appendChild(empty);
+  }
+ }
 }
 dashboardSearch?.addEventListener('input',runDashboardSearch);
 searchClear?.addEventListener('click',()=>{if(dashboardSearch){dashboardSearch.value='';runDashboardSearch();dashboardSearch.focus();}});
@@ -468,6 +496,15 @@ if (!document.getElementById('ssgHub-style')) {
 #ssgHub-dashboard .ssgHub-search-hint{font-size:.78rem;color:#647a96}
  #ssgHub-dashboard .ssgHub-search-clear{border:1px solid #b8cbe3;border-radius:9px;padding:9px 13px;background:#fff;color:#174f9d;font-weight:800}
  #ssgHub-dashboard .ssgHub-search-clear[hidden]{display:none!important}
+ #ssgHub-dashboard .ssgHub-search-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:-5px 0 16px;padding:12px;border:1px solid #c9d9ef;border-radius:14px;background:#fff}
+ #ssgHub-dashboard .ssgHub-search-results[hidden]{display:none!important}
+ #ssgHub-dashboard .ssgHub-search-result{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;padding:12px 14px;border:1px solid #d4e1f0;border-radius:11px;background:#f7faff;color:#102044;text-align:left;cursor:pointer}
+ #ssgHub-dashboard .ssgHub-search-result:hover,#ssgHub-dashboard .ssgHub-search-result:focus-visible{border-color:#2389df;background:#edf6ff}
+ #ssgHub-dashboard .ssgHub-search-result small{color:#5b6f89;line-height:1.35}
+ #ssgHub-dashboard .ssgHub-search-result>span{margin-top:4px;color:#174f9d;font-size:.78rem;font-weight:850}
+ #ssgHub-dashboard .ssgHub-search-empty{grid-column:1/-1;margin:0;padding:8px;color:#536783}
+ @media(max-width:600px){#ssgHub-dashboard .ssgHub-search-results{grid-template-columns:1fr}}
+
  #ssgHub-dashboard .ssgHub-search-row{grid-template-columns:auto minmax(180px,1fr) auto auto}
  #ssgHub-dashboard .ssgHub-quick-tips,#ssgHub-dashboard .ssgHub-connect{display:none!important}
  @media(max-width:600px){#ssgHub-dashboard .ssgHub-search-row{grid-template-columns:1fr auto}#ssgHub-dashboard .ssgHub-search-row label,#ssgHub-dashboard .ssgHub-search-hint{grid-column:1/-1}}
