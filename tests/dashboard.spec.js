@@ -30,7 +30,7 @@ test('quick access opens all eight dashboard tools', async ({ page }) => {
 test('All Tools shortcut points to the complete tools directory', async ({ page }) => {
   await page.locator('#ssgHub-dashboard [data-open-all-tools]').click();
   await expect(page.locator('#ssgHub-all-tools')).toBeVisible();
-  await expect(page.locator('#toolGrid .tool-card')).toHaveCount(8);
+  await expect(page.locator('#toolGrid .tool-card')).toHaveCount(7);
   await expect(page.locator('#nx-grid .tool-card')).toHaveCount(8);
   await expect(page.locator('#ssgHub-all-tools')).toContainText('All Tools & Categories');
 });
@@ -113,13 +113,21 @@ test('dashboard search returns relevant tool cards and clears cleanly', async ({
   await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-grid button:visible')).toHaveCount(8);
 });
 
-test('feature search opens the exact text or learning workspace selected', async ({ page }) => {
-  await page.locator('#ssgHub-tool-search').fill('word count');
-  await page.locator('#ssgHub-search-results [data-search-result="tool:text"]').click();
-  await expect(page.locator('#tool-text')).toBeVisible();
+test('dashboard search opens supported tools and does not offer the removed Text Tools', async ({ page }) => {
+  const search = page.locator('#ssgHub-tool-search');
+  const results = page.locator('#ssgHub-search-results');
+  const feedback = page.locator('#ssgHub-search-feedback');
+
+  await search.fill('word count');
+  await expect(feedback).toContainText('No matching tools');
+  await expect(results.locator('[data-search-result="tool:text"]')).toHaveCount(0);
+
+  await search.fill('QR code');
+  await results.locator('[data-search-result="tool:qr"]').click();
+  await expect(page.locator('#tool-qr')).toBeVisible();
 
   await page.goto('/');
-  await page.locator('#ssgHub-tool-search').fill('soil');
+  await search.fill('soil');
   await page.locator('#ssgHub-search-results [data-search-result="nx:agriculture"]').click();
   await expect(page.locator('#nx-agriculture')).toBeVisible();
 });
