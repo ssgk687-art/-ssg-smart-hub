@@ -11,6 +11,7 @@ test('Main Dashboard shows two primary tools and eight colored quick-access tool
   await expect(page.locator('#ssgHub-dashboard [data-open-tool="image"]')).toContainText('Image Tools');
   await expect(page.locator('#ssgHub-dashboard [data-open-tool="pdf"]')).toContainText('PDF Tools');
   const quick = page.locator('#ssgHub-dashboard .ssgHub-quick-grid button');
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-primary-card, #ssgHub-dashboard .ssgHub-quick-grid button')).toHaveCount(10);
   await expect(quick).toHaveCount(8);
   await expect(quick).toContainText(['QR Tools','Agriculture & Farmers','News & Information','Creator Studio','7-Day Planner','Business Writer','Resume Builder','Idea Generator']);
 });
@@ -62,9 +63,11 @@ test('business writer and resume builder validate user-provided details', async 
   await expect(page.locator('#nx-cv-result')).toContainText('Complete all four fields');
 });
 
-test('all eight planned tool categories are visible and open their real workspaces', async ({ page }) => {
-  const categories = ['image','pdf','text','qr','color','creator','web','learning'];
-  await expect(page.locator('#toolGrid .tool-card')).toHaveCount(8);
+test('legacy tool directory has no removed Text Tools and all remaining categories open', async ({ page }) => {
+  const categories = ['image','pdf','qr','color','creator','web','learning'];
+  await expect(page.locator('#toolGrid .tool-card')).toHaveCount(7);
+  await expect(page.locator('#toolGrid [data-tool="text"]')).toHaveCount(0);
+  await expect(page.locator('#tool-text')).toHaveCount(0);
   for (const tool of categories) {
     const card = page.locator('#toolGrid [data-tool="' + tool + '"]');
     await expect(card).toBeVisible();
