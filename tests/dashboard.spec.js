@@ -122,7 +122,7 @@ test('feature search opens the exact text or learning workspace selected', async
   await expect(page.locator('#tool-text')).toBeVisible();
 
   await page.goto('/');
-  await page.locator('#ssgHub-tool-search').fill('farming soil');
+  await page.locator('#ssgHub-tool-search').fill('soil');
   await page.locator('#ssgHub-search-results [data-search-result="nx:agriculture"]').click();
   await expect(page.locator('#nx-agriculture')).toBeVisible();
 });
