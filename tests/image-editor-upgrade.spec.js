@@ -76,7 +76,7 @@ test('photo captions support longer multiline Urdu and English text and export c
     return c.toDataURL('image/png').split(',')[1];
   });
   await page.locator('#bgSourceFile').setInputFiles({name:'caption-test.png',mimeType:'image/png',buffer:Buffer.from(source,'base64')});
-  const caption='A meaningful photo caption that automatically wraps across the image width\\nUrdu: سلام دنیا\\nA second line with emoji ✨ and a longer descriptive sentence for the viewer.';
+  const caption='A meaningful photo caption that automatically wraps across the image width\nUrdu: سلام دنیا\nA second line with emoji ✨ and a longer descriptive sentence for the viewer.';
   await expect(page.locator('#bgText')).toHaveAttribute('maxlength','500');
   await page.locator('#bgText').fill(caption);
   await page.locator('#bgTextColor').fill('#111111');
