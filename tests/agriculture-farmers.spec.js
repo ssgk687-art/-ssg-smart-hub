@@ -69,3 +69,24 @@ test('agriculture inputs enforce safe text limits and mobile layout has no horiz
   expect(metrics.scroll).toBeLessThanOrEqual(metrics.client+1);
   expect(metrics.buttons).toBe(true);
 });
+
+test('all eight country choices show their matching official regional resources', async ({ page }) => {
+  await page.locator('#nx-grid [data-nx="agriculture"]').click();
+  const country = page.locator('#agri-country');
+  const cases = [
+    ['Pakistan','Pakistan Agricultural Research Council (PARC)'],
+    ['India','Indian Council of Agricultural Research (ICAR)'],
+    ['United Arab Emirates','Abu Dhabi Agriculture and Food Safety Authority (ADAFSA)'],
+    ['Saudi Arabia','Ministry of Environment, Water and Agriculture'],
+    ['United Kingdom','Department for Environment, Food & Rural Affairs'],
+    ['United States','US Department of Agriculture (USDA)'],
+    ['Canada','Agriculture and Agri-Food Canada'],
+    ['Australia','Australian Department of Agriculture, Fisheries and Forestry']
+  ];
+  for (const [value,label] of cases) {
+    await country.selectOption(value);
+    await expect(page.locator('#agri-resource-caption')).toContainText(value);
+    await expect(page.locator('#agri-resource-list')).toContainText(label);
+    await expect(page.locator('#agri-resource-list a').first()).toHaveAttribute('href', /^https:\/\//);
+  }
+});
