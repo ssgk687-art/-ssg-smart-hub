@@ -4,26 +4,26 @@
 /*
  * SSG SMART HUB
  * Production Service Worker
- * Cache version: v7
+ * Cache version: v8
  */
 
 const CACHE_PREFIX = 'ssg-smart-hub-';
-const CACHE_NAME = `${CACHE_PREFIX}shell-v7`;
+const CACHE_NAME = `${CACHE_PREFIX}shell-v8`;
 
 const APP_SHELL = [
-  '/',
-  '/index.html',
-  '/site.webmanifest',
-  '/assets/app.js',
-  '/assets/ssg-expansion.js',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png'
+  '',
+  'index.html',
+  'site.webmanifest',
+  'assets/app.js',
+  'assets/ssg-expansion.js',
+  'icons/icon-192.png',
+  'icons/icon-512.png'
 ];
 
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(APP_SHELL))
+      .then(cache => cache.addAll(APP_SHELL.map(path => new URL(path, self.registration.scope).href)))
       .then(() => self.skipWaiting())
   );
 });
@@ -59,12 +59,12 @@ self.addEventListener('fetch', event => {
 
         if (response.ok && response.type === 'basic') {
           const cache = await caches.open(CACHE_NAME);
-          await cache.put('/index.html', response.clone());
+          await cache.put(new URL('index.html', self.registration.scope), response.clone());
         }
 
         return response;
       } catch (error) {
-        const cachedPage = await caches.match('/index.html');
+        const cachedPage = await caches.match(new URL('index.html', self.registration.scope));
 
         if (cachedPage) return cachedPage;
 
