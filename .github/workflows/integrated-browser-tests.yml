@@ -17,7 +17,8 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npx playwright install --with-deps chromium
-      - run: npm test
+      - name: Run ten tool audits in order, Desktop + Mobile
+        run: bash tests/run-ten-tool-audits.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
