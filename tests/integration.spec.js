@@ -507,17 +507,19 @@ test('active workspace panels stay in document flow and dashboard navigation rem
 });
 
 test('PDF tools enforce the 500-page safety limit for merge and extraction', async ({ page }) => {
-  const largePdf = await page.evaluate(async () => {
-    const doc = await window.PDFLib.PDFDocument.create();
-    for (let i = 0; i < 501; i++) doc.addPage([100, 120]);
-    return Array.from(await doc.save());
+  const [firstPdf, secondPdf, largePdf] = await page.evaluate(async () => {
+    const makePdf = async (count) => {
+      const doc = await window.PDFLib.PDFDocument.create();
+      for (let i = 0; i < count; i++) doc.addPage([100, 120]);
+      return Array.from(await doc.save());
+    };
+    return [await makePdf(251), await makePdf(250), await makePdf(501)];
   });
   await page.locator('#ssgHub-dashboard [data-open-tool="pdf"]').click();
-  await page.locator('#pdfMergeFiles').setInputFiles({
-    name: '501-pages.pdf',
-    mimeType: 'application/pdf',
-    buffer: Buffer.from(largePdf)
-  });
+  await page.locator('#pdfMergeFiles').setInputFiles([
+    { name: '251-pages.pdf', mimeType: 'application/pdf', buffer: Buffer.from(firstPdf) },
+    { name: '250-pages.pdf', mimeType: 'application/pdf', buffer: Buffer.from(secondPdf) }
+  ]);
   await page.locator('#mergeBtn').click();
   await expect(page.locator('#pdfMergeStatus')).toContainText('Combined page count exceeds 500');
 
