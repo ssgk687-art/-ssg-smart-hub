@@ -505,3 +505,28 @@ test('active workspace panels stay in document flow and dashboard navigation rem
   await page.locator('#ssgHub-dashboard [data-open-tool="pdf"]').click();
   await expect(page.locator('#tool-pdf')).toBeVisible();
 });
+
+test('PDF tools enforce the 500-page safety limit for merge and extraction', async ({ page }) => {
+  const largePdf = await page.evaluate(async () => {
+    const doc = await window.PDFLib.PDFDocument.create();
+    for (let i = 0; i < 501; i++) doc.addPage([100, 120]);
+    return Array.from(await doc.save());
+  });
+  await page.locator('#ssgHub-dashboard [data-open-tool="pdf"]').click();
+  await page.locator('#pdfMergeFiles').setInputFiles({
+    name: '501-pages.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from(largePdf)
+  });
+  await page.locator('#mergeBtn').click();
+  await expect(page.locator('#pdfMergeStatus')).toContainText('Combined page count exceeds 500');
+
+  await page.locator('#pdfExtractFile').setInputFiles({
+    name: '501-pages.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from(largePdf)
+  });
+  await page.locator('#pdfPages').fill('1-501');
+  await page.locator('#extractBtn').click();
+  await expect(page.locator('#pdfExtractStatus')).toContainText('Select up to 500 pages at a time');
+});
