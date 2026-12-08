@@ -223,7 +223,7 @@ const searchFeedback = dashboard.querySelector('#ssgHub-search-feedback');
 const searchResults = dashboard.querySelector('#ssgHub-search-results');
 const searchTerms = {
  image:'image photo resize resizer compress compressor convert crop background erase remove restore brush recolor filter brightness contrast saturation text overlay png jpg webp',
- pdf:'pdf document merge combine join extract pages split information info print open',
+ pdf:'pdf document merge pdf pdf merge merge pdf pdf merger combine join extract pages split information info print open',
  qr:'qr code barcode generator scan download png',
  agriculture:'agriculture farmer farming crops soil water seeds irrigation harvest',
  news:'news information world science technology business environment education sports',
