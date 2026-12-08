@@ -295,7 +295,7 @@ function drawPhotoText(ctx){
   if($('bgTextShadow')?.checked){ctx.shadowColor='rgba(0,0,0,.65)';ctx.shadowBlur=4;ctx.shadowOffsetX=2;ctx.shadowOffsetY=3;}
   const lines=[];
   text.replace(/\r\n?/g,'\n').split('\n').forEach(paragraph=>{
-    const words=paragraph.trim().split(/\\s+/).filter(Boolean);
+    const words=paragraph.trim().split(/\s+/).filter(Boolean);
     if(!words.length){lines.push('');return;}
     let line='';
     words.forEach(word=>{
