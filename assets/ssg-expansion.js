@@ -30,7 +30,7 @@ dashboard.innerHTML = `
   </div>
   <div class="ssgHub-search-row" role="search">
     <label for="ssgHub-tool-search">Find a tool or feature</label>
-    <input id="ssgHub-tool-search" type="search" placeholder="Try: resize image, merge PDF, QR code, word count, HEX color..." autocomplete="off" aria-describedby="ssgHub-search-feedback">
+    <input id="ssgHub-tool-search" type="search" placeholder="Try: resize image, merge PDF, QR code, farming, creator, CV..." autocomplete="off" aria-describedby="ssgHub-search-feedback">
     <button type="button" id="ssgHub-search-clear" class="ssgHub-search-clear" hidden>Clear</button>
     <output id="ssgHub-search-feedback" class="ssgHub-search-hint" aria-live="polite">Search by tool name or task</output>
   </div>
@@ -232,7 +232,6 @@ const searchTerms = {
  business:'business writer product description promotion promotional customer thank-you reply',
  resume:'resume cv curriculum vitae career skills experience education',
  ideas:'idea generator brainstorm prompts topics',
- text:'text word words character sentence count uppercase lowercase title case clean spaces reverse sort lines duplicates copy download',
  color:'color colour picker hex rgb hsl palette swatch',
  web:'web utilities unit converter conversion date calculator days text utilities',
  learning:'learning center guide tutorial help how to use'
@@ -277,7 +276,7 @@ function runDashboardSearch(){
     searchResults.appendChild(button);
    });
   }else if(query){
-   const empty=document.createElement('p');empty.className='ssgHub-search-empty';empty.textContent='No matching tool found. Try another word, such as image, PDF, text, color or QR.';
+   const empty=document.createElement('p');empty.className='ssgHub-search-empty';empty.textContent='No matching tool found. Try another word, such as image, PDF, QR, farming or creator.';
    searchResults.appendChild(empty);
   }
  }
