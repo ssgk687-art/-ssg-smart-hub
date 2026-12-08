@@ -68,3 +68,38 @@ test('professional photo editor controls fit the mobile viewport', async ({ page
   const sizes=await page.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:window.innerWidth}));
   expect(sizes.width).toBeLessThanOrEqual(sizes.viewport);
 });
+
+test('photo captions support longer multiline Urdu and English text and export correctly', async ({ page }) => {
+  const source = await page.evaluate(() => {
+    const c=document.createElement('canvas');c.width=320;c.height=220;
+    const x=c.getContext('2d');x.fillStyle='#ffffff';x.fillRect(0,0,320,220);
+    return c.toDataURL('image/png').split(',')[1];
+  });
+  await page.locator('#bgSourceFile').setInputFiles({name:'caption-test.png',mimeType:'image/png',buffer:Buffer.from(source,'base64')});
+  const caption='A meaningful photo caption that automatically wraps across the image width\\nUrdu: سلام دنیا\\nA second line with emoji ✨ and a longer descriptive sentence for the viewer.';
+  await expect(page.locator('#bgText')).toHaveAttribute('maxlength','500');
+  await page.locator('#bgText').fill(caption);
+  await page.locator('#bgTextColor').fill('#111111');
+  await page.locator('#bgTextOutline').fill('#111111');
+  await page.locator('#bgTextSize').evaluate(el => {el.value='18';el.dispatchEvent(new Event('input',{bubbles:true}));});
+  const darkPixels = () => page.locator('#bgCanvas').evaluate(c => {
+    const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let count=0;
+    for(let i=0;i<d.length;i+=4)if(d[i]<100&&d[i+1]<100&&d[i+2]<100&&d[i+3]>0)count++;
+    return count;
+  });
+  expect(await darkPixels()).toBeGreaterThan(20);
+  const downloadPromise=page.waitForEvent('download');
+  await page.locator('#downloadTransparent').click();
+  const download=await downloadPromise;
+  expect(download.suggestedFilename()).toBe('ssg-transparent-background.png');
+  const bytes=require('fs').readFileSync(await download.path());
+  expect(bytes.subarray(0,8).toString('hex')).toBe('89504e470d0a1a0a');
+  const exportedDark=await page.evaluate(async base64=>{
+    const img=new Image();img.src='data:image/png;base64,'+base64;await img.decode();
+    const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
+    const x=c.getContext('2d');x.drawImage(img,0,0);const d=x.getImageData(0,0,c.width,c.height).data;let count=0;
+    for(let i=0;i<d.length;i+=4)if(d[i]<100&&d[i+1]<100&&d[i+2]<100&&d[i+3]>0)count++;
+    return count;
+  },bytes.toString('base64'));
+  expect(exportedDark).toBeGreaterThan(20);
+});
