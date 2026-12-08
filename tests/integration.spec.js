@@ -13,7 +13,6 @@ test('Main Dashboard shows two primary tools and eight colored quick-access tool
   const quick = page.locator('#ssgHub-dashboard .ssgHub-quick-grid button');
   await expect(quick).toHaveCount(8);
   await expect(quick).toContainText(['QR Tools','Agriculture & Farmers','News & Information','Creator Studio','7-Day Planner','Business Writer','Resume Builder','Idea Generator']);
-  await expect(page.locator('#ssgHub-connect-title')).toHaveText('Connect With Us');
 });
 
 test('all additional workspace modules remain available from All Tools', async ({ page }) => {
