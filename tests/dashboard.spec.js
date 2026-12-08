@@ -88,6 +88,34 @@ test('dedicated dashboard search filters the eight colored quick tools by name',
   await expect(cards).toHaveCount(8);
 });
 
+test('dashboard search matches real tool capabilities, includes primary tools and clears cleanly', async ({ page }) => {
+  const search = page.locator('#ssgHub-tool-search');
+  const feedback = page.locator('#ssgHub-search-feedback');
+  const clear = page.locator('#ssgHub-search-clear');
+
+  await search.fill('background');
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-primary-card.image')).toBeVisible();
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-primary-card.pdf')).toBeHidden();
+  await expect(feedback).toContainText('matching tools');
+  await expect(clear).toBeVisible();
+
+  await search.fill('agriculture');
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-grid button[data-open-nx="agriculture"]')).toBeVisible();
+  await expect(feedback).toContainText('matching tools');
+
+  await search.fill('not-a-real-tool-query');
+  await expect(feedback).toContainText('No matching tools');
+  await clear.click();
+  await expect(search).toHaveValue('');
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-primary-card')).toHaveCount(2);
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-grid button:visible')).toHaveCount(8);
+});
+
+test('dashboard hides unlinked social placeholders and decorative quick-tip filler', async ({ page }) => {
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-connect')).toHaveCount(0);
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-tips')).toHaveCount(0);
+});
+
 test('public app does not include the private Owner Control Center or owner wallet', async ({ page }) => {
   await expect(page.locator('#ssgHub-owner-control-center')).toHaveCount(0);
   await expect(page.locator('[data-owner-tab]')).toHaveCount(0);
