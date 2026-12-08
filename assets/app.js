@@ -294,7 +294,7 @@ function drawPhotoText(ctx){
   ctx.save();ctx.font=($('bgTextBold')?.checked?'700 ':'400 ')+size+'px '+font;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=Math.max(2,size*.09);ctx.strokeStyle=$('bgTextOutline')?.value||'#111111';
   if($('bgTextShadow')?.checked){ctx.shadowColor='rgba(0,0,0,.65)';ctx.shadowBlur=4;ctx.shadowOffsetX=2;ctx.shadowOffsetY=3;}
   const lines=[];
-  text.replace(/\\r\\n?/g,'\\n').split('\\n').forEach(paragraph=>{
+  text.replace(/\r\n?/g,'\n').split('\n').forEach(paragraph=>{
     const words=paragraph.trim().split(/\\s+/).filter(Boolean);
     if(!words.length){lines.push('');return;}
     let line='';
