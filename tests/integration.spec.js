@@ -535,3 +535,22 @@ test('PDF tools enforce the 500-page safety limit for merge and extraction', asy
   await page.locator('#extractBtn').click();
   await expect(page.locator('#pdfExtractStatus')).toContainText('Select up to 500 pages at a time');
 });
+
+test('PWA manifest exposes valid 192px and 512px PNG install icons', async ({ page }) => {
+  const response = await page.request.get('/site.webmanifest');
+  expect(response.ok()).toBeTruthy();
+  const manifest = await response.json();
+  expect(manifest.start_url).toBe('./');
+  expect(manifest.scope).toBe('./');
+  expect(manifest.display).toBe('standalone');
+  expect(manifest.icons).toEqual(expect.arrayContaining([
+    expect.objectContaining({src:'./icons/icon-192.png',sizes:'192x192',type:'image/png'}),
+    expect.objectContaining({src:'./icons/icon-512.png',sizes:'512x512',type:'image/png'})
+  ]));
+  for (const path of ['/icons/icon-192.png','/icons/icon-512.png']) {
+    const icon = await page.request.get(path);
+    expect(icon.ok()).toBeTruthy();
+    const bytes = await icon.body();
+    expect([...bytes.subarray(0,8)]).toEqual([137,80,78,71,13,10,26,10]);
+  }
+});
