@@ -88,27 +88,43 @@ test('dedicated dashboard search filters the eight colored quick tools by name',
   await expect(cards).toHaveCount(8);
 });
 
-test('dashboard search matches real tool capabilities, includes primary tools and clears cleanly', async ({ page }) => {
+test('dashboard search returns relevant tool cards and clears cleanly', async ({ page }) => {
   const search = page.locator('#ssgHub-tool-search');
   const feedback = page.locator('#ssgHub-search-feedback');
   const clear = page.locator('#ssgHub-search-clear');
+  const results = page.locator('#ssgHub-search-results');
 
   await search.fill('background');
   await expect(page.locator('#ssgHub-dashboard .ssgHub-primary-card.image')).toBeVisible();
   await expect(page.locator('#ssgHub-dashboard .ssgHub-primary-card.pdf')).toBeHidden();
-  await expect(feedback).toContainText('matching tools');
+  await expect(feedback).toContainText('matching tool');
+  await expect(results).toBeVisible();
+  await expect(results.locator('[data-search-result="tool:image"]')).toHaveCount(1);
   await expect(clear).toBeVisible();
 
   await search.fill('agriculture');
-  await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-grid button[data-open-nx="agriculture"]')).toBeVisible();
-  await expect(feedback).toContainText('matching tools');
+  await expect(results.locator('[data-search-result="nx:agriculture"]')).toHaveCount(1);
+  await expect(feedback).toContainText('matching tool');
 
   await search.fill('not-a-real-tool-query');
   await expect(feedback).toContainText('No matching tools');
+  await expect(results).toContainText('No matching tool found');
   await clear.click();
   await expect(search).toHaveValue('');
+  await expect(results).toBeHidden();
   await expect(page.locator('#ssgHub-dashboard .ssgHub-primary-card')).toHaveCount(2);
   await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-grid button:visible')).toHaveCount(8);
+});
+
+test('feature search opens the exact text or learning workspace selected', async ({ page }) => {
+  await page.locator('#ssgHub-tool-search').fill('word count');
+  await page.locator('#ssgHub-search-results [data-search-result="tool:text"]').click();
+  await expect(page.locator('#tool-text')).toBeVisible();
+
+  await page.goto('/');
+  await page.locator('#ssgHub-tool-search').fill('farming soil');
+  await page.locator('#ssgHub-search-results [data-search-result="nx:agriculture"]').click();
+  await expect(page.locator('#nx-agriculture')).toBeVisible();
 });
 
 test('dashboard hides unlinked social placeholders and decorative quick-tip filler', async ({ page }) => {
