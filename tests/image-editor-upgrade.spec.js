@@ -103,3 +103,82 @@ test('photo captions support longer multiline Urdu and English text and export c
   },bytes.toString('base64'));
   expect(exportedDark).toBeGreaterThan(20);
 });
+
+
+test('manual background editor zoom controls change scale and reset to the original size', async ({ page }) => {
+  const source = await page.evaluate(() => {
+    const c=document.createElement('canvas');c.width=64;c.height=64;
+    const x=c.getContext('2d');x.fillStyle='#cc2200';x.fillRect(0,0,64,64);
+    return c.toDataURL('image/png').split(',')[1];
+  });
+  await page.locator('#bgSourceFile').setInputFiles({name:'zoom-test.png',mimeType:'image/png',buffer:Buffer.from(source,'base64')});
+  const width = () => page.locator('#bgCanvas').evaluate(el => parseFloat(el.style.width));
+  const original = await width();
+  await page.locator('#zoomIn').click();
+  expect(await width()).toBeGreaterThan(original);
+  await page.locator('#zoomOut').click();
+  expect(Math.abs((await width())-original)).toBeLessThan(0.1);
+  await page.locator('#zoomOut').click();
+  expect(await width()).toBeLessThan(original);
+  await page.locator('#zoomReset').click();
+  expect(Math.abs((await width())-original)).toBeLessThan(0.1);
+});
+
+test('manual recolor can be cleared and replacement background can be removed', async ({ page }) => {
+  const source = await page.evaluate(() => {
+    const c=document.createElement('canvas');c.width=64;c.height=64;
+    const x=c.getContext('2d');x.fillStyle='#cc2200';x.fillRect(0,0,64,64);
+    return c.toDataURL('image/png').split(',')[1];
+  });
+  await page.locator('#bgSourceFile').setInputFiles({name:'clear-test.png',mimeType:'image/png',buffer:Buffer.from(source,'base64')});
+  const center = () => page.locator('#bgCanvas').evaluate(c => [...c.getContext('2d').getImageData(32,32,1,1).data]);
+  const original = await center();
+
+  await page.locator('#bgRecolorColor').fill('#0044ff');
+  await page.locator('#bgRecolor').click();
+  await page.locator('#bgCanvas').click({position:{x:32,y:32}});
+  expect((await center())[2]).toBeGreaterThan((await center())[0]);
+  await page.locator('#bgClearRecolor').click();
+  const clearedColor = await center();
+  expect(clearedColor.slice(0,3)).toEqual(original.slice(0,3));
+
+  await page.locator('#bgErase').click();
+  await page.locator('#bgCanvas').click({position:{x:32,y:32}});
+  expect((await center())[3]).toBe(0);
+  const replacement = await page.evaluate(() => {
+    const c=document.createElement('canvas');c.width=64;c.height=64;
+    const x=c.getContext('2d');x.fillStyle='#00cc22';x.fillRect(0,0,64,64);
+    return c.toDataURL('image/png').split(',')[1];
+  });
+  await page.locator('#bgImageFile').setInputFiles({name:'replacement.png',mimeType:'image/png',buffer:Buffer.from(replacement,'base64')});
+  const replaced = await center();
+  expect(replaced[1]).toBeGreaterThan(replaced[0]);
+  await page.locator('#clearBG').click();
+  expect((await center())[3]).toBe(0);
+});
+
+test('photo caption font, bold and shadow controls update the rendered canvas safely', async ({ page }) => {
+  const source = await page.evaluate(() => {
+    const c=document.createElement('canvas');c.width=160;c.height=120;
+    const x=c.getContext('2d');x.fillStyle='#ffffff';x.fillRect(0,0,160,120);
+    return c.toDataURL('image/png').split(',')[1];
+  });
+  await page.locator('#bgSourceFile').setInputFiles({name:'caption-style.png',mimeType:'image/png',buffer:Buffer.from(source,'base64')});
+  await page.locator('#bgText').fill('Style test');
+  await page.locator('#bgTextSize').evaluate(el=>{el.value='24';el.dispatchEvent(new Event('input',{bubbles:true}));});
+  await page.locator('#bgTextColor').fill('#111111');
+  await page.locator('#bgTextFont').selectOption('Georgia');
+  await page.locator('#bgTextBold').uncheck();
+  await page.locator('#bgTextShadow').uncheck();
+  await expect(page.locator('#bgTextFont')).toHaveValue('Georgia');
+  await expect(page.locator('#bgTextBold')).not.toBeChecked();
+  await expect(page.locator('#bgTextShadow')).not.toBeChecked();
+  const plain = await page.locator('#bgCanvas').evaluate(c=>c.toDataURL());
+  await page.locator('#bgTextBold').check();
+  await page.locator('#bgTextShadow').check();
+  const styled = await page.locator('#bgCanvas').evaluate(c=>c.toDataURL());
+  expect(styled).not.toBe(plain);
+  const wait=page.waitForEvent('download');
+  await page.locator('#downloadJPG').click();
+  expect((await wait).suggestedFilename()).toBe('ssg-background-edited.jpg');
+});
