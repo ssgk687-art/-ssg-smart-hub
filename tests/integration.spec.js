@@ -494,3 +494,15 @@ test('PDF open or print opens the selected local PDF in a separate tab', async (
   await expect(page.locator('#pdfOpenStatus')).toContainText('open request sent');
   // File input values are browser-redacted; popup creation and app status verify this flow.
 });
+
+test('active workspace panels stay in document flow and dashboard navigation remains reachable', async ({ page }) => {
+  await page.locator('#ssgHub-dashboard [data-open-tool="image"]').first().click();
+  await expect(page.locator('#tool-image')).toBeVisible();
+  expect(await page.locator('#tool-image').evaluate(el => getComputedStyle(el).position)).not.toBe('fixed');
+
+  await page.locator('#ssgHub-dashboard [data-open-nx="creator"]').click();
+  await expect(page.locator('#nx-creator')).toBeVisible();
+
+  await page.locator('#ssgHub-dashboard [data-open-tool="pdf"]').click();
+  await expect(page.locator('#tool-pdf')).toBeVisible();
+});
