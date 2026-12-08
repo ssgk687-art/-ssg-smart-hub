@@ -545,7 +545,7 @@ on('removeDuplicates','click',()=>{$('utilityResult').textContent=[...new Set($(
 // Prevent accidental form submission and announce runtime state in console for debugging.
 document.querySelectorAll('form').forEach(f=>f.addEventListener('submit',e=>e.preventDefault()));
 if ('serviceWorker' in navigator && window.isSecureContext) {
-  navigator.serviceWorker.register('/sw.js').catch(error => console.warn('Service worker registration failed:', error));
+  navigator.serviceWorker.register('./sw.js').catch(error => console.warn('Service worker registration failed:', error));
 }
 window.addEventListener('beforeunload',()=>{[previewUrl,imageOutputUrl,openedPdfUrl].forEach(u=>{if(u)URL.revokeObjectURL(u);});});
 console.info('SSG SMART HUB app.js initialized.');
