@@ -290,11 +290,26 @@ function drawRecolorStroke(s){
 function drawPhotoText(ctx){
   const text=$('bgText')?.value||'';if(!text.trim())return;
   const size=Number($('bgTextSize')?.value||48),font=$('bgTextFont')?.value||'Arial';
-  const x=bg.width*Number($('bgTextX')?.value||50)/100,y=bg.height*Number($('bgTextY')?.value||88)/100;
+  const x=bg.width*Number($('bgTextX')?.value||50)/100,y=bg.height*Number($('bgTextY')?.value||88)/100,maxWidth=bg.width*.9;
   ctx.save();ctx.font=($('bgTextBold')?.checked?'700 ':'400 ')+size+'px '+font;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=Math.max(2,size*.09);ctx.strokeStyle=$('bgTextOutline')?.value||'#111111';
   if($('bgTextShadow')?.checked){ctx.shadowColor='rgba(0,0,0,.65)';ctx.shadowBlur=4;ctx.shadowOffsetX=2;ctx.shadowOffsetY=3;}
-  const lines=text.split(String.fromCharCode(10)).slice(0,5),lineHeight=size*1.25,startY=y-((lines.length-1)*lineHeight)/2;
-  lines.forEach((line,index)=>{ctx.strokeText(line,x,startY+index*lineHeight,bg.width*.9);ctx.fillStyle=$('bgTextColor')?.value||'#ffffff';ctx.fillText(line,x,startY+index*lineHeight,bg.width*.9);});ctx.restore();
+  const lines=[];
+  text.replace(/\\r\\n?/g,'\\n').split('\\n').forEach(paragraph=>{
+    const words=paragraph.trim().split(/\\s+/).filter(Boolean);
+    if(!words.length){lines.push('');return;}
+    let line='';
+    words.forEach(word=>{
+      const candidate=line?line+' '+word:word;
+      if(line&&ctx.measureText(candidate).width>maxWidth){lines.push(line);line=word;}
+      else line=candidate;
+    });
+    if(line)lines.push(line);
+  });
+  const visibleLines=lines.slice(0,8);
+  if(lines.length>8)visibleLines[7]=visibleLines[7].replace(/[.…]*$/,'')+'…';
+  const lineHeight=size*1.2,startY=y-((visibleLines.length-1)*lineHeight)/2;
+  visibleLines.forEach((line,index)=>{const lineY=startY+index*lineHeight;ctx.strokeText(line,x,lineY,maxWidth);ctx.fillStyle=$('bgTextColor')?.value||'#ffffff';ctx.fillText(line,x,lineY,maxWidth);});
+  ctx.restore();
 }
 function paintBG(){
   if(!original||!mask)return;
