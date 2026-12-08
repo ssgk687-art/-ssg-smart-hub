@@ -1,0 +1,59 @@
+const { test, expect } = require('@playwright/test');
+
+const tools = [
+  { name: 'Image Tools', open: '#ssgHub-dashboard [data-open-tool="image"]', panel: '#tool-image', close: '[data-close]' },
+  { name: 'PDF Tools', open: '#ssgHub-dashboard [data-open-tool="pdf"]', panel: '#tool-pdf', close: '[data-close]' },
+  { name: 'QR Tools', open: '#ssgHub-dashboard [data-open-tool="qr"]', panel: '#tool-qr', close: '[data-close]' },
+  { name: 'Agriculture & Farmers', open: '#ssgHub-dashboard [data-open-nx="agriculture"]', panel: '#nx-agriculture', close: '[data-nx-close]' },
+  { name: 'News & Information', open: '#ssgHub-dashboard [data-open-nx="news"]', panel: '#nx-news', close: '[data-nx-close]' },
+  { name: 'Creator Studio', open: '#ssgHub-dashboard [data-open-nx="creator"]', panel: '#nx-creator', close: '[data-nx-close]' },
+  { name: '7-Day Planner', open: '#ssgHub-dashboard [data-open-nx="planner"]', panel: '#nx-planner', close: '[data-nx-close]' },
+  { name: 'Business Writer', open: '#ssgHub-dashboard [data-open-nx="business"]', panel: '#nx-business', close: '[data-nx-close]' },
+  { name: 'Resume Builder', open: '#ssgHub-dashboard [data-open-nx="resume"]', panel: '#nx-resume', close: '[data-nx-close]' },
+  { name: 'Idea Generator', open: '#ssgHub-dashboard [data-open-nx="ideas"]', panel: '#nx-ideas', close: '[data-nx-close]' }
+];
+
+test('all ten approved dashboard tools open and close without leaving a stuck active panel', async ({ page }) => {
+  for (const tool of tools) {
+    await page.goto('/');
+    await expect(page.locator('#ssgHub-dashboard')).toBeVisible();
+    await page.locator(tool.open).click();
+    await expect(page.locator(tool.panel), tool.name + ' should open').toBeVisible();
+    await page.locator(tool.panel).locator(tool.close).click();
+    await expect(page.locator(tool.panel), tool.name + ' should close').toBeHidden();
+    await expect(page.locator('#ssgHub-dashboard')).toBeVisible();
+  }
+});
+
+test('dashboard search finds and opens every approved tool by a natural keyword', async ({ page }) => {
+  const cases = [
+    ['background', 'tool:image', '#tool-image', '[data-close]'],
+    ['merge pdf', 'tool:pdf', '#tool-pdf', '[data-close]'],
+    ['qr code', 'tool:qr', '#tool-qr', '[data-close]'],
+    ['farming', 'nx:agriculture', '#nx-agriculture', '[data-nx-close]'],
+    ['news', 'nx:news', '#nx-news', '[data-nx-close]'],
+    ['creator', 'nx:creator', '#nx-creator', '[data-nx-close]'],
+    ['planner', 'nx:planner', '#nx-planner', '[data-nx-close]'],
+    ['business', 'nx:business', '#nx-business', '[data-nx-close]'],
+    ['resume', 'nx:resume', '#nx-resume', '[data-nx-close]'],
+    ['ideas', 'nx:ideas', '#nx-ideas', '[data-nx-close]']
+  ];
+  const search = page.locator('#ssgHub-tool-search');
+  const results = page.locator('#ssgHub-search-results');
+  for (const [query, resultKey, panel, close] of cases) {
+    await search.fill(query);
+    const result = results.locator('[data-search-result="' + resultKey + '"]');
+    await expect(result, 'Search should find ' + resultKey + ' for "' + query + '"').toBeVisible();
+    await result.click();
+    await expect(page.locator(panel)).toBeVisible();
+    await page.locator(panel).locator(close).click();
+    await expect(page.locator(panel)).toBeHidden();
+  }
+});
+
+test('main dashboard contains exactly the ten approved entry points and no legacy Text Tools', async ({ page }) => {
+  await expect(page.locator('#ssgHub-dashboard [data-open-tool]')).toHaveCount(3);
+  await expect(page.locator('#ssgHub-dashboard [data-open-nx]')).toHaveCount(7);
+  await expect(page.locator('#ssgHub-dashboard')).not.toContainText('Text Tools');
+  await expect(page.locator('#ssgHub-dashboard')).not.toContainText('Word Count');
+});
