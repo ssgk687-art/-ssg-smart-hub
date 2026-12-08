@@ -258,7 +258,7 @@ function runDashboardSearch(){
   }
  }));
  if(searchClear)searchClear.hidden=!query;
- if(searchFeedback)searchFeedback.textContent=query?(matches.size?String(matches.size)+' matching tools':'No matching tools. Try a simpler keyword.'):'Search by tool name or task';
+ if(searchFeedback)searchFeedback.textContent=query?(matches.size?String(matches.size)+(matches.size===1?' matching tool':' matching tools'):'No matching tools. Try a simpler keyword.'):'Search by tool name or task';
  if(searchResults){
   searchResults.replaceChildren();
   searchResults.hidden=!query;
