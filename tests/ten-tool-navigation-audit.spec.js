@@ -26,6 +26,7 @@ test('all ten approved dashboard tools open and close without leaving a stuck ac
 });
 
 test('dashboard search finds and opens every approved tool by a natural keyword', async ({ page }) => {
+  await page.goto('/');
   const cases = [
     ['background', 'tool:image', '#tool-image', '[data-close]'],
     ['merge pdf', 'tool:pdf', '#tool-pdf', '[data-close]'],
@@ -52,6 +53,7 @@ test('dashboard search finds and opens every approved tool by a natural keyword'
 });
 
 test('main dashboard contains exactly the ten approved entry points and no legacy Text Tools', async ({ page }) => {
+  await page.goto('/');
   await expect(page.locator('#ssgHub-dashboard [data-open-tool]')).toHaveCount(3);
   await expect(page.locator('#ssgHub-dashboard [data-open-nx]')).toHaveCount(7);
   await expect(page.locator('#ssgHub-dashboard')).not.toContainText('Text Tools');
