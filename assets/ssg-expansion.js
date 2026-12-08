@@ -28,10 +28,11 @@ dashboard.innerHTML = `
     <div><span class="ssgHub-welcome-kicker">✨ CREATE · EDIT · PLAN · LEARN · GROW ✨</span><h2>👋 Welcome to SSG SMART HUB!</h2><p>Choose a tool below to get started. Work smart, save time!</p></div>
     <div class="ssgHub-welcome-art" aria-hidden="true"><span>▣</span><small>Smart Tools<br>Brighter Future</small></div>
   </div>
-  <div class="ssgHub-search-row">
-    <label for="ssgHub-tool-search">Search all tools</label>
-    <input id="ssgHub-tool-search" type="search" placeholder="Search Image, PDF, QR, Creator, Agriculture..." autocomplete="off">
-    <span class="ssgHub-search-hint">Find a tool quickly</span>
+  <div class="ssgHub-search-row" role="search">
+    <label for="ssgHub-tool-search">Find a tool or feature</label>
+    <input id="ssgHub-tool-search" type="search" placeholder="Try: resize image, merge PDF, QR code, word count, HEX color..." autocomplete="off" aria-describedby="ssgHub-search-feedback">
+    <button type="button" id="ssgHub-search-clear" class="ssgHub-search-clear" hidden>Clear</button>
+    <output id="ssgHub-search-feedback" class="ssgHub-search-hint" aria-live="polite">Search by tool name or task</output>
   </div>
   <div class="ssgHub-primary-grid" aria-label="Main tools">
     <button type="button" class="ssgHub-primary-card image" data-open-tool="image" aria-label="Open Image Tools">
@@ -64,29 +65,8 @@ dashboard.innerHTML = `
       <button type="button" class="resume" data-open-nx="resume"><span class="ssgHub-quick-icon" aria-hidden="true">🧑‍💼</span><strong>Resume Builder</strong><small>Create Your CV</small></button>
       <button type="button" class="ideas" data-open-nx="ideas"><span class="ssgHub-quick-icon" aria-hidden="true">💡</span><strong>Idea Generator</strong><small>Get New Ideas</small></button>
     </div>
-    <aside class="ssgHub-quick-tips" aria-label="Quick tips">
-      <h3>💡 Quick Tips</h3>
-      <p>✓ Use Image Tools to edit and improve photos.</p>
-      <p>✓ Try PDF Tools to manage documents.</p>
-      <p>✓ Explore All Tools for more features.</p>
-      <span>You're all set! ✨</span>
-    </aside>
   </section>
-  <section class="ssgHub-connect" aria-labelledby="ssgHub-connect-title">
-    <div class="ssgHub-section-heading">
-      <div><span class="ssgHub-kicker">COMMUNITY & UPDATES</span><h3 id="ssgHub-connect-title">Connect With Us</h3></div>
-      <span class="ssgHub-section-note">Follow SSG SMART HUB</span>
-    </div>
-    <p class="ssgHub-connect-copy">Our official social channels will be linked here before the public launch.</p>
-    <div class="ssgHub-social-grid" aria-label="Official social channels coming soon">
-      <div class="ssgHub-social-item"><strong>YouTube</strong><small>Official link coming soon</small></div>
-      <div class="ssgHub-social-item"><strong>Facebook</strong><small>Official link coming soon</small></div>
-      <div class="ssgHub-social-item"><strong>TikTok</strong><small>Official link coming soon</small></div>
-      <div class="ssgHub-social-item"><strong>Instagram</strong><small>Official link coming soon</small></div>
-      <div class="ssgHub-social-item"><strong>WhatsApp</strong><small>Official link coming soon</small></div>
-      <div class="ssgHub-social-item"><strong>Telegram</strong><small>Official link coming soon</small></div>
-    </div>
-  </section>`;
+`;
 hero.insertAdjacentElement('afterend', dashboard);
 
 const categorySection = home.querySelector('#toolGrid')?.closest('.section');
@@ -237,14 +217,46 @@ dashboard.querySelectorAll('[data-open-nx]').forEach(button => button.addEventLi
 dashboard.querySelectorAll('[data-open-tool]').forEach(button => button.addEventListener('click', () => openTool(button.dataset.openTool)));
 dashboard.querySelector('[data-open-all-tools]')?.addEventListener('click', () => categorySection?.scrollIntoView({behavior:'smooth',block:'start'}));
 const dashboardSearch = dashboard.querySelector('#ssgHub-tool-search');
-dashboardSearch?.addEventListener('input', () => {
-  const query = dashboardSearch.value.trim().toLowerCase();
-  const groups = [dashboard.querySelectorAll('.ssgHub-quick-grid button'), home.querySelectorAll('#toolGrid .tool-card'), oldExpansion.querySelectorAll('#nx-grid .tool-card')];
-  groups.forEach(cards => cards.forEach(card => {
-    const haystack = (card.textContent + ' ' + (card.dataset.search || '') + ' ' + (card.dataset.tool || '') + ' ' + (card.dataset.nx || '')).toLowerCase();
-    card.hidden = !!query && !haystack.includes(query);
-  }));
-});
+const searchClear = dashboard.querySelector('#ssgHub-search-clear');
+const searchFeedback = dashboard.querySelector('#ssgHub-search-feedback');
+const searchTerms = {
+ image:'image photo resize resizer compress compressor convert crop background erase remove restore brush recolor filter brightness contrast saturation text overlay png jpg webp',
+ pdf:'pdf document merge combine join extract pages split information info print open',
+ qr:'qr code barcode generator scan download png',
+ agriculture:'agriculture farmer farming crops soil water seeds irrigation harvest',
+ news:'news information world science technology business environment education sports',
+ creator:'creator studio social media caption captions hashtags bio hook content',
+ planner:'planner plan schedule weekly seven day 7-day content',
+ business:'business writer product description promotion promotional customer thank-you reply',
+ resume:'resume cv curriculum vitae career skills experience education',
+ ideas:'idea generator brainstorm prompts topics',
+ text:'text word words character sentence count uppercase lowercase title case clean spaces reverse sort lines duplicates copy download',
+ color:'color colour picker hex rgb hsl palette swatch',
+ web:'web utilities unit converter conversion date calculator days text utilities',
+ learning:'learning center guide tutorial help how to use'
+};
+function runDashboardSearch(){
+ const query=dashboardSearch?.value.trim().toLocaleLowerCase()||'';
+ const groups=[
+  dashboard.querySelectorAll('.ssgHub-primary-card'),
+  dashboard.querySelectorAll('.ssgHub-quick-grid button'),
+  home.querySelectorAll('#toolGrid .tool-card'),
+  oldExpansion.querySelectorAll('#nx-grid .tool-card')
+ ];
+ let total=0;
+ groups.forEach(cards=>cards.forEach(card=>{
+  const key=card.dataset.openTool||card.dataset.openNx||card.dataset.tool||card.dataset.nx||'';
+  const haystack=(card.textContent+' '+(card.dataset.search||'')+' '+key+' '+(searchTerms[key]||'')).toLocaleLowerCase();
+  const match=!query||haystack.includes(query);
+  card.hidden=!match;
+  if(match)total++;
+ }));
+ if(searchClear)searchClear.hidden=!query;
+ if(searchFeedback)searchFeedback.textContent=query?(total?String(total)+' matching tools or categories':'No matching tools. Try a simpler keyword.'):'Search by tool name or task';
+}
+dashboardSearch?.addEventListener('input',runDashboardSearch);
+searchClear?.addEventListener('click',()=>{if(dashboardSearch){dashboardSearch.value='';runDashboardSearch();dashboardSearch.focus();}});
+
 oldExpansion.querySelectorAll('[data-nx]').forEach(card => {
   const activate = () => openNx(card.dataset.nx);
   card.addEventListener('click', activate);
@@ -454,6 +466,12 @@ if (!document.getElementById('ssgHub-style')) {
 #ssgHub-dashboard .ssgHub-search-row label{font-weight:800;color:#18345d}
 #ssgHub-dashboard .ssgHub-search-row input{width:100%;padding:11px 13px;border:1px solid #c5d5e9;border-radius:10px;background:#fff;color:#102044}
 #ssgHub-dashboard .ssgHub-search-hint{font-size:.78rem;color:#647a96}
+ #ssgHub-dashboard .ssgHub-search-clear{border:1px solid #b8cbe3;border-radius:9px;padding:9px 13px;background:#fff;color:#174f9d;font-weight:800}
+ #ssgHub-dashboard .ssgHub-search-clear[hidden]{display:none!important}
+ #ssgHub-dashboard .ssgHub-search-row{grid-template-columns:auto minmax(180px,1fr) auto auto}
+ #ssgHub-dashboard .ssgHub-quick-tips,#ssgHub-dashboard .ssgHub-connect{display:none!important}
+ @media(max-width:600px){#ssgHub-dashboard .ssgHub-search-row{grid-template-columns:1fr auto}#ssgHub-dashboard .ssgHub-search-row label,#ssgHub-dashboard .ssgHub-search-hint{grid-column:1/-1}}
+
 #ssgHub-dashboard .ssgHub-primary-card{min-height:190px;display:grid;grid-template-columns:84px 1fr;grid-template-rows:auto auto auto 1fr;align-items:center;column-gap:18px;padding:20px 24px;color:#102044;border-color:#c4d3e9}
 #ssgHub-dashboard .ssgHub-primary-card.image{background:linear-gradient(120deg,#e5d8ff,#f3edff)}
 #ssgHub-dashboard .ssgHub-primary-card.pdf{background:linear-gradient(120deg,#ffe0e6,#fff0f2)}
