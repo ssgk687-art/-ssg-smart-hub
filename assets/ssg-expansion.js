@@ -218,7 +218,12 @@ let latestOutput = '', creatorOutput = '', plannerOutput = '', businessOutput = 
 const value = id => $(id)?.value?.trim() || '';
 const show = (id, text) => { if ($(id)) $(id).textContent = text; };
 function openNx(name) {
-  oldExpansion.querySelectorAll('.tool-view').forEach(view => view.classList.toggle('active', view.id === 'nx-' + name));
+  // Only one workspace may be active at a time. Deactivate legacy tools too,
+  // otherwise a previous tool panel can sit above the workspace directory and
+  // intercept taps/clicks on the next tool (especially on mobile).
+  document.querySelectorAll('.tool-view').forEach(view => {
+    view.classList.toggle('active', view.id === 'nx-' + name);
+  });
   $('nx-' + name)?.scrollIntoView({behavior:'smooth',block:'start'});
 }
 function openTool(name) {
