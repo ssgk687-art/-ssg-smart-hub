@@ -462,7 +462,7 @@ document.querySelectorAll('[data-case]').forEach(b=>b.addEventListener('click',(
   el.value=b.dataset.case==='upper'?v.toLocaleUpperCase():b.dataset.case==='lower'?v.toLocaleLowerCase():v.toLocaleLowerCase().replace(/(^|[\s.!?])\p{L}/gu,m=>m.toLocaleUpperCase());
   updateStats();
 }));
-on('cleanText','click',()=>{$('textInput').value=$('textInput').value.replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').trim();updateStats();});
+on('cleanText','click',()=>{$('textInput').value=$('textInput').value.split(/\r?\n/).map(line=>line.replace(/[ \t]+/g,' ').trim()).join('\n').replace(/\n{3,}/g,'\n\n').trim();updateStats();});
 on('copyText','click',async()=>{try{await navigator.clipboard.writeText($('textInput').value);status('textStatus','Text copied.');}catch{status('textStatus','Clipboard access is unavailable in this browser.',true);}});
 on('downloadText','click',()=>downloadBlob(new Blob([$('textInput').value],{type:'text/plain;charset=utf-8'}),'ssg-text.txt'));
 on('clearText','click',()=>{$('textInput').value='';updateStats();status('textStatus','Text cleared.');});
