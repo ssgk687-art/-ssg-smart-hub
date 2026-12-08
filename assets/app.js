@@ -457,7 +457,6 @@ function updateStats(){
   $('textStats').textContent=`${labels[0]}: ${words} · ${labels[1]}: ${chars} · ${labels[2]}: ${sentences} · ${labels[3]}: ${words?Math.max(1,Math.ceil(words/200)):0} min`;
 }
 on('textInput','input',updateStats);
-on('language','change',updateStats);
 document.querySelectorAll('[data-case]').forEach(b=>b.addEventListener('click',()=>{
   const el=$('textInput'),v=el.value;
   el.value=b.dataset.case==='upper'?v.toLocaleUpperCase():b.dataset.case==='lower'?v.toLocaleLowerCase():v.toLocaleLowerCase().replace(/(^|[\s.!?])\p{L}/gu,m=>m.toLocaleUpperCase());
