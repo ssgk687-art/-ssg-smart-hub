@@ -553,6 +553,7 @@ test('Text Tools update word, character, sentence and reading-time counts and tr
   await expect(input).toHaveValue('Hello   World.\n\nAgain!');
 
   await page.locator('#language').selectOption('ur');
+  await expect(page.locator('#textStats')).toContainText('الفاظ: 3');
   await input.fill('السلام علیکم۔ دنیا؟');
   await expect(page.locator('#textStats')).toContainText('الفاظ: 3');
   await expect(page.locator('#textStats')).toContainText('جملے: 2');
