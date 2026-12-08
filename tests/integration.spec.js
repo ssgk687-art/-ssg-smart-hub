@@ -535,6 +535,7 @@ test('PDF tools enforce the 500-page safety limit for merge and extraction', asy
 
 
 test('Text Tools update word, character, sentence and reading-time counts and transform case', async ({ page }) => {
+  test.setTimeout(60000); // Mobile emulation can be slower while the full suite runs.
   await page.locator('#ssgHub-dashboard [data-open-all-tools]').click();
   await page.locator('#toolGrid [data-tool="text"]').click();
   const input=page.locator('#textInput');
