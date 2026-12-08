@@ -30,7 +30,7 @@ test('quick access opens all eight dashboard tools', async ({ page }) => {
 test('All Tools shortcut points to the complete tools directory', async ({ page }) => {
   await page.locator('#ssgHub-dashboard [data-open-all-tools]').click();
   await expect(page.locator('#ssgHub-all-tools')).toBeVisible();
-  await expect(page.locator('#toolGrid .tool-card')).toHaveCount(3);
+  await expect(page.locator('#toolGrid .tool-card')).toHaveCount(8);
   await expect(page.locator('#nx-grid .tool-card')).toHaveCount(8);
   await expect(page.locator('#ssgHub-all-tools')).toContainText('All Tools & Categories');
 });
