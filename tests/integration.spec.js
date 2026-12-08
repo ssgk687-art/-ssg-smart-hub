@@ -538,18 +538,18 @@ test('Text Tools update word, character, sentence and reading-time counts and tr
   await page.locator('#ssgHub-dashboard [data-open-all-tools]').click();
   await page.locator('#toolGrid [data-tool="text"]').click();
   const input=page.locator('#textInput');
-  await input.fill('hello   WORLD.\\n\\nagain!');
+  await input.fill('hello   WORLD.\n\nagain!');
   await expect(page.locator('#textStats')).toContainText('Words: 3');
-  await expect(page.locator('#textStats')).toContainText('Characters: ' + Array.from('hello   WORLD.\\n\\nagain!').length);
+  await expect(page.locator('#textStats')).toContainText('Characters: ' + Array.from('hello   WORLD.\n\nagain!').length);
   await expect(page.locator('#textStats')).toContainText('Sentences: 2');
   await expect(page.locator('#textStats')).toContainText('Reading time: 1 min');
 
   await page.locator('[data-case="upper"]').click();
-  await expect(input).toHaveValue('HELLO   WORLD.\\n\\nAGAIN!');
+  await expect(input).toHaveValue('HELLO   WORLD.\n\nAGAIN!');
   await page.locator('[data-case="lower"]').click();
-  await expect(input).toHaveValue('hello   world.\\n\\nagain!');
+  await expect(input).toHaveValue('hello   world.\n\nagain!');
   await page.locator('[data-case="title"]').click();
-  await expect(input).toHaveValue('Hello   World.\\n\\nAgain!');
+  await expect(input).toHaveValue('Hello   World.\n\nAgain!');
 
   await page.locator('#language').selectOption('ur');
   await input.fill('السلام علیکم۔ دنیا؟');
@@ -562,20 +562,20 @@ test('Text Tools clean spaces, copy text, download UTF-8 content and clear the e
   await page.locator('#ssgHub-dashboard [data-open-all-tools]').click();
   await page.locator('#toolGrid [data-tool="text"]').click();
   const input=page.locator('#textInput');
-  await input.fill('  alpha   beta  \\n\\n\\n gamma  ');
+  await input.fill('  alpha   beta  \n\n\n gamma  ');
   await page.locator('#cleanText').click();
-  await expect(input).toHaveValue('alpha beta\\n\\n gamma');
+  await expect(input).toHaveValue('alpha beta\n\n gamma');
   await page.locator('#copyText').click();
   await expect(page.locator('#textStatus')).toContainText('Text copied');
   const copied=await page.evaluate(()=>navigator.clipboard.readText());
-  expect(copied).toBe('alpha beta\\n\\n gamma');
+  expect(copied).toBe('alpha beta\n\n gamma');
 
   const downloadPromise=page.waitForEvent('download');
   await page.locator('#downloadText').click();
   const download=await downloadPromise;
   expect(download.suggestedFilename()).toBe('ssg-text.txt');
   const content=require('fs').readFileSync(await download.path(),'utf8');
-  expect(content).toBe('alpha beta\\n\\n gamma');
+  expect(content).toBe('alpha beta\n\n gamma');
 
   await page.locator('#clearText').click();
   await expect(input).toHaveValue('');
