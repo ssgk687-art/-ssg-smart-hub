@@ -63,14 +63,14 @@ test('business writer and resume builder validate user-provided details', async 
   await expect(page.locator('#nx-cv-result')).toContainText('Complete all four fields');
 });
 
-test('only the three approved legacy tool categories are visible', async ({ page }) => {
-  const cards = page.locator('#toolGrid .tool-card');
-  await expect(cards).toHaveCount(3);
-  for (const tool of ['image','pdf','qr']) {
-    await expect(page.locator('#toolGrid [data-tool="' + tool + '"]')).toBeVisible();
-  }
-  for (const removed of ['text','color','creator','web','learning']) {
-    await expect(page.locator('#toolGrid [data-tool="' + removed + '"]')).toHaveCount(0);
+test('all eight planned tool categories are visible and open their real workspaces', async ({ page }) => {
+  const categories = ['image','pdf','text','qr','color','creator','web','learning'];
+  await expect(page.locator('#toolGrid .tool-card')).toHaveCount(8);
+  for (const tool of categories) {
+    const card = page.locator('#toolGrid [data-tool="' + tool + '"]');
+    await expect(card).toBeVisible();
+    await card.click();
+    await expect(page.locator('#tool-' + tool)).toBeVisible();
   }
 });
 
