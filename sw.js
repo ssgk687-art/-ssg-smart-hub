@@ -4,11 +4,11 @@
 /*
  * SSG SMART HUB
  * Production Service Worker
- * Cache version: v8
+ * Cache version: v9
  */
 
 const CACHE_PREFIX = 'ssg-smart-hub-';
-const CACHE_NAME = `${CACHE_PREFIX}shell-v8`;
+const CACHE_NAME = `${CACHE_PREFIX}shell-v9`;
 
 const APP_SHELL = [
   '',

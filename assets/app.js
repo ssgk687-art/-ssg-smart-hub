@@ -29,6 +29,17 @@ const canvasBlob=(canvas,type='image/png',quality=.9)=>new Promise((resolve,reje
   canvas.toBlob(b=>b?resolve(b):reject(new Error('Could not export this image format.')),type,quality);
 });
 
+
+const themeToggle=$('themeToggle');
+const savedTheme=(()=>{try{return localStorage.getItem('ssg-theme');}catch(_){return null;}})();
+function setTheme(mode){
+ const light=mode==='light';document.documentElement.dataset.theme=light?'light':'dark';
+ if(themeToggle){themeToggle.setAttribute('aria-pressed',String(light));themeToggle.setAttribute('aria-label',light?'Switch to dark mode':'Switch to light mode');themeToggle.textContent=light?'🌙 Dark':'☀️ Light';}
+ try{localStorage.setItem('ssg-theme',light?'light':'dark');}catch(_){}
+}
+setTheme(savedTheme==='light'?'light':'dark');
+themeToggle?.addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='light'?'dark':'light'));
+
 // Navigation and tool directory
 const cards=[...document.querySelectorAll('#toolGrid .tool-card')];
 const allGrid=$('allToolGrid');

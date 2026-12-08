@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="application-name" content="SSG SMART HUB">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g'%3E%3Cstop stop-color='%2331e6f2'/%3E%3Cstop offset='.55' stop-color='%239b75ff'/%3E%3Cstop offset='1' stop-color='%23ffd166'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='%23071225'/%3E%3Cpath d='M9 14h46v36H9z' fill='url(%23g)'/%3E%3Ctext x='32' y='39' font-size='18' font-family='Arial' font-weight='bold' text-anchor='middle' fill='%23071225'%3ESSG%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="./icons/ssg-mark.svg">
 <meta name="description" content="Use free browser-based tools for image resizing, compression, conversion, PDF tasks, text utilities, QR codes, colors and everyday productivity. No account required.">
 <meta name="keywords" content="free online tools, image compressor, image resizer, PDF merge, PDF extract, QR code generator, text tools, color tools, web utilities">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -29,6 +29,26 @@
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @media (max-width: 560px){.shell{width:calc(100% - 26px)}.hero{padding-top:42px}.hero h1{letter-spacing:-1px}.section-head{align-items:stretch;flex-direction:column}.tool-grid{gap:9px}.tool-card{padding:13px;min-height:145px}.tool-view{padding:13px}.panel{padding:13px}.brand{font-size:13px}.hero-art{min-height:205px}.tool-title h2{font-size:20px}}
 @media (max-width: 900px){.tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:1fr}.panels{grid-template-columns:1fr}.menu-toggle{display:block}.navlinks{display:none;position:absolute;top:72px;left:0;right:0;background:#071225;padding:14px 16px;border-bottom:1px solid var(--line)}.navlinks.open{display:flex;flex-direction:column;align-items:stretch}.navlinks button{text-align:left}}
+
+.logo-img{width:48px;height:48px;object-fit:contain;border-radius:14px;filter:drop-shadow(0 3px 8px #008dff44)}
+.brand{gap:12px}.brand>span{font-size:18px;line-height:1.2}.brand small{font-size:10px;letter-spacing:1.15px}
+.theme-toggle{border:1px solid var(--line);border-radius:10px;padding:8px 11px;background:var(--panel);color:var(--text);font-weight:750}
+.tool-view.active{position:fixed;inset:72px 0 0;z-index:45;overflow:auto;margin:0;padding:clamp(12px,2vw,24px);border:0;border-top:1px solid var(--line);border-radius:0;background:var(--bg);scroll-margin:0}
+.tool-view.active>.tool-title{position:sticky;top:-1px;z-index:3;padding:10px 0 14px;background:var(--bg);border-bottom:1px solid var(--line)}
+body:has(.tool-view.active){overflow:hidden}
+.tool-view.active .panels{width:min(1400px,100%);margin:0 auto;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.tool-view.active .panel{min-width:0}
+.editor-stage{max-height:calc(100dvh - 260px);max-width:100%;overscroll-behavior:contain}
+.tool-view.active .editor-stage{max-height:calc(100dvh - 300px)}
+:root[data-theme="light"]{color-scheme:light;--bg:#f3f7ff;--panel:#fff;--panel2:#e9f1ff;--line:#cbd9ee;--text:#102044;--muted:#526783}
+:root[data-theme="light"] body{background:#f3f7ff;color:#102044}
+:root[data-theme="light"] .topbar{background:#ffffffed}
+:root[data-theme="light"] .tool-view.active,:root[data-theme="light"] .tool-view.active>.tool-title{background:#f3f7ff;color:#102044}
+:root[data-theme="light"] .panel,:root[data-theme="light"] .tool-card{background:#fff;color:#102044;border-color:#d4e0f1}
+:root[data-theme="light"] .field,:root[data-theme="light"] .search,:root[data-theme="light"] .result{background:#fff;color:#102044;border-color:#cbd9ee}
+:root[data-theme="light"] .footer{background:#e7effb}
+@media(max-width:760px){.brand>span{font-size:15px}.brand small{font-size:8px}.logo-img{width:40px;height:40px}.tool-view.active{inset:64px 0 0;padding:12px}.tool-view.active .panels{grid-template-columns:minmax(0,1fr)}.tool-view.active .editor-stage{max-height:48dvh}.theme-toggle{padding:7px 8px;font-size:12px}}
+
 </style>
 <link rel="manifest" href="./site.webmanifest">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
@@ -40,11 +60,11 @@
 <a class="skip-link" href="#mainContent">Skip to main content</a>
 <noscript><div class="noscript-note">SSG SMART HUB needs JavaScript enabled to run its browser tools. Your selected files are not uploaded to an SSG application server by this static build.</div></noscript>
 <header class="topbar"><div class="shell nav">
-<a class="brand" href="#" id="brandHome"><span class="logo">SSG</span><span>SSG SMART HUB<small>SMART TOOLS. SMARTER YOU!</small></span></a>
+<a class="brand" href="#" id="brandHome"><img class="logo-img" src="./icons/ssg-mark.svg" alt="" width="48" height="48"><span>SSG SMART HUB<small>ALL-IN-ONE TOOLS FOR A SMARTER YOU</small></span></a>
 <button class="menu-toggle" id="menuToggle" type="button" aria-controls="navlinks" aria-expanded="false">☰ Menu</button>
 <nav class="navlinks" id="navlinks" aria-label="Main navigation">
 <button type="button" class="active" data-page="home" data-i18n="home">Home</button><button type="button" data-page="tools" data-i18n="allTools">All Tools</button><button type="button" data-page="about" data-i18n="about">About</button><button type="button" data-page="contact" data-i18n="contact">Contact</button><button type="button" data-page="privacy" data-i18n="privacy">Privacy</button><button type="button" data-page="terms" data-i18n="terms">Terms</button>
-<select class="lang" id="language" aria-label="Language" title="Choose interface language"><option value="en">English</option><option value="ur">اردو</option><option value="hi">हिन्दी</option></select>
+<button type="button" class="theme-toggle" id="themeToggle" aria-label="Switch to light mode" aria-pressed="false">☀️ / 🌙</button><select class="lang" id="language" aria-label="Language" title="Choose interface language"><option value="en">English</option><option value="ur">اردو</option><option value="hi">हिन्दी</option></select>
 </nav></div></header>
 <main id="mainContent">
 <section class="page active" id="page-home"><div class="shell">
