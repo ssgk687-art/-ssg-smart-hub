@@ -181,7 +181,6 @@ function applyLanguage(lang){
     if(!el.dataset.originalLabel)el.dataset.originalLabel=el.textContent;
     el.textContent=translateValue(el.dataset.originalLabel,safeLang);
   });
-  updateStats();
 }
 $('language')?.addEventListener('change',e=>applyLanguage(e.target.value));
 applyLanguage($('language')?.value||'en');
@@ -448,24 +447,6 @@ on('openPdfBtn','click',async()=>{
   }catch(err){status('pdfOpenStatus',err.message,true);}
 });
 
-// Text utilities
-function updateStats(){
-  const t=$('textInput').value, words=t.trim()?t.trim().split(/\s+/u).length:0;
-  const chars=Array.from(t).length,sentences=(t.match(/[.!?۔؟]+(?=\s|$)/gu)||[]).length;
-  const lang=$('language')?.value||'en';
-  const labels=lang==='ur'?['الفاظ','حروف','جملے','پڑھنے کا وقت']:lang==='hi'?['शब्द','अक्षर','वाक्य','पढ़ने का समय']:['Words','Characters','Sentences','Reading time'];
-  $('textStats').textContent=`${labels[0]}: ${words} · ${labels[1]}: ${chars} · ${labels[2]}: ${sentences} · ${labels[3]}: ${words?Math.max(1,Math.ceil(words/200)):0} min`;
-}
-on('textInput','input',updateStats);
-document.querySelectorAll('[data-case]').forEach(b=>b.addEventListener('click',()=>{
-  const el=$('textInput'),v=el.value;
-  el.value=b.dataset.case==='upper'?v.toLocaleUpperCase():b.dataset.case==='lower'?v.toLocaleLowerCase():v.toLocaleLowerCase().replace(/(^|[\s.!?])\p{L}/gu,m=>m.toLocaleUpperCase());
-  updateStats();
-}));
-on('cleanText','click',()=>{$('textInput').value=$('textInput').value.split(/\r?\n/).map(line=>line.replace(/[ \t]+/g,' ').trim()).join('\n').replace(/\n{3,}/g,'\n\n').trim();updateStats();});
-on('copyText','click',async()=>{try{await navigator.clipboard.writeText($('textInput').value);status('textStatus','Text copied.');}catch{status('textStatus','Clipboard access is unavailable in this browser.',true);}});
-on('downloadText','click',()=>downloadBlob(new Blob([$('textInput').value],{type:'text/plain;charset=utf-8'}),'ssg-text.txt'));
-on('clearText','click',()=>{$('textInput').value='';updateStats();status('textStatus','Text cleared.');});
 document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
   const text=$(b.dataset.copy)?.textContent||'';try{await navigator.clipboard.writeText(text);b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200);}catch{b.textContent='Copy unavailable';}
 }));
