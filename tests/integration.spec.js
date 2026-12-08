@@ -542,8 +542,12 @@ test('PWA manifest exposes valid 192px and 512px PNG install icons', async ({ pa
     const manifest = await response.json();
     const icons = await Promise.all(['./icons/icon-192.png','./icons/icon-512.png'].map(async path => {
       const icon = await fetch(path);
-      const bytes = new Uint8Array(await icon.arrayBuffer());
-      return {path,ok:icon.ok,signature:Array.from(bytes.slice(0,8))};
+      const blob = await icon.blob();
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      const bitmap = await createImageBitmap(blob);
+      const dimensions = {width:bitmap.width,height:bitmap.height};
+      bitmap.close();
+      return {path,ok:icon.ok,signature:Array.from(bytes.slice(0,8)),dimensions};
     }));
     return {ok:response.ok,manifest,icons};
   });
@@ -559,4 +563,6 @@ test('PWA manifest exposes valid 192px and 512px PNG install icons', async ({ pa
     expect(icon.ok).toBeTruthy();
     expect(icon.signature).toEqual([137,80,78,71,13,10,26,10]);
   }
+  expect(result.icons[0].dimensions).toEqual({width:192,height:192});
+  expect(result.icons[1].dimensions).toEqual({width:512,height:512});
 });
