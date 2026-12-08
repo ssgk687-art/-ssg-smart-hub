@@ -64,6 +64,13 @@ dashboard.innerHTML = `
       <button type="button" class="resume" data-open-nx="resume"><span class="ssgHub-quick-icon" aria-hidden="true">🧑‍💼</span><strong>Resume Builder</strong><small>Create Your CV</small></button>
       <button type="button" class="ideas" data-open-nx="ideas"><span class="ssgHub-quick-icon" aria-hidden="true">💡</span><strong>Idea Generator</strong><small>Get New Ideas</small></button>
     </div>
+    <aside class="ssgHub-quick-tips" aria-label="Quick tips">
+      <h3>💡 Quick Tips</h3>
+      <p>✓ Use Image Tools to edit and improve photos.</p>
+      <p>✓ Try PDF Tools to manage documents.</p>
+      <p>✓ Explore All Tools for more features.</p>
+      <span>You're all set! ✨</span>
+    </aside>
   </section>
   <section class="ssgHub-connect" aria-labelledby="ssgHub-connect-title">
     <div class="ssgHub-section-heading">
@@ -472,6 +479,41 @@ if (!document.getElementById('ssgHub-style')) {
 :root[data-theme="dark"] #ssgHub-dashboard .ssgHub-social-item{background:#ffffff08;border-color:#ffffff1c}
 :root[data-theme="dark"] #ssgHub-dashboard .ssgHub-social-item strong{color:#edf5ff}
 @media(max-width:700px){#ssgHub-dashboard .ssgHub-welcome-banner{padding:17px;flex-direction:column;align-items:flex-start}#ssgHub-dashboard .ssgHub-welcome-art{display:none}#ssgHub-dashboard .ssgHub-search-row{grid-template-columns:1fr;gap:6px}#ssgHub-dashboard .ssgHub-primary-grid{grid-template-columns:1fr}#ssgHub-dashboard .ssgHub-primary-card{min-height:160px;padding:16px;grid-template-columns:58px 1fr;column-gap:12px}#ssgHub-dashboard .ssgHub-primary-icon{width:54px;height:54px;font-size:30px}#ssgHub-dashboard .ssgHub-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Final compact, screenshot-led public dashboard layout */
+#ssgHub-dashboard>.ssgHub-intro{display:none!important}
+#ssgHub-dashboard{width:min(1320px,calc(100% - 28px));margin:14px auto 30px;padding:clamp(12px,1.8vw,22px);border-radius:20px}
+.topbar{background:linear-gradient(105deg,#103c83 0%,#087fc8 58%,#079be4 100%)!important;border-bottom:1px solid #72b8ed}
+.topbar .brand,.topbar .navlinks button,.topbar .lang,.topbar .menu-toggle{color:#fff}
+.topbar .brand small{color:#e0f2ff}
+.topbar .navlinks button:hover,.topbar .navlinks button.active{background:#ffffff20;color:#fff;border-color:#ffffff55}
+.topbar .lang{border-color:#ffffff55;background:#ffffff12}
+#ssgHub-dashboard .ssgHub-welcome-banner{min-height:136px;margin:0 0 16px;padding:18px 24px;position:relative;overflow:hidden}
+#ssgHub-dashboard .ssgHub-welcome-banner>div:first-child{position:relative;z-index:1}
+#ssgHub-dashboard .ssgHub-welcome-art{min-width:210px;min-height:94px;display:grid;place-content:center;border-radius:16px;background:linear-gradient(135deg,#d3f2ff,#b6dcff);font-size:2.6rem}
+#ssgHub-dashboard .ssgHub-welcome-art small{font-size:.85rem;text-align:center}
+#ssgHub-dashboard .ssgHub-search-row{margin:0 0 16px;padding:10px 14px}
+#ssgHub-dashboard .ssgHub-primary-grid{gap:14px}
+#ssgHub-dashboard .ssgHub-primary-card{min-height:170px;padding:17px 20px}
+#ssgHub-dashboard .ssgHub-primary-card strong{font-size:clamp(1.35rem,2.2vw,1.8rem)}
+#ssgHub-dashboard .ssgHub-quick-access{display:grid;grid-template-columns:minmax(0,1fr) 220px;column-gap:14px;align-items:stretch;margin-top:16px;padding:14px;border:1px solid #d3dfef;border-radius:16px;background:#e9f1fc}
+#ssgHub-dashboard .ssgHub-quick-access>.ssgHub-section-heading{grid-column:1/-1;margin-bottom:10px}
+#ssgHub-dashboard .ssgHub-quick-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+#ssgHub-dashboard .ssgHub-quick-grid button{min-height:92px;padding:10px 9px;gap:5px;border-radius:12px}
+#ssgHub-dashboard .ssgHub-quick-icon{font-size:1.45rem}
+#ssgHub-dashboard .ssgHub-quick-tips{align-self:stretch;padding:13px 14px;border:1px solid #e5d9bd;border-radius:14px;background:linear-gradient(150deg,#fff9e9,#fff2d6);color:#25334b}
+#ssgHub-dashboard .ssgHub-quick-tips h3{margin:0 0 11px;font-size:1rem;color:#172b4c}
+#ssgHub-dashboard .ssgHub-quick-tips p{margin:9px 0;font-size:.83rem;line-height:1.4;color:#34445d}
+#ssgHub-dashboard .ssgHub-quick-tips span{display:block;margin-top:13px;font-weight:850;font-style:italic;color:#174f9d}
+#ssgHub-dashboard .ssgHub-connect{margin-top:15px;padding-top:14px}
+#ssgHub-dashboard .ssgHub-social-grid{gap:8px}
+#ssgHub-dashboard .ssgHub-social-item{padding:10px 12px;border-radius:11px}
+:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-quick-access{background:#142642;border-color:#29415f}
+:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-quick-tips{background:linear-gradient(150deg,#263b56,#1a2b43);border-color:#405574;color:#edf5ff}
+:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-quick-tips h3,:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-quick-tips p,:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-quick-tips span{color:#edf5ff}
+@media(max-width:820px){#ssgHub-dashboard .ssgHub-quick-access{grid-template-columns:1fr}#ssgHub-dashboard .ssgHub-quick-tips{margin-top:10px}#ssgHub-dashboard .ssgHub-welcome-art{min-width:150px}}
+@media(max-width:600px){#ssgHub-dashboard{width:calc(100% - 18px);margin:9px auto 20px;padding:10px;border-radius:15px}#ssgHub-dashboard .ssgHub-welcome-banner{min-height:0;padding:15px}#ssgHub-dashboard .ssgHub-welcome-banner h2{font-size:1.35rem}#ssgHub-dashboard .ssgHub-welcome-banner p{font-size:.88rem}#ssgHub-dashboard .ssgHub-primary-card{min-height:148px;padding:14px}#ssgHub-dashboard .ssgHub-quick-access{padding:10px}#ssgHub-dashboard .ssgHub-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#ssgHub-dashboard .ssgHub-quick-grid button{min-height:88px}#ssgHub-dashboard .ssgHub-section-heading{flex-direction:row;align-items:center}#ssgHub-dashboard .ssgHub-connect{padding-top:12px}}
 
  `;
  document.head.appendChild(style);
