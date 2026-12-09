@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+echo "Checking JavaScript syntax before browser tests."
+node --check assets/app.js
+node --check assets/ssg-expansion.js
+
 run_suite() {
   local label="$1"
   shift
