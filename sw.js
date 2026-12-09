@@ -4,11 +4,11 @@
 /*
  * SSG SMART HUB
  * Production Service Worker
- * Cache version: v20
+ * Cache version: v21
  */
 
 const CACHE_PREFIX = 'ssg-smart-hub-';
-const CACHE_NAME = `${CACHE_PREFIX}shell-v20`;
+const CACHE_NAME = `${CACHE_PREFIX}shell-v21`;
 const MAX_CACHE_ENTRIES = 60;
 const MAX_CACHEABLE_BYTES = 5 * 1024 * 1024;
 
@@ -113,7 +113,7 @@ self.addEventListener('fetch', event => {
 
       if (response.ok && response.type === 'basic') {
         const cache = await caches.open(CACHE_NAME);
-        await cache.put(request, response.clone());
+        await cacheIfSmall(cache, request, response);
       }
 
       return response;
