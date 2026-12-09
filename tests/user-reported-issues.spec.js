@@ -1,15 +1,9 @@
 const { test, expect } = require('@playwright/test');
 
 async function selectLanguage(page, value) {
-  const toggle = page.locator('#menuToggle');
-  const nav = page.locator('#navlinks');
-  let openedMenu = false;
-  if (await toggle.isVisible() && !(await nav.evaluate(el => el.classList.contains('open')))) {
-    await toggle.click();
-    openedMenu = true;
-  }
-  await page.locator('#language').selectOption(value);
-  if (openedMenu) await toggle.click();
+  const language = page.locator('#language');
+  await expect(language).toBeVisible();
+  await language.selectOption(value);
 }
 
 test('language selection translates the dashboard and expansion workspaces', async ({ page }) => {
@@ -134,7 +128,7 @@ test('planner and idea generator create output in the selected language', async 
 
 test('business writer keeps option values stable and produces Urdu output', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#language').selectOption('ur');
+  await selectLanguage(page, 'ur');
   await page.locator('#ssgHub-dashboard [data-open-nx="business"]').click();
   await page.locator('#nx-product').fill('کپڑوں کی دکان');
   await page.locator('#nx-benefit').fill('اچھی کوالٹی اور مناسب قیمت');
@@ -146,7 +140,7 @@ test('business writer keeps option values stable and produces Urdu output', asyn
 
 test('news and agriculture category controls translate when language changes', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#language').selectOption('ur');
+  await selectLanguage(page, 'ur');
   await page.locator('#ssgHub-dashboard [data-open-nx="news"]').click();
   await page.locator('#nx-news [data-news-category="science"]').click();
   await expect(page.locator('#news-category-title')).toHaveText('سائنس');
@@ -158,7 +152,7 @@ test('news and agriculture category controls translate when language changes', a
 
 test('Idea Generator business and hashtag modes produce useful localized output', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#language').selectOption('ur');
+  await selectLanguage(page, 'ur');
   await page.locator('#ssgHub-dashboard [data-open-nx="ideas"]').click();
   await page.locator('#nx-idea-mode').selectOption('business');
   await page.locator('#nx-idea-topic').fill('گھریلو کھانے');
