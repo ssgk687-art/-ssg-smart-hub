@@ -197,21 +197,19 @@ categorySection?.insertAdjacentElement('afterend', oldExpansion);
 
 let latestOutput = '', creatorOutput = '', plannerOutput = '', businessOutput = '', resumeOutput = '', ideaOutput = '';
 const value = id => $(id)?.value?.trim() || '';
-const show = (id, text) => { if ($(id)) $(id).textContent = text; };
-function openNx(name) {
-  // Only one workspace may be active at a time. Deactivate legacy tools too,
-  // otherwise a previous tool panel can sit above the workspace directory and
-  // intercept taps/clicks on the next tool (especially on mobile).
-  document.querySelectorAll('.tool-view').forEach(view => {
-    view.classList.toggle('active', view.id === 'nx-' + name);
-  });
-  $('nx-' + name)?.scrollIntoView({behavior:'smooth',block:'start'});
-}
-function openTool(name) {
-  if (typeof window.openTool === 'function') window.openTool(name);
+const show = (id, text) => { if ($(id)) $(id).textContent = window.SSGTranslateValue ? window.SSGTranslateValue(text,$('language')?.value||'en') : text; };
+function openNx(name,options={}) {
+  if(window.SSGHubOpenWorkspace)window.SSGHubOpenWorkspace(name,options);
   else {
-    document.querySelectorAll('.tool-view').forEach(view => view.classList.toggle('active', view.id === 'tool-' + name));
-    $('tool-' + name)?.scrollIntoView({behavior:'smooth',block:'start'});
+    document.querySelectorAll('.tool-view').forEach(view=>view.classList.toggle('active',view.id==='nx-'+name));
+    $('nx-'+name)?.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+}
+function openTool(name,options={}) {
+  if(window.SSGHubOpenTool)window.SSGHubOpenTool(name,options);
+  else {
+    document.querySelectorAll('.tool-view').forEach(view=>view.classList.toggle('active',view.id==='tool-'+name));
+    $('tool-'+name)?.scrollIntoView({behavior:'smooth',block:'start'});
   }
 }
 dashboard.querySelectorAll('[data-open-nx]').forEach(button => button.addEventListener('click', () => {openNx(button.dataset.openNx); oldExpansion.scrollIntoView({behavior:'smooth',block:'start'});}));
@@ -289,7 +287,10 @@ oldExpansion.querySelectorAll('[data-nx]').forEach(card => {
   card.addEventListener('click', activate);
   card.addEventListener('keydown', event => {if(event.key==='Enter'||event.key===' '){event.preventDefault();activate();}});
 });
-oldExpansion.querySelectorAll('[data-nx-close]').forEach(button => button.addEventListener('click', () => button.closest('.tool-view')?.classList.remove('active')));
+oldExpansion.querySelectorAll('[data-nx-close]').forEach(button => button.addEventListener('click', () => {
+  if(history.state?.ssgHubView==='nx')history.back();
+  else button.closest('.tool-view')?.classList.remove('active');
+}));
 
 const templates = {
  Friendly:['A little inspiration for {x} ✨','Let’s make progress together with {x}.','Small steps, meaningful results: {x}.'],
@@ -326,12 +327,13 @@ const agricultureLessons = {
  calendar:{title:'Crop planning',intro:'Crop calendars depend on location, elevation, water availability and seasonal conditions.',points:['Confirm the current sowing and harvesting window with your district agriculture department.','Plan land preparation, seed availability, irrigation, labour and storage before planting.','Re-check official weather and pest advisories during the growing season.'],caution:'No fixed month-by-month calendar is shown here because planting windows differ by region and year.'},
  harvest:{title:'Harvest & storage',intro:'Careful harvesting and storage protect quality and reduce avoidable post-harvest losses.',points:['Harvest at the locally recommended maturity stage and avoid unnecessary crop damage.','Dry produce to safe crop-specific storage moisture levels using recognised guidance.','Keep stores clean, dry, ventilated as appropriate, and protected from pests and rodents.'],caution:'Storage moisture and handling requirements vary by crop; confirm the correct standard with an official source.'}
 };
-let agricultureNotes='';
+let agricultureNotes='', activeAgricultureTopic='soil';
 const agriTopicButtons=[...oldExpansion.querySelectorAll('[data-agri-topic]')];
 function showAgricultureTopic(topic){
+ activeAgricultureTopic=topic;
  const item=agricultureLessons[topic]||agricultureLessons.soil;
  show('agri-lesson-title',item.title); show('agri-lesson-intro',item.intro); show('agri-lesson-caution',item.caution);
- const list=$('agri-lesson-points'); if(list) list.replaceChildren(...item.points.map(point=>{const li=document.createElement('li');li.textContent=point;return li;}));
+ const list=$('agri-lesson-points'); if(list) list.replaceChildren(...item.points.map(point=>{const li=document.createElement('li');li.textContent=window.SSGTranslateValue?window.SSGTranslateValue(point,$('language')?.value||'en'):point;return li;}));
  agriTopicButtons.forEach(button=>{const active=button.dataset.agriTopic===topic;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
 }
 agriTopicButtons.forEach(button=>button.addEventListener('click',()=>showAgricultureTopic(button.dataset.agriTopic)));
@@ -371,20 +373,27 @@ const newsCategories={
  daily:{title:'Health & daily life',description:'Public health guidance and practical safety information. For personal medical advice, consult a qualified professional.',sources:[['World Health Organization','https://www.who.int/news','Public health news and official guidance.'],['Ready.gov','https://www.ready.gov/','Practical emergency preparedness information.']]}
 };
 const newsButtons=[...oldExpansion.querySelectorAll('[data-news-category]')];
+let activeNewsCategory='world';
 function showNewsCategory(category){
+ activeNewsCategory=category;
  const item=newsCategories[category]||newsCategories.world;
  show('news-category-title',item.title);show('news-category-description',item.description);
  const list=$('news-source-list');
  if(list)list.replaceChildren(...item.sources.map(([name,url,description])=>{
   const li=document.createElement('li'),a=document.createElement('a'),span=document.createElement('span');
   a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=name;
-  span.textContent=' — '+description;li.append(a,span);return li;
+  span.textContent=' — '+(window.SSGTranslateValue?window.SSGTranslateValue(description,$('language')?.value||'en'):description);li.append(a,span);return li;
  }));
  newsButtons.forEach(button=>{const active=button.dataset.newsCategory===category;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
 }
 newsButtons.forEach(button=>button.addEventListener('click',()=>showNewsCategory(button.dataset.newsCategory)));
 show('news-opened-date','Opened: '+new Intl.DateTimeFormat('en',{dateStyle:'medium'}).format(new Date()));
 showNewsCategory('world');
+window.addEventListener('ssg:language-change',()=>{
+ showAgricultureTopic(activeAgricultureTopic);
+ showNewsCategory(activeNewsCategory);
+ updateAgriResources();
+});
 oldExpansion.querySelectorAll('[data-news-answer]').forEach(button=>button.addEventListener('click',()=>{
  const correct=button.dataset.newsAnswer==='nitrogen';
  show('news-quiz-feedback',correct?'Correct! Nitrogen makes up about 78% of Earth’s dry atmosphere.':'Not quite. The correct answer is nitrogen, at about 78% of Earth’s dry atmosphere.');
