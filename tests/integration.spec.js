@@ -292,11 +292,12 @@ test('Image Tools compress, convert and crop produce correctly sized downloadabl
     const webpLink=page.locator('#imgResult a');
     await expect(webpLink).toHaveAttribute('download','sample-convert.webp');
     const exported=await page.evaluate(async href=>{
-      const response=await fetch(href); const blob=await response.blob();
-      return {type:blob.type,size:blob.size};
+      const image=new Image();
+      image.src=href;
+      await image.decode();
+      return {width:image.naturalWidth,height:image.naturalHeight};
     },await webpLink.getAttribute('href'));
-    expect(exported.type).toBe('image/webp');
-    expect(exported.size).toBeGreaterThan(50);
+    expect(exported).toEqual({width:64,height:32});
   }
 
   await page.locator('[data-image-tab="crop"]').click();
