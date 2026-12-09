@@ -292,30 +292,90 @@ oldExpansion.querySelectorAll('[data-nx-close]').forEach(button => button.addEve
   else button.closest('.tool-view')?.classList.remove('active');
 }));
 
-const templates = {
- Friendly:['A little inspiration for {x} ✨','Let’s make progress together with {x}.','Small steps, meaningful results: {x}.'],
- Professional:['Discover a practical approach to {x}.','Focused on quality, clarity and value: {x}.','Here is what to know about {x}.'],
- Funny:['We have a serious case of loving {x}. 😄','Plot twist: {x} makes the day better.','Warning: {x} may cause happy customers.'],
- Inspirational:['Start where you are and grow with {x}.','Your next big idea can begin with {x}.','Keep learning, keep creating: {x}.'],
- Promotional:['Looking for a better way to enjoy {x}? Explore what we offer.','A fresh choice for anyone interested in {x}. Message us to learn more.','Discover the value of {x}. Availability and terms may apply.']
+const currentLanguage=()=> $('language')?.value||'en';
+const localized=(en,ur,hi)=>currentLanguage()==='ur'?ur:currentLanguage()==='hi'?hi:en;
+const creatorTemplates = {
+ Friendly:{
+  en:['A little inspiration for {x} ✨','Let’s make progress together with {x}.','Small steps, meaningful results: {x}.'],
+  ur:['{x} کے لیے ایک نئی اور خوبصورت ترغیب ✨','آئیے {x} کے ساتھ مل کر آگے بڑھیں۔','چھوٹے قدم، بہترین نتائج: {x}۔'],
+  hi:['{x} के लिए एक नई और सुंदर प्रेरणा ✨','आइए {x} के साथ मिलकर आगे बढ़ें।','छोटे कदम, बेहतर नतीजे: {x}।']},
+ Professional:{
+  en:['Discover a practical approach to {x}.','Focused on quality, clarity and value: {x}.','Here is what to know about {x}.'],
+  ur:['{x} کے لیے ایک عملی اور مؤثر طریقہ دریافت کریں۔','معیار، وضاحت اور فائدے پر توجہ: {x}۔','{x} کے بارے میں جاننے کے لیے اہم باتیں۔'],
+  hi:['{x} के लिए एक व्यावहारिक और प्रभावी तरीका जानें।','गुणवत्ता, स्पष्टता और लाभ पर ध्यान: {x}।','{x} के बारे में जानने योग्य जरूरी बातें।']},
+ Funny:{
+  en:['We have a serious case of loving {x}. 😄','Plot twist: {x} makes the day better.','Warning: {x} may cause happy customers.'],
+  ur:['ہمیں {x} بہت پسند آ گیا ہے! 😄','دلچسپ بات: {x} دن کو بہتر بنا سکتا ہے۔','خبردار: {x} سے صارفین خوش ہو سکتے ہیں!'],
+  hi:['हमें {x} बहुत पसंद आ गया है! 😄','दिलचस्प बात: {x} दिन को बेहतर बना सकता है।','सावधान: {x} से ग्राहक खुश हो सकते हैं!']},
+ Inspirational:{
+  en:['Start where you are and grow with {x}.','Your next big idea can begin with {x}.','Keep learning, keep creating: {x}.'],
+  ur:['جہاں ہیں وہیں سے آغاز کریں اور {x} کے ساتھ ترقی کریں۔','آپ کا اگلا بڑا خیال {x} سے شروع ہو سکتا ہے۔','سیکھتے رہیں، تخلیق کرتے رہیں: {x}۔'],
+  hi:['जहां हैं वहीं से शुरुआत करें और {x} के साथ आगे बढ़ें।','आपका अगला बड़ा विचार {x} से शुरू हो सकता है।','सीखते रहें, बनाते रहें: {x}।']},
+ Promotional:{
+  en:['Looking for a better way to enjoy {x}? Explore what we offer.','A fresh choice for anyone interested in {x}. Message us to learn more.','Discover the value of {x}. Availability and terms may apply.'],
+  ur:['کیا آپ {x} سے فائدہ اٹھانے کا بہتر طریقہ چاہتے ہیں؟ ہماری پیشکش دیکھیں۔','{x} میں دلچسپی رکھنے والوں کے لیے ایک نیا انتخاب۔ مزید جاننے کے لیے رابطہ کریں۔','{x} کی افادیت دریافت کریں۔ دستیابی اور شرائط لاگو ہو سکتی ہیں۔'],
+  hi:['क्या आप {x} का बेहतर लाभ लेना चाहते हैं? हमारी पेशकश देखें।','{x} में रुचि रखने वालों के लिए एक नया विकल्प। अधिक जानने के लिए संपर्क करें।','{x} की उपयोगिता जानें। उपलब्धता और शर्तें लागू हो सकती हैं।']}
 };
 $('nx-generate').addEventListener('click', () => {
- const topic=value('nx-topic'); if(!topic){show('nx-result','Enter a topic first.');return;}
- const tone=value('nx-tone'), platform=value('nx-platform'), words=topic.toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}\s]/gu,'').trim().split(/\s+/).filter(Boolean);
- creatorOutput=platform+' content ideas for '+topic+'\n\n'+(templates[tone]||templates.Friendly).map(line=>line.replaceAll('{x}',topic)).join('\n\n')+'\n\nHook: Have you ever wondered how '+topic+' could make a difference?\n\nHashtags: #'+words.join('')+' #'+words.join('')+'Tips #'+words.join('')+'Ideas #CreativeContent';
+ const topic=value('nx-topic'); if(!topic){show('nx-result',localized('Enter a topic first.','پہلے موضوع درج کریں۔','पहले विषय लिखें।'));return;}
+ const tone=value('nx-tone'),platform=value('nx-platform'),lang=currentLanguage(),words=topic.toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}\s]/gu,'').trim().split(/\s+/).filter(Boolean);
+ const lines=(creatorTemplates[tone]||creatorTemplates.Friendly)[lang]||creatorTemplates.Friendly.en;
+ creatorOutput=platform+' — '+localized('content ideas for ','کے لیے مواد کی تجاویز: ','के लिए सामग्री सुझाव: ')+topic+'\n\n'+lines.map(line=>line.replaceAll('{x}',topic)).join('\n\n')+'\n\n'+localized('Opening hook: ','ابتدائی جملہ: ','शुरुआती पंक्ति: ')+localized('Have you ever wondered how ','کیا آپ نے کبھی سوچا کہ ','क्या आपने कभी सोचा है कि ')+topic+localized(' could make a difference?',' کس طرح مثبت فرق پیدا کر سکتا ہے؟',' कैसे अच्छा बदलाव ला सकता है?')+'\n\n'+localized('Hashtags: ','ہیش ٹیگز: ','हैशटैग: ')+'#'+words.join('')+' #'+words.join('')+'Tips #'+words.join('')+'Ideas #CreativeContent';
  show('nx-result',creatorOutput);
 });
-$('nx-copy').addEventListener('click',async()=>{if(creatorOutput)try{await navigator.clipboard.writeText(creatorOutput);show('nx-result',creatorOutput+'\n\nCopied.');}catch{show('nx-result',creatorOutput+'\n\nClipboard unavailable.');}});
+$('nx-copy').addEventListener('click',async()=>{if(creatorOutput)try{await navigator.clipboard.writeText(creatorOutput);show('nx-result',creatorOutput+'\n\n'+localized('Copied.','کاپی ہو گیا۔','कॉपी हो गया।'));}catch{show('nx-result',creatorOutput+'\n\n'+localized('Clipboard unavailable.','کلپ بورڈ دستیاب نہیں۔','क्लिपबोर्ड उपलब्ध नहीं है।'));}});
 $('nx-download').addEventListener('click',()=>{if(creatorOutput)download('social-content-drafts.txt',creatorOutput);});
-$('nx-bio').addEventListener('click',()=>{const name=value('nx-name'),niche=value('nx-niche');show('nx-bio-result',!name||!niche?'Enter both fields.':name+' | '+niche+'. Sharing useful ideas, updates and inspiration.\n\n'+name+' — helping people discover more about '+niche+'.');});
-$('nx-plan').addEventListener('click',()=>{const topic=value('nx-plan-topic');if(!topic){plannerOutput='';show('nx-plan-result','Enter a topic first.');return;}plannerOutput=['Monday — Helpful tip','Tuesday — Behind the scenes','Wednesday — Answer a common question','Thursday — Product or service spotlight','Friday — Short video demonstration','Saturday — Community question','Sunday — Weekly recap'].map((day,i)=>day+'\nTopic: '+topic+'\nFormat: '+['Carousel or text post','Photo or short clip','FAQ post','Product photo or demo','Short-form video','Question or testimonial with permission','Story or recap'][i]).join('\n\n');show('nx-plan-result',plannerOutput);});
+$('nx-bio').addEventListener('click',()=>{
+ const name=value('nx-name'),niche=value('nx-niche');
+ if(!name||!niche){show('nx-bio-result',localized('Enter both fields.','دونوں خانے پُر کریں۔','दोनों फ़ील्ड भरें।'));return;}
+ show('nx-bio-result',name+' | '+niche+'. '+localized('Sharing useful ideas, updates and inspiration.','مفید خیالات، تازہ معلومات اور ترغیب آپ تک پہنچاتے ہیں۔','उपयोगी विचार, अपडेट और प्रेरणा साझा करते हैं।')+'\n\n'+name+' — '+localized('helping people discover more about ','لوگوں کو مزید جاننے میں مدد: ','लोगों को अधिक जानने में मदद: ')+niche+'.');
+});
+$('nx-plan').addEventListener('click',()=>{
+ const topic=value('nx-plan-topic');if(!topic){plannerOutput='';show('nx-plan-result',localized('Enter a topic first.','پہلے موضوع درج کریں۔','पहले विषय लिखें।'));return;}
+ const lang=currentLanguage();
+ const days={
+ en:['Monday — Helpful tip','Tuesday — Behind the scenes','Wednesday — Answer a common question','Thursday — Product or service spotlight','Friday — Short video demonstration','Saturday — Community question','Sunday — Weekly recap'],
+ ur:['پیر — مفید مشورہ','منگل — کام کے پسِ منظر کی جھلک','بدھ — عام سوال کا جواب','جمعرات — پروڈکٹ یا سروس کا تعارف','جمعہ — مختصر ویڈیو مظاہرہ','ہفتہ — کمیونٹی سے سوال','اتوار — ہفتہ وار خلاصہ'],
+ hi:['सोमवार — उपयोगी सुझाव','मंगलवार — पर्दे के पीछे की झलक','बुधवार — आम सवाल का जवाब','गुरुवार — उत्पाद या सेवा की जानकारी','शुक्रवार — छोटा वीडियो प्रदर्शन','शनिवार — समुदाय से सवाल','रविवार — साप्ताहिक सारांश']};
+ const formats={
+ en:['Carousel or text post','Photo or short clip','FAQ post','Product photo or demo','Short-form video','Question or testimonial with permission','Story or recap'],
+ ur:['سلائیڈز یا تحریری پوسٹ','تصویر یا مختصر کلپ','سوال و جواب کی پوسٹ','پروڈکٹ کی تصویر یا ڈیمو','مختصر ویڈیو','اجازت کے ساتھ سوال یا رائے','اسٹوری یا ہفتہ وار خلاصہ'],
+ hi:['कैरousel या टेक्स्ट पोस्ट','फोटो या छोटा क्लिप','FAQ पोस्ट','उत्पाद फोटो या डेमो','छोटा वीडियो','अनुमति के साथ सवाल या प्रतिक्रिया','स्टोरी या साप्ताहिक सारांश']};
+ const topicLabel=localized('Topic: ','موضوع: ','विषय: '),formatLabel=localized('Format: ','فارمیٹ: ','फॉर्मेट: ');
+ plannerOutput=days[lang].map((day,i)=>day+'\n'+topicLabel+topic+'\n'+formatLabel+formats[lang][i]).join('\n\n');
+ show('nx-plan-result',plannerOutput);
+});
 $('nx-plan-download').addEventListener('click',()=>{if(plannerOutput)download('7-day-content-plan.txt',plannerOutput);});
-$('nx-business-generate').addEventListener('click',()=>{const product=value('nx-product'),benefit=value('nx-benefit'),type=value('nx-business-type');businessOutput='';show('nx-business-copy-status','');if((type==='Product description'||type==='Promotional post')&&(!product||!benefit)){show('nx-business-result','Enter the product or service and its main customer benefit.');return;}if(type==='Customer thank-you'&&!product){show('nx-business-result','Enter the product or service to thank your customer.');return;}businessOutput=type==='Product description'?product+'\n\nDesigned for people who want '+benefit+'. Contact us for details, availability and current pricing.':type==='Promotional post'?'Discover '+product+'.\n\nThe key benefit: '+benefit+'.\n\nMessage us to learn more. Availability and terms may apply.':type==='Customer thank-you'?'Thank you for choosing '+product+'.'+(benefit?' We are glad it helps with '+benefit+'.':' We appreciate your support.'):'Thank you for your patience'+(product?' regarding '+product:'')+'. We are checking the details and will share an update as soon as possible.';show('nx-business-result',businessOutput);});
-$('nx-business-copy').addEventListener('click',async()=>{if(!businessOutput){show('nx-business-copy-status','Create a valid draft first.');return;}try{await navigator.clipboard.writeText(businessOutput);show('nx-business-copy-status','Draft copied.');}catch{show('nx-business-copy-status','Clipboard unavailable. Please check browser permissions.');}});
-$('nx-cv-build').addEventListener('click',()=>{const name=value('nx-cv-name'),role=value('nx-cv-role'),skills=value('nx-cv-skills'),experience=value('nx-cv-experience');resumeOutput='';show('nx-cv-download-status','');if(!name||!role||!skills||!experience){show('nx-cv-result','Complete all four fields using accurate information. If you have no formal work history, you can describe education, projects or training.');return;}resumeOutput=name+'\nTarget role: '+role+'\n\nPROFESSIONAL SUMMARY\nApplicant seeking a '+role+' opportunity. Add a short summary based only on your real experience and strengths.\n\nKEY SKILLS\n'+skills+'\n\nEXPERIENCE / EDUCATION\n'+experience+'\n\nREFERENCES\nAvailable upon request.';show('nx-cv-result',resumeOutput);});
-$('nx-cv-download').addEventListener('click',()=>{if(!resumeOutput){show('nx-cv-download-status','Build a valid resume draft first.');return;}download('resume-draft.txt',resumeOutput);show('nx-cv-download-status','Resume draft downloaded.');});
-$('nx-ideas-generate').addEventListener('click',()=>{const topic=value('nx-idea-topic');ideaOutput='';show('nx-ideas-download-status','');if(!topic){show('nx-ideas-result','Enter a topic first.');return;}ideaOutput=['5 beginner mistakes about '+topic+' and how to avoid them','A simple checklist for getting started with '+topic,'Myth vs fact: what people misunderstand about '+topic,'A step-by-step guide to '+topic,'Three questions to ask before choosing '+topic,'A personal story or lesson about '+topic,'Compare two approaches to '+topic,'Answer a frequently asked question about '+topic].map((line,i)=>(i+1)+'. '+line).join('\n');show('nx-ideas-result',ideaOutput);});
-$('nx-ideas-download').addEventListener('click',()=>{if(!ideaOutput){show('nx-ideas-download-status','Generate valid ideas first.');return;}download('idea-generator-drafts.txt',ideaOutput);show('nx-ideas-download-status','Ideas downloaded.');});
+$('nx-business-generate').addEventListener('click',()=>{
+ const product=value('nx-product'),benefit=value('nx-benefit'),type=value('nx-business-type');businessOutput='';show('nx-business-copy-status','');
+ if((type==='Product description'||type==='Promotional post')&&(!product||!benefit)){show('nx-business-result',localized('Enter the product or service and its main customer benefit.','پروڈکٹ یا سروس اور صارف کے لیے اس کا بنیادی فائدہ درج کریں۔','उत्पाद या सेवा और ग्राहक के लिए उसका मुख्य लाभ लिखें।'));return;}
+ if(type==='Customer thank-you'&&!product){show('nx-business-result',localized('Enter the product or service to thank your customer.','صارف کا شکریہ ادا کرنے کے لیے پروڈکٹ یا سروس درج کریں۔','ग्राहक को धन्यवाद देने के लिए उत्पाद या सेवा लिखें।'));return;}
+ if(type==='Product description')businessOutput=product+'\n\n'+localized('Designed for people who want ','ان لوگوں کے لیے موزوں جو چاہتے ہیں: ','उन लोगों के लिए बनाया गया है जो चाहते हैं: ')+benefit+'. '+localized('Contact us for details, availability and current pricing.','تفصیلات، دستیابی اور موجودہ قیمت کے لیے رابطہ کریں۔','विवरण, उपलब्धता और मौजूदा कीमत के लिए संपर्क करें।');
+ else if(type==='Promotional post')businessOutput=localized('Discover ','जानیں ','जानिए: ')+product+'.\n\n'+localized('The key benefit: ','بنیادی فائدہ: ','मुख्य लाभ: ')+benefit+'.\n\n'+localized('Message us to learn more. Availability and terms may apply.','مزید معلومات کے لیے پیغام بھیجیں۔ دستیابی اور شرائط لاگو ہو سکتی ہیں۔','अधिक जानकारी के लिए संदेश भेजें। उपलब्धता और शर्तें लागू हो सकती हैं।');
+ else if(type==='Customer thank-you')businessOutput=localized('Thank you for choosing ','منتخب کرنے کا شکریہ: ','चुनने के लिए धन्यवाद: ')+product+'. '+(benefit?localized('We are glad it helps with ','ہمیں خوشی ہے کہ یہ مددگار ہے: ','हमें खुशी है कि यह मदद करता है: ')+benefit+'.':localized('We appreciate your support.','ہم آپ کے اعتماد کے شکر گزار ہیں۔','हम आपके सहयोग के आभारी हैं।'));
+ else businessOutput=localized('Thank you for your patience','آپ کے صبر کا شکریہ','आपके धैर्य के लिए धन्यवाद')+(product?' '+localized('regarding ','کے بارے میں: ','के संबंध में: ')+product:'')+'. '+localized('We are checking the details and will share an update as soon as possible.','ہم تفصیلات دیکھ رہے ہیں اور جلد از جلد آپ کو آگاہ کریں گے۔','हम विवरण की जांच कर रहे हैं और जल्द से जल्द अपडेट देंगे।');
+ show('nx-business-result',businessOutput);
+});
+$('nx-business-copy').addEventListener('click',async()=>{if(!businessOutput){show('nx-business-copy-status',localized('Create a valid draft first.','پہلے درست مسودہ بنائیں۔','पहले सही ड्राफ्ट बनाएं।'));return;}try{await navigator.clipboard.writeText(businessOutput);show('nx-business-copy-status',localized('Draft copied.','مسودہ کاپی ہو گیا۔','ड्राफ्ट कॉपी हो गया।'));}catch{show('nx-business-copy-status',localized('Clipboard unavailable. Please check browser permissions.','کلپ بورڈ دستیاب نہیں۔ براہِ کرم براؤزر کی اجازت دیکھیں۔','क्लिपबोर्ड उपलब्ध नहीं। कृपया ब्राउज़र अनुमति जांचें।'));}});
+$('nx-cv-build').addEventListener('click',()=>{
+ const name=value('nx-cv-name'),role=value('nx-cv-role'),skills=value('nx-cv-skills'),experience=value('nx-cv-experience');resumeOutput='';show('nx-cv-download-status','');
+ if(!name||!role||!skills||!experience){show('nx-cv-result',localized('Complete all four fields using accurate information. If you have no formal work history, you can describe education, projects or training.','درست معلومات کے ساتھ چاروں خانے پُر کریں۔ رسمی ملازمت کا تجربہ نہ ہو تو تعلیم، منصوبوں یا تربیت کی تفصیل دیں۔','सही जानकारी के साथ चारों फ़ील्ड भरें। औपचारिक नौकरी का अनुभव न हो तो शिक्षा, प्रोजेक्ट या प्रशिक्षण बताएं।'));return;}
+ resumeOutput=name+'\n'+localized('Target role: ','مطلوبہ عہدہ: ','लक्षित पद: ')+role+'\n\n'+localized('PROFESSIONAL SUMMARY','پیشہ ورانہ خلاصہ','पेशेवर सारांश')+'\n'+localized('Applicant seeking a ','درخواست گزار اس عہدے کے لیے مواقع تلاش کر رہا ہے: ','आवेदक इस पद के अवसर तलाश रहा है: ')+role+'. '+localized('Add a short summary based only on your real experience and strengths.','صرف اپنے حقیقی تجربے اور صلاحیتوں پر مبنی مختصر خلاصہ شامل کریں۔','केवल अपने वास्तविक अनुभव और खूबियों पर आधारित छोटा सारांश जोड़ें।')+'\n\n'+localized('KEY SKILLS','اہم مہارتیں','मुख्य कौशल')+'\n'+skills+'\n\n'+localized('EXPERIENCE / EDUCATION','تجربہ / تعلیم','अनुभव / शिक्षा')+'\n'+experience+'\n\n'+localized('REFERENCES','حوالہ جات','संदर्भ')+'\n'+localized('Available upon request.','ضرورت پر فراہم کیے جائیں گے۔','अनुरोध पर उपलब्ध।');
+ show('nx-cv-result',resumeOutput);
+});
+$('nx-cv-download').addEventListener('click',()=>{if(!resumeOutput){show('nx-cv-download-status',localized('Build a valid resume draft first.','پہلے درست ریزیومے کا مسودہ بنائیں۔','पहले सही रिज्यूमे ड्राफ्ट बनाएं।'));return;}download('resume-draft.txt',resumeOutput);show('nx-cv-download-status',localized('Resume draft downloaded.','ریزیومے کا مسودہ ڈاؤن لوڈ ہو گیا۔','रिज्यूमे ड्राफ्ट डाउनलोड हो गया।'));});
+$('nx-ideas-generate').addEventListener('click',()=>{
+ const topic=value('nx-idea-topic');ideaOutput='';show('nx-ideas-download-status','');
+ if(!topic){show('nx-ideas-result',localized('Enter a topic first.','پہلے موضوع درج کریں۔','पहले विषय लिखें۔'));return;}
+ const lang=currentLanguage();
+ const ideas={
+ en:['5 beginner mistakes about '+topic+' and how to avoid them','A simple checklist for getting started with '+topic,'Myth vs fact: what people misunderstand about '+topic,'A step-by-step guide to '+topic,'Three questions to ask before choosing '+topic,'A personal story or lesson about '+topic,'Compare two approaches to '+topic,'Answer a frequently asked question about '+topic],
+ ur:[topic+' کے بارے میں نئے لوگوں کی 5 عام غلطیاں اور ان سے بچاؤ',' '+topic+' شروع کرنے کے لیے ایک آسان چیک لسٹ',topic+' کے متعلق غلط فہمیاں اور حقائق',topic+' کے لیے مرحلہ وار رہنمائی',topic+' منتخب کرنے سے پہلے پوچھنے کے لیے تین سوالات',topic+' سے متعلق ذاتی تجربہ یا سبق',topic+' کے دو طریقوں کا موازنہ',topic+' کے بارے میں ایک عام سوال کا جواب'],
+ hi:[topic+' से जुड़ी शुरुआती लोगों की 5 आम गलतियां और उनसे बचाव',topic+' शुरू करने के लिए आसान चेकलिस्ट',topic+' से जुड़ी गलतफहमियां और तथ्य',topic+' के लिए चरण-दर-चरण गाइड',topic+' चुनने से पहले पूछने योग्य तीन सवाल',topic+' से जुड़ा व्यक्तिगत अनुभव या सीख',topic+' के दो तरीकों की तुलना',topic+' के बारे में एक आम सवाल का जवाब']};
+ ideaOutput=ideas[lang].map((line,i)=>(i+1)+'. '+line).join('\n');
+ show('nx-ideas-result',ideaOutput);
+});
+$('nx-ideas-download').addEventListener('click',()=>{if(!ideaOutput){show('nx-ideas-download-status',localized('Generate valid ideas first.','پہلے درست خیالات بنائیں۔','पहले सही विचार बनाएं।'));return;}download('idea-generator-drafts.txt',ideaOutput);show('nx-ideas-download-status',localized('Ideas downloaded.','خیالات ڈاؤن لوڈ ہو گئے۔','विचार डाउनलोड हो गए।'));});
 
 
 const agricultureLessons = {
