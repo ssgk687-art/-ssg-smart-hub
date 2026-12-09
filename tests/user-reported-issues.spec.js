@@ -142,3 +142,17 @@ test('news and agriculture category controls translate when language changes', a
   await page.locator('#nx-agriculture [data-agri-topic="water"]').click();
   await expect(page.locator('#agri-lesson-title')).toHaveText('پانی اور آبپاشی');
 });
+
+test('Idea Generator business and hashtag modes produce useful localized output', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#language').selectOption('ur');
+  await page.locator('#ssgHub-dashboard [data-open-nx="ideas"]').click();
+  await page.locator('#nx-idea-mode').selectOption('business');
+  await page.locator('#nx-idea-topic').fill('گھریلو کھانے');
+  await page.locator('#nx-ideas-generate').click();
+  await expect(page.locator('#nx-ideas-result')).toContainText('چھوٹی آرڈر پر تیار ہونے والی سروس');
+  await page.locator('#nx-idea-mode').selectOption('hashtags');
+  await page.locator('#nx-ideas-generate').click();
+  await expect(page.locator('#nx-ideas-result')).toContainText('ہیش ٹیگ تجاویز');
+  await expect(page.locator('#nx-ideas-result')).toContainText('#');
+});
