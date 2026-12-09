@@ -718,6 +718,16 @@ if (!document.getElementById('ssgHub-style')) {
   #ssgHub-dashboard .ssgHub-quick-grid button strong{font-size:.68rem!important}
  }
 
+ /* Final responsive layout and search visibility overrides. */
+ #ssgHub-dashboard .ssgHub-primary-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #ssgHub-dashboard .ssgHub-quick-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ #ssgHub-dashboard [hidden],#ssgHub-all-tools [hidden],#ssgHub-workspace [hidden]{display:none!important}
+ @media(max-width:760px){
+  #ssgHub-dashboard .ssgHub-primary-grid{grid-template-columns:minmax(0,1fr)!important}
+  #ssgHub-dashboard .ssgHub-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ }
+
+
  `;
  document.head.appendChild(style);
 }
