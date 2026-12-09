@@ -25,7 +25,7 @@ async function cacheIfSmall(cache, request, response) {
   if (!response || !response.ok || response.type !== 'basic') return;
   const length = Number(response.headers.get('content-length') || 0);
   if (length > MAX_CACHEABLE_BYTES) return;
-  await cacheIfSmall(cache, request, response);
+  await cache.put(request, response.clone());
   await trimCache(cache);
 }
 
