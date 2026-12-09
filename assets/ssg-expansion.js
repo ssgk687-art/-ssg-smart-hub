@@ -2,6 +2,20 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const esc = value => String(value || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const copyText = async text => {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (_) {
+    const area=document.createElement('textarea');
+    area.value=text; area.setAttribute('readonly','');
+    area.style.position='fixed'; area.style.opacity='0';
+    document.body.appendChild(area); area.select();
+    let copied=false;
+    try { copied=document.execCommand('copy'); } catch (_) {}
+    area.remove();
+    if(!copied) throw new Error('Clipboard unavailable.');
+    return true;
+  }
+};
 const download = (name, value) => {
   const url = URL.createObjectURL(new Blob([value], {type:'text/plain;charset=utf-8'}));
   const link = document.createElement('a'); link.href=url; link.download=name; link.click();
@@ -323,7 +337,7 @@ $('nx-generate').addEventListener('click', () => {
  creatorOutput=platform+' '+localized('content ideas for ','کے لیے مواد کی تجاویز: ','के लिए सामग्री सुझाव: ')+topic+'\n\n'+lines.map(line=>line.replaceAll('{x}',topic)).join('\n\n')+'\n\n'+localized('Hook: ','ابتدائی جملہ: ','शुरुआती पंक्ति: ')+localized('Have you ever wondered how ','کیا آپ نے کبھی سوچا کہ ','क्या आपने कभी सोचा है कि ')+topic+localized(' could make a difference?',' کس طرح مثبت فرق پیدا کر سکتا ہے؟',' कैसे अच्छा बदलाव ला सकता है?')+'\n\n'+localized('Hashtags: ','ہیش ٹیگز: ','हैशटैग: ')+'#'+words.join('')+' #'+words.join('')+'Tips #'+words.join('')+'Ideas #CreativeContent';
  show('nx-result',creatorOutput);
 });
-$('nx-copy').addEventListener('click',async()=>{if(creatorOutput)try{await navigator.clipboard.writeText(creatorOutput);show('nx-result',creatorOutput+'\n\n'+localized('Copied.','کاپی ہو گیا۔','कॉपी हो गया।'));}catch{show('nx-result',creatorOutput+'\n\n'+localized('Clipboard unavailable.','کلپ بورڈ دستیاب نہیں۔','क्लिपबोर्ड उपलब्ध नहीं है।'));}});
+$('nx-copy').addEventListener('click',async()=>{if(creatorOutput)try{await copyText(creatorOutput);show('nx-result',creatorOutput+'\n\n'+localized('Copied.','کاپی ہو گیا۔','कॉपी हो गया।'));}catch{show('nx-result',creatorOutput+'\n\n'+localized('Clipboard unavailable.','کلپ بورڈ دستیاب نہیں۔','क्लिपबोर्ड उपलब्ध नहीं है।'));}});
 $('nx-download').addEventListener('click',()=>{if(creatorOutput)download('social-content-drafts.txt',creatorOutput);});
 $('nx-bio').addEventListener('click',()=>{
  const name=value('nx-name'),niche=value('nx-niche');
@@ -356,7 +370,7 @@ $('nx-business-generate').addEventListener('click',()=>{
  else businessOutput=localized('Thank you for your patience','آپ کے صبر کا شکریہ','आपके धैर्य के लिए धन्यवाद')+(product?' '+localized('regarding ','کے بارے میں: ','के संबंध में: ')+product:'')+'. '+localized('We are checking the details and will share an update as soon as possible.','ہم تفصیلات دیکھ رہے ہیں اور جلد از جلد آپ کو آگاہ کریں گے۔','हम विवरण की जांच कर रहे हैं और जल्द से जल्द अपडेट देंगे।');
  show('nx-business-result',businessOutput);
 });
-$('nx-business-copy').addEventListener('click',async()=>{if(!businessOutput){show('nx-business-copy-status',localized('Create a valid draft first.','پہلے درست مسودہ بنائیں۔','पहले सही ड्राफ्ट बनाएं।'));return;}try{await navigator.clipboard.writeText(businessOutput);show('nx-business-copy-status',localized('Draft copied.','مسودہ کاپی ہو گیا۔','ड्राफ्ट कॉपी हो गया।'));}catch{show('nx-business-copy-status',localized('Clipboard unavailable. Please check browser permissions.','کلپ بورڈ دستیاب نہیں۔ براہِ کرم براؤزر کی اجازت دیکھیں۔','क्लिपबोर्ड उपलब्ध नहीं। कृपया ब्राउज़र अनुमति जांचें।'));}});
+$('nx-business-copy').addEventListener('click',async()=>{if(!businessOutput){show('nx-business-copy-status',localized('Create a valid draft first.','پہلے درست مسودہ بنائیں۔','पहले सही ड्राफ्ट बनाएं।'));return;}try{await copyText(businessOutput);show('nx-business-copy-status',localized('Draft copied.','مسودہ کاپی ہو گیا۔','ड्राफ्ट कॉपी हो गया।'));}catch{show('nx-business-copy-status',localized('Clipboard unavailable. Please check browser permissions.','کلپ بورڈ دستیاب نہیں۔ براہِ کرم براؤزر کی اجازت دیکھیں۔','क्लिपबोर्ड उपलब्ध नहीं। कृपया ब्राउज़र अनुमति जांचें।'));}});
 $('nx-cv-build').addEventListener('click',()=>{
  const name=value('nx-cv-name'),role=value('nx-cv-role'),skills=value('nx-cv-skills'),experience=value('nx-cv-experience');resumeOutput='';show('nx-cv-download-status','');
  if(!name||!role||!skills||!experience){show('nx-cv-result',localized('Complete all four fields using accurate information. If you have no formal work history, you can describe education, projects or training.','درست معلومات کے ساتھ چاروں خانے پُر کریں۔ رسمی ملازمت کا تجربہ نہ ہو تو تعلیم، منصوبوں یا تربیت کی تفصیل دیں۔','सही जानकारी के साथ चारों फ़ील्ड भरें। औपचारिक नौकरी का अनुभव न हो तो शिक्षा, प्रोजेक्ट या प्रशिक्षण बताएं।'));return;}
@@ -731,6 +745,78 @@ if (!document.getElementById('ssgHub-style')) {
  `;
  document.head.appendChild(style);
 }
+
+const dashboardOriginalText = new WeakMap();
+const dashboardOriginalAttributes = new WeakMap();
+const dashboardWords = {
+ ur: {
+  'Your tools, all in one place.':'آپ کے تمام ٹولز ایک ہی جگہ پر۔',
+  'Choose a tool to get started. Free to use, with no account required.':'شروع کرنے کے لیے کوئی ٹول منتخب کریں۔ مفت استعمال کریں، اکاؤنٹ کی ضرورت نہیں۔',
+  '👋 Welcome to SSG SMART HUB!':'👋 SSG SMART HUB میں خوش آمدید!',
+  'Choose a tool below to get started. Work smart, save time!':'شروع کرنے کے لیے نیچے سے ٹول منتخب کریں۔ سمجھداری سے کام کریں، وقت بچائیں!',
+  'Find a tool or feature':'ٹول یا سہولت تلاش کریں',
+  'Try: resize image, merge PDF, QR code, farming, creator, CV...':'مثلاً تصویر کا سائز، PDF جوڑیں، QR کوڈ، زراعت، کریئیٹر، CV...',
+  'Search by tool name or task':'ٹول کے نام یا کام سے تلاش کریں',
+  'Image Tools':'امیج ٹولز','PDF Tools':'پی ڈی ایف ٹولز','QR Tools':'کیو آر ٹولز',
+  'Agriculture & Farmers':'زراعت اور کسان','News & Information':'خبریں اور معلومات',
+  'Creator Studio':'کریئیٹر اسٹوڈیو','7-Day Planner':'7 روزہ منصوبہ ساز',
+  'Business Writer':'بزنس رائٹر','Resume Builder':'ریزیومے بلڈر','Idea Generator':'آئیڈیا جنریٹر',
+  'Resize, compress, convert, crop and edit images manually.':'تصویر کا سائز بدلیں، کمپریس، فارمیٹ تبدیل، کراپ اور دستی ترمیم کریں۔',
+  'View PDF details, merge files, extract pages and print.':'PDF کی تفصیلات دیکھیں، فائلیں جوڑیں، صفحات نکالیں اور پرنٹ کریں۔',
+  'Create QR Codes':'QR کوڈ بنائیں','Farming Tips & Info':'کاشتکاری کے مشورے اور معلومات',
+  'Latest News & Facts':'تازہ خبریں اور معلومات','Social Media Content':'سوشل میڈیا مواد',
+  'Plan Your Week':'اپنے ہفتے کی منصوبہ بندی','Write Business Content':'کاروباری مواد لکھیں',
+  'Create Your CV':'اپنا CV بنائیں','Get New Ideas':'نئے خیالات حاصل کریں',
+  'Open Image Tools':'امیج ٹولز کھولیں','Open PDF Tools':'پی ڈی ایف ٹولز کھولیں',
+  'View All Tools →':'تمام ٹولز دیکھیں ←','Clear':'صاف کریں'
+ },
+ hi: {
+  'Your tools, all in one place.':'आपके सभी टूल एक ही जगह।',
+  'Choose a tool to get started. Free to use, with no account required.':'शुरू करने के लिए कोई टूल चुनें। मुफ़्त इस्तेमाल करें, अकाउंट की ज़रूरत नहीं।',
+  '👋 Welcome to SSG SMART HUB!':'👋 SSG SMART HUB में आपका स्वागत है!',
+  'Choose a tool below to get started. Work smart, save time!':'शुरू करने के लिए नीचे से टूल चुनें। स्मार्ट काम करें, समय बचाएं!',
+  'Find a tool or feature':'टूल या सुविधा खोजें',
+  'Try: resize image, merge PDF, QR code, farming, creator, CV...':'जैसे इमेज रिसाइज़, PDF जोड़ें, QR कोड, खेती, क्रिएटर, CV...',
+  'Search by tool name or task':'टूल के नाम या काम से खोजें',
+  'Image Tools':'इमेज टूल','PDF Tools':'PDF टूल','QR Tools':'QR टूल',
+  'Agriculture & Farmers':'कृषि और किसान','News & Information':'समाचार और जानकारी',
+  'Creator Studio':'क्रिएटर स्टूडियो','7-Day Planner':'7-दिन प्लानर',
+  'Business Writer':'बिज़नेस राइटर','Resume Builder':'रिज़्यूमे बिल्डर','Idea Generator':'आइडिया जनरेटर',
+  'Resize, compress, convert, crop and edit images manually.':'इमेज का आकार बदलें, कंप्रेस, कन्वर्ट, क्रॉप और मैन्युअल एडिट करें।',
+  'View PDF details, merge files, extract pages and print.':'PDF विवरण देखें, फ़ाइलें जोड़ें, पेज निकालें और प्रिंट करें।',
+  'Create QR Codes':'QR कोड बनाएं','Farming Tips & Info':'खेती के सुझाव और जानकारी',
+  'Latest News & Facts':'ताज़ा समाचार और तथ्य','Social Media Content':'सोशल मीडिया सामग्री',
+  'Plan Your Week':'अपने सप्ताह की योजना','Write Business Content':'बिज़नेस सामग्री लिखें',
+  'Create Your CV':'अपना CV बनाएं','Get New Ideas':'नए विचार पाएं',
+  'Open Image Tools':'इमेज टूल खोलें','Open PDF Tools':'PDF टूल खोलें',
+  'View All Tools →':'सभी टूल देखें →','Clear':'साफ़ करें'
+ }
+};
+function applyDashboardLanguage(lang){
+ if(!dashboard?.isConnected)return;
+ const dict=dashboardWords[lang]||{};
+ const walker=document.createTreeWalker(dashboard,NodeFilter.SHOW_TEXT);
+ let node;
+ while((node=walker.nextNode())){
+  if(!dashboardOriginalText.has(node))dashboardOriginalText.set(node,node.nodeValue);
+  const original=dashboardOriginalText.get(node),trimmed=original.trim();
+  if(!trimmed)continue;
+  const translated=dict[trimmed]||trimmed;
+  node.nodeValue=original.replace(trimmed,translated);
+ }
+ dashboard.querySelectorAll('[placeholder],[aria-label],title').forEach(el=>{
+  if(!dashboardOriginalAttributes.has(el))dashboardOriginalAttributes.set(el,{
+   placeholder:el.getAttribute('placeholder'),aria:el.getAttribute('aria-label'),title:el.getAttribute('title')
+  });
+  const original=dashboardOriginalAttributes.get(el);
+  for(const [attr,value] of Object.entries(original)){
+   if(value!==null)el.setAttribute(attr,dict[value]||value);
+  }
+ });
+}
+window.addEventListener('ssg:language-change',event=>applyDashboardLanguage(event.detail?.lang||'en'));
+
 if (typeof window.applySSGHubLanguage === 'function') window.applySSGHubLanguage(document.getElementById('language')?.value || 'en');
+applyDashboardLanguage(document.getElementById('language')?.value || 'en');
 console.info('SSG SMART HUB expansion module loaded.');
 })();
