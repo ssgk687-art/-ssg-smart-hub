@@ -1,6 +1,13 @@
 const { test, expect } = require('@playwright/test');
 
 test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    let copied = '';
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+      writeText: async value => { copied = String(value); },
+      readText: async () => copied
+    }});
+  });
   await page.goto('/');
   await expect(page.locator('#ssgHub-dashboard')).toBeVisible();
 });
@@ -78,9 +85,8 @@ test('Business Writer safely renders Urdu, Unicode and HTML-like user input as p
   await expect(result.locator('img')).toHaveCount(0);
 });
 
-test('Business Writer copies the exact generated draft and reports clipboard status', async ({ page, context }) => {
+test('Business Writer copies the exact generated draft and reports clipboard status', async ({ page }) => {
   await openBusiness(page);
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.locator('#nx-product').fill('Organic dates');
   await page.locator('#nx-benefit').fill('naturally sweet energy');
   await page.locator('#nx-business-generate').click();
@@ -90,8 +96,7 @@ test('Business Writer copies the exact generated draft and reports clipboard sta
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(expected);
 });
 
-test('Business Writer draft stays isolated after Planner and Resume Builder generate output', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+test('Business Writer draft stays isolated after Planner and Resume Builder generate output', async ({ page }) => {
   await openBusiness(page);
   await page.locator('#nx-product').fill('Local craft candles');
   await page.locator('#nx-benefit').fill('a relaxing home atmosphere');

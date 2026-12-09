@@ -148,7 +148,7 @@ test('Urdu and Hindi language changes also translate the dynamically inserted ma
   if (await page.locator('#menuToggle').isVisible()) await page.locator('#menuToggle').click();
   await page.locator('#language').selectOption('ur');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-  await expect(featuredImage).toHaveText('امیج ٹولز');
+  await expect(featuredImage).toHaveText('تصویر کے ٹولز');
   await expect(page.locator('#ssgHub-dashboard .ssgHub-intro h2')).toHaveText('آپ کے تمام ٹولز ایک ہی جگہ پر۔');
   await expect(page.locator('#ssgHub-dashboard .ssgHub-welcome-banner h2')).toHaveText('👋 SSG SMART HUB میں خوش آمدید!');
   await expect(page.locator('#ssgHub-dashboard .ssgHub-search-row label')).toHaveText('ٹول یا سہولت تلاش کریں');

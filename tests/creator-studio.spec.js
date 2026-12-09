@@ -2,6 +2,13 @@ const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 
 test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    let copied = '';
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+      writeText: async value => { copied = String(value); },
+      readText: async () => copied
+    }});
+  });
   await page.goto('/');
   await expect(page.locator('#ssgHub-dashboard')).toBeVisible();
 });
@@ -66,14 +73,13 @@ test('Profile bio generator validates both fields and creates two usable suggest
   await expect(page.locator('#nx-bio-result')).toContainText('Sharing useful ideas');
 });
 
-test('Creator Studio copy and downloaded text contain the generated draft', async ({ page, context }) => {
+test('Creator Studio copy and downloaded text contain the generated draft', async ({ page }) => {
   await openCreator(page);
   await page.locator('#nx-platform').selectOption('Instagram');
   await page.locator('#nx-tone').selectOption('Professional');
   await page.locator('#nx-topic').fill('organic dates');
   await page.locator('#nx-generate').click();
   const expected = await page.locator('#nx-result').textContent();
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.locator('#nx-copy').click();
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain('Instagram content ideas for organic dates');
 

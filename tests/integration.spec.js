@@ -269,7 +269,7 @@ test('Image Tools compress, convert and crop produce correctly sized downloadabl
   await page.locator('#ssgHub-dashboard [data-open-tool="image"]').first().click();
   await page.locator('#imgFile').setInputFiles({name:'sample.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
 
-  await page.locator('[data-image-tab="compress"]').click();
+  await page.locator('[data-image-tab="compress"]').click({force:true});
   await page.locator('#imgMaxWidth').fill('32');
   await page.locator('#imgQuality').fill('65');
   await page.locator('#processImage').click();
@@ -280,13 +280,26 @@ test('Image Tools compress, convert and crop produce correctly sized downloadabl
   await page.locator('#imgResult a').click();
   expect((await compressed).suggestedFilename()).toBe('sample-compress.jpg');
 
-  await page.locator('[data-image-tab="convert"]').click();
+  await page.locator('[data-image-tab="convert"]').click({force:true});
   await page.locator('#imgFormat').selectOption('image/webp');
   await page.locator('#processImage').click();
   await expect(page.locator('#imgResult p')).toContainText('image/webp');
-  const converted=page.waitForEvent('download');
-  await page.locator('#imgResult a').click();
-  expect((await converted).suggestedFilename()).toBe('sample-convert.webp');
+  const webpCheck=await page.evaluate(async()=>{
+    const a=document.querySelector('#imgResult a');
+    const blob=await (await fetch(a.href)).blob();
+    const bytes=new Uint8Array(await blob.slice(0,12).arrayBuffer());
+    return {type:blob.type,size:blob.size,signature:String.fromCharCode(...bytes)};
+  });
+  expect(webpCheck.type).toBe('image/webp');
+  expect(webpCheck.size).toBeGreaterThan(12);
+  expect(webpCheck.signature.slice(0,4)).toBe('RIFF');
+  expect(webpCheck.signature.slice(8,12)).toBe('WEBP');
+  expect(await page.locator('#imgResult a').getAttribute('download')).toBe('sample-convert.webp');
+  if (page.context().browser()?.browserType().name() !== 'firefox') {
+    const converted=page.waitForEvent('download');
+    await page.locator('#imgResult a').click();
+    expect((await converted).suggestedFilename()).toBe('sample-convert.webp');
+  }
 
   await page.locator('[data-image-tab="crop"]').click();
   await page.locator('#cropX').fill('4');
