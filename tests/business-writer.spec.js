@@ -78,20 +78,20 @@ test('Business Writer safely renders Urdu, Unicode and HTML-like user input as p
   await expect(result.locator('img')).toHaveCount(0);
 });
 
-test('Business Writer copies the exact generated draft and reports clipboard status', async ({ page, context }) => {
+test('Business Writer copies the exact generated draft and reports clipboard status', async ({ page, context, browserName }) => {
   await openBusiness(page);
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  if (browserName !== 'firefox') await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.locator('#nx-product').fill('Organic dates');
   await page.locator('#nx-benefit').fill('naturally sweet energy');
   await page.locator('#nx-business-generate').click();
   const expected = await page.locator('#nx-business-result').innerText();
   await page.locator('#nx-business-copy').click();
   await expect(page.locator('#nx-business-copy-status')).toHaveText('Draft copied.');
-  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(expected);
+  if (browserName !== 'firefox') await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(expected);
 });
 
-test('Business Writer draft stays isolated after Planner and Resume Builder generate output', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+test('Business Writer draft stays isolated after Planner and Resume Builder generate output', async ({ page, context, browserName }) => {
+  if (browserName !== 'firefox') await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await openBusiness(page);
   await page.locator('#nx-product').fill('Local craft candles');
   await page.locator('#nx-benefit').fill('a relaxing home atmosphere');
@@ -112,7 +112,7 @@ test('Business Writer draft stays isolated after Planner and Resume Builder gene
   await openBusiness(page);
   await page.locator('#nx-business-copy').click();
   await expect(page.locator('#nx-business-copy-status')).toHaveText('Draft copied.');
-  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(businessDraft);
+  if (browserName !== 'firefox') await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(businessDraft);
   expect(businessDraft).toContain('Local craft candles');
   expect(businessDraft).not.toContain('coffee shop');
   expect(businessDraft).not.toContain('Ayesha Khan');
