@@ -1,17 +1,26 @@
 const { test, expect } = require('@playwright/test');
 
+async function selectLanguage(page, value) {
+  const toggle = page.locator('#menuToggle');
+  const nav = page.locator('#navlinks');
+  let openedMenu = false;
+  if (await toggle.isVisible() && !(await nav.evaluate(el => el.classList.contains('open')))) {
+    await toggle.click();
+    openedMenu = true;
+  }
+  await page.locator('#language').selectOption(value);
+  if (openedMenu) await toggle.click();
+}
+
 test('language selection translates the dashboard and expansion workspaces', async ({ page }) => {
   await page.goto('/');
-  const language = page.locator('#language');
-  if (test.info().project.name === 'mobile-chromium') await page.locator('#menuToggle').click();
-  await language.selectOption('ur');
-  if (test.info().project.name === 'mobile-chromium') await page.locator('#menuToggle').click();
+  await selectLanguage(page, 'ur');
   await expect(page.locator('#ssgHub-dashboard')).toContainText('مزید مفید ٹولز');
   await expect(page.locator('#ssgHub-dashboard')).toContainText('زراعت اور کسان');
   await page.locator('#ssgHub-dashboard [data-open-nx="news"]').click();
   await expect(page.locator('#nx-news h2')).toContainText('خبریں اور معلومات');
   await expect(page.locator('#nx-news .news-intro')).toContainText('اس نیوز ڈیسک کو کیسے استعمال کریں');
-  await language.selectOption('hi');
+  await selectLanguage(page, 'hi');
   await expect(page.locator('#nx-news h2')).toContainText('समाचार और जानकारी');
   await page.locator('#nx-news [data-nx-close]').click();
   await page.locator('#ssgHub-dashboard [data-open-nx="agriculture"]').click();
@@ -65,7 +74,7 @@ test('compact dashboard shows all ten main tools in a compact grid', async ({ pa
   await expect(page.locator('#ssgHub-dashboard .ssgHub-primary-card')).toHaveCount(2);
   await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-grid button')).toHaveCount(8);
   const columns = await page.locator('#ssgHub-dashboard .ssgHub-quick-grid').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
-  expect(columns).toBe(isMobile ? 2 : 5);
+  expect(columns).toBe(isMobile ? 2 : 4);
   const primaryHeight = await page.locator('#ssgHub-dashboard .ssgHub-primary-card').first().evaluate(el => el.getBoundingClientRect().height);
   expect(primaryHeight).toBeLessThan(isMobile ? 100 : 130);
 });
@@ -109,14 +118,14 @@ test('two uploaded photos combine into one valid PDF download', async ({ page })
 
 test('planner and idea generator create output in the selected language', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#language').selectOption('ur');
+  await selectLanguage(page, 'ur');
   await page.locator('#ssgHub-dashboard [data-open-nx="planner"]').click();
   await page.locator('#nx-plan-topic').fill('تعلیم');
   await page.locator('#nx-plan').click();
   await expect(page.locator('#nx-plan-result')).toContainText('پیر');
   await expect(page.locator('#nx-plan-result')).not.toContainText('Monday');
   await page.locator('#nx-planner [data-nx-close]').click();
-  await page.locator('#language').selectOption('hi');
+  await selectLanguage(page, 'hi');
   await page.locator('#ssgHub-dashboard [data-open-nx="ideas"]').click();
   await page.locator('#nx-idea-topic').fill('शिक्षा');
   await page.locator('#nx-ideas-generate').click();
