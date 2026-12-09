@@ -32,3 +32,4 @@ run_suite "Ten-tool open/close and dashboard search sweep" tests/ten-tool-naviga
 run_suite "Main Dashboard — ten entry points, search and navigation" tests/dashboard.spec.js
 run_suite "Cross-tool integration regression" tests/integration.spec.js
 run_suite "Dashboard desktop/mobile visual preview" tests/dashboard-preview.spec.js
+run_suite "User-reported issues regression" tests/user-reported-issues.spec.js
