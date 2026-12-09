@@ -78,6 +78,74 @@ body:has(.tool-view.active){overflow:auto!important}
   .tool-view.active .panels{grid-template-columns:minmax(0,1fr)!important}
 }
 
+
+/* Dark-mode readability for the custom dashboard and expansion workspaces. */
+:root[data-theme="dark"] #ssgHub-dashboard{background:linear-gradient(145deg,#0d1b30,#142642)!important;color:#edf5ff!important;border-color:#29415f!important}
+:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-welcome-banner{background:linear-gradient(110deg,#183453,#142642 65%,#17314d)!important;border-color:#355579!important;color:#f2f7ff!important}
+:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-welcome-banner h2,
+:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-welcome-banner p,
+:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-welcome-kicker,
+:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-search-row label{color:#f2f7ff!important}
+:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-search-row input,
+:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-search-clear,
+:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-search-results,
+:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-search-result{background:#09172b!important;color:#edf5ff!important;border-color:#355174!important}
+:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-search-result small,
+:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-search-empty,
+:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-search-hint{color:#c3d2e5!important}
+:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-primary-card,
+:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-primary-card.image,
+:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-primary-card.pdf,
+:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-quick-grid button,
+:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-quick-grid button.qr,
+:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-quick-grid button.agri,
+:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-quick-grid button.news,
+:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-quick-grid button.creator,
+:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-quick-grid button.planner,
+:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-quick-grid button.business,
+:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-quick-grid button.resume,
+:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-quick-grid button.ideas,
+:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-social-item{background:#172b45!important;color:#edf5ff!important;border-color:#355174!important}
+:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-primary-card strong,
+:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-primary-card small,
+:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-primary-label,
+:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-primary-action,
+:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-quick-grid button strong,
+:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-quick-grid button small,
+:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-social-item strong,
+:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-social-item small{color:#edf5ff!important}
+:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-quick-access{background:#101f35!important;border-color:#355174!important}
+:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-quick-tips{background:#172b45!important;border-color:#405a78!important;color:#edf5ff!important}
+:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-quick-tips h3,
+:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-quick-tips p,
+:root[data-theme="dark"] #ssgHub-dashboard .ssgHub-quick-tips span{color:#edf5ff!important}
+:root[data-theme="dark"] .tool-view .panel,
+:root[data-theme="dark"] .tool-view .news-intro,
+:root[data-theme="dark"] .tool-view .news-sources,
+:root[data-theme="dark"] .tool-view .news-literacy,
+:root[data-theme="dark"] .tool-view .news-quiz{background:#12233d!important;color:#edf5ff!important;border-color:#29415f!important}
+:root[data-theme="dark"] .tool-view .muted,
+:root[data-theme="dark"] .tool-view .notice,
+:root[data-theme="dark"] .tool-view .small-note,
+:root[data-theme="dark"] .tool-view .field-label{color:#c3d2e5!important}
+:root[data-theme="dark"] .tool-view .tab{background:#09172b!important;color:#edf5ff!important;border-color:#355174!important}
+:root[data-theme="dark"] .tool-view .tab.active{color:#7deaf1!important;border-color:#7deaf1!important}
+:root[data-theme="dark"] .tool-view a{color:#7deaf1!important}
+:root[data-theme="dark"] .tool-view input:not([type=color]):not([type=checkbox]):not([type=range]),
+:root[data-theme="dark"] .tool-view textarea,
+:root[data-theme="dark"] .tool-view select{background:#09172b!important;color:#f4f8ff!important;border-color:#45617f!important}
+:root[data-theme="dark"] #backgroundControls{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;background:#101f35!important;border:1px solid #355174;border-radius:18px;padding:clamp(14px,2vw,22px)!important}
+#backgroundControls>label[for="bgSourceFile"]{display:block;padding:22px;border:1px dashed #48a9d8;border-radius:15px;background:#102b46;color:var(--text);font-size:1rem;font-weight:800}
+#backgroundControls>#bgSourceFile{width:100%;min-height:58px;padding:14px;border:1px solid #45617f;border-radius:12px;background:#09172b;color:#edf5ff}
+#backgroundControls>.toolbar{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--panel);margin:0}
+#backgroundControls>.toolbar button{min-height:42px}
+#backgroundControls .editor-stage{width:100%;min-height:300px;max-height:52dvh;margin:0 auto;padding:16px;display:grid;place-items:center}
+#backgroundControls .editor-stage canvas{max-width:100%;height:auto;object-fit:contain}
+#backgroundControls .editor-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#backgroundControls .panel{margin:0!important}
+#backgroundControls .editor-status{padding:10px 12px;border-radius:10px;background:#09172b}
+@media(max-width:650px){#backgroundControls{padding:12px!important}#backgroundControls>label[for="bgSourceFile"]{padding:17px}#backgroundControls>.toolbar{gap:7px}#backgroundControls>.toolbar>*{max-width:100%}#backgroundControls .editor-stage{min-height:220px;max-height:44dvh}#backgroundControls .editor-actions{grid-template-columns:1fr}}
+
 </style>
 <link rel="manifest" href="./site.webmanifest">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
