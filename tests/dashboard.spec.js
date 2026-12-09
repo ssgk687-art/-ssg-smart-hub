@@ -149,6 +149,13 @@ test('Urdu and Hindi language changes also translate the dynamically inserted ma
   await page.locator('#language').selectOption('ur');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(featuredImage).toHaveText('امیج ٹولز');
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-intro h2')).toHaveText('آپ کے تمام ٹولز ایک ہی جگہ پر۔');
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-welcome-banner h2')).toHaveText('👋 SSG SMART HUB میں خوش آمدید!');
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-search-row label')).toHaveText('ٹول یا سہولت تلاش کریں');
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-primary-card.image small')).toHaveText('تصویر کا سائز بدلیں، فائل چھوٹی کریں، فارمیٹ تبدیل کریں، کاٹیں اور خود ترمیم کریں۔');
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-grid button.agri strong')).toHaveText('زراعت اور کسان');
+  await expect(page.locator('html')).toHaveAttribute('lang','ur');
+  await expect(page.locator('#language')).toHaveValue('ur');
   await page.locator('#language').selectOption('hi');
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
   await expect(featuredImage).toHaveText('इमेज टूल');
