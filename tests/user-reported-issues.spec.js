@@ -118,3 +118,27 @@ test('planner and idea generator create output in the selected language', async 
   await page.locator('#nx-ideas-generate').click();
   await expect(page.locator('#nx-ideas-result')).toContainText('शुरू करने');
 });
+
+test('business writer keeps option values stable and produces Urdu output', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#language').selectOption('ur');
+  await page.locator('#ssgHub-dashboard [data-open-nx="business"]').click();
+  await page.locator('#nx-product').fill('کپڑوں کی دکان');
+  await page.locator('#nx-benefit').fill('اچھی کوالٹی اور مناسب قیمت');
+  await page.locator('#nx-business-type').selectOption('Product description');
+  await page.locator('#nx-business-generate').click();
+  await expect(page.locator('#nx-business-result')).toContainText('ان لوگوں کے لیے موزوں');
+  await expect(page.locator('#nx-business-result')).not.toContainText('Designed for people');
+});
+
+test('news and agriculture category controls translate when language changes', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#language').selectOption('ur');
+  await page.locator('#ssgHub-dashboard [data-open-nx="news"]').click();
+  await page.locator('#nx-news [data-news-category="science"]').click();
+  await expect(page.locator('#news-category-title')).toHaveText('سائنس');
+  await page.locator('#nx-news [data-nx-close]').click();
+  await page.locator('#ssgHub-dashboard [data-open-nx="agriculture"]').click();
+  await page.locator('#nx-agriculture [data-agri-topic="water"]').click();
+  await expect(page.locator('#agri-lesson-title')).toHaveText('پانی اور آبپاشی');
+});
