@@ -573,17 +573,34 @@ on('makeQR','click',()=>{
     status('qrStatus','QR code generated. Verify its contents before sharing.');
   }catch(e){status('qrStatus','Could not generate this QR code. Try shorter text.',true);}
 });
-async function qrDetector(){
-  if(!('BarcodeDetector' in window))throw Error('QR scanning is not supported in this browser. Use your phone camera to scan the downloaded QR code.');
-  const formats=await BarcodeDetector.getSupportedFormats?.();
-  if(formats&&!formats.includes('qr_code'))throw Error('This browser does not support QR code detection.');
-  return new BarcodeDetector({formats:['qr_code']});
+async function decodeQrSource(source){
+  if('BarcodeDetector' in window){
+    try{
+      const formats=await BarcodeDetector.getSupportedFormats?.();
+      if(!formats||formats.includes('qr_code')){
+        const detector=new BarcodeDetector({formats:['qr_code']});
+        const detected=await detector.detect(source);
+        if(detected.length)return detected;
+      }
+    }catch(error){console.info('Native QR detector unavailable; using local decoder.',error);}
+  }
+  if(window.jsQR){
+    const width=source.width||source.naturalWidth,height=source.height||source.naturalHeight;
+    if(!width||!height)throw Error('The selected QR image has no readable dimensions.');
+    const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(source,0,0,width,height);
+    const pixels=ctx.getImageData(0,0,width,height);
+    const decoded=window.jsQR(pixels.data,width,height,{inversionAttempts:'attemptBoth'});
+    if(decoded)return [{rawValue:decoded.data}];
+    return [];
+  }
+  throw Error('The QR decoder could not load. Reconnect to the internet and reload the page.');
 }
 on('verifyQR','click',async()=>{
   try{
     const expected=$('qrText').value.trim(),box=$('qrResult'),source=box.querySelector('canvas')||box.querySelector('img');
     if(!expected||!source)throw Error('Generate a QR code first.');
-    const detector=await qrDetector(),decoded=await detector.detect(source);
+    const decoded=await decodeQrSource(source);
     if(!decoded.length)throw Error('The QR image could not be decoded. Try a smaller amount of text.');
     const actual=decoded[0].rawValue;
     status('qrVerifyStatus',actual===expected?'Verified: the QR code contains exactly the text or URL you entered.':'Warning: the scanned QR content does not match your input.',actual!==expected);
@@ -593,8 +610,8 @@ on('verifyQR','click',async()=>{
 on('scanQRFileBtn','click',async()=>{
   try{
     const file=$('qrScanFile')?.files?.[0];if(!file)throw Error('Choose a QR image first.');
-    const detector=await qrDetector(),bitmap=await createImageBitmap(file);
-    let decoded;try{decoded=await detector.detect(bitmap);}finally{bitmap.close?.();}
+    const bitmap=await createImageBitmap(file);
+    let decoded;try{decoded=await decodeQrSource(bitmap);}finally{bitmap.close?.();}
     if(!decoded.length)throw Error('No readable QR code was found in this image.');
     status('qrScanStatus','Decoded QR content: '+decoded.map(item=>item.rawValue).join(' | '));
   }catch(error){status('qrScanStatus',error.message||'Could not scan this image.',true);}
