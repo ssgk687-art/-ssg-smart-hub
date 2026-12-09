@@ -46,11 +46,14 @@ test('manual background editor presents a full-width upload area and editor work
   expect(display).toBe('grid');
 });
 
-test('mobile menu toggles closed when selected a second time', async ({ page, isMobile }) => {
+test('mobile menu toggles closed and Android-style back closes it', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'Mobile-only navigation check');
   await page.goto('/');
   await page.locator('#menuToggle').click();
   await expect(page.locator('#navlinks')).toHaveClass(/open/);
+  await page.goBack();
+  await expect(page.locator('#navlinks')).not.toHaveClass(/open/);
+  await page.locator('#menuToggle').click();
   await page.locator('#menuToggle').click();
   await expect(page.locator('#navlinks')).not.toHaveClass(/open/);
 });
