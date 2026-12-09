@@ -757,6 +757,7 @@ const dashboardWords = {
   'Find a tool or feature':'ٹول یا سہولت تلاش کریں',
   'Try: resize image, merge PDF, QR code, farming, creator, CV...':'مثلاً تصویر کا سائز، PDF جوڑیں، QR کوڈ، زراعت، کریئیٹر، CV...',
   'Search by tool name or task':'ٹول کے نام یا کام سے تلاش کریں',
+  'More Useful Tools':'مزید مفید ٹولز',
   'Image Tools':'امیج ٹولز','PDF Tools':'پی ڈی ایف ٹولز','QR Tools':'کیو آر ٹولز',
   'Agriculture & Farmers':'زراعت اور کسان','News & Information':'خبریں اور معلومات',
   'Creator Studio':'کریئیٹر اسٹوڈیو','7-Day Planner':'7 روزہ منصوبہ ساز',
