@@ -653,17 +653,6 @@ on('scanQRFileBtn','click',async()=>{
     status('qrScanStatus','Decoded QR content: '+decoded.map(item=>item.rawValue).join(' | '));
   }catch(error){status('qrScanStatus',error.message||'Could not scan this image.',true);}
 });
-
-  const value=$('qrText').value.trim(),box=$('qrResult');box.replaceChildren();
-  if(!value){status('qrStatus','Enter text or a URL first.',true);return;}
-  if(value.length>2000){status('qrStatus','Please keep QR content under 2,000 characters.',true);return;}
-  if(!window.QRCode){status('qrStatus','QR library did not load. Check your internet connection.',true);return;}
-  try{
-    const size=Number($('qrSize').value);
-    new QRCode(box,{text:value,width:size,height:size,colorDark:'#071225',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
-    status('qrStatus','QR code generated. Download it below.');
-  }catch(e){status('qrStatus','Could not generate this QR code. Try shorter text.',true);}
-});
 on('downloadQR','click',()=>{
   const box=$('qrResult'),canvas=box.querySelector('canvas'),img=box.querySelector('img');
   if(canvas)canvas.toBlob(b=>{if(b)downloadBlob(b,'ssg-qr-code.png');else status('qrStatus','Could not export the QR image.',true);});
