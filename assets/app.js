@@ -509,8 +509,75 @@ document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',a
   const text=$(b.dataset.copy)?.textContent||'';try{await navigator.clipboard.writeText(text);b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200);}catch{b.textContent='Copy unavailable';}
 }));
 
-// QR code generator
+// Combine selected local images into one multi-page PDF.
+on('imagesToPdfBtn','click',async()=>{
+  try{
+    const files=[...($('pdfImagesFiles')?.files||[])];
+    if(files.length<2)throw Error('Select at least two images to create one PDF.');
+    if(files.length>10)throw Error('Choose up to 10 images at a time.');
+    if(files.reduce((sum,file)=>sum+file.size,0)>80*1024*1024)throw Error('Combined image size exceeds 80 MB.');
+    if(files.some(file=>!['image/jpeg','image/png','image/webp'].includes(file.type)))throw Error('Use JPG, PNG or WebP images only.');
+    const {PDFDocument}=pdfLib(),pdf=await PDFDocument.create(),layout=$('pdfImagePageSize')?.value||'fit';
+    for(const file of files){
+      const bitmap=await createImageBitmap(file);
+      if(bitmap.width>12000||bitmap.height>12000||bitmap.width*bitmap.height>40000000){bitmap.close?.();throw Error(file.name+' is too large to process safely.');}
+      const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;
+      const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0);bitmap.close?.();
+      const blob=await canvasBlob(canvas,'image/png',1),bytesData=new Uint8Array(await blob.arrayBuffer()),image=await pdf.embedPng(bytesData);
+      const a4w=595.28,a4h=841.89,margin=24;
+      let pageW=layout==='a4'?(image.width>image.height?a4h:a4w):Math.max(120,image.width*.75);
+      let pageH=layout==='a4'?(image.width>image.height?a4w:a4h):Math.max(120,image.height*.75);
+      const scale=Math.min((pageW-margin*2)/image.width,(pageH-margin*2)/image.height);
+      const drawW=image.width*scale,drawH=image.height*scale;
+      const page=pdf.addPage([pageW,pageH]);
+      page.drawImage(image,{x:(pageW-drawW)/2,y:(pageH-drawH)/2,width:drawW,height:drawH});
+    }
+    const out=await pdf.save();
+    downloadBlob(new Blob([out],{type:'application/pdf'}),'ssg-photos-combined.pdf');
+    status('imagesToPdfStatus',files.length+' photos combined into one PDF ('+pdf.getPageCount()+' pages).');
+  }catch(error){status('imagesToPdfStatus',error.message||'Could not create the PDF.',true);}
+});
+
+// QR code generator and real-content verification.
 on('makeQR','click',()=>{
+  const value=$('qrText').value.trim(),box=$('qrResult');box.replaceChildren();
+  status('qrVerifyStatus','');
+  if(!value){status('qrStatus','Enter text or a URL first.',true);return;}
+  if(value.length>2000){status('qrStatus','Please keep QR content under 2,000 characters.',true);return;}
+  if(!window.QRCode){status('qrStatus','QR library did not load. Check your internet connection.',true);return;}
+  try{
+    const size=Number($('qrSize').value);
+    new QRCode(box,{text:value,width:size,height:size,colorDark:'#071225',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+    status('qrStatus','QR code generated. Verify its contents before sharing.');
+  }catch(e){status('qrStatus','Could not generate this QR code. Try shorter text.',true);}
+});
+async function qrDetector(){
+  if(!('BarcodeDetector' in window))throw Error('QR scanning is not supported in this browser. Use your phone camera to scan the downloaded QR code.');
+  const formats=await BarcodeDetector.getSupportedFormats?.();
+  if(formats&&!formats.includes('qr_code'))throw Error('This browser does not support QR code detection.');
+  return new BarcodeDetector({formats:['qr_code']});
+}
+on('verifyQR','click',async()=>{
+  try{
+    const expected=$('qrText').value.trim(),box=$('qrResult'),source=box.querySelector('canvas')||box.querySelector('img');
+    if(!expected||!source)throw Error('Generate a QR code first.');
+    const detector=await qrDetector(),decoded=await detector.detect(source);
+    if(!decoded.length)throw Error('The QR image could not be decoded. Try a smaller amount of text.');
+    const actual=decoded[0].rawValue;
+    status('qrVerifyStatus',actual===expected?'Verified: the QR code contains exactly the text or URL you entered.':'Warning: the scanned QR content does not match your input.',actual!==expected);
+    if(actual!==expected)status('qrVerifyStatus','Warning: decoded QR content: '+actual,true);
+  }catch(error){status('qrVerifyStatus',error.message||'QR verification failed.',true);}
+});
+on('scanQRFileBtn','click',async()=>{
+  try{
+    const file=$('qrScanFile')?.files?.[0];if(!file)throw Error('Choose a QR image first.');
+    const detector=await qrDetector(),bitmap=await createImageBitmap(file);
+    let decoded;try{decoded=await detector.detect(bitmap);}finally{bitmap.close?.();}
+    if(!decoded.length)throw Error('No readable QR code was found in this image.');
+    status('qrScanStatus','Decoded QR content: '+decoded.map(item=>item.rawValue).join(' | '));
+  }catch(error){status('qrScanStatus',error.message||'Could not scan this image.',true);}
+});
+
   const value=$('qrText').value.trim(),box=$('qrResult');box.replaceChildren();
   if(!value){status('qrStatus','Enter text or a URL first.',true);return;}
   if(value.length>2000){status('qrStatus','Please keep QR content under 2,000 characters.',true);return;}
