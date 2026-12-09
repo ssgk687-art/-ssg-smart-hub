@@ -761,7 +761,7 @@ const dashboardWords = {
   'Agriculture & Farmers':'زراعت اور کسان','News & Information':'خبریں اور معلومات',
   'Creator Studio':'کریئیٹر اسٹوڈیو','7-Day Planner':'7 روزہ منصوبہ ساز',
   'Business Writer':'بزنس رائٹر','Resume Builder':'ریزیومے بلڈر','Idea Generator':'آئیڈیا جنریٹر',
-  'Resize, compress, convert, crop and edit images manually.':'تصویر کا سائز بدلیں، کمپریس، فارمیٹ تبدیل، کراپ اور دستی ترمیم کریں۔',
+  'Resize, compress, convert, crop and edit images manually.':'تصویر کا سائز بدلیں، فائل چھوٹی کریں، فارمیٹ تبدیل کریں، کاٹیں اور خود ترمیم کریں۔',
   'View PDF details, merge files, extract pages and print.':'PDF کی تفصیلات دیکھیں، فائلیں جوڑیں، صفحات نکالیں اور پرنٹ کریں۔',
   'Create QR Codes':'QR کوڈ بنائیں','Farming Tips & Info':'کاشتکاری کے مشورے اور معلومات',
   'Latest News & Facts':'تازہ خبریں اور معلومات','Social Media Content':'سوشل میڈیا مواد',
