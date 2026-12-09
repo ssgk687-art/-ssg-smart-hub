@@ -1,4 +1,4 @@
-name: Integrated Desktop and Mobile Browser Tests
+name: Integrated Desktop, Mobile and Cross-Browser QA
 on:
   push:
     branches: [main, qa/main-nexora-testing-2026-12-07]
@@ -10,22 +10,28 @@ permissions:
 jobs:
   browser-tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
       - run: npm install
-      - run: npx playwright install --with-deps chromium firefox
-      - name: Run ten tool audits in order, Desktop + Mobile
+      - name: Install Chromium, Firefox and WebKit engines
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Run all ten tool audits on desktop and Android-sized Chromium
         run: bash tests/run-ten-tool-audits.sh
-      - name: Run Urdu, RTL and all-tool navigation checks in Firefox
-        run: npx playwright test tests/dashboard.spec.js tests/ten-tool-navigation-audit.spec.js --project=firefox --workers=1
-      - uses: actions/upload-artifact@v4
+      - name: Run Firefox and WebKit navigation, language and critical-flow checks
         if: always()
+        run: npx playwright test tests/ten-tool-navigation-audit.spec.js tests/user-reported-issues.spec.js --project=firefox --project=webkit-desktop --project=webkit-mobile --workers=1
+      - name: Upload reports, screenshots and traces
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
-          name: integrated-playwright-report
+          name: hybrid-qa-report
           path: |
             playwright-report/
+            test-results/
             dashboard-previews/
           retention-days: 14
