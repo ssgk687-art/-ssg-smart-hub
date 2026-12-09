@@ -39,8 +39,9 @@ test('dashboard search finds and opens every approved tool by a natural keyword'
     ['resume', 'nx:resume', '#nx-resume', '[data-nx-close]'],
     ['ideas', 'nx:ideas', '#nx-ideas', '[data-nx-close]']
   ];
-  const search = page.locator('#ssgHub-tool-search');
-  const results = page.locator('#ssgHub-search-results');
+  const dashboard = page.locator('#ssgHub-dashboard');
+  const search = dashboard.locator('#ssgHub-tool-search');
+  const results = dashboard.locator('#ssgHub-search-results');
   for (const [query, resultKey, panel, close] of cases) {
     await search.fill(query);
     const result = results.locator('[data-search-result="' + resultKey + '"]');
