@@ -82,7 +82,11 @@ test('QR code stays inside its compact output area and verification gives a real
   });
   expect(sizes.code).toBeLessThanOrEqual(sizes.container);
   await page.locator('#verifyQR').click();
-  await expect(page.locator('#qrVerifyStatus')).not.toBeEmpty();
+  await expect(page.locator('#qrVerifyStatus')).toContainText('Verified: the QR code contains exactly the text or URL you entered.');
+  const qrImage = await page.locator('#qrResult canvas').evaluate(canvas => canvas.toDataURL('image/png'));
+  await page.locator('#qrScanFile').setInputFiles({name:'qr-check.png',mimeType:'image/png',buffer:Buffer.from(qrImage.split(',')[1],'base64')});
+  await page.locator('#scanQRFileBtn').click();
+  await expect(page.locator('#qrScanStatus')).toContainText('Decoded QR content: https://example.com/ssg-smart-hub-check');
 });
 
 test('two uploaded photos combine into one valid PDF download', async ({ page }) => {
