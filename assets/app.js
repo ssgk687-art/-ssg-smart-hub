@@ -239,7 +239,19 @@ Object.assign(uiText.hi,{
 });
 
 const originalTextNodes=new WeakMap(), originalAttributes=new WeakMap(), originalI18n=new WeakMap();
-function translateValue(value,lang){return lang==='en'?value:(uiText[lang]?.[value]||value);}
+function translateValue(value,lang){
+ if(lang==='en')return value;
+ const direct=uiText[lang]?.[value];if(direct!==undefined)return direct;
+ let match;
+ if((match=value.match(/^Loaded (.+) × (.+) \((.+)\)\.$/)))return lang==='ur'?'تصویر لوڈ ہو گئی: '+match[1]+' × '+match[2]+' ('+match[3]+')۔':'इमेज लोड हुई: '+match[1]+' × '+match[2]+' ('+match[3]+')।';
+ if((match=value.match(/^Merged (\d+) files? \((\d+) pages?\)\.$/)))return lang==='ur'?match[1]+' فائلیں جوڑ دی گئیں ('+match[2]+' صفحات)۔':match[1]+' फाइलें जोड़ दी गईं ('+match[2]+' पेज)।';
+ if((match=value.match(/^Extracted (\d+) page\(s\)\.$/)))return lang==='ur'?match[1]+' صفحات نکالے گئے۔':match[1]+' पेज निकाले गए।';
+ if((match=value.match(/^Page range must be between 1 and (\d+)\.$/)))return lang==='ur'?'صفحے کی حد 1 سے '+match[1]+' تک ہونی چاہیے۔':'पेज की सीमा 1 से '+match[1]+' तक होनी चाहिए।';
+ if((match=value.match(/^Decoded QR content: (.*)$/)))return lang==='ur'?'QR سے حاصل شدہ اصل مواد: '+match[1]:'QR से पढ़ी गई असली सामग्री: '+match[1];
+ if((match=value.match(/^Warning: decoded QR content: (.*)$/)))return lang==='ur'?'انتباہ: QR کا اصل مواد: '+match[1]:'चेतावनी: QR की असली सामग्री: '+match[1];
+ if((match=value.match(/^Opened: (.*)$/)))return lang==='ur'?'کھولا گیا: '+match[1]:'खोला गया: '+match[1];
+ return value;
+}
 function applyLanguage(lang){
   const safeLang=['en','ur','hi'].includes(lang)?lang:'en';
   const dict=translations[safeLang]||translations.en||{};
@@ -506,7 +518,7 @@ async function validPdfHeader(file){if(!file||!(file.type==='application/pdf'||/
 async function pdfBytes(file){await validPdfHeader(file);return new Uint8Array(await file.arrayBuffer());}
 on('pdfInfoBtn','click',async()=>{
   try{const f=$('pdfInfoFile').files[0];if(!f)throw Error('Choose a PDF first.');await validPdfHeader(f);const {PDFDocument}=pdfLib(),doc=await PDFDocument.load(await pdfBytes(f),{ignoreEncryption:false});
-    $('pdfInfoResult').textContent=`File: ${f.name}\nSize: ${bytes(f.size)}\nPages: ${doc.getPageCount()}\nTitle: ${doc.getTitle()||'Not set'}\nAuthor: ${doc.getAuthor()||'Not set'}\nSubject: ${doc.getSubject()||'Not set'}`;
+    $('pdfInfoResult').textContent=`${translateValue('File:', $('language')?.value||'en')} ${f.name}\n${translateValue('Size:', $('language')?.value||'en')} ${bytes(f.size)}\n${translateValue('Pages:', $('language')?.value||'en')} ${doc.getPageCount()}\n${translateValue('Title:', $('language')?.value||'en')} ${doc.getTitle()||translateValue('Not set', $('language')?.value||'en')}\n${translateValue('Author:', $('language')?.value||'en')} ${doc.getAuthor()||translateValue('Not set', $('language')?.value||'en')}\n${translateValue('Subject:', $('language')?.value||'en')} ${doc.getSubject()||translateValue('Not set', $('language')?.value||'en')}`;
   }catch(e){$('pdfInfoResult').textContent=e.message;}
 });
 on('mergeBtn','click',async()=>{
