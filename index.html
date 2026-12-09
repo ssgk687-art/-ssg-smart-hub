@@ -146,6 +146,39 @@ body:has(.tool-view.active){overflow:auto!important}
 #backgroundControls .editor-status{padding:10px 12px;border-radius:10px;background:#09172b}
 @media(max-width:650px){#backgroundControls{padding:12px!important}#backgroundControls>label[for="bgSourceFile"]{padding:17px}#backgroundControls>.toolbar{gap:7px}#backgroundControls>.toolbar>*{max-width:100%}#backgroundControls .editor-stage{min-height:220px;max-height:44dvh}#backgroundControls .editor-actions{grid-template-columns:1fr}}
 
+
+/* Compact professional tool workspaces and one-screen dashboard tiles. */
+.tool-view.active{width:min(1120px,calc(100% - 24px));margin:12px auto!important;padding:14px!important;border-radius:18px!important}
+.tool-view.active>.tool-title{margin-bottom:10px;padding-bottom:9px!important}
+.tool-view.active .panel{padding:13px;border-radius:13px}
+.tool-view.active .panels{gap:10px}
+#tool-image .panels{grid-template-columns:minmax(0,1fr)}
+#tool-image .panels>.panel:first-child{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+#tool-image #imgFile{min-height:64px;padding:16px;border:1px dashed #31b8d8;background:#102b46}
+#tool-image #imgPreview{min-height:120px;max-height:220px;display:grid;place-items:center;overflow:auto}
+#tool-image #imgPreview img{max-height:200px;width:auto;max-width:100%;object-fit:contain}
+#tool-image #resizeControls .row>div{flex:1;min-width:0}
+#tool-pdf .panels{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#tool-pdf .panel{min-width:0}
+#tool-pdf .field[type=file]{min-height:46px}
+#tool-qr{max-width:760px}
+#tool-qr .qr-input-panel,#tool-qr .qr-output-panel,#tool-qr .qr-scan-panel{margin:10px 0}
+#tool-qr .qr-settings{align-items:end}
+#tool-qr .qr-settings .field-label{flex:0 0 110px}
+#tool-qr .qr-settings select{flex:1;max-width:190px;margin:0}
+#tool-qr #qrResult{min-height:120px;display:grid;place-items:center;overflow:hidden;padding:12px}
+#tool-qr #qrResult canvas,#tool-qr #qrResult img{display:block!important;width:auto!important;height:auto!important;max-width:min(100%,280px)!important;max-height:280px!important;object-fit:contain;margin:auto}
+#tool-qr .editor-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+@media(max-width:760px){
+ .tool-view.active{width:calc(100% - 12px);margin:6px auto!important;padding:11px!important}
+ #tool-pdf .panels{grid-template-columns:minmax(0,1fr)}
+ #tool-qr .qr-settings{display:grid;grid-template-columns:1fr auto;align-items:end}
+ #tool-qr .qr-settings .field-label{grid-column:1/-1}
+ #tool-qr .qr-settings select{max-width:none}
+ #tool-image .tabs{gap:6px}
+ #tool-image .tab{padding:7px 9px;font-size:.82rem}
+}
+
 </style>
 <link rel="manifest" href="./site.webmanifest">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
@@ -199,10 +232,11 @@ body:has(.tool-view.active){overflow:auto!important}
 <div class="panel"><h3>PDF information</h3><input class="field" type="file" id="pdfInfoFile" accept="application/pdf"><button type="button" class="btn small" id="pdfInfoBtn">Read PDF Info</button><div class="result" id="pdfInfoResult">Choose a PDF to inspect it.</div></div>
 <div class="panel"><h3>Merge PDF files</h3><input class="field" type="file" id="pdfMergeFiles" accept="application/pdf" multiple><button type="button" class="btn small" id="mergeBtn">Merge & Download</button><p class="notice">For browser and mobile memory safety: up to 10 files, 80 MB combined, and 500 pages per merge.</p><div class="status" id="pdfMergeStatus" aria-live="polite"></div></div>
 <div class="panel"><h3>Extract pages</h3><input class="field" type="file" id="pdfExtractFile" accept="application/pdf"><label class="field-label" for="pdfPages">Pages (e.g. 1,3,5-7)</label><input class="field" id="pdfPages" placeholder="1,3,5-7"><button type="button" class="btn small" id="extractBtn">Extract & Download</button><div class="status" id="pdfExtractStatus" aria-live="polite"></div></div>
-<div class="panel"><h3>Open or print PDF</h3><p class="muted">Open the selected PDF in a new browser tab, then use Print → Save as PDF.</p><input class="field" type="file" id="pdfOpenFile" accept="application/pdf"><button type="button" class="btn small secondary" id="openPdfBtn">Open PDF</button><div class="status" id="pdfOpenStatus" role="status" aria-live="polite"></div></div></div><p class="notice">PDF tools use PDF-Lib from a public CDN. Files are processed locally in your browser. Encrypted or unusually complex PDFs may not be supported.</p></section>
+<div class="panel"><h3>Open or print PDF</h3><p class="muted">Open the selected PDF in a new browser tab, then use Print → Save as PDF.</p><input class="field" type="file" id="pdfOpenFile" accept="application/pdf"><button type="button" class="btn small secondary" id="openPdfBtn">Open PDF</button><div class="status" id="pdfOpenStatus" role="status" aria-live="polite"></div></div>
+<div class="panel"><h3>Combine photos into one PDF</h3><label class="field-label" for="pdfImagesFiles">Select multiple JPG, PNG or WebP images</label><input class="field" type="file" id="pdfImagesFiles" accept="image/jpeg,image/png,image/webp" multiple><label class="field-label" for="pdfImagePageSize">PDF page layout</label><select class="field" id="pdfImagePageSize"><option value="fit">Fit each photo to its own page</option><option value="a4">A4 pages</option></select><button type="button" class="btn small" id="imagesToPdfBtn">Combine photos & download PDF</button><div class="status" id="imagesToPdfStatus" aria-live="polite"></div><p class="notice">Each photo is placed on a separate page in one PDF. Up to 10 images and 80 MB combined.</p></div></div><p class="notice">PDF files are processed locally in your browser. PDF-Lib is loaded from a public CDN; an internet connection is required to load it.</p></section>
 
 
-<section class="tool-view" id="tool-qr"><div class="tool-title"><h2>▦ QR Code Generator</h2><button type="button" class="close" data-close>✕ Close</button></div><div class="panels"><div class="panel"><label class="field-label" for="qrText">Text or website URL</label><textarea class="field" id="qrText" rows="4" placeholder="https://example.com"></textarea><label class="field-label" for="qrSize">QR size</label><select class="field" id="qrSize"><option value="180">180 × 180</option><option value="256" selected>256 × 256</option><option value="360">360 × 360</option><option value="512">512 × 512</option></select><button type="button" class="btn" id="makeQR">Generate QR Code</button><div class="status" id="qrStatus" aria-live="polite"></div></div><div class="panel"><h3>Your QR code</h3><div class="result" id="qrResult" style="text-align:center;min-height:210px">QR code will appear here.</div><button type="button" class="btn small" id="downloadQR">Download PNG</button></div></div><p class="notice">QR generation uses a free browser library loaded from a public CDN. Test the downloaded QR code before sharing it.</p></section>
+<section class="tool-view" id="tool-qr"><div class="tool-title"><h2>▦ QR Code Studio</h2><button type="button" class="close" data-close>✕ Close</button></div><div class="panel qr-input-panel"><label class="field-label" for="qrText">Text or website URL</label><textarea class="field" id="qrText" rows="2" maxlength="2000" placeholder="https://example.com"></textarea><div class="row qr-settings"><label class="field-label" for="qrSize">Output size</label><select class="field" id="qrSize"><option value="180">180 × 180</option><option value="256" selected>256 × 256</option><option value="360">360 × 360</option><option value="512">512 × 512</option></select><button type="button" class="btn" id="makeQR">Generate QR</button></div><div class="status" id="qrStatus" aria-live="polite"></div></div><div class="panel qr-output-panel"><h3>Generated QR code</h3><div class="result" id="qrResult">Your QR code will appear here.</div><div class="editor-actions"><button type="button" class="btn small" id="downloadQR">Download PNG</button><button type="button" class="btn small secondary" id="verifyQR">Verify QR content</button></div><div class="status" id="qrVerifyStatus" aria-live="polite"></div></div><div class="panel qr-scan-panel"><h3>Scan a QR image to read its real content</h3><label class="field-label" for="qrScanFile">Upload a QR screenshot or photo</label><input class="field" type="file" id="qrScanFile" accept="image/*"><button type="button" class="btn small secondary" id="scanQRFileBtn">Scan uploaded QR</button><div class="status" id="qrScanStatus" aria-live="polite"></div><p class="notice">Verification and image scanning use your browser's native QR detector when supported. You can also scan the downloaded code with your phone camera.</p></div></section>
 
 <section class="tool-view" id="tool-color"><div class="tool-title"><h2>◉ Color Tools</h2><button type="button" class="close" data-close>✕ Close</button></div><div class="panels"><div class="panel"><label class="field-label" for="colorPicker">Choose a color</label><input type="color" id="colorPicker" value="#31e6f2" class="field"><label class="field-label" for="hexColor">HEX value</label><input class="field" id="hexColor" value="#31e6f2"><button type="button" class="btn small" id="copyHex">Copy HEX</button></div><div class="panel"><h3>Color values</h3><div class="result" id="colorSwatch" style="height:65px;background:#31e6f2"></div><div class="result" id="colorValues"></div><div class="status" id="colorStatus"></div></div></div></section>
 
