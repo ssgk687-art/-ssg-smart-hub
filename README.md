@@ -1,48 +1,58 @@
-## Tool verification progress
+# SSG SMART HUB
 
-See [TOOL-VERIFICATION-TRACKER.md](./TOOL-VERIFICATION-TRACKER.md) for the main-branch completion record, browser test evidence, and the remaining tool sequence.
+SSG SMART HUB is a static, browser-based tools and learning app. The public Main Dashboard contains these ten approved tools:
 
-# SSG SMART HUB — repaired static web app
+1. Image Tools
+2. PDF Tools
+3. QR Tools
+4. Agriculture & Farmers
+5. News & Information
+6. Creator Studio
+7. 7-Day Planner
+8. Business Writer
+9. Resume Builder
+10. Idea Generator
 
-## Files to publish together in the existing GitHub repository
-- `index.html` — website layout, styles, navigation, tool panels and metadata.
-- `assets/app.js` — browser-side functionality for the eight tool categories.
-- `site.webmanifest` — install metadata and launcher icons.
-- `icons/icon-192.png`, `icons/icon-512.png` — PWA / Apple touch icons.
-- `sw.js` — same-origin app-shell caching for basic offline shell access.
-- `_headers` — Cloudflare Pages security headers and CSP.
-- `robots.txt` — allows search engines to crawl public pages.
+The current ten-tool Desktop + Mobile Chromium regression passed: [GitHub Actions run #213](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/48179330830). The tested commit is `332fc6039c9d54669977a8f6bf0ee2d0f999e915`. This is automated browser-emulation evidence, not physical-device certification.
 
-## Included functionality
-- Image: resize, compress, convert, crop, manual erase/restore background editor, undo/redo, replacement color/image, PNG/JPG export.
-- PDF: inspect metadata, merge up to 10 files / 80 MB / 500 pages, extract selected pages, open/print.
-- Text: word/character/sentence counts, case conversion, clean spaces, copy and TXT download.
-- QR: generate and download PNG.
-- Color: HEX/RGB/HSL conversion.
-- Creator: local template-based captions and hashtags (not AI).
-- Web utilities: unit conversion, date calculations, reverse/sort/deduplicate text.
-- Learning Center, About, Contact, Privacy, Terms, Disclaimer and Cookie Policy pages.
-- English, Urdu and Hindi interface translations. Translation is dictionary-based; browser-generated content and some technical output remain in the language of the tool.
+## App architecture and privacy
 
-## Privacy and costs
-- No accounts, database, analytics, advertising, paid API, server-side file upload or backend are included.
+- No public user accounts, login/signup, user database, user wallet, paid API or SSG application-server file uploads.
 - Image and PDF files are processed in the visitor's browser.
-- PDF-Lib and QRCode.js are loaded from pinned public cdnjs URLs; those two tools require internet access.
-- The service worker caches only the same-origin app shell. PDF and QR libraries are not cached for offline use.
-- No third-party analytics or AdSense is active in this build.
+- No active AdSense, advertising, analytics, payment processor or subscription system is included.
+- Keep advertising off the homepage/dashboard and Owner Dashboard. Any future approved ads must be separate, noninterruptive placements inside individual tool pages only.
+- The private Owner Control project remains separate from this public repository.
 
-## Final source correction (27 November 2026)
-- Corrected the image-dimension rejection message in `assets/app.js`: the enforced pixel-area ceiling is 24 megapixels, and the error message now also says 24 MP (not 36 MP).
-- Kept the 24 MP guard, 6,000 px per-side guard, and 25 MB input-file limit unchanged.
+## Main app files
+
+- `index.html` — app shell, styles, navigation and metadata.
+- `assets/app.js` and `assets/ssg-expansion.js` — browser-side tool and dashboard functionality.
+- `site.webmanifest` and `icons/` — PWA install metadata and icons.
+- `sw.js` — same-origin app-shell service worker.
+- `_headers` — hosting-specific security header configuration (Cloudflare Pages syntax).
+- `robots.txt` — crawler instructions.
+- `tests/` — Playwright browser tests.
+
+## Verified automated coverage
+
+Run #213 passed all ten tool suites in sequence, followed by the ten-tool open/close and dashboard-search sweep, dashboard tests, integration tests and dashboard-preview tests. The workflow ran Desktop Chromium and Mobile Chromium. See [A-TO-Z-AUDIT-REPORT.md](./A-TO-Z-AUDIT-REPORT.md) and [TOOL-VERIFICATION-TRACKER.md](./TOOL-VERIFICATION-TRACKER.md) for the evidence and remaining gates.
+
+The PDF dashboard search was corrected so natural phrases including `merge pdf` are recognized. GitHub Pages deployment for the tested commit also completed successfully: [deployment run #171](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/48179330026).
+
+## Hosting and launch limitations
+
+- `_headers` uses Cloudflare Pages syntax and is not applied by GitHub Pages. Verify response security headers on the final hosting provider; the HTML meta CSP is not a substitute for all HTTP response headers.
+- PDF-Lib and QRCode.js depend on pinned public CDN resources and require internet access; these libraries are not fully available offline.
+- Physical Android PWA installation, actual file picker/download behavior, Firefox, Safari and iOS still require separate real-device/browser checks.
+- Add the final HTTPS canonical URL, `og:url` and sitemap only after the final domain is selected.
+- Review the public support contact and Privacy, Terms, Disclaimer and Cookie Policy pages against the final hosting and service configuration before launch.
+- No premium subscription or Ads Off entitlement is implemented. Do not describe it as an available feature.
 
 ## Deploy
-Publish the complete folder structure at the repository root using Cloudflare Pages. Do not upload only `index.html`; the referenced assets, manifest, icons, service worker and `_headers` are part of this build.
 
-## Launch items requiring the site owner / final domain
-- Add the final HTTPS canonical URL, `og:url`, and a domain-specific `sitemap.xml` after the domain is selected.
-- Add and verify a monitored support email address.
-- Review privacy, cookie and terms text against the actual final hosting, analytics and advertising setup and applicable local requirements.
-- Add analytics / AdSense only after the owner chooses and configures the services and required disclosures/consent.
-- Complete live tests on the deployed domain, including mobile devices and CDN-dependent PDF/QR tools.
+Publish the complete repository root, preserving its folder structure, on the selected static hosting provider. Do not upload only `index.html`; the referenced assets, manifest, icons, service worker and configuration files are required.
 
-This package has not been deployed to the user's GitHub or Cloudflare account. Browser test results and remaining launch checks are documented in `AUDIT-REPORT.md`.
+## Backups
+
+A pre-documentation backup branch was created before this README and audit-record refresh:
+`backup-before-audit-docs-update-2026-12-09`.
