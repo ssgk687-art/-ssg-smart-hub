@@ -52,7 +52,10 @@ if(allGrid){
   });
 }
 function showPage(name,options={}){
-  if(!options.fromPopstate)history.pushState({ssgHubPage:name},'',`#${name}`);
+  if(!options.fromPopstate){
+    if(history.state?.ssgHubMenu)history.replaceState(history.state.returnState??null,'',location.pathname+location.search);
+    history.pushState({ssgHubPage:name},'',`#${name}`);
+  }
   document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===`page-${name}`));
   document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
   document.querySelectorAll('.tool-view').forEach(v=>v.classList.remove('active'));
@@ -89,6 +92,8 @@ $('imageBtn')?.addEventListener('click',()=>openTool('image'));
 $('menuToggle')?.addEventListener('click',()=>{
   const nav=$('navlinks'), open=nav.classList.toggle('open');
   $('menuToggle').setAttribute('aria-expanded',String(open));
+  if(open)history.pushState({ssgHubMenu:true,returnState:history.state},'','#menu');
+  else if(history.state?.ssgHubMenu)history.back();
 });
 cards.forEach(card=>{
   card.addEventListener('click',()=>openTool(card.dataset.tool));
