@@ -250,7 +250,9 @@ test('service worker registers and caches the expansion asset', async ({ page })
       const cache = await caches.open(name);
       if (await cache.match('/assets/ssg-expansion.js')) cached = true;
     }
-    return { registered: !!registration, cached, versioned: names.includes('ssg-smart-hub-shell-v10') };
+    const workerSource = await (await fetch('/sw.js', { cache: 'no-store' })).text();
+    const version = workerSource.match(/Cache version:\\s*(v\\d+)/)?.[1];
+    return { registered: !!registration, cached, versioned: !!version && names.includes('ssg-smart-hub-shell-' + version) };
   });
   expect(result.registered).toBeTruthy();
   expect(result.cached).toBeTruthy();
