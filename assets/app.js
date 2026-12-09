@@ -245,6 +245,13 @@ Object.assign(uiText.hi,{
  'File:':'फ़ाइल:','Size:':'आकार:','Pages:':'पेज:','Title:':'शीर्षक:','Author:':'लेखक:','Subject:':'विषय:','Not set':'सेट नहीं','Download processed image':'प्रोसेस की गई इमेज डाउनलोड करें','Image processed successfully. Download it using the link below.':'इमेज सफलतापूर्वक तैयार हो गई। नीचे दिए गए लिंक से डाउनलोड करें।','QR code generated. Verify its contents before sharing.':'QR कोड बन गया। साझा करने से पहले इसकी सामग्री सत्यापित करें।','Verified: the QR code contains exactly the text or URL you entered.':'सत्यापित: QR कोड में वही टेक्स्ट या URL है जो आपने दर्ज किया।','Warning: the scanned QR content does not match your input.':'चेतावनी: स्कैन किया गया QR आपकी दर्ज सामग्री से मेल नहीं खाता।','No readable QR code was found in this image.':'इस इमेज में पढ़ने योग्य QR कोड नहीं मिला।','QR scanning is not supported in this browser. Use your phone camera to scan the downloaded QR code.':'इस ब्राउज़र में QR स्कैनिंग उपलब्ध नहीं है। डाउनलोड किए गए कोड को फोन कैमरे से स्कैन करें।','PDF open request sent to a new tab.':'PDF को नए टैब में खोलने का अनुरोध भेजा गया।'
 });
 
+Object.assign(uiText.ur,{
+ 'Idea type':'خیال کی قسم','Content ideas':'مواد کے خیالات','Small business ideas':'چھوٹے کاروبار کے خیالات','Hashtag ideas':'ہیش ٹیگ تجاویز','Before spending money: interview potential customers, estimate all costs, check local rules and test demand on a small scale.':'رقم خرچ کرنے سے پہلے ممکنہ صارفین سے بات کریں، تمام اخراجات معلوم کریں، مقامی قوانین دیکھیں اور محدود پیمانے پر طلب آزمائیں۔','Business ideas are starting points, not verified market research. Check local demand, costs, rules and competition before investing.':'کاروباری خیالات صرف ابتدائی تجاویز ہیں، تصدیق شدہ مارکیٹ ریسرچ نہیں۔ سرمایہ لگانے سے پہلے مقامی طلب، اخراجات، قوانین اور مقابلہ دیکھیں۔'
+});
+Object.assign(uiText.hi,{
+ 'Idea type':'विचार का प्रकार','Content ideas':'कंटेंट विचार','Small business ideas':'छोटे व्यवसाय के विचार','Hashtag ideas':'हैशटैग सुझाव','Before spending money: interview potential customers, estimate all costs, check local rules and test demand on a small scale.':'पैसा खर्च करने से पहले संभावित ग्राहकों से बात करें, सभी लागत जोड़ें, स्थानीय नियम जांचें और छोटे स्तर पर मांग परखें।','Business ideas are starting points, not verified market research. Check local demand, costs, rules and competition before investing.':'व्यावसायिक विचार केवल शुरुआती सुझाव हैं, सत्यापित बाजार शोध नहीं। निवेश से पहले स्थानीय मांग, लागत, नियम और प्रतिस्पर्धा जांचें।'
+});
+
 const originalTextNodes=new WeakMap(), originalAttributes=new WeakMap(), originalI18n=new WeakMap();
 function translateValue(value,lang){
  if(lang==='en')return value;
