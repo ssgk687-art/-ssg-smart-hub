@@ -260,7 +260,7 @@ test('service worker registers and caches the expansion asset', async ({ page })
 });
 
 
-test('Image Tools compress, convert and crop produce correctly sized downloadable files', async ({ page }) => {
+test('Image Tools compress, convert and crop produce correctly sized downloadable files', async ({ page, browserName }) => {
   const png = await page.evaluate(() => {
     const c=document.createElement('canvas'); c.width=64; c.height=32;
     const x=c.getContext('2d'); x.fillStyle='#336699'; x.fillRect(0,0,64,32);
@@ -284,9 +284,20 @@ test('Image Tools compress, convert and crop produce correctly sized downloadabl
   await page.locator('#imgFormat').selectOption('image/webp');
   await page.locator('#processImage').click();
   await expect(page.locator('#imgResult p')).toContainText('image/webp');
-  const converted=page.waitForEvent('download');
-  await page.locator('#imgResult a').click();
-  expect((await converted).suggestedFilename()).toBe('sample-convert.webp');
+  if (browserName !== 'firefox') {
+    const converted=page.waitForEvent('download');
+    await page.locator('#imgResult a').click();
+    expect((await converted).suggestedFilename()).toBe('sample-convert.webp');
+  } else {
+    const webpLink=page.locator('#imgResult a');
+    await expect(webpLink).toHaveAttribute('download','sample-convert.webp');
+    const exported=await page.evaluate(async href=>{
+      const response=await fetch(href); const blob=await response.blob();
+      return {type:blob.type,size:blob.size};
+    },await webpLink.getAttribute('href'));
+    expect(exported.type).toBe('image/webp');
+    expect(exported.size).toBeGreaterThan(50);
+  }
 
   await page.locator('[data-image-tab="crop"]').click();
   await page.locator('#cropX').fill('4');
