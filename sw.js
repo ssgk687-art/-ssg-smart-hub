@@ -4,11 +4,30 @@
 /*
  * SSG SMART HUB
  * Production Service Worker
- * Cache version: v19
+ * Cache version: v20
  */
 
 const CACHE_PREFIX = 'ssg-smart-hub-';
-const CACHE_NAME = `${CACHE_PREFIX}shell-v19`;
+const CACHE_NAME = `${CACHE_PREFIX}shell-v20`;
+const MAX_CACHE_ENTRIES = 60;
+const MAX_CACHEABLE_BYTES = 5 * 1024 * 1024;
+
+// Keep the app cache bounded so repeated visits and upgrades do not grow storage forever.
+async function trimCache(cache) {
+  const requests = await cache.keys();
+  const shellUrls = new Set(APP_SHELL.map(path => new URL(path, self.registration.scope).href));
+  const removable = requests.filter(request => !shellUrls.has(request.url));
+  const excess = Math.max(0, requests.length - MAX_CACHE_ENTRIES);
+  for (const request of removable.slice(0, excess)) await cache.delete(request);
+}
+
+async function cacheIfSmall(cache, request, response) {
+  if (!response || !response.ok || response.type !== 'basic') return;
+  const length = Number(response.headers.get('content-length') || 0);
+  if (length > MAX_CACHEABLE_BYTES) return;
+  await cacheIfSmall(cache, request, response);
+  await trimCache(cache);
+}
 
 const APP_SHELL = [
   '',
@@ -59,7 +78,7 @@ self.addEventListener('fetch', event => {
 
         if (response.ok && response.type === 'basic') {
           const cache = await caches.open(CACHE_NAME);
-          await cache.put(new URL('index.html', self.registration.scope), response.clone());
+          await cacheIfSmall(cache, new URL('index.html', self.registration.scope), response);
         }
 
         return response;
