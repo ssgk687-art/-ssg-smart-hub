@@ -3,7 +3,9 @@ const { test, expect } = require('@playwright/test');
 test('language selection translates the dashboard and expansion workspaces', async ({ page }) => {
   await page.goto('/');
   const language = page.locator('#language');
+  if (test.info().project.name === 'mobile-chromium') await page.locator('#menuToggle').click();
   await language.selectOption('ur');
+  if (test.info().project.name === 'mobile-chromium') await page.locator('#menuToggle').click();
   await expect(page.locator('#ssgHub-dashboard')).toContainText('مزید مفید ٹولز');
   await expect(page.locator('#ssgHub-dashboard')).toContainText('زراعت اور کسان');
   await page.locator('#ssgHub-dashboard [data-open-nx="news"]').click();
@@ -56,4 +58,63 @@ test('mobile menu toggles closed and Android-style back closes it', async ({ pag
   await page.locator('#menuToggle').click();
   await page.locator('#menuToggle').click();
   await expect(page.locator('#navlinks')).not.toHaveClass(/open/);
+});
+
+test('compact dashboard shows all ten main tools in a compact grid', async ({ page, isMobile }) => {
+  await page.goto('/');
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-primary-card')).toHaveCount(2);
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-grid button')).toHaveCount(8);
+  const columns = await page.locator('#ssgHub-dashboard .ssgHub-quick-grid').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+  expect(columns).toBe(isMobile ? 2 : 5);
+  const primaryHeight = await page.locator('#ssgHub-dashboard .ssgHub-primary-card').first().evaluate(el => el.getBoundingClientRect().height);
+  expect(primaryHeight).toBeLessThan(isMobile ? 100 : 130);
+});
+
+test('QR code stays inside its compact output area and verification gives a real result', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#ssgHub-dashboard [data-open-tool="qr"]').click();
+  await page.locator('#qrText').fill('https://example.com/ssg-smart-hub-check');
+  await page.locator('#makeQR').click();
+  await expect(page.locator('#qrResult canvas, #qrResult img').first()).toBeVisible();
+  const sizes = await page.locator('#qrResult').evaluate(el => {
+    const code = el.querySelector('canvas, img');
+    return {container:el.getBoundingClientRect().width,code:code.getBoundingClientRect().width};
+  });
+  expect(sizes.code).toBeLessThanOrEqual(sizes.container);
+  await page.locator('#verifyQR').click();
+  await expect(page.locator('#qrVerifyStatus')).not.toBeEmpty();
+});
+
+test('two uploaded photos combine into one valid PDF download', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#ssgHub-dashboard [data-open-tool="pdf"]').click();
+  const images = await page.evaluate(() => [0,1].map(index => {
+    const canvas=document.createElement('canvas');canvas.width=24+index*8;canvas.height=18+index*6;
+    const ctx=canvas.getContext('2d');ctx.fillStyle=index?'#16a085':'#3155cc';ctx.fillRect(0,0,canvas.width,canvas.height);
+    return canvas.toDataURL('image/png');
+  }));
+  await page.locator('#pdfImagesFiles').setInputFiles(images.map((dataUrl,index)=>({
+    name:'photo-'+index+'.png',mimeType:'image/png',buffer:Buffer.from(dataUrl.split(',')[1],'base64')
+  })));
+  const downloadPromise=page.waitForEvent('download');
+  await page.locator('#imagesToPdfBtn').click();
+  const download=await downloadPromise;
+  expect(download.suggestedFilename()).toBe('ssg-photos-combined.pdf');
+  await expect(page.locator('#imagesToPdfStatus')).toContainText('2 photos combined into one PDF');
+});
+
+test('planner and idea generator create output in the selected language', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#language').selectOption('ur');
+  await page.locator('#ssgHub-dashboard [data-open-nx="planner"]').click();
+  await page.locator('#nx-plan-topic').fill('تعلیم');
+  await page.locator('#nx-plan').click();
+  await expect(page.locator('#nx-plan-result')).toContainText('پیر');
+  await expect(page.locator('#nx-plan-result')).not.toContainText('Monday');
+  await page.locator('#nx-planner [data-nx-close]').click();
+  await page.locator('#language').selectOption('hi');
+  await page.locator('#ssgHub-dashboard [data-open-nx="ideas"]').click();
+  await page.locator('#nx-idea-topic').fill('शिक्षा');
+  await page.locator('#nx-ideas-generate').click();
+  await expect(page.locator('#nx-ideas-result')).toContainText('शुरू करने');
 });
