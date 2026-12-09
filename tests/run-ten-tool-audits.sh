@@ -5,12 +5,20 @@ echo "Checking JavaScript syntax before browser tests."
 node --check assets/app.js
 node --check assets/ssg-expansion.js
 
+# Keep auditing every tool even when one browser assertion fails, then report all failures.
+FAILURES=0
+
 run_suite() {
   local label="$1"
   shift
   echo "::group::${label}"
   echo "Running ${label} on Desktop Chromium and Mobile Chromium."
-  npx playwright test "$@" --workers=1
+  if npx playwright test "$@" --workers=1; then
+    echo "PASS: ${label}"
+  else
+    echo "FAIL: ${label}"
+    FAILURES=$((FAILURES + 1))
+  fi
   echo "::endgroup::"
 }
 
@@ -37,3 +45,9 @@ run_suite "Main Dashboard — ten entry points, search and navigation" tests/das
 run_suite "Cross-tool integration regression" tests/integration.spec.js
 run_suite "Dashboard desktop/mobile visual preview" tests/dashboard-preview.spec.js
 run_suite "User-reported issues regression" tests/user-reported-issues.spec.js
+
+if [ "$FAILURES" -gt 0 ]; then
+  echo "AUDIT FINISHED WITH ${FAILURES} FAILING SUITE(S). See the test report for each failure."
+  exit 1
+fi
+echo "ALL TEN TOOL AUDITS AND REGRESSION SUITES PASSED."
