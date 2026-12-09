@@ -16,14 +16,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
       - run: npm install
       - name: Install Chromium, Firefox and WebKit engines
+        id: install-browsers
         run: npx playwright install --with-deps chromium firefox webkit
       - name: Run all ten tool audits on desktop and Android-sized Chromium
         run: bash tests/run-ten-tool-audits.sh
       - name: Run Firefox and WebKit navigation, language and critical-flow checks
-        if: always()
+        if: steps.install-browsers.outcome == 'success'
         run: npx playwright test tests/ten-tool-navigation-audit.spec.js tests/user-reported-issues.spec.js --project=firefox --project=webkit-desktop --project=webkit-mobile --workers=1
       - name: Upload reports, screenshots and traces
         if: always()
