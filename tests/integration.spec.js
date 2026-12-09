@@ -284,7 +284,8 @@ test('Image Tools compress, convert and crop produce correctly sized downloadabl
   await page.locator('#imgFormat').selectOption('image/webp');
   await page.locator('#processImage').click();
   await expect(page.locator('#imgResult p')).toContainText('image/webp');
-  const webpCheck=await page.locator('#imgResult a').evaluate(async a=>{
+  const webpCheck=await page.evaluate(async()=>{
+    const a=document.querySelector('#imgResult a');
     const blob=await (await fetch(a.href)).blob();
     const bytes=new Uint8Array(await blob.slice(0,12).arrayBuffer());
     return {type:blob.type,size:blob.size,signature:String.fromCharCode(...bytes)};
