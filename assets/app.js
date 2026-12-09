@@ -252,6 +252,71 @@ Object.assign(uiText.hi,{
  'Idea type':'विचार का प्रकार','Content ideas':'कंटेंट विचार','Small business ideas':'छोटे व्यवसाय के विचार','Hashtag ideas':'हैशटैग सुझाव','Before spending money: interview potential customers, estimate all costs, check local rules and test demand on a small scale.':'पैसा खर्च करने से पहले संभावित ग्राहकों से बात करें, सभी लागत जोड़ें, स्थानीय नियम जांचें और छोटे स्तर पर मांग परखें।','Business ideas are starting points, not verified market research. Check local demand, costs, rules and competition before investing.':'व्यावसायिक विचार केवल शुरुआती सुझाव हैं, सत्यापित बाजार शोध नहीं। निवेश से पहले स्थानीय मांग, लागत, नियम और प्रतिस्पर्धा जांचें।'
 });
 
+// Main dashboard, quick-access cards, search feedback and workspace labels.
+Object.assign(uiText.ur,{
+ 'Your tools, all in one place.':'آپ کے تمام ٹولز ایک ہی جگہ پر۔',
+ 'Choose a tool to get started. Free to use, with no account required.':'شروع کرنے کے لیے کوئی ٹول منتخب کریں۔ مفت استعمال کریں، اکاؤنٹ کی ضرورت نہیں۔',
+ 'FREE TO USE':'مفت استعمال',
+ '✨ CREATE · EDIT · PLAN · LEARN · GROW ✨':'✨ بنائیں · ترمیم کریں · منصوبہ بنائیں · سیکھیں · ترقی کریں ✨',
+ '👋 Welcome to SSG SMART HUB!':'👋 SSG SMART HUB میں خوش آمدید!',
+ 'Choose a tool below to get started. Work smart, save time!':'شروع کرنے کے لیے نیچے سے کوئی ٹول منتخب کریں۔ سمجھ داری سے کام کریں اور وقت بچائیں!',
+ 'Smart Tools':'اسمارٹ ٹولز',
+ 'Brighter Future':'روشن مستقبل',
+ 'Find a tool or feature':'ٹول یا سہولت تلاش کریں',
+ 'Try: resize image, merge PDF, QR code, farming, creator, CV...':'مثلاً: تصویر کا سائز، پی ڈی ایف جوڑیں، کیو آر کوڈ، زراعت، تخلیق، سی وی...',
+ 'Search by tool name or task':'ٹول کے نام یا کام سے تلاش کریں',
+ 'Clear':'صاف کریں',
+ 'Main tools':'بنیادی ٹولز',
+ 'IMAGE WORKSPACE':'تصاویر کا مرکز',
+ 'Image Tools':'تصویر کے ٹولز',
+ 'Resize, compress, convert, crop and edit images manually.':'تصویر کا سائز بدلیں، فائل چھوٹی کریں، فارمیٹ تبدیل کریں، کاٹیں اور خود ترمیم کریں۔',
+ 'Open Image Tools':'تصویر کے ٹولز کھولیں',
+ 'DOCUMENT WORKSPACE':'دستاویزات کا مرکز',
+ 'PDF Tools':'پی ڈی ایف ٹولز',
+ 'View PDF details, merge files, extract pages and print.':'پی ڈی ایف کی تفصیلات دیکھیں، فائلیں جوڑیں، صفحات نکالیں اور پرنٹ کریں۔',
+ 'Open PDF Tools':'پی ڈی ایف ٹولز کھولیں',
+ 'QUICK ACCESS':'فوری رسائی',
+ 'More Useful Tools':'مزید مفید ٹولز',
+ 'View All Tools →':'تمام ٹولز دیکھیں ←',
+ 'Eight quick tools':'آٹھ فوری ٹولز',
+ 'QR Tools':'کیو آر ٹولز',
+ 'Create QR Codes':'کیو آر کوڈ بنائیں',
+ 'Agriculture & Farmers':'زراعت اور کسان',
+ 'Farming Tips & Info':'کاشت کاری کے مشورے اور معلومات',
+ 'News & Information':'خبریں اور معلومات',
+ 'Latest News & Facts':'تازہ خبریں اور حقائق',
+ 'Creator Studio':'تخلیقی اسٹوڈیو',
+ 'Social Media Content':'سوشل میڈیا کا مواد',
+ '7-Day Planner':'سات روزہ منصوبہ ساز',
+ 'Plan Your Week':'اپنے ہفتے کی منصوبہ بندی کریں',
+ 'Business Writer':'کاروباری تحریر',
+ 'Write Business Content':'کاروباری مواد لکھیں',
+ 'Resume Builder':'سی وی بنائیں',
+ 'Create Your CV':'اپنا سی وی تیار کریں',
+ 'Idea Generator':'نئے خیالات',
+ 'Get New Ideas':'نئے خیالات حاصل کریں',
+ 'All Tools & Categories':'تمام ٹولز اور زمرے',
+ 'TOOLS LIBRARY':'ٹولز کی لائبریری',
+ 'Browse the complete tool library and additional learning modules below.':'نیچے تمام ٹولز اور اضافی تعلیمی حصے دیکھیں۔',
+ 'More Tools & Learning':'مزید ٹولز اور سیکھنے کے وسائل',
+ 'MORE TOOLS · LEARN · EXPLORE':'مزید ٹولز · سیکھیں · دریافت کریں',
+ 'Explore the additional creator, business, career, agriculture and information modules.':'تخلیق، کاروبار، روزگار، زراعت اور معلومات کے اضافی حصے دیکھیں۔',
+ 'Open All Tools':'تمام ٹولز کھولیں',
+ 'matching tool':'متعلقہ ٹول',
+ 'matching tools':'متعلقہ ٹولز',
+ 'No matching tools':'کوئی متعلقہ ٹول نہیں ملا',
+ 'No matching tool found':'آپ کی تلاش سے متعلق کوئی ٹول نہیں ملا',
+ 'Search results':'تلاش کے نتائج',
+ 'All Tools':'تمام ٹولز',
+ 'Home':'صفحۂ اول',
+ 'About':'تعارف',
+ 'Contact':'رابطہ',
+ 'Privacy':'رازداری',
+ 'Terms':'شرائط',
+ 'Menu':'مینو',
+ 'Language':'زبان'
+});
+
 const originalTextNodes=new WeakMap(), originalAttributes=new WeakMap(), originalI18n=new WeakMap();
 function translateValue(value,lang){
  if(lang==='en')return value;
@@ -271,7 +336,7 @@ function applyLanguage(lang){
   const dict=translations[safeLang]||translations.en||{};
   document.documentElement.lang=safeLang;
   document.documentElement.dir=safeLang==='ur'?'rtl':'ltr';
-  document.title='SSG SMART HUB — Smart Tools. Smarter You!';
+  document.title=safeLang==='ur'?'SSG SMART HUB — اسمارٹ ٹولز، بہتر زندگی':safeLang==='hi'?'SSG SMART HUB — स्मार्ट टूल्स, बेहतर आप':'SSG SMART HUB — Smart Tools. Smarter You!';
   const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
   let node;
   while((node=walker.nextNode())){
