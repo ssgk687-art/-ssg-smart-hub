@@ -51,17 +51,36 @@ if(allGrid){
     allGrid.appendChild(clone);
   });
 }
-function showPage(name){
+function showPage(name,options={}){
+  if(!options.fromPopstate)history.pushState({ssgHubPage:name},'',`#${name}`);
   document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===`page-${name}`));
   document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
+  document.querySelectorAll('.tool-view').forEach(v=>v.classList.remove('active'));
   $('navlinks')?.classList.remove('open'); $('menuToggle')?.setAttribute('aria-expanded','false');
   window.scrollTo({top:0,behavior:'smooth'});
 }
-function openTool(name){
-  showPage('home');
+function openTool(name,options={}){
+  showPage('home',{fromPopstate:true});
   document.querySelectorAll('.tool-view').forEach(v=>v.classList.toggle('active',v.id===`tool-${name}`));
+  if(!options.fromPopstate)history.pushState({ssgHubView:'tool',name},'',`#tool-${name}`);
   const v=$(`tool-${name}`); if(v) v.scrollIntoView({behavior:'smooth',block:'start'});
 }
+window.SSGHubOpenTool=(name,options={})=>openTool(name,options);
+window.SSGHubOpenWorkspace=(name,options={})=>{
+  showPage('home',{fromPopstate:true});
+  document.querySelectorAll('.tool-view').forEach(view=>view.classList.toggle('active',view.id==='nx-'+name));
+  if(!options.fromPopstate)history.pushState({ssgHubView:'nx',name},'',`#${name}`);
+  document.getElementById('nx-'+name)?.scrollIntoView({behavior:'smooth',block:'start'});
+};
+window.addEventListener('popstate',event=>{
+  if($('navlinks')?.classList.contains('open')){
+    $('navlinks').classList.remove('open');$('menuToggle')?.setAttribute('aria-expanded','false');return;
+  }
+  const state=event.state;
+  if(state?.ssgHubView==='tool')openTool(state.name,{fromPopstate:true});
+  else if(state?.ssgHubView==='nx')window.SSGHubOpenWorkspace?.(state.name,{fromPopstate:true});
+  else showPage(state?.ssgHubPage||'home',{fromPopstate:true});
+});
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
 document.querySelectorAll('[data-footer-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.footerPage)));
 $('brandHome')?.addEventListener('click',e=>{e.preventDefault();showPage('home');});
@@ -76,7 +95,10 @@ cards.forEach(card=>{
   card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openTool(card.dataset.tool);}});
 });
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{
-  const v=b.closest('.tool-view'); if(v) v.classList.remove('active');
+  const v=b.closest('.tool-view');
+  if(!v)return;
+  if(history.state?.ssgHubView==='tool')history.back();
+  else v.classList.remove('active');
 }));
 $('toolSearch')?.addEventListener('input',e=>{
   const q=e.target.value.trim().toLowerCase();
@@ -149,6 +171,15 @@ Object.assign(uiText.hi,{
 });
 Object.assign(uiText.ur, {'All Tools & Categories':'تمام ٹولز اور زمرے','TOOLS LIBRARY':'ٹولز کی لائبریری','Browse the complete tool library and additional learning modules below.':'ٹولز کی مکمل لائبریری اور اضافی تعلیمی ماڈیولز دیکھیں۔'});
 Object.assign(uiText.hi, {'All Tools & Categories':'सभी टूल और श्रेणियाँ','TOOLS LIBRARY':'टूल लाइब्रेरी','Browse the complete tool library and additional learning modules below.':'पूरी टूल लाइब्रेरी और अतिरिक्त शिक्षण मॉड्यूल देखें।'});
+
+// Dashboard and expansion workspaces: shared language coverage.
+Object.assign(uiText.ur,{
+ 'Your tools, all in one place.':'آپ کے تمام ٹولز، ایک ہی جگہ۔','Choose a tool to get started. Free to use, with no account required.':'شروع کرنے کے لیے کوئی ٹول منتخب کریں۔ مفت استعمال، اکاؤنٹ کی ضرورت نہیں۔','FREE TO USE':'مفت استعمال','Welcome to SSG SMART HUB!':'SSG SMART HUB میں خوش آمدید!','CREATE · EDIT · PLAN · LEARN · GROW':'بنائیں · ترمیم کریں · منصوبہ بنائیں · سیکھیں · ترقی کریں','QUICK ACCESS':'فوری رسائی','More Useful Tools':'مزید مفید ٹولز','View All Tools →':'تمام ٹولز دیکھیں →','QR Tools':'QR ٹولز','Create QR Codes':'QR کوڈ بنائیں','Agriculture & Farmers':'زراعت اور کسان','Farming Tips & Info':'کاشت کاری کی رہنمائی','News & Information':'خبریں اور معلومات','Latest News & Facts':'تازہ خبریں اور حقائق','Creator Studio':'کریئیٹر اسٹوڈیو','Social Media Content':'سوشل میڈیا مواد','7-Day Planner':'7 روزہ پلانر','Plan Your Week':'اپنے ہفتے کی منصوبہ بندی','Business Writer':'کاروباری تحریر','Write for your business':'اپنے کاروبار کے لیے لکھیں','Resume Builder':'ریزیومے بنانے والا','Build a Resume':'ریزیومے بنائیں','Idea Generator':'آئیڈیاز بنانے والا','Generate Ideas':'نئے آئیڈیاز بنائیں','More Tools & Learning':'مزید ٹولز اور سیکھنے کے وسائل','Trusted publishers':'معتبر خبر رساں ادارے','World news':'دنیا کی خبریں','Science':'سائنس','Technology':'ٹیکنالوجی','Business':'کاروبار','Environment':'ماحولیات','Education':'تعلیم','Sports':'کھیل','Health & daily life':'صحت اور روزمرہ زندگی','How to use this news desk':'اس نیوز ڈیسک کو کیسے استعمال کریں','Read news responsibly':'ذمہ داری سے خبریں پڑھیں','Mini quiz':'مختصر کوئز','Choose an answer to check your knowledge.':'اپنی معلومات جانچنے کے لیے جواب منتخب کریں۔','Soil health':'مٹی کی صحت','Water & irrigation':'پانی اور آبپاشی','Seeds & planting':'بیج اور کاشت','Plant nutrition':'پودوں کی غذائیت','Pests & diseases':'کیڑے اور بیماریاں','Crop planning':'فصل کی منصوبہ بندی','Harvest & storage':'کٹائی اور ذخیرہ','Trusted agricultural resources':'معتبر زرعی وسائل','Create my field notes':'میرے کھیت کے نوٹس بنائیں','Download notes':'نوٹس ڈاؤن لوڈ کریں','Select the checks completed on your farm, then create notes.':'اپنے فارم پر مکمل کیے گئے کام منتخب کریں، پھر نوٹس بنائیں۔','Correct! Nitrogen makes up about 78% of Earth’s dry atmosphere.':'درست! زمین کی خشک فضا میں تقریباً 78 فیصد نائٹروجن ہے۔','Not quite. The correct answer is nitrogen, at about 78% of Earth’s dry atmosphere.':'یہ درست نہیں۔ صحیح جواب نائٹروجن ہے، جو خشک فضا کا تقریباً 78 فیصد ہے۔','Enter a topic first.':'پہلے موضوع درج کریں۔','Create draft':'تحریر بنائیں','Build resume draft':'ریزیومے کا مسودہ بنائیں','Generate ideas':'آئیڈیاز بنائیں','Generate content':'مواد تیار کریں','Generate content ideas':'مواد کے آئیڈیاز بنائیں','Create bio ideas':'بائیو کے آئیڈیاز بنائیں','Build plan':'منصوبہ بنائیں','Copy draft':'تحریر کاپی کریں','Download plan':'منصوبہ ڈاؤن لوڈ کریں','Download ideas':'آئیڈیاز ڈاؤن لوڈ کریں','Download draft':'مسودہ ڈاؤن لوڈ کریں','Open →':'کھولیں →','Opened:':'کھولا گیا:'
+});
+Object.assign(uiText.hi,{
+ 'Your tools, all in one place.':'आपके सभी टूल, एक ही जगह।','Choose a tool to get started. Free to use, with no account required.':'शुरू करने के लिए कोई टूल चुनें। मुफ्त उपयोग, अकाउंट की जरूरत नहीं।','FREE TO USE':'मुफ्त उपयोग','Welcome to SSG SMART HUB!':'SSG SMART HUB में आपका स्वागत है!','CREATE · EDIT · PLAN · LEARN · GROW':'बनाएं · संपादित करें · योजना बनाएं · सीखें · आगे बढ़ें','QUICK ACCESS':'त्वरित पहुंच','More Useful Tools':'और उपयोगी टूल','View All Tools →':'सभी टूल देखें →','QR Tools':'QR टूल','Create QR Codes':'QR कोड बनाएं','Agriculture & Farmers':'कृषि और किसान','Farming Tips & Info':'खेती की जानकारी','News & Information':'समाचार और जानकारी','Latest News & Facts':'ताज़ा समाचार और तथ्य','Creator Studio':'क्रिएटर स्टूडियो','Social Media Content':'सोशल मीडिया सामग्री','7-Day Planner':'7-दिन प्लानर','Plan Your Week':'अपने सप्ताह की योजना बनाएं','Business Writer':'बिजनेस राइटर','Write for your business':'अपने व्यवसाय के लिए लिखें','Resume Builder':'रिज्यूमे बिल्डर','Build a Resume':'रिज्यूमे बनाएं','Idea Generator':'आइडिया जनरेटर','Generate Ideas':'आइडिया बनाएं','More Tools & Learning':'और टूल व सीखने के संसाधन','Trusted publishers':'विश्वसनीय प्रकाशक','World news':'विश्व समाचार','Science':'विज्ञान','Technology':'प्रौद्योगिकी','Business':'व्यवसाय','Environment':'पर्यावरण','Education':'शिक्षा','Sports':'खेल','Health & daily life':'स्वास्थ्य और दैनिक जीवन','How to use this news desk':'इस न्यूज़ डेस्क का उपयोग कैसे करें','Read news responsibly':'जिम्मेदारी से समाचार पढ़ें','Mini quiz':'छोटी प्रश्नोत्तरी','Choose an answer to check your knowledge.':'अपना ज्ञान जांचने के लिए उत्तर चुनें।','Soil health':'मिट्टी का स्वास्थ्य','Water & irrigation':'पानी और सिंचाई','Seeds & planting':'बीज और बुवाई','Plant nutrition':'पौधों का पोषण','Pests & diseases':'कीट और रोग','Crop planning':'फसल योजना','Harvest & storage':'कटाई और भंडारण','Trusted agricultural resources':'विश्वसनीय कृषि संसाधन','Create my field notes':'मेरे खेत के नोट्स बनाएं','Download notes':'नोट्स डाउनलोड करें','Select the checks completed on your farm, then create notes.':'अपने खेत में पूरे किए गए काम चुनें, फिर नोट्स बनाएं।','Correct! Nitrogen makes up about 78% of Earth’s dry atmosphere.':'सही! पृथ्वी के शुष्क वातावरण में लगभग 78 प्रतिशत नाइट्रोजन है।','Not quite. The correct answer is nitrogen, at about 78% of Earth’s dry atmosphere.':'यह सही नहीं है। सही उत्तर नाइट्रोजन है, जो शुष्क वातावरण का लगभग 78 प्रतिशत है।','Enter a topic first.':'पहले विषय दर्ज करें।','Create draft':'ड्राफ्ट बनाएं','Build resume draft':'रिज्यूमे ड्राफ्ट बनाएं','Generate ideas':'आइडिया बनाएं','Generate content':'सामग्री बनाएं','Generate content ideas':'सामग्री के आइडिया बनाएं','Create bio ideas':'बायो के आइडिया बनाएं','Build plan':'योजना बनाएं','Copy draft':'ड्राफ्ट कॉपी करें','Download plan':'योजना डाउनलोड करें','Download ideas':'आइडिया डाउनलोड करें','Download draft':'ड्राफ्ट डाउनलोड करें','Open →':'खोलें →','Opened:':'खोला गया:'
+});
+
 const originalTextNodes=new WeakMap(), originalAttributes=new WeakMap(), originalI18n=new WeakMap();
 function translateValue(value,lang){return lang==='en'?value:(uiText[lang]?.[value]||value);}
 function applyLanguage(lang){
@@ -181,10 +212,12 @@ function applyLanguage(lang){
     if(!el.dataset.originalLabel)el.dataset.originalLabel=el.textContent;
     el.textContent=translateValue(el.dataset.originalLabel,safeLang);
   });
+  window.dispatchEvent(new CustomEvent('ssg:language-change',{detail:{lang:safeLang}}));
 }
 $('language')?.addEventListener('change',e=>applyLanguage(e.target.value));
 applyLanguage($('language')?.value||'en');
 window.applySSGHubLanguage = applyLanguage;
+window.SSGTranslateValue = translateValue;
 
 
 // Image tools: resize, compress, convert and crop
