@@ -772,7 +772,15 @@ on('installAppBtn','click',async()=>{
   alert('To install SSG SMART HUB: open the browser menu (⋮), then choose “Install app” or “Add to Home screen”. If the option is missing, update Chrome and open this HTTPS link in Chrome.');
 });
 if ('serviceWorker' in navigator && window.isSecureContext) {
-  navigator.serviceWorker.register('./sw.js').catch(error => console.warn('Service worker registration failed:', error));
+  navigator.serviceWorker.register('./sw.js').then(registration => {
+    registration.update().catch(() => {});
+  }).catch(error => console.warn('Service worker registration failed:', error));
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!window.__ssgServiceWorkerReloaded) {
+      window.__ssgServiceWorkerReloaded = true;
+      window.location.reload();
+    }
+  });
 }
 window.addEventListener('beforeunload',()=>{[previewUrl,imageOutputUrl,openedPdfUrl].forEach(u=>{if(u)URL.revokeObjectURL(u);});});
 console.info('SSG SMART HUB app.js initialized.');
