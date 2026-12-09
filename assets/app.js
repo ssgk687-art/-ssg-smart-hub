@@ -430,6 +430,8 @@ on('processImage','click',async()=>{
     if(type==='image/jpeg'){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,h);}
     ctx.drawImage(sourceImage,sx,sy,sw,sh,0,0,w,h);
     const blob=await canvasBlob(c,type,quality);
+    if(blob.type!==type)throw Error(`This browser could not export ${type}. Choose PNG or JPEG instead.`);
+    if(!blob.size)throw Error('The processed image is empty. Please try again.');
     if(imageOutputUrl)URL.revokeObjectURL(imageOutputUrl); imageOutputUrl=URL.createObjectURL(blob);
     const url=imageOutputUrl, wrap=$('imgResult');wrap.replaceChildren();
     const im=document.createElement('img');im.src=url;im.alt='Processed image preview';wrap.appendChild(im);
