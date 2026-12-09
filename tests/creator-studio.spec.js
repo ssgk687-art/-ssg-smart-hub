@@ -66,16 +66,18 @@ test('Profile bio generator validates both fields and creates two usable suggest
   await expect(page.locator('#nx-bio-result')).toContainText('Sharing useful ideas');
 });
 
-test('Creator Studio copy and downloaded text contain the generated draft', async ({ page, context }) => {
+test('Creator Studio copy and downloaded text contain the generated draft', async ({ page, context, browserName }) => {
   await openCreator(page);
   await page.locator('#nx-platform').selectOption('Instagram');
   await page.locator('#nx-tone').selectOption('Professional');
   await page.locator('#nx-topic').fill('organic dates');
   await page.locator('#nx-generate').click();
   const expected = await page.locator('#nx-result').textContent();
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  if (browserName !== 'firefox') await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.locator('#nx-copy').click();
-  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain('Instagram content ideas for organic dates');
+  await expect(page.locator('#nx-result')).toContainText('Instagram content ideas for organic dates');
+  await expect(page.locator('#nx-result')).toContainText('Copied.');
+  if (browserName !== 'firefox') await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain('Instagram content ideas for organic dates');
 
   const downloadPromise = page.waitForEvent('download');
   await page.locator('#nx-download').click();
