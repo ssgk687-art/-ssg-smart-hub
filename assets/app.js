@@ -741,6 +741,36 @@ on('removeDuplicates','click',()=>{$('utilityResult').textContent=[...new Set($(
 
 // Prevent accidental form submission and announce runtime state in console for debugging.
 document.querySelectorAll('form').forEach(f=>f.addEventListener('submit',e=>e.preventDefault()));
+// PWA installation: use the browser's native install prompt when available.
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+});
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  const installButton = $('installAppBtn');
+  if (installButton) {
+    installButton.textContent = 'Installed';
+    installButton.disabled = true;
+  }
+});
+on('installAppBtn','click',async()=>{
+  if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+    alert('SSG SMART HUB is already installed on this device.');
+    return;
+  }
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const choice = await deferredInstallPrompt.userChoice;
+    if (choice?.outcome === 'accepted') {
+      $('installAppBtn').textContent = 'Installing…';
+    }
+    deferredInstallPrompt = null;
+    return;
+  }
+  alert('To install SSG SMART HUB: open the browser menu (⋮), then choose “Install app” or “Add to Home screen”. If the option is missing, update Chrome and open this HTTPS link in Chrome.');
+});
 if ('serviceWorker' in navigator && window.isSecureContext) {
   navigator.serviceWorker.register('./sw.js').catch(error => console.warn('Service worker registration failed:', error));
 }
