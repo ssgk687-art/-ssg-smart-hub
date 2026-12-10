@@ -64,14 +64,20 @@ dashboard.innerHTML = `
       <small>View PDF details, merge files, extract pages and print.</small>
       <span class="ssgHub-primary-action">Open PDF Tools <span aria-hidden="true">→</span></span>
     </button>
+    <button type="button" class="ssgHub-primary-card qr" data-open-tool="qr" aria-label="Open QR Tools">
+      <span class="ssgHub-primary-icon" aria-hidden="true">▦</span>
+      <span class="ssgHub-primary-label">QR WORKSPACE</span>
+      <strong>QR Tools</strong>
+      <small>Create and download compact QR codes.</small>
+      <span class="ssgHub-primary-action">Open QR Tools <span aria-hidden="true">→</span></span>
+    </button>
   </div>
   <section class="ssgHub-quick-access" aria-labelledby="ssgHub-quick-title">
     <div class="ssgHub-section-heading">
       <div><span class="ssgHub-kicker">QUICK ACCESS</span><h3 id="ssgHub-quick-title">More Useful Tools</h3></div>
       <button type="button" class="ssgHub-all-tools-link" data-open-all-tools>View All Tools →</button>
     </div>
-    <div class="ssgHub-quick-grid" aria-label="Eight quick tools">
-      <button type="button" class="qr" data-open-tool="qr"><span class="ssgHub-quick-icon" aria-hidden="true">▦</span><strong>QR Tools</strong><small>Create QR Codes</small></button>
+    <div class="ssgHub-quick-grid" aria-label="Seven additional tools">
       <button type="button" class="agri" data-open-nx="agriculture"><span class="ssgHub-quick-icon" aria-hidden="true">🌾</span><strong>Agriculture & Farmers</strong><small>Farming Tips & Info</small></button>
       <button type="button" class="news" data-open-nx="news"><span class="ssgHub-quick-icon" aria-hidden="true">🌐</span><strong>News & Information</strong><small>Latest News & Facts</small></button>
       <button type="button" class="creator" data-open-nx="creator"><span class="ssgHub-quick-icon" aria-hidden="true">🎬</span><strong>Creator Studio</strong><small>Social Media Content</small></button>
@@ -955,6 +961,62 @@ if (!document.getElementById('ssgHub-style')) {
 
 
 
+
+ /* Compact three-feature dashboard: Image, PDF and QR together; seven remaining tools in one tight grid. */
+ #ssgHub-dashboard{width:min(1180px,calc(100% - 24px))!important;max-width:1180px!important;margin:10px auto 18px!important;padding:12px!important;box-sizing:border-box!important}
+ #ssgHub-dashboard>.ssgHub-intro{display:none!important}
+ #ssgHub-dashboard .ssgHub-welcome-banner{min-height:0!important;margin:0 0 10px!important;padding:10px 14px!important;border-radius:13px!important}
+ #ssgHub-dashboard .ssgHub-welcome-banner h2{font-size:clamp(16px,1.8vw,21px)!important;margin:2px 0!important}
+ #ssgHub-dashboard .ssgHub-welcome-banner p{font-size:.76rem!important;margin:0!important}
+ #ssgHub-dashboard .ssgHub-welcome-kicker{font-size:.62rem!important}
+ #ssgHub-dashboard .ssgHub-welcome-art{display:none!important}
+ #ssgHub-dashboard .ssgHub-search-row{margin:0 0 10px!important;padding:8px 10px!important;gap:8px!important}
+ #ssgHub-dashboard .ssgHub-search-row label{font-size:.78rem!important}
+ #ssgHub-dashboard .ssgHub-search-row input{padding:8px 10px!important;min-width:0!important}
+ #ssgHub-dashboard .ssgHub-primary-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important;margin:0!important}
+ #ssgHub-dashboard .ssgHub-primary-card{min-width:0!important;min-height:112px!important;height:auto!important;padding:10px 12px!important;display:grid!important;grid-template-columns:38px minmax(0,1fr)!important;grid-template-rows:auto auto auto!important;column-gap:9px!important;row-gap:2px!important;align-content:center!important;border-radius:14px!important;box-sizing:border-box!important;text-align:left!important}
+ #ssgHub-dashboard .ssgHub-primary-card .ssgHub-primary-icon{grid-column:1!important;grid-row:1/4!important;width:36px!important;height:36px!important;font-size:1.3rem!important}
+ #ssgHub-dashboard .ssgHub-primary-card .ssgHub-primary-label{grid-column:2!important;grid-row:1!important;font-size:.56rem!important;letter-spacing:.08em!important}
+ #ssgHub-dashboard .ssgHub-primary-card strong{grid-column:2!important;grid-row:2!important;font-size:1rem!important;line-height:1.12!important}
+ #ssgHub-dashboard .ssgHub-primary-card small{grid-column:2!important;grid-row:3!important;display:block!important;font-size:.66rem!important;line-height:1.2!important}
+ #ssgHub-dashboard .ssgHub-primary-card .ssgHub-primary-action{display:none!important}
+ #ssgHub-dashboard .ssgHub-primary-card.qr{background:linear-gradient(125deg,#087b68,#16a58b)!important;border:1px solid #07846f!important;color:#fff!important;box-shadow:0 7px 16px rgba(8,123,104,.16)!important}
+ #ssgHub-dashboard .ssgHub-primary-card.qr strong,#ssgHub-dashboard .ssgHub-primary-card.qr small,#ssgHub-dashboard .ssgHub-primary-card.qr .ssgHub-primary-label{color:#fff!important}
+ #ssgHub-dashboard .ssgHub-quick-access{display:block!important;margin:10px 0 0!important;padding:10px!important;border-radius:14px!important}
+ #ssgHub-dashboard .ssgHub-section-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;margin:0 0 8px!important}
+ #ssgHub-dashboard .ssgHub-section-heading h3{font-size:.98rem!important;margin:0!important}
+ #ssgHub-dashboard .ssgHub-section-heading .ssgHub-kicker{font-size:.58rem!important}
+ #ssgHub-dashboard .ssgHub-all-tools-link{padding:5px 8px!important;font-size:.68rem!important}
+ #ssgHub-dashboard .ssgHub-quick-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;width:100%!important}
+ #ssgHub-dashboard .ssgHub-quick-grid>button{min-width:0!important;min-height:76px!important;padding:7px 8px!important;display:grid!important;grid-template-columns:28px minmax(0,1fr)!important;grid-template-rows:auto auto!important;column-gap:7px!important;row-gap:2px!important;align-content:center!important;justify-items:start!important;border-radius:12px!important;text-align:left!important;box-sizing:border-box!important}
+ #ssgHub-dashboard .ssgHub-quick-grid .ssgHub-quick-icon{grid-column:1!important;grid-row:1/3!important;width:27px!important;height:27px!important;font-size:1rem!important;align-self:center!important;margin:0!important}
+ #ssgHub-dashboard .ssgHub-quick-grid>button strong{grid-column:2!important;grid-row:1!important;font-size:.72rem!important;line-height:1.12!important;align-self:end!important}
+ #ssgHub-dashboard .ssgHub-quick-grid>button small{grid-column:2!important;grid-row:2!important;font-size:.59rem!important;line-height:1.12!important;align-self:start!important}
+ #ssgHub-dashboard .ssgHub-connect,#ssgHub-dashboard .ssgHub-quick-tips{display:none!important}
+ #ssgHub-dashboard [hidden]{display:none!important}
+ @media(max-width:760px){
+  #ssgHub-dashboard{width:calc(100% - 14px)!important;margin:7px auto 14px!important;padding:9px!important}
+  #ssgHub-dashboard .ssgHub-primary-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+  #ssgHub-dashboard .ssgHub-primary-card{min-height:82px!important;padding:8px!important;grid-template-columns:31px minmax(0,1fr)!important;column-gap:7px!important}
+  #ssgHub-dashboard .ssgHub-primary-card .ssgHub-primary-icon{width:30px!important;height:30px!important;font-size:1.1rem!important}
+  #ssgHub-dashboard .ssgHub-primary-card strong{font-size:.84rem!important}
+  #ssgHub-dashboard .ssgHub-primary-card small{font-size:.59rem!important}
+  #ssgHub-dashboard .ssgHub-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+  #ssgHub-dashboard .ssgHub-quick-grid>button{min-height:64px!important;padding:6px 7px!important;grid-template-columns:25px minmax(0,1fr)!important;column-gap:6px!important}
+  #ssgHub-dashboard .ssgHub-quick-grid .ssgHub-quick-icon{width:24px!important;height:24px!important;font-size:.9rem!important}
+  #ssgHub-dashboard .ssgHub-quick-grid>button strong{font-size:.69rem!important}
+  #ssgHub-dashboard .ssgHub-quick-grid>button small{font-size:.56rem!important}
+  #ssgHub-dashboard .ssgHub-search-row{grid-template-columns:minmax(0,1fr) auto!important}
+  #ssgHub-dashboard .ssgHub-search-row label{grid-column:1/-1!important}
+  #ssgHub-dashboard .ssgHub-search-row input{grid-column:1!important}
+  #ssgHub-dashboard .ssgHub-search-clear{grid-column:2!important}
+  #ssgHub-dashboard .ssgHub-search-hint{display:none!important}
+ }
+ @media(max-width:360px){
+  #ssgHub-dashboard .ssgHub-primary-card{grid-template-columns:26px minmax(0,1fr)!important;column-gap:5px!important}
+  #ssgHub-dashboard .ssgHub-primary-card .ssgHub-primary-icon{width:25px!important;height:25px!important;font-size:.9rem!important}
+  #ssgHub-dashboard .ssgHub-quick-grid>button strong{font-size:.64rem!important}
+ }
  `;
  document.head.appendChild(style);
 }
