@@ -163,3 +163,42 @@ test('Idea Generator business and hashtag modes produce useful localized output'
   await expect(page.locator('#nx-ideas-result')).toContainText('ہیش ٹیگ تجاویز');
   await expect(page.locator('#nx-ideas-result')).toContainText('#');
 });
+
+
+test('mobile Image, PDF and QR workspaces use the available screen width', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Mobile viewport layout check');
+  await page.goto('/');
+  const cases = [
+    ['image', '#ssgHub-dashboard [data-open-tool="image"]', '#tool-image'],
+    ['pdf', '#ssgHub-dashboard [data-open-tool="pdf"]', '#tool-pdf'],
+    ['qr', '#ssgHub-dashboard [data-open-tool="qr"]', '#tool-qr']
+  ];
+  for (const [name, open, selector] of cases) {
+    await page.locator(open).click();
+    const metrics = await page.locator(selector).evaluate(el => {
+      const rect = el.getBoundingClientRect();
+      const panel = [...el.querySelectorAll('.panel')].find(item => getComputedStyle(item).display !== 'none');
+      const panelRect = panel?.getBoundingClientRect();
+      return {
+        viewport: document.documentElement.clientWidth,
+        width: rect.width,
+        left: rect.left,
+        panelWidth: panelRect?.width || 0,
+        panelLeft: panelRect?.left || 0
+      };
+    });
+    expect(metrics.width, name + ' workspace should fill mobile width').toBeGreaterThan(metrics.viewport * 0.9);
+    expect(metrics.left, name + ' workspace should not be pushed to the right').toBeLessThan(metrics.viewport * 0.05);
+    expect(metrics.panelWidth, name + ' panel should be wide enough to use').toBeGreaterThan(metrics.viewport * 0.8);
+    await page.locator(selector).locator('[data-close]').click();
+  }
+  await page.locator('#ssgHub-dashboard [data-open-tool="image"]').click();
+  await page.locator('#imageTabs [data-image-tab="background"]').click();
+  const editorWidth = await page.locator('#backgroundControls').evaluate(el => ({
+    viewport: document.documentElement.clientWidth,
+    width: el.getBoundingClientRect().width,
+    left: el.getBoundingClientRect().left
+  }));
+  expect(editorWidth.width).toBeGreaterThan(editorWidth.viewport * 0.8);
+  expect(editorWidth.left).toBeLessThan(editorWidth.viewport * 0.1);
+});
