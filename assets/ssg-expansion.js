@@ -207,7 +207,21 @@ oldExpansion.innerHTML = `
     </section>
   </section>`;
 
-categorySection?.insertAdjacentElement('afterend', oldExpansion);
+// The legacy tool views were nested inside #toolGrid, making each active tool a
+// grid item only one card wide on phones. Move the whole tool-view container into
+// its own full-width sibling workspace while preserving every existing tool ID.
+const mainToolViews = home.querySelector('#toolViews');
+let mainWorkspace = null;
+if (categorySection && mainToolViews) {
+  mainWorkspace = document.createElement('section');
+  mainWorkspace.id = 'ssgHub-main-workspace';
+  mainWorkspace.className = 'section ssgHub-main-workspace';
+  mainWorkspace.setAttribute('aria-label', 'Main tool workspace');
+  mainWorkspace.appendChild(mainToolViews);
+  categorySection.insertAdjacentElement('afterend', mainWorkspace);
+}
+if (mainWorkspace) mainWorkspace.insertAdjacentElement('afterend', oldExpansion);
+else categorySection?.insertAdjacentElement('afterend', oldExpansion);
 
 let latestOutput = '', creatorOutput = '', plannerOutput = '', businessOutput = '', resumeOutput = '', ideaOutput = '';
 const value = id => $(id)?.value?.trim() || '';
