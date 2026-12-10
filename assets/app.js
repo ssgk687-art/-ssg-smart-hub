@@ -66,7 +66,13 @@ function openTool(name,options={}){
   showPage('home',{fromPopstate:true});
   document.querySelectorAll('.tool-view').forEach(v=>v.classList.toggle('active',v.id===`tool-${name}`));
   if(!options.fromPopstate)history.pushState({ssgHubView:'tool',name},'',`#tool-${name}`);
-  const v=$(`tool-${name}`); if(v) v.scrollIntoView({behavior:'smooth',block:'start'});
+  const v=$(`tool-${name}`);
+  if(v){
+    // Switch the tool workspace synchronously before browser automation or keyboard
+    // interaction can target its controls. Avoid smooth-scroll races in Firefox.
+    const top=Math.max(0, v.getBoundingClientRect().top + window.scrollY - 84);
+    window.scrollTo(0,top);
+  }
 }
 window.SSGHubOpenTool=(name,options={})=>openTool(name,options);
 window.SSGHubOpenWorkspace=(name,options={})=>{
