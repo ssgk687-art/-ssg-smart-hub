@@ -179,6 +179,60 @@ body:has(.tool-view.active){overflow:auto!important}
  #tool-image .tab{padding:7px 9px;font-size:.82rem}
 }
 
+
+/* Video review: make mobile tool workspaces use the full available screen width. */
+@media (max-width: 900px) {
+  .tool-view.active {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 8px 0 !important;
+    padding: 12px !important;
+  }
+  .tool-view.active .panels {
+    display: grid !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    justify-items: stretch !important;
+  }
+  .tool-view.active .panels > .panel {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    grid-column: 1 / -1 !important;
+  }
+  #tool-image .panels,
+  #tool-pdf .panels {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  #tool-image .panels > .panel:first-child {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  #tool-qr {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  #tool-qr > .panel,
+  #backgroundControls {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  #backgroundControls .editor-stage {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  #backgroundControls .editor-actions {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
 </style>
 <link rel="manifest" href="./site.webmanifest">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
@@ -233,7 +287,7 @@ body:has(.tool-view.active){overflow:auto!important}
 <div class="panel"><h3>Merge PDF files</h3><input class="field" type="file" id="pdfMergeFiles" accept="application/pdf" multiple><button type="button" class="btn small" id="mergeBtn">Merge & Download</button><p class="notice">For browser and mobile memory safety: up to 10 files, 80 MB combined, and 500 pages per merge.</p><div class="status" id="pdfMergeStatus" aria-live="polite"></div></div>
 <div class="panel"><h3>Extract pages</h3><input class="field" type="file" id="pdfExtractFile" accept="application/pdf"><label class="field-label" for="pdfPages">Pages (e.g. 1,3,5-7)</label><input class="field" id="pdfPages" placeholder="1,3,5-7"><button type="button" class="btn small" id="extractBtn">Extract & Download</button><div class="status" id="pdfExtractStatus" aria-live="polite"></div></div>
 <div class="panel"><h3>Open or print PDF</h3><p class="muted">Open the selected PDF in a new browser tab, then use Print → Save as PDF.</p><input class="field" type="file" id="pdfOpenFile" accept="application/pdf"><button type="button" class="btn small secondary" id="openPdfBtn">Open PDF</button><div class="status" id="pdfOpenStatus" role="status" aria-live="polite"></div></div>
-<div class="panel"><h3>Combine photos into one PDF</h3><label class="field-label" for="pdfImagesFiles">Select multiple JPG, PNG or WebP images</label><input class="field" type="file" id="pdfImagesFiles" accept="image/jpeg,image/png,image/webp" multiple><label class="field-label" for="pdfImagePageSize">PDF page layout</label><select class="field" id="pdfImagePageSize"><option value="fit">Fit each photo to its own page</option><option value="a4">A4 pages</option></select><button type="button" class="btn small" id="imagesToPdfBtn">Combine photos & download PDF</button><div class="status" id="imagesToPdfStatus" aria-live="polite"></div><p class="notice">Each photo is placed on a separate page in one PDF. Up to 10 images and 80 MB combined.</p></div></div><p class="notice">PDF files are processed locally in your browser. PDF-Lib is loaded from a public CDN; an internet connection is required to load it.</p></section>
+<div class="panel"><h3>Combine photos into one PDF</h3><label class="field-label" for="pdfImagesFiles">Select multiple JPG, PNG or WebP images</label><input class="field" type="file" id="pdfImagesFiles" accept="image/jpeg,image/png,image/webp" multiple><label class="field-label" for="pdfImagePageSize">PDF page layout</label><select class="field" id="pdfImagePageSize"><option value="fit">Fit each photo to its own page</option><option value="a4">A4 pages</option></select><button type="button" class="btn small" id="imagesToPdfBtn">Combine photos & download PDF</button><div class="status" id="imagesToPdfStatus" aria-live="polite"></div><p class="notice">Each photo is placed on a separate page in one PDF. Up to 10 images and 80 MB combined.</p></div></div><p class="notice pdf-mobile-help">Android tip: If Recent is empty, tap Browse and check Downloads, Documents, or an available Drive provider. Save the PDF to your phone first if it is not listed.</p><p class="notice">PDF files are processed locally in your browser. PDF-Lib is loaded from a public CDN; an internet connection is required to load it.</p></section>
 
 
 <section class="tool-view" id="tool-qr"><div class="tool-title"><h2>▦ QR Code Studio</h2><button type="button" class="close" data-close>✕ Close</button></div><div class="panel qr-input-panel"><label class="field-label" for="qrText">Text or website URL</label><textarea class="field" id="qrText" rows="2" placeholder="https://example.com"></textarea><div class="row qr-settings"><label class="field-label" for="qrSize">Output size</label><select class="field" id="qrSize"><option value="180">180 × 180</option><option value="256" selected>256 × 256</option><option value="360">360 × 360</option><option value="512">512 × 512</option></select><button type="button" class="btn" id="makeQR">Generate QR</button></div><div class="status" id="qrStatus" aria-live="polite"></div></div><div class="panel qr-output-panel"><h3>Generated QR code</h3><div class="result" id="qrResult">Your QR code will appear here.</div><div class="editor-actions"><button type="button" class="btn small" id="downloadQR">Download PNG</button><button type="button" class="btn small secondary" id="verifyQR">Verify QR content</button></div><div class="status" id="qrVerifyStatus" aria-live="polite"></div></div><div class="panel qr-scan-panel"><h3>Scan a QR image to read its real content</h3><label class="field-label" for="qrScanFile">Upload a QR screenshot or photo</label><input class="field" type="file" id="qrScanFile" accept="image/*"><button type="button" class="btn small secondary" id="scanQRFileBtn">Scan uploaded QR</button><div class="status" id="qrScanStatus" aria-live="polite"></div><p class="notice">Verification and image scanning use your browser's native QR detector when supported. You can also scan the downloaded code with your phone camera.</p></div></section>
