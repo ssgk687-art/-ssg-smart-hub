@@ -168,6 +168,9 @@ test('Idea Generator business and hashtag modes produce useful localized output'
 test('mobile Image, PDF and QR workspaces use the available screen width', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'Mobile viewport layout check');
   await page.goto('/');
+  // Main tools must be outside the legacy four-column category grid.
+  await expect(page.locator('#ssgHub-main-workspace #toolViews')).toHaveCount(1);
+  await expect(page.locator('#toolGrid #toolViews')).toHaveCount(0);
   const cases = [
     ['image', '#ssgHub-dashboard [data-open-tool="image"]', '#tool-image'],
     ['pdf', '#ssgHub-dashboard [data-open-tool="pdf"]', '#tool-pdf'],
