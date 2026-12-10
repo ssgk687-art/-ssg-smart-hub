@@ -903,6 +903,57 @@ if (!document.getElementById('ssgHub-style')) {
    #ssgHub-dashboard .ssgHub-quick-grid>button{padding:8px 6px!important}
  }
 
+ /* Final dashboard visibility and visual identity pass. */
+ #ssgHub-dashboard [hidden]{display:none!important}
+ #ssgHub-dashboard .ssgHub-welcome-banner{
+   position:relative!important;overflow:hidden!important;
+   background:linear-gradient(118deg,#10265b 0%,#174a91 54%,#2675b9 100%)!important;
+   border:1px solid #2b5f9e!important;border-radius:22px!important;
+   padding:24px 28px!important;box-shadow:0 14px 32px rgba(19,52,105,.18)!important;
+ }
+ #ssgHub-dashboard .ssgHub-welcome-banner h2,#ssgHub-dashboard .ssgHub-welcome-banner p,
+ #ssgHub-dashboard .ssgHub-welcome-kicker,#ssgHub-dashboard .ssgHub-welcome-art{color:#fff!important}
+ #ssgHub-dashboard .ssgHub-welcome-banner p{opacity:.88!important}
+ #ssgHub-dashboard .ssgHub-welcome-art{background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.2)!important;border-radius:18px!important;padding:12px!important}
+ #ssgHub-dashboard .ssgHub-primary-card.image{
+   background:linear-gradient(125deg,#5426b8 0%,#7544d8 58%,#9869ef 100%)!important;
+   border:1px solid #6336c6!important;color:#fff!important;box-shadow:0 12px 26px rgba(91,48,180,.2)!important;
+ }
+ #ssgHub-dashboard .ssgHub-primary-card.pdf{
+   background:linear-gradient(125deg,#b92e55 0%,#df4969 58%,#f17882 100%)!important;
+   border:1px solid #c83b60!important;color:#fff!important;box-shadow:0 12px 26px rgba(190,49,89,.18)!important;
+ }
+ #ssgHub-dashboard .ssgHub-primary-card.image strong,#ssgHub-dashboard .ssgHub-primary-card.pdf strong,
+ #ssgHub-dashboard .ssgHub-primary-card.image small,#ssgHub-dashboard .ssgHub-primary-card.pdf small,
+ #ssgHub-dashboard .ssgHub-primary-card.image .ssgHub-primary-label,#ssgHub-dashboard .ssgHub-primary-card.pdf .ssgHub-primary-label,
+ #ssgHub-dashboard .ssgHub-primary-card.image .ssgHub-primary-action,#ssgHub-dashboard .ssgHub-primary-card.pdf .ssgHub-primary-action{color:#fff!important}
+ #ssgHub-dashboard .ssgHub-primary-card .ssgHub-primary-icon{background:rgba(255,255,255,.18)!important;color:#fff!important;border:1px solid rgba(255,255,255,.26)!important}
+ #ssgHub-dashboard .ssgHub-primary-card .ssgHub-primary-label{opacity:.84!important}
+ #ssgHub-dashboard .ssgHub-primary-card .ssgHub-primary-action{background:rgba(255,255,255,.16)!important;border:1px solid rgba(255,255,255,.3)!important;border-radius:11px!important;padding:9px 12px!important}
+ #ssgHub-dashboard .ssgHub-quick-grid>button{border:1px solid #d9e2f1!important;border-radius:17px!important;box-shadow:0 5px 14px rgba(31,58,99,.07)!important;text-align:left!important}
+ #ssgHub-dashboard .ssgHub-quick-grid>button.qr{background:linear-gradient(145deg,#e7f1ff,#f7faff)!important;border-color:#c8dcfa!important}
+ #ssgHub-dashboard .ssgHub-quick-grid>button.agri{background:linear-gradient(145deg,#e5f7e9,#f7fcf7)!important;border-color:#c8e9d0!important}
+ #ssgHub-dashboard .ssgHub-quick-grid>button.news{background:linear-gradient(145deg,#e4f4fb,#f7fcff)!important;border-color:#c7e6f2!important}
+ #ssgHub-dashboard .ssgHub-quick-grid>button.creator{background:linear-gradient(145deg,#f0e9ff,#fbf9ff)!important;border-color:#ded0fb!important}
+ #ssgHub-dashboard .ssgHub-quick-grid>button.planner{background:linear-gradient(145deg,#fff2df,#fffaf3)!important;border-color:#f3dfbd!important}
+ #ssgHub-dashboard .ssgHub-quick-grid>button.business{background:linear-gradient(145deg,#e7f4f0,#f8fcfa)!important;border-color:#cce7de!important}
+ #ssgHub-dashboard .ssgHub-quick-grid>button.resume{background:linear-gradient(145deg,#fceaf0,#fff8fa)!important;border-color:#f2d3df!important}
+ #ssgHub-dashboard .ssgHub-quick-grid>button.ideas{background:linear-gradient(145deg,#fff8d9,#fffdf1)!important;border-color:#eee3ae!important}
+ #ssgHub-dashboard .ssgHub-quick-grid>button .ssgHub-quick-icon{width:40px!important;height:40px!important;border-radius:13px!important;background:rgba(255,255,255,.82)!important;box-shadow:0 3px 9px rgba(31,58,99,.08)!important}
+ #ssgHub-dashboard .ssgHub-quick-grid>button strong{font-weight:850!important;color:#142b4d!important}
+ #ssgHub-dashboard .ssgHub-quick-grid>button small{color:#506783!important}
+ #ssgHub-dashboard .ssgHub-section-heading h3{font-size:1.15rem!important;letter-spacing:-.02em!important}
+ #ssgHub-dashboard .ssgHub-all-tools-link{border-radius:10px!important;padding:9px 12px!important;background:#edf4ff!important}
+ #ssgHub-dashboard .ssgHub-primary-card[hidden],#ssgHub-dashboard .ssgHub-quick-grid>button[hidden]{display:none!important}
+ @media(max-width:760px){
+   #ssgHub-dashboard .ssgHub-welcome-banner{padding:17px!important;border-radius:17px!important}
+   #ssgHub-dashboard .ssgHub-welcome-art{display:none!important}
+   #ssgHub-dashboard .ssgHub-primary-card.image,#ssgHub-dashboard .ssgHub-primary-card.pdf{box-shadow:0 7px 16px rgba(31,58,99,.14)!important}
+   #ssgHub-dashboard .ssgHub-quick-grid>button{min-height:92px!important}
+   #ssgHub-dashboard .ssgHub-quick-grid>button .ssgHub-quick-icon{width:34px!important;height:34px!important}
+ }
+
+
 
  `;
  document.head.appendChild(style);
