@@ -142,7 +142,7 @@ test('image resize rejects invalid dimensions and exports a valid local image', 
   await page.locator('#imgFile').setInputFiles({ name: 'pixel.png', mimeType: 'image/png', buffer: Buffer.from(pngBase64,'base64') });
   await expect(page.locator('#imgPreview img')).toBeVisible();
   // Disable aspect-ratio locking so the invalid width is not auto-corrected.
-  await page.locator('#imgLock').uncheck();
+  await page.locator('#imgLock').setChecked(false, { force: true });
   await page.locator('#imgWidth').fill('0');
   await page.locator('#imgHeight').fill('1');
   await page.locator('#processImage').click();
