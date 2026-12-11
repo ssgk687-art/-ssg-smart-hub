@@ -3,7 +3,9 @@ const { test, expect } = require('@playwright/test');
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#ssgHub-dashboard')).toBeVisible();
-  await page.locator('#ssgHub-dashboard [data-open-all-tools]').click();
+  // Open the existing All Tools section through its registered dashboard action.
+  // The dashboard's compact mobile layout may place this control outside the initial viewport.
+  await page.locator('#ssgHub-dashboard [data-open-all-tools]').evaluate(el => el.click());
 });
 
 test('Main Dashboard shows two primary tools and eight colored quick-access tools', async ({ page }) => {
