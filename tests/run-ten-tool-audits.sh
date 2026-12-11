@@ -22,8 +22,8 @@ run_suite() {
   echo "::endgroup::"
 }
 
-# Run the ten Main Dashboard tools in order. A failure stops the sequence
-# immediately; the next tool starts only after the previous suite passes.
+# Run all ten Main Dashboard tool suites in order. Record failures and
+# continue auditing so one broken tool does not hide later tool results.
 run_suite "01/10 — Image Tools" tests/integration.spec.js --grep "Image|image resize|Manual Background Editor"
 run_suite "01/10 — Image Editor controls, filters, brush, captions and exports" tests/image-editor-upgrade.spec.js tests/image-editor-color-brush.spec.js
 run_suite "02/10 — PDF Tools" tests/integration.spec.js --grep "PDF"
