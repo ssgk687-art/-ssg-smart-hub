@@ -8,6 +8,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('manual photo editor exposes color controls and applies brightness and filters', async ({ page }) => {
+  await page.locator('#backgroundControls .ssgHub-bg-tabs button').nth(1).click();
   const source = await page.evaluate(() => {
     const c=document.createElement('canvas');c.width=64;c.height=64;
     const x=c.getContext('2d');x.fillStyle='#cc2200';x.fillRect(0,0,64,64);
@@ -30,6 +31,7 @@ test('manual photo editor exposes color controls and applies brightness and filt
 });
 
 test('photo text overlay is styled, rendered and included in transparent PNG export', async ({ page }) => {
+  await page.locator('#backgroundControls .ssgHub-bg-tabs button').nth(2).click();
   const source = await page.evaluate(() => {
     const c=document.createElement('canvas');c.width=128;c.height=128;
     const x=c.getContext('2d');x.fillStyle='#cc2200';x.fillRect(0,0,128,128);
@@ -70,6 +72,7 @@ test('professional photo editor controls fit the mobile viewport', async ({ page
 });
 
 test('photo captions support longer multiline Urdu and English text and export correctly', async ({ page }) => {
+  await page.locator('#backgroundControls .ssgHub-bg-tabs button').nth(2).click();
   const source = await page.evaluate(() => {
     const c=document.createElement('canvas');c.width=320;c.height=220;
     const x=c.getContext('2d');x.fillStyle='#ffffff';x.fillRect(0,0,320,220);
@@ -158,6 +161,7 @@ test('manual recolor can be cleared and replacement background can be removed', 
 });
 
 test('photo caption font, bold and shadow controls update the rendered canvas safely', async ({ page }) => {
+  await page.locator('#backgroundControls .ssgHub-bg-tabs button').nth(2).click();
   const source = await page.evaluate(() => {
     const c=document.createElement('canvas');c.width=160;c.height=120;
     const x=c.getContext('2d');x.fillStyle='#ffffff';x.fillRect(0,0,160,120);
