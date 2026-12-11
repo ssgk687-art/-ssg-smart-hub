@@ -1,9 +1,11 @@
 name: Integrated Desktop and Mobile Browser Tests
 on:
   push:
-    branches: [main, qa/main-nexora-testing-2026-12-07]
+    branches: [main]
   pull_request:
     branches: [main]
+  schedule:
+    - cron: '0 */3 * * *'
   workflow_dispatch:
 permissions:
   contents: read
