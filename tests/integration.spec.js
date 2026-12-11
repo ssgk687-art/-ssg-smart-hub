@@ -3,9 +3,6 @@ const { test, expect } = require('@playwright/test');
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#ssgHub-dashboard')).toBeVisible();
-  // Open the existing All Tools section through its registered dashboard action.
-  // The dashboard's compact mobile layout may place this control outside the initial viewport.
-  await page.locator('#ssgHub-dashboard [data-open-all-tools]').evaluate(el => el.click());
 });
 
 test('phone-first dashboard layout stays the same on phone and desktop-sized screens', async ({ page }) => {
@@ -43,20 +40,18 @@ test('Main Dashboard shows two primary tools and eight colored quick-access tool
   await expect(quick).toContainText(['QR Tools','Agriculture & Farmers','News & Information','Creator Studio','7-Day Planner','Business Writer','Resume Builder','Idea Generator']);
 });
 
-test('all additional workspace modules remain available from All Tools', async ({ page }) => {
-  await page.locator('#ssgHub-dashboard [data-open-all-tools]').click();
-  for (const name of ['creator','planner','business','resume','ideas','explore']) {
-    await page.locator('#nx-grid [data-nx="' + name + '"]').click();
+test('all seven secondary tools launch directly from the single dashboard', async ({ page }) => {
+  for (const name of ['agriculture','news','creator','planner','business','resume','ideas']) {
+    await page.locator('#ssgHub-dashboard [data-open-nx="' + name + '"]').click();
     await expect(page.locator('#nx-' + name)).toBeVisible();
+    await page.goto('/');
   }
-  await expect(page.locator('#nx-grid [data-nx]')).toHaveCount(8);
-  await expect(page.locator('#nx-grid [data-nx="agriculture"]')).toContainText('Agriculture & Farmers');
-  await expect(page.locator('#nx-grid [data-nx="news"]')).toContainText('News & Information');
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-grid button')).toHaveCount(8);
+  await expect(page.locator('#ssgHub-all-tools')).toHaveCount(0);
+  await expect(page.locator('#nx-grid')).toHaveCount(0);
 });
-
 test('creator studio validates topic and creates a downloadable draft', async ({ page }) => {
-  await page.locator('#ssgHub-dashboard [data-open-all-tools]').click();
-  await page.locator('#nx-grid [data-nx="creator"]').click();
+  await page.locator('#ssgHub-dashboard [data-open-nx="creator"]').click();
   await page.locator('#nx-generate').click();
   await expect(page.locator('#nx-result')).toContainText('Enter a topic');
   await page.locator('#nx-topic').fill('home bakery');
@@ -69,7 +64,7 @@ test('creator studio validates topic and creates a downloadable draft', async ({
 });
 
 test('seven-day planner creates all seven days', async ({ page }) => {
-  await page.locator('#nx-grid [data-nx="planner"]').click();
+  await page.locator('#ssgHub-dashboard [data-open-nx="planner"]').click();
   await page.locator('#nx-plan-topic').fill('coffee shop');
   await page.locator('#nx-plan').click();
   for (const day of ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']) {
@@ -78,14 +73,14 @@ test('seven-day planner creates all seven days', async ({ page }) => {
 });
 
 test('business writer and resume builder validate user-provided details', async ({ page }) => {
-  await page.locator('#nx-grid [data-nx="business"]').click();
+  await page.locator('#ssgHub-dashboard [data-open-nx="business"]').click();
   await page.locator('#nx-business-generate').click();
   await expect(page.locator('#nx-business-result')).toContainText('Enter the product');
   await page.locator('#nx-product').fill('handmade candles');
   await page.locator('#nx-benefit').fill('a relaxing atmosphere');
   await page.locator('#nx-business-generate').click();
   await expect(page.locator('#nx-business-result')).toContainText('handmade candles');
-  await page.locator('#nx-grid [data-nx="resume"]').click();
+  await page.locator('#ssgHub-dashboard [data-open-nx="resume"]').click();
   await page.locator('#nx-cv-build').click();
   await expect(page.locator('#nx-cv-result')).toContainText('Complete all four fields');
 });
