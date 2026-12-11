@@ -60,3 +60,45 @@ test('main dashboard contains exactly the ten approved entry points and no legac
   await expect(page.locator('#ssgHub-dashboard')).not.toContainText('Text Tools');
   await expect(page.locator('#ssgHub-dashboard')).not.toContainText('Word Count');
 });
+
+test('mobile tool screens open in the current viewport without a second lower dashboard', async ({ page }) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/');
+  await expect(page.locator('#ssgHub-dashboard')).toBeVisible();
+  await expect(page.locator('#ssgHub-all-tools')).toBeHidden();
+  await expect(page.locator('#nx-grid')).toBeHidden();
+  for (const tool of tools) {
+    await page.locator(tool.open).click();
+    const panel=page.locator(tool.panel);
+    await expect(panel, tool.name+' should open as the active mobile screen').toBeVisible();
+    const box=await panel.boundingBox();
+    expect(box,tool.name+' should occupy the mobile viewport').not.toBeNull();
+    expect(box.x).toBe(0);
+    expect(box.y).toBe(0);
+    expect(Math.round(box.width)).toBe(390);
+    expect(Math.round(box.height)).toBe(844);
+    await page.locator(tool.panel).locator(tool.close).click();
+    await expect(panel).toBeHidden();
+    await expect(page.locator('#ssgHub-dashboard')).toBeVisible();
+  }
+});
+
+test('PDF and QR tools show compact task tabs instead of long stacked menus', async ({ page }) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/');
+  await page.locator('#ssgHub-dashboard [data-open-tool="pdf"]').click();
+  const pdf=page.locator('#tool-pdf');
+  await expect(pdf.locator('.ssgHub-pdf-tabs button')).toHaveCount(5);
+  await expect(pdf.locator('.panels > .panel:visible')).toHaveCount(1);
+  await pdf.locator('.ssgHub-pdf-tabs button').nth(2).click();
+  await expect(pdf.locator('#pdfExtractFile')).toBeVisible();
+  await expect(pdf.locator('.panels > .panel:visible')).toHaveCount(1);
+  await pdf.locator('[data-close]').click();
+  await page.locator('#ssgHub-dashboard [data-open-tool="qr"]').click();
+  const qr=page.locator('#tool-qr');
+  await expect(qr.locator('.ssgHub-qr-tabs button')).toHaveCount(2);
+  await expect(qr.locator('.qr-scan-panel')).toBeHidden();
+  await qr.locator('.ssgHub-qr-tabs button').nth(1).click();
+  await expect(qr.locator('.qr-scan-panel')).toBeVisible();
+  await expect(qr.locator('.qr-input-panel')).toBeHidden();
+});
