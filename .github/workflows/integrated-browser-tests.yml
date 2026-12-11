@@ -52,7 +52,7 @@ jobs:
               '',
               'Open the run and download the integrated Playwright report artifact for failure details.',
               'This issue is a tracking/reporting mechanism; it does not claim that code was automatically repaired.'
-            ].join('\\n');
+            ].join('\n');
             const { data: issues } = await github.rest.issues.listForRepo({
               ...context.repo, state: 'open', per_page: 100
             });
