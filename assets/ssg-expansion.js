@@ -1075,6 +1075,15 @@ if (!document.getElementById('ssgHub-style')) {
  .tool-view.active .field{min-height:40px!important}
  body:has(.tool-view.active){overflow:hidden!important}
 
+ /* Mobile workspace: keep the close control pinned and reachable while content scrolls. */
+ .tool-view.active{padding-top:64px!important}
+ .tool-view.active .tool-title{
+  position:fixed!important;top:0!important;left:0!important;right:0!important;
+  width:100%!important;min-height:54px!important;box-sizing:border-box!important;
+  margin:0!important;transform:none!important;padding:10px!important;
+  background:#eaf2ff!important;border-bottom:1px solid #cbd9ed!important;
+ }
+
 `;
  document.head.appendChild(style);
 }
