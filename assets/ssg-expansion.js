@@ -836,6 +836,15 @@ if (!document.getElementById('ssgHub-style')) {
   #ssgHub-dashboard .ssgHub-quick-grid button strong{font-size:.68rem!important}
   .tool-card{padding:9px!important}
  }
+ /* Final dashboard audit fixes: single-column phone primary cards and strict hidden-state handling. */
+ #ssgHub-dashboard .ssgHub-primary-grid{grid-template-columns:minmax(0,1fr)!important}
+ #ssgHub-dashboard .ssgHub-primary-card[hidden],
+ #ssgHub-dashboard [hidden].ssgHub-primary-card,
+ #ssgHub-dashboard .ssgHub-quick-grid button[hidden]{display:none!important}
+ @media(min-width:761px){
+  #ssgHub-dashboard .ssgHub-primary-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ }
+
 `;
  document.head.appendChild(style);
 }
