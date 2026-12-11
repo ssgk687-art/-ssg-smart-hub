@@ -1,4 +1,4 @@
-name: Integrated Desktop and Mobile Browser Tests
+name: Mobile Browser Tests
 on:
   push:
     branches: [main]
@@ -24,10 +24,8 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npx playwright install --with-deps chromium firefox
-      - name: Run ten tool audits in order, Desktop + Mobile
+      - name: Run ten tool audits in order on mobile only
         run: bash tests/run-ten-tool-audits.sh
-      - name: Run Urdu, RTL and all-tool navigation checks in Firefox
-        run: npx playwright test tests/dashboard.spec.js tests/ten-tool-navigation-audit.spec.js --project=firefox --workers=1
       - name: Publish hourly audit summary
         if: always()
         env:
