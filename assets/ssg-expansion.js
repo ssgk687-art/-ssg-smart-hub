@@ -283,6 +283,23 @@ if (qrView) {
   qrView.querySelector('.tool-title')?.insertAdjacentElement('afterend',qrTabs);
   qrView.querySelector('.qr-scan-panel')?.classList.add('hidden');
 }
+const bgControls = $('backgroundControls');
+if (bgControls) {
+  const bgPanels=[...bgControls.querySelectorAll(':scope > .panel')];
+  const bgTabs=document.createElement('div'); bgTabs.className='tabs ssgHub-bg-tabs'; bgTabs.setAttribute('role','tablist');
+  [['Brush',-1],['Color & Filters',0],['Text',1]].forEach(([label,index],tabIndex)=>{
+    const tab=document.createElement('button'); tab.type='button'; tab.className='tab'+(tabIndex===0?' active':'');
+    tab.textContent=label; tab.setAttribute('role','tab'); tab.setAttribute('aria-selected',String(tabIndex===0));
+    tab.addEventListener('click',()=>{
+      bgTabs.querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('active',i===tabIndex);b.setAttribute('aria-selected',String(i===tabIndex));});
+      bgPanels.forEach((panel,i)=>panel.classList.toggle('hidden',index<0||i!==index));
+    });
+    bgTabs.appendChild(tab);
+  });
+  bgControls.querySelector('h3')?.insertAdjacentElement('afterend',bgTabs);
+  bgPanels.forEach(panel=>panel.classList.add('hidden'));
+}
+
 dashboard.querySelectorAll('[data-open-nx]').forEach(button => button.addEventListener('click', () => openNx(button.dataset.openNx)));
 dashboard.querySelectorAll('[data-open-tool]').forEach(button => button.addEventListener('click', () => openTool(button.dataset.openTool)));
 dashboard.querySelector('[data-open-all-tools]')?.addEventListener('click', () => categorySection?.scrollIntoView({behavior:'smooth',block:'start'}));
@@ -977,6 +994,7 @@ if (!document.getElementById('ssgHub-style')) {
   #tool-image.active #backgroundControls{padding:9px!important}
   #tool-image.active #backgroundControls>.panel{margin:7px 0!important;padding:9px!important}
   #tool-pdf.active .ssgHub-pdf-tabs,#tool-qr.active .ssgHub-qr-tabs{position:sticky!important;top:45px!important;z-index:15!important;background:#f1f6ff!important}
+  #tool-image.active .ssgHub-bg-tabs{position:sticky!important;top:45px!important;z-index:12!important;background:#f1f6ff!important}
   #tool-pdf.active .pdf-mobile-help{font-size:.72rem!important}
   #tool-qr.active .qr-settings{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:7px!important}
   #tool-qr.active #qrResult{display:flex!important;justify-content:center!important;max-width:100%!important;overflow:hidden!important}
