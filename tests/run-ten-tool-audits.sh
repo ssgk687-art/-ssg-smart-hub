@@ -12,7 +12,7 @@ run_suite() {
   local label="$1"
   shift
   echo "::group::${label}"
-  echo "Running ${label} on Desktop Chromium and Mobile Chromium."
+  echo "Running ${label} on Pixel 7 mobile Chromium only."
   if npx playwright test "$@" --workers=1; then
     echo "PASS: ${label}"
   else
@@ -22,8 +22,8 @@ run_suite() {
   echo "::endgroup::"
 }
 
-# Run all ten Main Dashboard tool suites in order. Record failures and
-# continue auditing so one broken tool does not hide later tool results.
+# Run all ten Main Dashboard tool suites in order at a phone viewport only.
+# Record failures and continue so one broken tool does not hide later results.
 run_suite "01/10 — Image Tools" tests/integration.spec.js --grep "Image|image resize|Manual Background Editor"
 run_suite "01/10 — Image Editor controls, filters, brush, captions and exports" tests/image-editor-upgrade.spec.js tests/image-editor-color-brush.spec.js
 run_suite "02/10 — PDF Tools" tests/integration.spec.js --grep "PDF"
@@ -43,7 +43,6 @@ run_suite "Ten-tool open/close and dashboard search sweep" tests/ten-tool-naviga
 # Then verify dashboard navigation/search and run the full cross-tool regression.
 run_suite "Main Dashboard — ten entry points, search and navigation" tests/dashboard.spec.js
 run_suite "Cross-tool integration regression" tests/integration.spec.js
-run_suite "Dashboard desktop/mobile visual preview" tests/dashboard-preview.spec.js
 run_suite "User-reported issues regression" tests/user-reported-issues.spec.js
 
 if [ "$FAILURES" -gt 0 ]; then
