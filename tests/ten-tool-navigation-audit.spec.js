@@ -104,6 +104,23 @@ test('mobile tool screens open in the current viewport without a second lower da
   }
 });
 
+test('selected tool workspace keeps the same phone-first width on phone and desktop', async ({ page }) => {
+  for (const viewport of [{width:390,height:844},{width:1280,height:900}]) {
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    await page.locator('#ssgHub-dashboard [data-open-nx="creator"]').click();
+    const box=await page.locator('#nx-creator').boundingBox();
+    const expectedWidth=Math.min(640,viewport.width);
+    expect(box).not.toBeNull();
+    expect(Math.round(box.x)).toBe(Math.round((viewport.width-expectedWidth)/2));
+    expect(Math.round(box.y)).toBe(0);
+    expect(Math.round(box.width)).toBe(expectedWidth);
+    expect(Math.round(box.height)).toBe(viewport.height);
+    await page.locator('#nx-creator [data-nx-close]').click();
+    await expect(page.locator('#ssgHub-dashboard')).toBeVisible();
+  }
+});
+
 test('PDF and QR tools show compact task tabs instead of long stacked menus', async ({ page }) => {
   await page.setViewportSize({width:390,height:844});
   await page.goto('/');
