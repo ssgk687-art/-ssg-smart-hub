@@ -1073,6 +1073,7 @@ if (!document.getElementById('ssgHub-style')) {
  #tool-qr .qr-output-panel #qrResult{display:grid;place-items:center;min-height:0!important}
  #tool-qr .qr-output-panel #qrResult canvas,#tool-qr .qr-output-panel #qrResult img{max-width:100%!important;height:auto!important}
  @media(max-width:900px){
+   #ssgHub-main-workspace,#ssgHub-workspace{width:100vw!important;max-width:100vw!important;margin-left:calc(50% - 50vw)!important;margin-right:calc(50% - 50vw)!important;padding-left:0!important;padding-right:0!important;box-sizing:border-box!important}
    .tool-view.active{width:calc(100% - 14px)!important;margin:7px auto!important;padding:11px!important}
    .tool-view.active .panels,.tool-view.active .agri-controls,
    #tool-pdf .panels{grid-template-columns:minmax(0,1fr)!important}
