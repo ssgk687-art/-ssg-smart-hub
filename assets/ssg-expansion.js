@@ -68,7 +68,6 @@ dashboard.innerHTML = `
   <section class="ssgHub-quick-access" aria-labelledby="ssgHub-quick-title">
     <div class="ssgHub-section-heading">
       <div><span class="ssgHub-kicker">QUICK ACCESS</span><h3 id="ssgHub-quick-title">More Useful Tools</h3></div>
-      <button type="button" class="ssgHub-all-tools-link" data-open-all-tools>View All Tools →</button>
     </div>
     <div class="ssgHub-quick-grid" aria-label="Eight quick tools">
       <button type="button" class="qr" data-open-tool="qr"><span class="ssgHub-quick-icon" aria-hidden="true">▦</span><strong>QR Tools</strong><small>Create QR Codes</small></button>
@@ -105,23 +104,11 @@ const oldExpansion = document.createElement('section');
 oldExpansion.id = 'ssgHub-workspace';
 oldExpansion.className = 'section ssgHub-workspace';
 oldExpansion.innerHTML = `
-  <div class="section-head"><div><div class="ssgHub-kicker">MORE TOOLS · LEARN · EXPLORE</div><h2>More Tools & Learning</h2><div class="muted">Explore the additional creator, business, career, agriculture and information modules.</div></div></div>
-  <div class="tool-grid" id="nx-grid">
-    <div class="tool-card" role="button" tabindex="0" data-nx="creator"><div class="tool-icon">✦</div><h3>Social Creator Studio</h3><p>Captions, hashtags, hooks and platform ideas.</p></div>
-    <div class="tool-card" role="button" tabindex="0" data-nx="planner"><div class="tool-icon">▦</div><h3>7-Day Content Planner</h3><p>Build a practical weekly posting plan.</p></div>
-    <div class="tool-card" role="button" tabindex="0" data-nx="business"><div class="tool-icon">▣</div><h3>Small Business Writer</h3><p>Product descriptions and promotional drafts.</p></div>
-    <div class="tool-card" role="button" tabindex="0" data-nx="resume"><div class="tool-icon">▤</div><h3>Resume Draft Builder</h3><p>Create an editable first draft from your details.</p></div>
-    <div class="tool-card" role="button" tabindex="0" data-nx="ideas"><div class="tool-icon">✧</div><h3>Idea Generator</h3><p>Generate useful content angles and prompts.</p></div>
-    <div class="tool-card" role="button" tabindex="0" data-nx="explore"><div class="tool-icon">⌕</div><h3>Explore & Resources</h3><p>Shopping, learning, jobs, travel and useful guides.</p></div>
-    <div class="tool-card" role="button" tabindex="0" data-nx="agriculture"><div class="tool-icon">🌱</div><h3>Agriculture & Farmers</h3><p>Practical learning about crops, soil, water, seeds and farm care.</p></div>
-    <div class="tool-card" role="button" tabindex="0" data-nx="news"><div class="tool-icon">📰</div><h3>News & Information</h3><p>Trusted news publishers, useful updates and quick knowledge.</p></div>
-  </div>
   <section class="tool-view" id="nx-creator"><div class="tool-title"><h2>Social Creator Studio</h2><button class="close" data-nx-close>✕ Close</button></div><div class="panels"><div class="panel"><h3>Create content</h3><label class="field-label">Platform</label><select class="field" id="nx-platform"><option value="Instagram">Instagram</option><option value="Facebook">Facebook</option><option value="TikTok">TikTok</option><option value="YouTube">YouTube</option><option value="WhatsApp">WhatsApp</option><option value="LinkedIn">LinkedIn</option></select><label class="field-label">Tone</label><select class="field" id="nx-tone"><option value="Friendly">Friendly</option><option value="Professional">Professional</option><option value="Funny">Funny</option><option value="Inspirational">Inspirational</option><option value="Promotional">Promotional</option></select><label class="field-label">Topic / product</label><input class="field" id="nx-topic" maxlength="180" placeholder="e.g. home bakery"><button class="btn small" id="nx-generate">Generate content</button><div class="result" id="nx-result" aria-live="polite">Template-based suggestions, not AI-generated facts.</div><button class="btn small" id="nx-copy">Copy</button> <button class="btn small" id="nx-download">Download</button></div><div class="panel"><h3>Profile bio ideas</h3><input class="field" id="nx-name" placeholder="Name or brand" maxlength="100"><input class="field" id="nx-niche" placeholder="What you do" maxlength="150"><button class="btn small" id="nx-bio">Create bio ideas</button><div class="result" id="nx-bio-result"></div></div></div></section>
   <section class="tool-view" id="nx-planner"><div class="tool-title"><h2>7-Day Content Planner</h2><button class="close" data-nx-close>✕ Close</button></div><div class="panel"><input class="field" id="nx-plan-topic" maxlength="180" placeholder="Your topic or business" aria-label="Your topic or business"><button class="btn small" id="nx-plan">Build plan</button><div class="result" id="nx-plan-result" aria-live="polite"></div><button class="btn small" id="nx-plan-download">Download plan</button></div></section>
   <section class="tool-view" id="nx-business"><div class="tool-title"><h2>Small Business Writer</h2><button class="close" data-nx-close>✕ Close</button></div><div class="panel"><input class="field" id="nx-product" maxlength="180" aria-label="Product or service" placeholder="Product or service (needed for descriptions and promotions)"><input class="field" id="nx-benefit" maxlength="240" aria-label="Main customer benefit" placeholder="Main customer benefit (needed for descriptions and promotions)"><select class="field" id="nx-business-type" aria-label="Draft type"><option value="Product description">Product description</option><option value="Promotional post">Promotional post</option><option value="Customer thank-you">Customer thank-you</option><option value="Polite delay response">Polite delay response</option></select><button class="btn small" id="nx-business-generate">Create draft</button><div class="result" id="nx-business-result" aria-live="polite"></div><button class="btn small" id="nx-business-copy">Copy draft</button><p id="nx-business-copy-status" aria-live="polite"></p></div></section>
   <section class="tool-view" id="nx-resume"><div class="tool-title"><h2>Resume Draft Builder</h2><button class="close" data-nx-close>✕ Close</button></div><div class="panel"><label class="field-label" for="nx-cv-name">Full name</label><input class="field" id="nx-cv-name" maxlength="100" autocomplete="name" placeholder="Full name"><label class="field-label" for="nx-cv-role">Target role</label><input class="field" id="nx-cv-role" maxlength="120" placeholder="Target role"><label class="field-label" for="nx-cv-skills">Skills (comma separated)</label><input class="field" id="nx-cv-skills" maxlength="500" placeholder="Skills (comma separated)"><label class="field-label" for="nx-cv-experience">Experience and education</label><textarea class="field" id="nx-cv-experience" maxlength="2000" rows="4" placeholder="Enter accurate experience and education details. If you are new to work, describe relevant education, projects or training."></textarea><button class="btn small" id="nx-cv-build">Build resume draft</button><div class="result" id="nx-cv-result" aria-live="polite"></div><button class="btn small" id="nx-cv-download">Download draft</button><p id="nx-cv-download-status" aria-live="polite"></p><p class="notice">Review every detail. This tool does not invent qualifications or guarantee employment.</p></div></section>
   <section class="tool-view" id="nx-ideas"><div class="tool-title"><h2>Idea Generator</h2><button class="close" data-nx-close>✕ Close</button></div><div class="panel"><label class="field-label" for="nx-idea-mode">Idea type</label><select class="field" id="nx-idea-mode"><option value="content">Content ideas</option><option value="business">Small business ideas</option><option value="hashtags">Hashtag ideas</option></select><label class="field-label" for="nx-idea-topic">Topic or audience</label><input class="field" id="nx-idea-topic" maxlength="180" placeholder="e.g. home bakery, learning English, gardening"><button class="btn small" id="nx-ideas-generate">Generate ideas</button><div class="result" id="nx-ideas-result" aria-live="polite"></div><button class="btn small" id="nx-ideas-download">Download ideas</button><p id="nx-ideas-download-status" aria-live="polite"></p><p class="notice">Business ideas are starting points, not verified market research. Check local demand, costs, rules and competition before investing.</p></div></section>
-  <section class="tool-view" id="nx-explore"><div class="tool-title"><h2>Explore & Resources</h2><button class="close" data-nx-close>✕ Close</button></div><div class="panels"><div class="panel"><h3>Shopping & deals</h3><p class="muted">Partner offers will be added only after verification and clear affiliate disclosure. No live prices are shown.</p></div><div class="panel"><h3>Learning & jobs</h3><p class="muted">Curated resources are planned. Job availability will not be claimed without a current source.</p></div><div class="panel"><h3>Travel & food</h3><p class="muted">Guides and partner information will be published only when checked and dated.</p></div><div class="panel"><h3>Agriculture & discovery</h3><p class="muted">Regional information requires trusted sources and regular review.</p></div></div></section>
   <section class="tool-view" id="nx-agriculture" aria-labelledby="agri-title">
     <div class="tool-title"><h2 id="agri-title">Agriculture & Farmers</h2><button class="close" data-nx-close>✕ Close</button></div>
     <p class="muted">Free, practical agricultural learning. Guidance is educational; local climate, soil tests and official regional advice always take priority.</p>
@@ -224,8 +211,10 @@ if (categorySection && mainToolViews) {
   mainWorkspace.appendChild(mainToolViews);
   categorySection.insertAdjacentElement('afterend', mainWorkspace);
 }
-if (mainWorkspace) mainWorkspace.insertAdjacentElement('afterend', oldExpansion);
+if (mainWorkspace) mainWorkspace.appendChild(oldExpansion);
 else categorySection?.insertAdjacentElement('afterend', oldExpansion);
+// Remove the legacy category directory after preserving its real tool-view container.
+categorySection?.remove();
 
 let latestOutput = '', creatorOutput = '', plannerOutput = '', businessOutput = '', resumeOutput = '', ideaOutput = '';
 const value = id => $(id)?.value?.trim() || '';
@@ -302,7 +291,6 @@ if (bgControls) {
 
 dashboard.querySelectorAll('[data-open-nx]').forEach(button => button.addEventListener('click', () => openNx(button.dataset.openNx)));
 dashboard.querySelectorAll('[data-open-tool]').forEach(button => button.addEventListener('click', () => openTool(button.dataset.openTool)));
-dashboard.querySelector('[data-open-all-tools]')?.addEventListener('click', () => categorySection?.scrollIntoView({behavior:'smooth',block:'start'}));
 const dashboardSearch = dashboard.querySelector('#ssgHub-tool-search');
 const searchClear = dashboard.querySelector('#ssgHub-search-clear');
 const searchFeedback = dashboard.querySelector('#ssgHub-search-feedback');
@@ -327,8 +315,6 @@ function runDashboardSearch(){
  const groups=[
   dashboard.querySelectorAll('.ssgHub-primary-card'),
   dashboard.querySelectorAll('.ssgHub-quick-grid button'),
-  home.querySelectorAll('#toolGrid .tool-card'),
-  oldExpansion.querySelectorAll('#nx-grid .tool-card')
  ];
  const matches=new Map();
  groups.forEach(cards=>cards.forEach(card=>{
@@ -1066,6 +1052,38 @@ if (!document.getElementById('ssgHub-style')) {
   #ssgHub-dashboard .ssgHub-quick-grid button{grid-template-columns:23px minmax(0,1fr)!important;padding:6px!important;gap:2px 5px!important}
   #ssgHub-dashboard .ssgHub-quick-grid button strong{font-size:.68rem!important}
  }
+
+
+ /* One unified tool workspace: same compact phone-first presentation at every viewport. */
+ #ssgHub-main-workspace,#ssgHub-workspace{display:contents!important}
+ #ssgHub-workspace>.tool-view{display:none}
+ #ssgHub-workspace>.tool-view.active{display:block}
+ .tool-view.active{
+  position:fixed!important;inset:0!important;left:50%!important;transform:translateX(-50%)!important;
+  z-index:200!important;width:min(640px,100vw)!important;height:100dvh!important;max-height:100dvh!important;
+  overflow-x:hidden!important;overflow-y:auto!important;margin:0!important;padding:10px!important;
+  border:0!important;border-radius:0!important;background:#f1f6ff!important;color:#102044!important;
+  overscroll-behavior:contain!important;box-sizing:border-box!important;
+ }
+ .tool-view.active .tool-title{
+  position:sticky!important;top:-10px!important;z-index:20!important;display:flex!important;
+  align-items:center!important;justify-content:space-between!important;gap:8px!important;
+  margin:-10px -10px 8px!important;padding:10px!important;background:#eaf2ff!important;
+  border-bottom:1px solid #cbd9ed!important;
+ }
+ .tool-view.active .tool-title h2{font-size:1.02rem!important;margin:0!important}
+ .tool-view.active .tool-title .close{flex:0 0 auto!important;min-height:34px!important;padding:6px 9px!important;font-size:.74rem!important}
+ .tool-view.active .panels,.tool-view.active .agri-controls{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+ .tool-view.active .panel{min-width:0!important;margin:0 0 8px!important;padding:10px!important;border-radius:11px!important}
+ .tool-view.active .tabs,.tool-view.active .toolbar,.tool-view.active .agri-topic-tabs,.tool-view.active .news-category-tabs{
+  display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:5px!important;padding:2px 0 7px!important;scrollbar-width:thin!important
+ }
+ .tool-view.active .tabs button,.tool-view.active .toolbar button,.tool-view.active .agri-topic-tabs button,.tool-view.active .news-category-tabs button{
+  flex:0 0 auto!important;min-height:36px!important;padding:6px 9px!important;font-size:.74rem!important
+ }
+ .tool-view.active input,.tool-view.active select,.tool-view.active textarea{max-width:100%!important;min-width:0!important;font-size:16px!important}
+ .tool-view.active .field{min-height:40px!important}
+ body:has(.tool-view.active){overflow:hidden!important}
 
 `;
  document.head.appendChild(style);
