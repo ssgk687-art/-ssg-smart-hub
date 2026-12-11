@@ -7,8 +7,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function openResume(page) {
-  await page.locator('#ssgHub-dashboard [data-open-all-tools]').click();
-  await page.locator('#nx-grid [data-nx="resume"]').click();
+  await page.locator('#ssgHub-dashboard [data-open-nx="resume"]').click();
   await expect(page.locator('#nx-resume')).toBeVisible();
 }
 
@@ -93,11 +92,11 @@ test('Resume Builder keeps its draft isolated after Planner and Idea Generator c
   await page.locator('#nx-cv-build').click();
   const resumeText = await page.locator('#nx-cv-result').innerText();
 
-  await page.locator('#nx-grid [data-nx="planner"]').click();
+  await page.locator('#ssgHub-dashboard [data-open-nx="planner"]').click();
   await page.locator('#nx-plan-topic').fill('home gardening');
   await page.locator('#nx-plan').click();
 
-  await page.locator('#nx-grid [data-nx="ideas"]').click();
+  await page.locator('#ssgHub-dashboard [data-open-nx="ideas"]').click();
   await page.locator('#nx-idea-topic').fill('healthy cooking');
   await page.locator('#nx-ideas-generate').click();
 
