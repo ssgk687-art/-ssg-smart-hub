@@ -60,3 +60,61 @@ test('main dashboard contains exactly the ten approved entry points and no legac
   await expect(page.locator('#ssgHub-dashboard')).not.toContainText('Text Tools');
   await expect(page.locator('#ssgHub-dashboard')).not.toContainText('Word Count');
 });
+
+test('all ten tool workspaces use compact responsive layouts without empty side gutters', async ({ page, isMobile }) => {
+  const cases = [
+    ['#ssgHub-dashboard [data-open-tool="image"]', '#tool-image', '[data-close]'],
+    ['#ssgHub-dashboard [data-open-tool="pdf"]', '#tool-pdf', '[data-close]'],
+    ['#ssgHub-dashboard [data-open-tool="qr"]', '#tool-qr', '[data-close]'],
+    ['#ssgHub-dashboard [data-open-nx="agriculture"]', '#nx-agriculture', '[data-nx-close]'],
+    ['#ssgHub-dashboard [data-open-nx="news"]', '#nx-news', '[data-nx-close]'],
+    ['#ssgHub-dashboard [data-open-nx="creator"]', '#nx-creator', '[data-nx-close]'],
+    ['#ssgHub-dashboard [data-open-nx="planner"]', '#nx-planner', '[data-nx-close]'],
+    ['#ssgHub-dashboard [data-open-nx="business"]', '#nx-business', '[data-nx-close]'],
+    ['#ssgHub-dashboard [data-open-nx="resume"]', '#nx-resume', '[data-nx-close]'],
+    ['#ssgHub-dashboard [data-open-nx="ideas"]', '#nx-ideas', '[data-nx-close]']
+  ];
+  await page.goto('/');
+  for (const [open, selector, close] of cases) {
+    await page.locator(open).click();
+    const metrics = await page.locator(selector).evaluate(el => {
+      const rect = el.getBoundingClientRect();
+      const title = el.querySelector(':scope > .tool-title');
+      const titleHeight = title?.getBoundingClientRect().height || 0;
+      const panel = el.querySelector('.panel');
+      return {
+        viewport: document.documentElement.clientWidth,
+        width: rect.width,
+        left: rect.left,
+        position: getComputedStyle(el).position,
+        padding: parseFloat(getComputedStyle(el).paddingLeft),
+        titleHeight,
+        horizontalOverflow: el.scrollWidth > el.clientWidth + 1,
+        panelPadding: panel ? parseFloat(getComputedStyle(panel).paddingLeft) : 0
+      };
+    });
+    expect(metrics.width, selector + ' should use the available width').toBeGreaterThan(metrics.viewport * (isMobile ? 0.94 : 0.65));
+    expect(metrics.width).toBeLessThanOrEqual(metrics.viewport + 1);
+    expect(metrics.left).toBeLessThan(metrics.viewport * 0.04);
+    expect(metrics.position).toBe('relative');
+    expect(metrics.padding).toBeLessThanOrEqual(14);
+    expect(metrics.titleHeight).toBeLessThan(64);
+    expect(metrics.panelPadding).toBeLessThanOrEqual(14);
+    expect(metrics.horizontalOverflow).toBe(false);
+    if (selector.startsWith('#nx-')) {
+      await expect(page.locator('#ssgHub-workspace #nx-grid')).toBeHidden();
+    } else {
+      await expect(page.locator('#ssgHub-all-tools')).toBeHidden();
+    }
+    await page.locator(selector).locator(close).click();
+    await expect(page.locator(selector)).toBeHidden();
+  }
+});
+
+test('PDF workspace uses two compact columns on desktop and one on mobile', async ({ page, isMobile }) => {
+  await page.goto('/');
+  await page.locator('#ssgHub-dashboard [data-open-tool="pdf"]').click();
+  const columns = await page.locator('#tool-pdf .panels').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+  expect(columns).toBe(isMobile ? 1 : 2);
+});
+
