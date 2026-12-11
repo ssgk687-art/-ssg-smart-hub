@@ -49,7 +49,7 @@ test('desktop and mobile dashboards use distinct responsive layouts without over
     const q=getComputedStyle(document.querySelector('.ssgHub-quick-grid')).gridTemplateColumns.split(' ').length;
     return {p,q,scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth};
   });
-  expect(desktop.p).toBe(2);
+  expect(desktop.p).toBe(3);
   expect(desktop.q).toBe(4);
   expect(desktop.scroll).toBeLessThanOrEqual(desktop.client+1);
 
@@ -59,7 +59,7 @@ test('desktop and mobile dashboards use distinct responsive layouts without over
     const q=getComputedStyle(document.querySelector('.ssgHub-quick-grid')).gridTemplateColumns.split(' ').length;
     return {p,q,scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth};
   });
-  expect(mobile.p).toBe(1);
+  expect(mobile.p).toBe(2);
   expect(mobile.q).toBe(2);
   expect(mobile.scroll).toBeLessThanOrEqual(mobile.client+1);
   await expect(primary).toBeVisible();
@@ -74,15 +74,15 @@ test('dashboard controls are keyboard-focusable and old NEXORA branding is absen
 });
 
 
-test('dedicated dashboard search filters the eight colored quick tools by name', async ({ page }) => {
+test('dedicated dashboard search filters the seven remaining quick tools by name', async ({ page }) => {
   const search=page.locator('#ssgHub-tool-search');
   const cards=page.locator('#ssgHub-dashboard .ssgHub-quick-grid button');
-  await expect(cards).toHaveCount(8);
+  await expect(cards).toHaveCount(7);
   await search.fill('agriculture');
   await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-grid button:visible')).toHaveCount(1);
   await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-grid button:visible')).toContainText('Agriculture & Farmers');
   await search.fill('');
-  await expect(cards).toHaveCount(8);
+  await expect(cards).toHaveCount(7);
 });
 
 test('dashboard search returns relevant tool cards and clears cleanly', async ({ page }) => {
@@ -109,8 +109,8 @@ test('dashboard search returns relevant tool cards and clears cleanly', async ({
   await clear.click();
   await expect(search).toHaveValue('');
   await expect(results).toBeHidden();
-  await expect(page.locator('#ssgHub-dashboard .ssgHub-primary-card')).toHaveCount(2);
-  await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-grid button:visible')).toHaveCount(8);
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-primary-card')).toHaveCount(3);
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-grid button:visible')).toHaveCount(7);
 });
 
 test('dashboard search opens supported tools and does not offer the removed Text Tools', async ({ page }) => {
