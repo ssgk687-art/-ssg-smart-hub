@@ -70,8 +70,8 @@ function openTool(name,options={}){
   if(v){
     // Switch the tool workspace synchronously before browser automation or keyboard
     // interaction can target its controls. Avoid smooth-scroll races in Firefox.
-    const top=Math.max(0, v.getBoundingClientRect().top + window.scrollY - 84);
-    window.scrollTo(0,top);
+    // The active tool is presented as a fixed, full-screen mobile workspace.
+    // Keep the dashboard position stable; do not scroll to a second menu below it.
   }
 }
 window.SSGHubOpenTool=(name,options={})=>openTool(name,options);
@@ -79,7 +79,7 @@ window.SSGHubOpenWorkspace=(name,options={})=>{
   showPage('home',{fromPopstate:true});
   document.querySelectorAll('.tool-view').forEach(view=>view.classList.toggle('active',view.id==='nx-'+name));
   if(!options.fromPopstate)history.pushState({ssgHubView:'nx',name},'',`#${name}`);
-  document.getElementById('nx-'+name)?.scrollIntoView({behavior:'smooth',block:'start'});
+  // The selected workspace is displayed in-place; no lower-page jump.
 };
 window.addEventListener('popstate',event=>{
   if($('navlinks')?.classList.contains('open')){
