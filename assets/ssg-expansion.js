@@ -915,6 +915,7 @@ if (!document.getElementById('ssgHub-style')) {
   #ssgHub-dashboard .ssgHub-quick-grid button strong{font-size:.78rem!important;line-height:1.15!important}
   #ssgHub-dashboard .ssgHub-quick-grid button small{font-size:.65rem!important;line-height:1.1!important}
   #ssgHub-all-tools,#ssgHub-workspace>.section-head,#nx-grid{display:none!important}
+  #ssgHub-workspace{display:contents!important}
   .tool-view.active{position:fixed!important;inset:64px 0 0!important;z-index:90!important;width:100vw!important;height:calc(100dvh - 64px)!important;max-height:calc(100dvh - 64px)!important;overflow-x:hidden!important;overflow-y:auto!important;margin:0!important;padding:12px!important;border:0!important;border-radius:0!important;background:#f1f6ff!important;color:#102044!important;overscroll-behavior:contain!important}
   .tool-view.active .tool-title{position:sticky!important;top:-12px!important;z-index:5!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;margin:-12px -12px 10px!important;padding:10px 12px!important;background:#eaf2ff!important;border-bottom:1px solid #cbd9ed!important}
   .tool-view.active .tool-title h2{font-size:1.08rem!important;margin:0!important}
