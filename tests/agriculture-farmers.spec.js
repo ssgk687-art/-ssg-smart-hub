@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('Agriculture & Farmers opens from the workspace and shows core learning topics', async ({ page }) => {
-  await page.locator('#nx-grid [data-nx="agriculture"]').click();
+  await page.locator('#ssgHub-dashboard [data-open-nx="agriculture"]').click();
   await expect(page.locator('#nx-agriculture')).toBeVisible();
   await expect(page.locator('#nx-agriculture')).toContainText('Agriculture & Farmers');
   await expect(page.locator('#nx-agriculture [data-agri-topic]')).toHaveCount(7);
@@ -14,7 +14,7 @@ test('Agriculture & Farmers opens from the workspace and shows core learning top
 });
 
 test('agriculture topic tabs update lesson content and selected state', async ({ page }) => {
-  await page.locator('#nx-grid [data-nx="agriculture"]').click();
+  await page.locator('#ssgHub-dashboard [data-open-nx="agriculture"]').click();
   for (const [topic,title,phrase] of [
     ['water','Water & irrigation','root zone'],
     ['seeds','Seeds & planting','certified seed'],
@@ -31,7 +31,7 @@ test('agriculture topic tabs update lesson content and selected state', async ({
 });
 
 test('country selection changes the official resource links', async ({ page }) => {
-  await page.locator('#nx-grid [data-nx="agriculture"]').click();
+  await page.locator('#ssgHub-dashboard [data-open-nx="agriculture"]').click();
   await page.locator('#agri-country').selectOption('India');
   await expect(page.locator('#agri-resource-caption')).toContainText('India');
   await expect(page.locator('#agri-resource-list')).toContainText('Indian Council of Agricultural Research');
@@ -40,7 +40,7 @@ test('country selection changes the official resource links', async ({ page }) =
 });
 
 test('field notes require no account, reflect selected checks and download exact text', async ({ page }) => {
-  await page.locator('#nx-grid [data-nx="agriculture"]').click();
+  await page.locator('#ssgHub-dashboard [data-open-nx="agriculture"]').click();
   await page.locator('#agri-country').selectOption('Pakistan');
   await page.locator('#agri-crop').fill('Wheat');
   await page.locator('#nx-agriculture input[type="checkbox"]').nth(0).check();
@@ -62,7 +62,7 @@ test('field notes require no account, reflect selected checks and download exact
 });
 
 test('agriculture inputs enforce safe text limits and mobile layout has no horizontal overflow', async ({ page }) => {
-  await page.locator('#nx-grid [data-nx="agriculture"]').click();
+  await page.locator('#ssgHub-dashboard [data-open-nx="agriculture"]').click();
   await expect(page.locator('#agri-crop')).toHaveAttribute('maxlength','80');
   await page.setViewportSize({width:390,height:844});
   const metrics=await page.locator('#nx-agriculture').evaluate(el=>({scroll:el.scrollWidth,client:el.clientWidth,buttons:[...el.querySelectorAll('[data-agri-topic]')].every(b=>b.getBoundingClientRect().width>0)}));
@@ -71,7 +71,7 @@ test('agriculture inputs enforce safe text limits and mobile layout has no horiz
 });
 
 test('all eight country choices show their matching official regional resources', async ({ page }) => {
-  await page.locator('#nx-grid [data-nx="agriculture"]').click();
+  await page.locator('#ssgHub-dashboard [data-open-nx="agriculture"]').click();
   const country = page.locator('#agri-country');
   const cases = [
     ['Pakistan','Pakistan Agricultural Research Council (PARC)'],
