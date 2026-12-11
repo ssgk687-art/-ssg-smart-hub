@@ -27,20 +27,17 @@ test('quick access opens all eight dashboard tools', async ({ page }) => {
   }
 });
 
-test('All Tools shortcut points to the complete tools directory', async ({ page }) => {
-  await page.locator('#ssgHub-dashboard [data-open-all-tools]').click();
-  await expect(page.locator('#ssgHub-all-tools')).toBeVisible();
-  await expect(page.locator('#toolGrid .tool-card')).toHaveCount(7);
-  await expect(page.locator('#nx-grid .tool-card')).toHaveCount(8);
-  await expect(page.locator('#ssgHub-all-tools')).toContainText('All Tools & Categories');
+test('dashboard contains one launcher for each of the ten tools and no legacy directory', async ({ page }) => {
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-primary-card, #ssgHub-dashboard .ssgHub-quick-grid button')).toHaveCount(10);
+  await expect(page.locator('#ssgHub-all-tools')).toHaveCount(0);
+  await expect(page.locator('#nx-grid')).toHaveCount(0);
 });
-
 test('dashboard omits unverified social-link placeholders', async ({ page }) => {
   await expect(page.locator('#ssgHub-dashboard .ssgHub-connect')).toHaveCount(0);
   await expect(page.locator('#ssgHub-dashboard')).not.toContainText('Official link coming soon');
 });
 
-test('desktop and mobile dashboards use distinct responsive layouts without overflow', async ({ page }) => {
+test('desktop-sized screens keep the same compact phone-first dashboard without overflow', async ({ page }) => {
   const primary=page.locator('#ssgHub-dashboard .ssgHub-primary-grid');
   const quick=page.locator('#ssgHub-dashboard .ssgHub-quick-grid');
   await page.setViewportSize({width:1440,height:900});
@@ -50,7 +47,7 @@ test('desktop and mobile dashboards use distinct responsive layouts without over
     return {p,q,scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth};
   });
   expect(desktop.p).toBe(2);
-  expect(desktop.q).toBe(4);
+  expect(desktop.q).toBe(2);
   expect(desktop.scroll).toBeLessThanOrEqual(desktop.client+1);
 
   await page.setViewportSize({width:390,height:844});
@@ -59,7 +56,7 @@ test('desktop and mobile dashboards use distinct responsive layouts without over
     const q=getComputedStyle(document.querySelector('.ssgHub-quick-grid')).gridTemplateColumns.split(' ').length;
     return {p,q,scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth};
   });
-  expect(mobile.p).toBe(1);
+  expect(mobile.p).toBe(2);
   expect(mobile.q).toBe(2);
   expect(mobile.scroll).toBeLessThanOrEqual(mobile.client+1);
   await expect(primary).toBeVisible();
@@ -67,7 +64,7 @@ test('desktop and mobile dashboards use distinct responsive layouts without over
 });
 
 test('dashboard controls are keyboard-focusable and old NEXORA branding is absent', async ({ page }) => {
-  await expect(page.locator('#ssgHub-dashboard button')).toHaveCount(12);
+  await expect(page.locator('#ssgHub-dashboard button')).toHaveCount(11);
   await expect(page.locator('#ssgHub-dashboard')).not.toContainText('NEXORA');
   await page.locator('#ssgHub-dashboard [data-open-tool="image"]').focus();
   await expect(page.locator('#ssgHub-dashboard [data-open-tool="image"]')).toBeFocused();
