@@ -89,6 +89,10 @@ if (categorySection) {
   const legacySearch = categorySection.querySelector('#toolSearch');
   if (legacySearch) legacySearch.closest('.section-head')?.classList.add('ssgHub-legacy-search-hidden');
   categorySection.id = 'ssgHub-all-tools';
+  // Move real tool screens out of the legacy directory container. The directory can
+  // be hidden on phones without hiding the selected tool workspace itself.
+  const mainToolViews = categorySection.querySelector('#toolViews');
+  if (mainToolViews) dashboard.insertAdjacentElement('afterend', mainToolViews);
   const heading = categorySection.querySelector('.section-head h2');
   if (heading) { heading.textContent = 'All Tools & Categories'; heading.removeAttribute('data-i18n'); }
   const eyebrow = categorySection.querySelector('.eyebrow');
@@ -239,6 +243,45 @@ function openTool(name,options={}) {
     document.querySelectorAll('.tool-view').forEach(view=>view.classList.toggle('active',view.id==='tool-'+name));
     // Keep the selected tool in the current viewport.
   }
+}
+
+// Compact, task-specific tool switchers: keep only the selected PDF task or QR mode visible.
+const pdfView = $('tool-pdf');
+if (pdfView) {
+  const pdfPanels = [...pdfView.querySelectorAll(':scope > .panels > .panel')];
+  const pdfTabs = document.createElement('div');
+  pdfTabs.className = 'tabs ssgHub-pdf-tabs';
+  pdfTabs.setAttribute('role','tablist');
+  const pdfLabels = ['PDF Info','Merge','Extract','Open / Print','Photos to PDF'];
+  pdfLabels.forEach((label,index) => {
+    const tab=document.createElement('button');
+    tab.type='button'; tab.className='tab'+(index===0?' active':'');
+    tab.textContent=label; tab.setAttribute('role','tab'); tab.setAttribute('aria-selected',String(index===0));
+    tab.addEventListener('click',()=>{
+      pdfTabs.querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('active',i===index);b.setAttribute('aria-selected',String(i===index));});
+      pdfPanels.forEach((panel,i)=>panel.classList.toggle('hidden',i!==index));
+    });
+    pdfTabs.appendChild(tab);
+  });
+  pdfView.querySelector('.tool-title')?.insertAdjacentElement('afterend',pdfTabs);
+  pdfPanels.forEach((panel,i)=>panel.classList.toggle('hidden',i!==0));
+}
+const qrView = $('tool-qr');
+if (qrView) {
+  const qrTabs=document.createElement('div'); qrTabs.className='tabs ssgHub-qr-tabs'; qrTabs.setAttribute('role','tablist');
+  [['Create QR','generate'],['Scan QR','scan']].forEach(([label,mode],index)=>{
+    const tab=document.createElement('button'); tab.type='button'; tab.className='tab'+(index===0?' active':'');
+    tab.textContent=label; tab.setAttribute('role','tab'); tab.setAttribute('aria-selected',String(index===0));
+    tab.addEventListener('click',()=>{
+      qrTabs.querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('active',i===index);b.setAttribute('aria-selected',String(i===index));});
+      qrView.querySelector('.qr-input-panel')?.classList.toggle('hidden',mode!=='generate');
+      qrView.querySelector('.qr-output-panel')?.classList.toggle('hidden',mode!=='generate');
+      qrView.querySelector('.qr-scan-panel')?.classList.toggle('hidden',mode!=='scan');
+    });
+    qrTabs.appendChild(tab);
+  });
+  qrView.querySelector('.tool-title')?.insertAdjacentElement('afterend',qrTabs);
+  qrView.querySelector('.qr-scan-panel')?.classList.add('hidden');
 }
 dashboard.querySelectorAll('[data-open-nx]').forEach(button => button.addEventListener('click', () => openNx(button.dataset.openNx)));
 dashboard.querySelectorAll('[data-open-tool]').forEach(button => button.addEventListener('click', () => openTool(button.dataset.openTool)));
@@ -884,6 +927,59 @@ if (!document.getElementById('ssgHub-style')) {
   .tool-view.active .editor-stage,.tool-view.active canvas,.tool-view.active #imgPreview{width:100%!important;max-width:100%!important}
   .tool-view.active .editor-stage{max-height:42dvh!important;margin:0!important}
   .tool-view.active #imgPreview{display:block!important;height:auto!important;object-fit:contain!important}
+  body:has(.tool-view.active){overflow:hidden!important}
+ }
+
+
+ /* Single mobile dashboard + one full-screen selected tool. Desktop styles remain untouched. */
+ @media(max-width:760px){
+  #ssgHub-dashboard{width:calc(100% - 16px)!important;margin:8px auto 18px!important;padding:10px!important;border-radius:15px!important}
+  #ssgHub-dashboard .ssgHub-intro{margin:0 0 7px!important;gap:3px!important}
+  #ssgHub-dashboard .ssgHub-intro h2{font-size:1.15rem!important;margin:2px 0!important}
+  #ssgHub-dashboard .ssgHub-intro p,#ssgHub-dashboard .ssgHub-free,#ssgHub-dashboard .ssgHub-welcome-banner{display:none!important}
+  #ssgHub-dashboard .ssgHub-search-row{margin:6px 0 10px!important;padding:7px!important;gap:5px!important}
+  #ssgHub-dashboard .ssgHub-search-row label{font-size:.78rem!important}
+  #ssgHub-dashboard .ssgHub-search-row input{min-height:40px!important;padding:8px 10px!important}
+  #ssgHub-dashboard .ssgHub-search-hint{font-size:.68rem!important}
+  #ssgHub-dashboard .ssgHub-primary-grid{grid-template-columns:minmax(0,1fr)!important;gap:7px!important}
+  #ssgHub-dashboard .ssgHub-primary-card{min-height:78px!important;padding:9px 11px!important;display:grid!important;grid-template-columns:32px minmax(0,1fr) auto!important;grid-template-rows:auto auto!important;align-items:center!important;gap:1px 9px!important;border-radius:12px!important}
+  #ssgHub-dashboard .ssgHub-primary-icon{grid-row:1/3!important;width:30px!important;height:30px!important;font-size:18px!important}
+  #ssgHub-dashboard .ssgHub-primary-label{grid-column:2!important;font-size:.55rem!important;letter-spacing:.05em!important}
+  #ssgHub-dashboard .ssgHub-primary-card strong{grid-column:2!important;font-size:.96rem!important;line-height:1.1!important}
+  #ssgHub-dashboard .ssgHub-primary-card small{display:none!important}
+  #ssgHub-dashboard .ssgHub-primary-action{grid-column:3!important;grid-row:1/3!important;font-size:.68rem!important;padding:0!important;margin:0!important;white-space:nowrap!important}
+  #ssgHub-dashboard .ssgHub-quick-access{margin-top:10px!important;padding-top:8px!important}
+  #ssgHub-dashboard .ssgHub-section-heading{flex-direction:row!important;align-items:center!important;margin-bottom:7px!important}
+  #ssgHub-dashboard .ssgHub-section-heading h3{font-size:.94rem!important}
+  #ssgHub-dashboard .ssgHub-all-tools-link{display:none!important}
+  #ssgHub-dashboard .ssgHub-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+  #ssgHub-dashboard .ssgHub-quick-grid button{min-width:0!important;min-height:62px!important;padding:7px!important;display:grid!important;grid-template-columns:25px minmax(0,1fr)!important;grid-template-rows:auto auto!important;align-items:center!important;justify-content:start!important;gap:2px 6px!important;text-align:left!important;border-radius:10px!important}
+  #ssgHub-dashboard .ssgHub-quick-icon{grid-row:1/3!important;font-size:1.1rem!important}
+  #ssgHub-dashboard .ssgHub-quick-grid button strong{font-size:.72rem!important;line-height:1.12!important;overflow-wrap:anywhere!important}
+  #ssgHub-dashboard .ssgHub-quick-grid button small{font-size:.61rem!important;line-height:1.08!important}
+  #ssgHub-all-tools,#ssgHub-workspace>.section-head,#nx-grid{display:none!important}
+  .tool-view.active{position:fixed!important;inset:0!important;z-index:200!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important;overflow-x:hidden!important;overflow-y:auto!important;margin:0!important;padding:10px!important;border:0!important;border-radius:0!important;background:#f1f6ff!important;color:#102044!important;overscroll-behavior:contain!important}
+  .tool-view.active .tool-title{position:sticky!important;top:-10px!important;z-index:20!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;margin:-10px -10px 8px!important;padding:10px!important;background:#eaf2ff!important;border-bottom:1px solid #cbd9ed!important}
+  .tool-view.active .tool-title h2{font-size:1.02rem!important;margin:0!important}
+  .tool-view.active .tool-title .close{flex:0 0 auto!important;min-height:34px!important;padding:6px 9px!important;font-size:.74rem!important}
+  .tool-view.active .tabs,.tool-view.active .toolbar,.tool-view.active .agri-topic-tabs,.tool-view.active .news-category-tabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:5px!important;padding:2px 0 7px!important;scrollbar-width:thin!important}
+  .tool-view.active .tabs button,.tool-view.active .toolbar button,.tool-view.active .agri-topic-tabs button,.tool-view.active .news-category-tabs button{flex:0 0 auto!important;min-height:36px!important;padding:6px 9px!important;font-size:.74rem!important}
+  .tool-view.active .panels,.tool-view.active .agri-controls{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+  .tool-view.active .panel{min-width:0!important;margin:0 0 8px!important;padding:10px!important;border-radius:11px!important}
+  .tool-view.active input,.tool-view.active select,.tool-view.active textarea{max-width:100%!important;min-width:0!important;font-size:16px!important}
+  .tool-view.active .field{min-height:40px!important}
+  #tool-image.active .panels{gap:7px!important}
+  #tool-image.active .panels>.panel{padding:9px!important}
+  #tool-image.active #imgPreview{width:100%!important;min-height:110px!important;max-height:30dvh!important;overflow:auto!important;margin:0!important}
+  #tool-image.active .editor-stage{width:100%!important;max-height:38dvh!important;margin:0!important}
+  #tool-image.active #bgCanvas{max-width:100%!important;height:auto!important;touch-action:pan-y!important}
+  #tool-image.active #backgroundControls{padding:9px!important}
+  #tool-image.active #backgroundControls>.panel{margin:7px 0!important;padding:9px!important}
+  #tool-pdf.active .ssgHub-pdf-tabs,#tool-qr.active .ssgHub-qr-tabs{position:sticky!important;top:45px!important;z-index:15!important;background:#f1f6ff!important}
+  #tool-pdf.active .pdf-mobile-help{font-size:.72rem!important}
+  #tool-qr.active .qr-settings{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:7px!important}
+  #tool-qr.active #qrResult{display:flex!important;justify-content:center!important;max-width:100%!important;overflow:hidden!important}
+  #tool-qr.active #qrResult canvas,#tool-qr.active #qrResult img{width:min(58vw,220px)!important;height:auto!important;max-width:100%!important}
   body:has(.tool-view.active){overflow:hidden!important}
  }
 
