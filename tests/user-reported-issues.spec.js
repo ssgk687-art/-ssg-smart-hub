@@ -65,8 +65,8 @@ test('mobile menu toggles closed and Android-style back closes it', async ({ pag
 
 test('compact dashboard shows all ten main tools in a compact grid', async ({ page, isMobile }) => {
   await page.goto('/');
-  await expect(page.locator('#ssgHub-dashboard .ssgHub-primary-card')).toHaveCount(2);
-  await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-grid button')).toHaveCount(8);
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-primary-card')).toHaveCount(3);
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-grid button')).toHaveCount(7);
   const columns = await page.locator('#ssgHub-dashboard .ssgHub-quick-grid').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
   expect(columns).toBe(isMobile ? 2 : 4);
   const primaryHeight = await page.locator('#ssgHub-dashboard .ssgHub-primary-card').first().evaluate(el => el.getBoundingClientRect().height);
