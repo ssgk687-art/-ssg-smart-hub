@@ -187,6 +187,10 @@ oldExpansion.innerHTML = `
 // grid item only one card wide on phones. Move the whole tool-view container into
 // its own full-width sibling workspace while preserving every existing tool ID.
 const mainToolViews = home.querySelector('#toolViews');
+// Keep only the three approved legacy workspaces (Image, PDF and QR).
+// Color editing belongs inside Image Tools; Creator Studio has one dashboard entry,
+// and the old Web/Learning directories are not part of the current ten-tool set.
+['tool-color','tool-creator','tool-web','tool-learning'].forEach(id => $(id)?.remove());
 let mainWorkspace = null;
 if (categorySection && mainToolViews) {
   mainWorkspace = document.createElement('section');
