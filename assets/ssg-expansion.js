@@ -84,21 +84,6 @@ dashboard.innerHTML = `
 hero.insertAdjacentElement('afterend', dashboard);
 
 const categorySection = home.querySelector('#toolGrid')?.closest('.section');
-if (categorySection) {
-  const legacySearch = categorySection.querySelector('#toolSearch');
-  if (legacySearch) legacySearch.closest('.section-head')?.classList.add('ssgHub-legacy-search-hidden');
-  categorySection.id = 'ssgHub-all-tools';
-  // Move real tool screens out of the legacy directory container. The directory can
-  // be hidden on phones without hiding the selected tool workspace itself.
-  const mainToolViews = categorySection.querySelector('#toolViews');
-  if (mainToolViews) dashboard.insertAdjacentElement('afterend', mainToolViews);
-  const heading = categorySection.querySelector('.section-head h2');
-  if (heading) { heading.textContent = 'All Tools & Categories'; heading.removeAttribute('data-i18n'); }
-  const eyebrow = categorySection.querySelector('.eyebrow');
-  if (eyebrow) { eyebrow.textContent = 'TOOLS LIBRARY'; eyebrow.removeAttribute('data-i18n'); }
-  const description = categorySection.querySelector('.muted');
-  if (description) { description.textContent = 'Browse the complete tool library and additional learning modules below.'; description.removeAttribute('data-i18n'); }
-}
 
 const oldExpansion = document.createElement('section');
 oldExpansion.id = 'ssgHub-workspace';
@@ -212,7 +197,8 @@ if (categorySection && mainToolViews) {
   categorySection.insertAdjacentElement('afterend', mainWorkspace);
 }
 if (mainWorkspace) mainWorkspace.appendChild(oldExpansion);
-else categorySection?.insertAdjacentElement('afterend', oldExpansion);
+else if (categorySection) categorySection.insertAdjacentElement('afterend', oldExpansion);
+else dashboard.insertAdjacentElement('afterend', oldExpansion);
 // Remove the legacy category directory after preserving its real tool-view container.
 categorySection?.remove();
 
