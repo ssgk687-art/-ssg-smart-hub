@@ -7,8 +7,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function openCreator(page) {
-  await page.locator('#ssgHub-dashboard [data-open-all-tools]').click();
-  await page.locator('#nx-grid [data-nx="creator"]').click();
+  await page.locator('#ssgHub-dashboard [data-open-nx="creator"]').click();
   await expect(page.locator('#nx-creator')).toBeVisible();
 }
 
@@ -95,11 +94,11 @@ test('Creator Studio keeps its own draft after another workspace tool generates 
   await page.locator('#nx-generate').click();
   const creatorDraft = await page.locator('#nx-result').textContent();
 
-  await page.locator('#nx-grid [data-nx="planner"]').click();
+  await page.locator('#ssgHub-dashboard [data-open-nx="planner"]').click();
   await page.locator('#nx-plan-topic').fill('coffee shop');
   await page.locator('#nx-plan').click();
 
-  await page.locator('#nx-grid [data-nx="creator"]').click();
+  await page.locator('#ssgHub-dashboard [data-open-nx="creator"]').click();
   const downloadPromise = page.waitForEvent('download');
   await page.locator('#nx-download').click();
   const download = await downloadPromise;
