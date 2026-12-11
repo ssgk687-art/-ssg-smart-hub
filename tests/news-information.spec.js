@@ -3,7 +3,7 @@ const { test, expect } = require('@playwright/test');
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#ssgHub-dashboard')).toBeVisible();
-  await page.locator('#nx-grid [data-nx="news"]').click();
+  await page.locator('#ssgHub-dashboard [data-open-nx="news"]').click();
   await expect(page.locator('#nx-news')).toBeVisible();
 });
 
