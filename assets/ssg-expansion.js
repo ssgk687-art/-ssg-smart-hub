@@ -1017,6 +1017,88 @@ if (!document.getElementById('ssgHub-style')) {
   #ssgHub-dashboard .ssgHub-primary-card .ssgHub-primary-icon{width:25px!important;height:25px!important;font-size:.9rem!important}
   #ssgHub-dashboard .ssgHub-quick-grid>button strong{font-size:.64rem!important}
  }
+ 
+ /* Unified compact workspaces: desktop and mobile receive intentionally different layouts. */
+ #ssgHub-main-workspace.section,#ssgHub-workspace.section{padding:8px 0 14px!important;margin:0!important}
+ #ssgHub-all-tools:has(+ #ssgHub-main-workspace .tool-view.active){display:none!important}
+ #ssgHub-workspace:has(.tool-view.active)>.section-head,
+ #ssgHub-workspace:has(.tool-view.active) #nx-grid{display:none!important}
+ #ssgHub-main-workspace #toolViews,
+ #ssgHub-workspace .tool-view{min-width:0!important}
+ .tool-view.active{
+   position:relative!important;inset:auto!important;z-index:1!important;
+   display:block!important;box-sizing:border-box!important;
+   width:min(1160px,calc(100% - 24px))!important;max-width:1160px!important;
+   margin:8px auto!important;padding:12px!important;
+   border:1px solid var(--line)!important;border-radius:16px!important;
+   overflow:visible!important;overflow-x:hidden!important;
+   background:var(--panel)!important;scroll-margin-top:12px!important;
+ }
+ .tool-view.active>.tool-title{
+   position:static!important;display:flex!important;align-items:center!important;
+   justify-content:space-between!important;gap:10px!important;
+   margin:0 0 10px!important;padding:0 0 8px!important;
+   border-bottom:1px solid var(--line)!important;background:transparent!important;
+ }
+ .tool-view.active>.tool-title h2{font-size:clamp(18px,2vw,23px)!important;line-height:1.2!important;margin:0!important}
+ .tool-view.active>.tool-title .close{flex:0 0 auto;padding:6px 9px!important;font-size:12px!important}
+ .tool-view.active .panels{
+   display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))!important;
+   align-items:start!important;gap:10px!important;width:100%!important;max-width:none!important;margin:0!important;
+ }
+ .tool-view.active .panel{
+   box-sizing:border-box!important;min-width:0!important;min-height:0!important;
+   margin:0!important;padding:12px!important;border-radius:12px!important;
+ }
+ .tool-view.active .panel h3{font-size:15px!important;line-height:1.25!important;margin:0 0 7px!important}
+ .tool-view.active .field{box-sizing:border-box!important;margin:4px 0 8px!important;padding:8px 10px!important;min-height:38px}
+ .tool-view.active textarea.field{min-height:68px}
+ .tool-view.active .field-label{margin:5px 0 3px!important;font-size:12px!important}
+ .tool-view.active .btn.small{padding:7px 10px!important;font-size:12px!important}
+ .tool-view.active .result{min-height:36px!important;margin:7px 0!important;padding:9px!important}
+ .tool-view.active .status,.tool-view.active .editor-status{min-height:0!important;margin:5px 0!important}
+ .tool-view.active .notice{font-size:11px!important;line-height:1.4!important;margin:7px 0!important}
+ .tool-view.active p{margin:6px 0!important}
+ .tool-view.active .tabs,.tool-view.active .agri-topic-tabs,.tool-view.active .news-category-tabs{display:flex!important;flex-wrap:wrap!important;gap:6px!important;margin:8px 0 10px!important}
+ .tool-view.active .tab{padding:6px 9px!important;font-size:12px!important}
+ .tool-view.active .editor-stage{max-width:100%!important;max-height:44dvh!important;min-height:120px!important;padding:7px!important}
+ .tool-view.active .editor-actions{gap:7px!important;margin-top:8px!important}
+ .tool-view.active .editor-actions>*{flex:1 1 130px!important}
+ .tool-view.active .agri-controls{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ .tool-view.active .agri-topic-area,.tool-view.active .agri-resources{margin-top:10px!important}
+ .tool-view.active .news-intro,.tool-view.active .news-sources,.tool-view.active .news-literacy,.tool-view.active .news-quiz{margin:8px 0!important}
+ #tool-image .panels{grid-template-columns:minmax(0,1fr)!important}
+ #tool-pdf .panels{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #tool-qr{width:min(760px,calc(100% - 24px))!important}
+ #tool-qr .qr-output-panel #qrResult{display:grid;place-items:center;min-height:0!important}
+ #tool-qr .qr-output-panel #qrResult canvas,#tool-qr .qr-output-panel #qrResult img{max-width:100%!important;height:auto!important}
+ @media(max-width:900px){
+   .tool-view.active{width:calc(100% - 14px)!important;margin:7px auto!important;padding:11px!important}
+   .tool-view.active .panels,.tool-view.active .agri-controls,
+   #tool-pdf .panels{grid-template-columns:minmax(0,1fr)!important}
+   .tool-view.active .editor-stage{max-height:42dvh!important}
+   #tool-qr{width:calc(100% - 14px)!important}
+ }
+ @media(max-width:560px){
+   .tool-view.active{width:calc(100% - 10px)!important;margin:5px auto!important;padding:9px!important;border-radius:13px!important}
+   .tool-view.active>.tool-title{margin-bottom:8px!important;padding-bottom:7px!important}
+   .tool-view.active>.tool-title h2{font-size:18px!important}
+   .tool-view.active .panel{padding:10px!important;border-radius:11px!important}
+   .tool-view.active .field{min-height:36px!important;padding:7px 9px!important}
+   .tool-view.active .tabs,.tool-view.active .agri-topic-tabs,.tool-view.active .news-category-tabs{gap:5px!important}
+   .tool-view.active .tab{padding:6px 8px!important;font-size:11px!important}
+   .tool-view.active .editor-stage{min-height:110px!important;max-height:38dvh!important;padding:5px!important}
+   .tool-view.active .editor-actions>*{flex:1 1 100%!important}
+   #tool-qr{width:calc(100% - 10px)!important}
+   #tool-qr .qr-settings{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:7px!important}
+   #tool-qr .qr-settings .field-label{grid-column:1/-1!important}
+ }
+ @media(max-width:360px){
+   .tool-view.active{padding:8px!important}
+   .tool-view.active>.tool-title h2{font-size:16px!important}
+   .tool-view.active .panel{padding:9px!important}
+ }
+
  `;
  document.head.appendChild(style);
 }
