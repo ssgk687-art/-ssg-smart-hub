@@ -87,6 +87,7 @@ test('QR code stays inside its compact output area and verification gives a real
   await page.locator('#verifyQR').click();
   await expect(page.locator('#qrVerifyStatus')).toContainText('Verified: the QR code contains exactly the text or URL you entered.');
   const qrImage = await page.locator('#qrResult canvas').evaluate(canvas => canvas.toDataURL('image/png'));
+  await page.locator('#tool-qr .ssgHub-qr-tabs button').nth(1).click();
   await page.locator('#qrScanFile').setInputFiles({name:'qr-check.png',mimeType:'image/png',buffer:Buffer.from(qrImage.split(',')[1],'base64')});
   await page.locator('#scanQRFileBtn').click();
   await expect(page.locator('#qrScanStatus')).toContainText('Decoded QR content: https://example.com/ssg-smart-hub-check');
@@ -100,6 +101,7 @@ test('two uploaded photos combine into one valid PDF download', async ({ page })
     const ctx=canvas.getContext('2d');ctx.fillStyle=index?'#16a085':'#3155cc';ctx.fillRect(0,0,canvas.width,canvas.height);
     return canvas.toDataURL('image/png');
   }));
+  await page.locator('#tool-pdf .ssgHub-pdf-tabs button').nth(4).click();
   await page.locator('#pdfImagesFiles').setInputFiles(images.map((dataUrl,index)=>({
     name:'photo-'+index+'.png',mimeType:'image/png',buffer:Buffer.from(dataUrl.split(',')[1],'base64')
   })));
