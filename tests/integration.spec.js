@@ -85,19 +85,14 @@ test('business writer and resume builder validate user-provided details', async 
   await expect(page.locator('#nx-cv-result')).toContainText('Complete all four fields');
 });
 
-test('legacy tool directory has no removed Text Tools and all remaining categories open', async ({ page }) => {
-  const categories = ['image','pdf','qr','color','creator','web','learning'];
-  await expect(page.locator('#toolGrid .tool-card')).toHaveCount(7);
-  await expect(page.locator('#toolGrid [data-tool="text"]')).toHaveCount(0);
+test('legacy category directory and unapproved extra tool launchers are removed', async ({ page }) => {
+  await expect(page.locator('#ssgHub-all-tools')).toHaveCount(0);
+  await expect(page.locator('#toolGrid')).toHaveCount(0);
+  await expect(page.locator('#nx-grid')).toHaveCount(0);
   await expect(page.locator('#tool-text')).toHaveCount(0);
-  for (const tool of categories) {
-    const card = page.locator('#toolGrid [data-tool="' + tool + '"]');
-    await expect(card).toBeVisible();
-    await card.click();
-    await expect(page.locator('#tool-' + tool)).toBeVisible();
-  }
+  await expect(page.locator('#nx-explore')).toHaveCount(0);
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-primary-card, #ssgHub-dashboard .ssgHub-quick-grid button')).toHaveCount(10);
 });
-
 test('image PDF and QR quick links open the correct tools', async ({ page }) => {
   for (const tool of ['image','pdf','qr']) {
     await page.locator('#ssgHub-dashboard [data-open-tool="' + tool + '"]').first().click();
