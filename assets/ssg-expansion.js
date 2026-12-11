@@ -230,17 +230,17 @@ function openNx(name,options={}) {
   if(window.SSGHubOpenWorkspace)window.SSGHubOpenWorkspace(name,options);
   else {
     document.querySelectorAll('.tool-view').forEach(view=>view.classList.toggle('active',view.id==='nx-'+name));
-    $('nx-'+name)?.scrollIntoView({behavior:'smooth',block:'start'});
+    // Keep the selected tool in the current viewport.
   }
 }
 function openTool(name,options={}) {
   if(window.SSGHubOpenTool)window.SSGHubOpenTool(name,options);
   else {
     document.querySelectorAll('.tool-view').forEach(view=>view.classList.toggle('active',view.id==='tool-'+name));
-    $('tool-'+name)?.scrollIntoView({behavior:'smooth',block:'start'});
+    // Keep the selected tool in the current viewport.
   }
 }
-dashboard.querySelectorAll('[data-open-nx]').forEach(button => button.addEventListener('click', () => {openNx(button.dataset.openNx); oldExpansion.scrollIntoView({behavior:'smooth',block:'start'});}));
+dashboard.querySelectorAll('[data-open-nx]').forEach(button => button.addEventListener('click', () => openNx(button.dataset.openNx)));
 dashboard.querySelectorAll('[data-open-tool]').forEach(button => button.addEventListener('click', () => openTool(button.dataset.openTool)));
 dashboard.querySelector('[data-open-all-tools]')?.addEventListener('click', () => categorySection?.scrollIntoView({behavior:'smooth',block:'start'}));
 const dashboardSearch = dashboard.querySelector('#ssgHub-tool-search');
@@ -843,6 +843,48 @@ if (!document.getElementById('ssgHub-style')) {
  #ssgHub-dashboard .ssgHub-quick-grid button[hidden]{display:none!important}
  @media(min-width:761px){
   #ssgHub-dashboard .ssgHub-primary-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ }
+
+
+ /* Mobile-first workspace: one screen per selected tool, no duplicate lower menus. */
+ @media(max-width:760px){
+  #ssgHub-dashboard{width:calc(100% - 16px)!important;margin:8px auto 18px!important;padding:12px!important;border-radius:16px!important}
+  #ssgHub-dashboard .ssgHub-intro{margin:0 0 8px!important;gap:4px!important}
+  #ssgHub-dashboard .ssgHub-intro h2{font-size:1.25rem!important;margin:2px 0!important}
+  #ssgHub-dashboard .ssgHub-intro p,#ssgHub-dashboard .ssgHub-free{display:none!important}
+  #ssgHub-dashboard .ssgHub-welcome-banner{display:none!important}
+  #ssgHub-dashboard .ssgHub-search-row{margin:8px 0 12px!important;padding:8px!important;gap:6px!important}
+  #ssgHub-dashboard .ssgHub-search-row label{font-size:.82rem!important}
+  #ssgHub-dashboard .ssgHub-search-row input{min-height:42px!important;padding:9px 11px!important}
+  #ssgHub-dashboard .ssgHub-primary-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  #ssgHub-dashboard .ssgHub-primary-card{min-height:104px!important;padding:11px!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:5px!important;border-radius:13px!important}
+  #ssgHub-dashboard .ssgHub-primary-icon{width:30px!important;height:30px!important;font-size:19px!important}
+  #ssgHub-dashboard .ssgHub-primary-label{font-size:.58rem!important;letter-spacing:.06em!important}
+  #ssgHub-dashboard .ssgHub-primary-card strong{font-size:1rem!important}
+  #ssgHub-dashboard .ssgHub-primary-card small{display:none!important}
+  #ssgHub-dashboard .ssgHub-primary-action{font-size:.72rem!important;padding:0!important;margin:0!important}
+  #ssgHub-dashboard .ssgHub-quick-access{margin-top:12px!important;padding-top:10px!important}
+  #ssgHub-dashboard .ssgHub-section-heading{flex-direction:row!important;align-items:center!important;margin-bottom:8px!important}
+  #ssgHub-dashboard .ssgHub-section-heading h3{font-size:1rem!important}
+  #ssgHub-dashboard .ssgHub-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+  #ssgHub-dashboard .ssgHub-quick-grid button{min-height:66px!important;padding:8px!important;display:grid!important;grid-template-columns:28px minmax(0,1fr)!important;grid-template-rows:auto auto!important;align-items:center!important;justify-content:start!important;gap:2px 7px!important;text-align:left!important}
+  #ssgHub-dashboard .ssgHub-quick-icon{grid-row:1/3!important;font-size:1.25rem!important}
+  #ssgHub-dashboard .ssgHub-quick-grid button strong{font-size:.78rem!important;line-height:1.15!important}
+  #ssgHub-dashboard .ssgHub-quick-grid button small{font-size:.65rem!important;line-height:1.1!important}
+  #ssgHub-all-tools,#ssgHub-workspace>.section-head,#nx-grid{display:none!important}
+  .tool-view.active{position:fixed!important;inset:64px 0 0!important;z-index:90!important;width:100vw!important;height:calc(100dvh - 64px)!important;max-height:calc(100dvh - 64px)!important;overflow-x:hidden!important;overflow-y:auto!important;margin:0!important;padding:12px!important;border:0!important;border-radius:0!important;background:#f1f6ff!important;color:#102044!important;overscroll-behavior:contain!important}
+  .tool-view.active .tool-title{position:sticky!important;top:-12px!important;z-index:5!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;margin:-12px -12px 10px!important;padding:10px 12px!important;background:#eaf2ff!important;border-bottom:1px solid #cbd9ed!important}
+  .tool-view.active .tool-title h2{font-size:1.08rem!important;margin:0!important}
+  .tool-view.active .tool-title .close{flex:0 0 auto!important;padding:7px 10px!important;font-size:.78rem!important}
+  .tool-view.active .panels,.tool-view.active .agri-controls{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:9px!important}
+  .tool-view.active .panel{min-width:0!important;margin:0 0 9px!important;padding:11px!important;border-radius:12px!important}
+  .tool-view.active .tabs,.tool-view.active .toolbar,.tool-view.active .agri-topic-tabs,.tool-view.active .news-category-tabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:6px!important;padding:2px 0 8px!important;scrollbar-width:thin!important}
+  .tool-view.active .tabs button,.tool-view.active .toolbar button,.tool-view.active .agri-topic-tabs button,.tool-view.active .news-category-tabs button{flex:0 0 auto!important;min-height:38px!important;padding:7px 10px!important;font-size:.78rem!important}
+  .tool-view.active input,.tool-view.active select,.tool-view.active textarea{max-width:100%!important;min-width:0!important}
+  .tool-view.active .editor-stage,.tool-view.active canvas,.tool-view.active #imgPreview{width:100%!important;max-width:100%!important}
+  .tool-view.active .editor-stage{max-height:42dvh!important;margin:0!important}
+  .tool-view.active #imgPreview{display:block!important;height:auto!important;object-fit:contain!important}
+  body:has(.tool-view.active){overflow:hidden!important}
  }
 
 `;
