@@ -233,6 +233,59 @@ body:has(.tool-view.active){overflow:auto!important}
   }
 }
 
+
+/* Final mobile-first rule: all ten tool workspaces occupy the phone viewport.
+   This intentionally overrides legacy in-flow workspace rules above. */
+@media (max-width: 760px) {
+  .tool-view.active {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 200 !important;
+    display: block !important;
+    box-sizing: border-box !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    margin: 0 !important;
+    padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)) !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: var(--bg) !important;
+    scroll-margin: 0 !important;
+  }
+  .tool-view.active > .tool-title {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 5 !important;
+    margin: 0 0 10px !important;
+    padding: 8px 0 12px !important;
+    background: var(--bg) !important;
+    border-bottom: 1px solid var(--line) !important;
+  }
+  .tool-view.active .panels {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    gap: 10px !important;
+  }
+  .tool-view.active .panels > .panel {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    grid-column: 1 / -1 !important;
+  }
+  body:has(.tool-view.active) {
+    overflow: hidden !important;
+  }
+}
+
 </style>
 <link rel="manifest" href="./site.webmanifest">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
