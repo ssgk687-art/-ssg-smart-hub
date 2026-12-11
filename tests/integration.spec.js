@@ -8,6 +8,31 @@ test.beforeEach(async ({ page }) => {
   await page.locator('#ssgHub-dashboard [data-open-all-tools]').evaluate(el => el.click());
 });
 
+test('phone-first dashboard layout stays the same on phone and desktop-sized screens', async ({ page }) => {
+  const inspectDashboard = async (width, height) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    await expect(page.locator('#ssgHub-dashboard')).toBeVisible();
+    const layout = await page.locator('#ssgHub-dashboard').evaluate(root => {
+      const countColumns = selector => {
+        const value = getComputedStyle(root.querySelector(selector)).gridTemplateColumns;
+        return value.trim().split(/\\s+/).length;
+      };
+      return {
+        dashboardWidth: root.getBoundingClientRect().width,
+        primaryColumns: countColumns('.ssgHub-primary-grid'),
+        quickColumns: countColumns('.ssgHub-quick-grid')
+      };
+    });
+    expect(layout.primaryColumns).toBe(2);
+    expect(layout.quickColumns).toBe(2);
+    expect(layout.dashboardWidth).toBeLessThanOrEqual(640);
+  };
+
+  await inspectDashboard(390, 844);
+  await inspectDashboard(1280, 900);
+});
+
 test('Main Dashboard shows two primary tools and eight colored quick-access tools', async ({ page }) => {
   await expect(page.locator('#ssgHub-dashboard .ssgHub-primary-card')).toHaveCount(2);
   await expect(page.locator('#ssgHub-dashboard [data-open-tool="image"]')).toContainText('Image Tools');
