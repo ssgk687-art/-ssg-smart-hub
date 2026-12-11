@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function openIdeas(page) {
-  await page.locator('#nx-grid [data-nx="ideas"]').click();
+  await page.locator('#ssgHub-dashboard [data-open-nx="ideas"]').click();
   await expect(page.locator('#nx-ideas')).toBeVisible();
 }
 
@@ -77,11 +77,11 @@ test('Idea Generator output remains isolated after Planner and Resume Builder cr
   await page.locator('#nx-ideas-generate').click();
   const ideaDraft = await page.locator('#nx-ideas-result').innerText();
 
-  await page.locator('#nx-grid [data-nx="planner"]').click();
+  await page.locator('#ssgHub-dashboard [data-open-nx="planner"]').click();
   await page.locator('#nx-plan-topic').fill('coffee shop');
   await page.locator('#nx-plan').click();
 
-  await page.locator('#nx-grid [data-nx="resume"]').click();
+  await page.locator('#ssgHub-dashboard [data-open-nx="resume"]').click();
   await page.locator('#nx-cv-name').fill('Ayesha Khan');
   await page.locator('#nx-cv-role').fill('Garden assistant');
   await page.locator('#nx-cv-skills').fill('plant care');
