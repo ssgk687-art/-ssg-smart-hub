@@ -22,7 +22,8 @@ test('all ten tool screens share one workspace and have no duplicate launcher di
       mainToolsInside: Boolean(workspace?.contains(document.querySelector('#toolViews'))),
       secondaryToolsInside: Boolean(workspace?.contains(document.querySelector('#nx-creator')) && workspace.contains(document.querySelector('#nx-news'))),
       toolViewCount: document.querySelectorAll('.tool-view').length,
-      duplicateCards: document.querySelectorAll('#ssgHub-dashboard .tool-card, #ssgHub-workspace .tool-card, #ssgHub-all-tools .tool-card').length
+      duplicateCards: document.querySelectorAll('#ssgHub-dashboard .tool-card, #ssgHub-workspace .tool-card, #ssgHub-all-tools .tool-card').length,
+      legacyToolViews: ['tool-color','tool-creator','tool-web','tool-learning','nx-explore'].filter(id => document.getElementById(id)).length
     };
   });
   expect(structure.workspaceExists).toBe(true);
@@ -30,6 +31,7 @@ test('all ten tool screens share one workspace and have no duplicate launcher di
   expect(structure.secondaryToolsInside).toBe(true);
   expect(structure.toolViewCount).toBe(10);
   expect(structure.duplicateCards).toBe(0);
+  expect(structure.legacyToolViews).toBe(0);
 });
 
 test('all ten approved dashboard tools open and close without leaving a stuck active panel', async ({ page }) => {
