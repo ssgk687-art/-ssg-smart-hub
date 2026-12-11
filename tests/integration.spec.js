@@ -6,14 +6,14 @@ test.beforeEach(async ({ page }) => {
   await page.locator('#ssgHub-dashboard [data-open-all-tools]').click();
 });
 
-test('Main Dashboard shows two primary tools and eight colored quick-access tools', async ({ page }) => {
-  await expect(page.locator('#ssgHub-dashboard .ssgHub-primary-card')).toHaveCount(2);
+test('Main Dashboard shows three primary tools and seven colored quick-access tools', async ({ page }) => {
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-primary-card')).toHaveCount(3);
   await expect(page.locator('#ssgHub-dashboard [data-open-tool="image"]')).toContainText('Image Tools');
   await expect(page.locator('#ssgHub-dashboard [data-open-tool="pdf"]')).toContainText('PDF Tools');
   const quick = page.locator('#ssgHub-dashboard .ssgHub-quick-grid button');
   await expect(page.locator('#ssgHub-dashboard .ssgHub-primary-card, #ssgHub-dashboard .ssgHub-quick-grid button')).toHaveCount(10);
-  await expect(quick).toHaveCount(8);
-  await expect(quick).toContainText(['QR Tools','Agriculture & Farmers','News & Information','Creator Studio','7-Day Planner','Business Writer','Resume Builder','Idea Generator']);
+  await expect(quick).toHaveCount(7);
+  await expect(quick).toContainText(['Agriculture & Farmers','News & Information','Creator Studio','7-Day Planner','Business Writer','Resume Builder','Idea Generator']);
 });
 
 test('all additional workspace modules remain available from All Tools', async ({ page }) => {
@@ -225,8 +225,8 @@ test('Urdu direction and mobile layout do not overflow horizontally', async ({ p
     scroll: document.documentElement.scrollWidth
   }));
   expect(sizes.scroll).toBeLessThanOrEqual(sizes.width + 2);
-  await expect(page.locator('#ssgHub-dashboard .ssgHub-primary-card')).toHaveCount(2);
-  await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-grid button')).toHaveCount(8);
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-primary-card')).toHaveCount(3);
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-grid button')).toHaveCount(7);
 });
 
 test('service worker registers and caches the expansion asset', async ({ page }) => {
