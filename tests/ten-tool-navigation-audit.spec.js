@@ -118,3 +118,45 @@ test('PDF workspace uses two compact columns on desktop and one on mobile', asyn
   expect(columns).toBe(isMobile ? 1 : 2);
 });
 
+test('home screen and navigation are mobile-first and desktop expands the same compact menu', async ({ page, isMobile }) => {
+  await page.goto('/');
+  const dashboard = page.locator('#ssgHub-dashboard');
+  await expect(dashboard).toBeVisible();
+  const layout = await dashboard.evaluate(el => {
+    const rect = el.getBoundingClientRect();
+    const primary = el.querySelector('.ssgHub-primary-grid');
+    const quick = el.querySelector('.ssgHub-quick-grid');
+    return {
+      viewport: document.documentElement.clientWidth,
+      width: rect.width,
+      overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+      primaryColumns: getComputedStyle(primary).gridTemplateColumns.split(' ').length,
+      quickColumns: getComputedStyle(quick).gridTemplateColumns.split(' ').length
+    };
+  });
+  expect(layout.width).toBeGreaterThan(layout.viewport * (isMobile ? 0.95 : 0.75));
+  expect(layout.width).toBeLessThanOrEqual(layout.viewport + 1);
+  expect(layout.overflow).toBe(false);
+  expect(layout.primaryColumns).toBe(isMobile ? 2 : 3);
+  expect(layout.quickColumns).toBe(isMobile ? 2 : 4);
+
+  const toggle = page.locator('#menuToggle');
+  const nav = page.locator('#navlinks');
+  if (isMobile) {
+    await expect(toggle).toBeVisible();
+    await expect(nav).toBeHidden();
+    await toggle.click();
+    await expect(nav).toBeVisible();
+    const menuHeight = await nav.evaluate(el => ({
+      height: el.getBoundingClientRect().height,
+      maxHeight: parseFloat(getComputedStyle(el).maxHeight),
+      viewport: window.innerHeight
+    }));
+    expect(menuHeight.height).toBeLessThanOrEqual(menuHeight.viewport);
+    await nav.locator('[data-page="about"]').click();
+    await expect(nav).toBeHidden();
+  } else {
+    await expect(toggle).toBeHidden();
+    await expect(nav).toBeVisible();
+  }
+});
