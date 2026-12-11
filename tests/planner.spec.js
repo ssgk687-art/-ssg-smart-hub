@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function openPlanner(page) {
-  await page.locator('#nx-grid [data-nx="planner"]').click();
+  await page.locator('#ssgHub-dashboard [data-open-nx="planner"]').click();
   await expect(page.locator('#nx-planner')).toBeVisible();
 }
 
@@ -90,7 +90,7 @@ test('Planner download remains isolated after another workspace tool generates o
   await page.locator('#nx-plan').click();
   const plannerText = await page.locator('#nx-plan-result').innerText();
 
-  await page.locator('#nx-grid [data-nx="business"]').click();
+  await page.locator('#ssgHub-dashboard [data-open-nx="business"]').click();
   await page.locator('#nx-product').fill('garden starter kit');
   await page.locator('#nx-benefit').fill('easy home growing');
   await page.locator('#nx-business-generate').click();
