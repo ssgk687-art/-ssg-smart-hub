@@ -13,6 +13,25 @@ const tools = [
   { name: 'Idea Generator', open: '#ssgHub-dashboard [data-open-nx="ideas"]', panel: '#nx-ideas', close: '[data-nx-close]' }
 ];
 
+test('all ten tool screens share one workspace and have no duplicate launcher directory', async ({ page }) => {
+  await page.goto('/');
+  const structure = await page.evaluate(() => {
+    const workspace = document.querySelector('#ssgHub-main-workspace');
+    return {
+      workspaceExists: Boolean(workspace),
+      mainToolsInside: Boolean(workspace?.contains(document.querySelector('#toolViews'))),
+      secondaryToolsInside: Boolean(workspace?.contains(document.querySelector('#nx-creator')) && workspace.contains(document.querySelector('#nx-news'))),
+      toolViewCount: document.querySelectorAll('.tool-view').length,
+      duplicateCards: document.querySelectorAll('#ssgHub-dashboard .tool-card, #ssgHub-workspace .tool-card, #ssgHub-all-tools .tool-card').length
+    };
+  });
+  expect(structure.workspaceExists).toBe(true);
+  expect(structure.mainToolsInside).toBe(true);
+  expect(structure.secondaryToolsInside).toBe(true);
+  expect(structure.toolViewCount).toBe(10);
+  expect(structure.duplicateCards).toBe(0);
+});
+
 test('all ten approved dashboard tools open and close without leaving a stuck active panel', async ({ page }) => {
   for (const tool of tools) {
     await page.goto('/');
