@@ -63,14 +63,14 @@ test('mobile menu toggles closed and Android-style back closes it', async ({ pag
   await expect(page.locator('#navlinks')).not.toHaveClass(/open/);
 });
 
-test('compact dashboard shows all ten main tools in a compact grid', async ({ page, isMobile }) => {
+test('mobile dashboard shows all ten main tools in a compact grid', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#ssgHub-dashboard .ssgHub-primary-card')).toHaveCount(2);
   await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-grid button')).toHaveCount(8);
   const columns = await page.locator('#ssgHub-dashboard .ssgHub-quick-grid').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
-  expect(columns).toBe(isMobile ? 2 : 4);
+  expect(columns).toBe(2);
   const primaryHeight = await page.locator('#ssgHub-dashboard .ssgHub-primary-card').first().evaluate(el => el.getBoundingClientRect().height);
-  expect(primaryHeight).toBeLessThan(isMobile ? 100 : 130);
+  expect(primaryHeight).toBeLessThan(100);
 });
 
 test('QR code stays inside its compact output area and verification gives a real result', async ({ page }) => {
