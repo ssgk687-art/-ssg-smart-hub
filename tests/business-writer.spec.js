@@ -6,8 +6,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function openBusiness(page) {
-  await page.locator('#ssgHub-dashboard [data-open-all-tools]').click();
-  await page.locator('#nx-grid [data-nx="business"]').click();
+  await page.locator('#ssgHub-dashboard [data-open-nx="business"]').click();
   await expect(page.locator('#nx-business')).toBeVisible();
 }
 
@@ -98,11 +97,11 @@ test('Business Writer draft stays isolated after Planner and Resume Builder gene
   await page.locator('#nx-business-generate').click();
   const businessDraft = await page.locator('#nx-business-result').innerText();
 
-  await page.locator('#nx-grid [data-nx="planner"]').click();
+  await page.locator('#ssgHub-dashboard [data-open-nx="planner"]').click();
   await page.locator('#nx-plan-topic').fill('coffee shop');
   await page.locator('#nx-plan').click();
 
-  await page.locator('#nx-grid [data-nx="resume"]').click();
+  await page.locator('#ssgHub-dashboard [data-open-nx="resume"]').click();
   await page.locator('#nx-cv-name').fill('Ayesha Khan');
   await page.locator('#nx-cv-role').fill('Shop assistant');
   await page.locator('#nx-cv-skills').fill('customer service');
