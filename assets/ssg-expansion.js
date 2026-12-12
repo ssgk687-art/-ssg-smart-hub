@@ -1115,6 +1115,50 @@ if (!document.getElementById('ssgHub-style')) {
   #ssgHub-dashboard .ssgHub-primary-card{padding:9px}
   #ssgHub-dashboard .ssgHub-quick-grid button{padding:8px 6px}
  }
+
+ /* Mobile workspace navigation fix: keep the global language/menu bar reachable
+    and place each active tool below it so it cannot cover the tool's Close button. */
+ @media(max-width:760px){
+  .tool-view.active{
+   position:fixed!important;
+   top:64px!important;right:0!important;bottom:0!important;left:50%!important;
+   transform:translateX(-50%)!important;
+   width:min(640px,100vw)!important;
+   height:calc(100dvh - 64px)!important;
+   max-height:calc(100dvh - 64px)!important;
+   padding:10px!important;
+   overflow-x:hidden!important;overflow-y:auto!important;
+   z-index:150!important;
+   box-sizing:border-box!important;
+  }
+  .tool-view.active .tool-title{
+   position:sticky!important;top:-10px!important;left:auto!important;right:auto!important;
+   width:auto!important;min-height:48px!important;
+   margin:-10px -10px 9px!important;padding:9px 10px!important;
+   transform:none!important;z-index:30!important;
+   background:#eaf2ff!important;border-bottom:1px solid #cbd9ed!important;
+  }
+  .tool-view.active .tool-title .close{
+   position:relative!important;z-index:31!important;
+   min-height:40px!important;touch-action:manipulation!important;
+  }
+  .tool-view.active .panels,
+  .tool-view.active .agri-controls{
+   grid-template-columns:minmax(0,1fr)!important;
+   min-width:0!important;width:100%!important;
+  }
+  .tool-view.active .panel,
+  .tool-view.active .result,
+  .tool-view.active .editor-stage,
+  .tool-view.active #backgroundControls{
+   min-width:0!important;max-width:100%!important;box-sizing:border-box!important;
+  }
+  .tool-view.active input,.tool-view.active select,.tool-view.active textarea,
+  .tool-view.active button,.tool-view.active .btn{
+   max-width:100%!important;min-width:0!important;box-sizing:border-box!important;
+  }
+ }
+
 `;
  document.head.appendChild(style);
 }
