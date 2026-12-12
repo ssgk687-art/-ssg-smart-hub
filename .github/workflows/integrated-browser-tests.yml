@@ -15,7 +15,7 @@ permissions:
   issues: write
 jobs:
   browser-tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
@@ -24,8 +24,30 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npx playwright install --with-deps chromium firefox
-      - name: Run ten tool audits in order on mobile only
+      - name: 1. Mobile Fast — critical-path smoke tests
+        id: mobile_fast
+        continue-on-error: true
+        run: npx playwright test tests/mobile-fast-smoke.spec.js --project=mobile-chromium --workers=1
+      - name: 2. Mobile Full — ten-tool regression suite
+        id: mobile_full
+        continue-on-error: true
         run: bash tests/run-ten-tool-audits.sh
+      - name: 3. Desktop Last — compatibility smoke tests
+        id: desktop_last
+        continue-on-error: true
+        run: npx playwright test tests/desktop-last-smoke.spec.js --project=desktop-chromium --workers=1
+      - name: Evaluate all quality gates
+        if: always()
+        run: |
+          echo "## Unified QA gate results" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Mobile Fast: ${{ steps.mobile_fast.outcome }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Mobile Full: ${{ steps.mobile_full.outcome }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Desktop Last: ${{ steps.desktop_last.outcome }}" >> "$GITHUB_STEP_SUMMARY"
+          if [ "${{ steps.mobile_fast.outcome }}" != "success" ] || [ "${{ steps.mobile_full.outcome }}" != "success" ] || [ "${{ steps.desktop_last.outcome }}" != "success" ]; then
+            echo "At least one required QA gate failed." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "All three QA gates passed." >> "$GITHUB_STEP_SUMMARY"
       - name: Publish hourly audit summary
         if: always()
         env:
