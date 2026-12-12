@@ -24,7 +24,7 @@ const download = (name, value) => {
 const home = document.querySelector('#page-home .shell');
 const hero = home?.querySelector('.hero');
 if (!home || !hero || $('ssgHub-dashboard')) return;
-hero.hidden = true;
+hero.remove();
 
 const dashboard = document.createElement('section');
 dashboard.id = 'ssgHub-dashboard';
@@ -81,9 +81,10 @@ dashboard.innerHTML = `
     </div>
   </section>
 `;
-hero.insertAdjacentElement('afterend', dashboard);
+home.prepend(dashboard);
 
 const categorySection = home.querySelector('#toolGrid')?.closest('.section');
+if (categorySection) categorySection.remove();
 
 const oldExpansion = document.createElement('section');
 oldExpansion.id = 'ssgHub-workspace';
