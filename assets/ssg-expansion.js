@@ -1078,7 +1078,6 @@ if (!document.getElementById('ssgHub-style')) {
   background:#eaf2ff!important;border-bottom:1px solid #cbd9ed!important;
  }
 
-`;
 
  /* Standalone mobile-first home and isolated workspace. */
  #ssgHub-main-workspace[hidden]{display:none!important}
@@ -1116,6 +1115,7 @@ if (!document.getElementById('ssgHub-style')) {
   #ssgHub-dashboard .ssgHub-primary-card{padding:9px}
   #ssgHub-dashboard .ssgHub-quick-grid button{padding:8px 6px}
  }
+`;
  document.head.appendChild(style);
 }
 
