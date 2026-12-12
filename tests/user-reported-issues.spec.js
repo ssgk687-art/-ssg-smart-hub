@@ -207,3 +207,47 @@ test('mobile Image, PDF and QR workspaces use the available screen width', async
   expect(editorWidth.width).toBeGreaterThan(editorWidth.viewport * 0.8);
   expect(editorWidth.left).toBeLessThan(editorWidth.viewport * 0.1);
 });
+
+test('all ten mobile tool workspaces stay below navigation, fit the phone and expose a reachable close control', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Mobile-only workspace gate');
+  await page.goto('/');
+  const cases = [
+    ['Image Tools', '#ssgHub-dashboard [data-open-tool="image"]', '#tool-image', '[data-close]'],
+    ['PDF Tools', '#ssgHub-dashboard [data-open-tool="pdf"]', '#tool-pdf', '[data-close]'],
+    ['QR Tools', '#ssgHub-dashboard [data-open-tool="qr"]', '#tool-qr', '[data-close]'],
+    ['Agriculture & Farmers', '#ssgHub-dashboard [data-open-nx="agriculture"]', '#nx-agriculture', '[data-nx-close]'],
+    ['News & Information', '#ssgHub-dashboard [data-open-nx="news"]', '#nx-news', '[data-nx-close]'],
+    ['Creator Studio', '#ssgHub-dashboard [data-open-nx="creator"]', '#nx-creator', '[data-nx-close]'],
+    ['7-Day Planner', '#ssgHub-dashboard [data-open-nx="planner"]', '#nx-planner', '[data-nx-close]'],
+    ['Business Writer', '#ssgHub-dashboard [data-open-nx="business"]', '#nx-business', '[data-nx-close]'],
+    ['Resume Builder', '#ssgHub-dashboard [data-open-nx="resume"]', '#nx-resume', '[data-nx-close]'],
+    ['Idea Generator', '#ssgHub-dashboard [data-open-nx="ideas"]', '#nx-ideas', '[data-nx-close]']
+  ];
+  for (const [name, openSelector, viewSelector, closeSelector] of cases) {
+    await page.locator(openSelector).click();
+    const view = page.locator(viewSelector);
+    await expect(view, name + ' should open').toBeVisible();
+    await expect(page.locator('.tool-view.active'), name + ' should be the only active tool').toHaveCount(1);
+    const layout = await view.evaluate(el => {
+      const r = el.getBoundingClientRect();
+      const nav = document.querySelector('.topbar')?.getBoundingClientRect();
+      return {
+        left: r.left, right: r.right, top: r.top, width: r.width,
+        viewport: document.documentElement.clientWidth,
+        navBottom: nav?.bottom || 0,
+        scroll: document.documentElement.scrollWidth
+      };
+    });
+    expect(layout.left, name + ' must not start off-screen').toBeGreaterThanOrEqual(-1);
+    expect(layout.right, name + ' must not exceed phone width').toBeLessThanOrEqual(layout.viewport + 1);
+    expect(layout.width, name + ' must use the phone width').toBeGreaterThan(layout.viewport * 0.9);
+    expect(layout.top, name + ' must start below the navigation bar').toBeGreaterThanOrEqual(layout.navBottom - 1);
+    expect(layout.scroll, name + ' must not create horizontal overflow').toBeLessThanOrEqual(layout.viewport + 1);
+    const close = view.locator(closeSelector).first();
+    await expect(close, name + ' close control must be visible').toBeVisible();
+    await close.click();
+    await expect(view, name + ' should close cleanly').toBeHidden();
+    await expect(page.locator('#ssgHub-dashboard')).toBeVisible();
+  }
+});
+

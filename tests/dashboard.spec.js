@@ -37,30 +37,24 @@ test('dashboard omits unverified social-link placeholders', async ({ page }) => 
   await expect(page.locator('#ssgHub-dashboard')).not.toContainText('Official link coming soon');
 });
 
-test('desktop-sized screens keep the same compact phone-first dashboard without overflow', async ({ page }) => {
-  const primary=page.locator('#ssgHub-dashboard .ssgHub-primary-grid');
-  const quick=page.locator('#ssgHub-dashboard .ssgHub-quick-grid');
-  await page.setViewportSize({width:1440,height:900});
-  const desktop=await page.evaluate(()=>{
-    const p=getComputedStyle(document.querySelector('.ssgHub-primary-grid')).gridTemplateColumns.split(' ').length;
-    const q=getComputedStyle(document.querySelector('.ssgHub-quick-grid')).gridTemplateColumns.split(' ').length;
-    return {p,q,scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth};
-  });
-  expect(desktop.p).toBe(2);
-  expect(desktop.q).toBe(2);
-  expect(desktop.scroll).toBeLessThanOrEqual(desktop.client+1);
-
-  await page.setViewportSize({width:390,height:844});
-  const mobile=await page.evaluate(()=>{
-    const p=getComputedStyle(document.querySelector('.ssgHub-primary-grid')).gridTemplateColumns.split(' ').length;
-    const q=getComputedStyle(document.querySelector('.ssgHub-quick-grid')).gridTemplateColumns.split(' ').length;
-    return {p,q,scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth};
-  });
-  expect(mobile.p).toBe(2);
-  expect(mobile.q).toBe(2);
-  expect(mobile.scroll).toBeLessThanOrEqual(mobile.client+1);
-  await expect(primary).toBeVisible();
-  await expect(quick).toBeVisible();
+test('dashboard is phone-first and contains no legacy home or active workspace overlay', async ({ page }) => {
+  const viewport = page.viewportSize();
+  expect(viewport.width).toBeLessThanOrEqual(430);
+  await expect(page.locator('#ssgHub-dashboard')).toBeVisible();
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-primary-card')).toHaveCount(2);
+  await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-grid button')).toHaveCount(8);
+  await expect(page.locator('#page-home .hero')).toHaveCount(0);
+  await expect(page.locator('#page-home #toolGrid')).toHaveCount(0);
+  await expect(page.locator('#ssgHub-main-workspace')).toBeHidden();
+  const layout = await page.evaluate(() => ({
+    primary: getComputedStyle(document.querySelector('.ssgHub-primary-grid')).gridTemplateColumns.split(' ').length,
+    quick: getComputedStyle(document.querySelector('.ssgHub-quick-grid')).gridTemplateColumns.split(' ').length,
+    scroll: document.documentElement.scrollWidth,
+    client: document.documentElement.clientWidth
+  }));
+  expect(layout.primary).toBe(2);
+  expect(layout.quick).toBe(2);
+  expect(layout.scroll).toBeLessThanOrEqual(layout.client + 1);
 });
 
 test('dashboard controls are keyboard-focusable and old NEXORA branding is absent', async ({ page }) => {
