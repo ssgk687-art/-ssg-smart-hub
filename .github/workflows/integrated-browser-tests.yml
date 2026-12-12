@@ -26,34 +26,41 @@ jobs:
       - run: npx playwright install --with-deps chromium firefox
       - name: Run ten tool audits in order on mobile only
         run: bash tests/run-ten-tool-audits.sh
-      - name: Publish hourly audit summary
+      - name: Publish diagnostic summary
         if: always()
         env:
           JOB_STATUS: ${{ job.status }}
         run: |
           {
-            echo "## SSG SMART HUB hourly audit"
+            echo "## SSG SMART HUB — root-cause audit"
             echo "- Result: **${JOB_STATUS}**"
             echo "- Commit: ${GITHUB_SHA}"
             echo "- Run: https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-            echo "- Trigger: ${GITHUB_EVENT_NAME}"
+            if [ -f test-diagnostics/summary.md ]; then
+              cat test-diagnostics/summary.md
+            else
+              echo "- Diagnostic summary was not generated; inspect setup/syntax logs."
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
-      - name: Report failures in one tracking issue
+      - name: Report fingerprinted failures in one tracking issue
         if: failure()
         uses: actions/github-script@v7
         with:
           script: |
-            const title = '[AUTO-TEST] Hourly audit failures';
+            const title = '[AUTO-TEST] Root-cause failure tracker';
             const runUrl = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const fs = require('fs');
+            const diagnostic = fs.existsSync('test-diagnostics/summary.md')
+              ? fs.readFileSync('test-diagnostics/summary.md', 'utf8').slice(0, 12000)
+              : 'No structured diagnostic summary was produced. Review setup and syntax logs.';
             const body = [
-              'The scheduled browser audit failed.',
+              'Automated mobile browser audit failed. This tracker stores evidence and repeatable failure fingerprints; it does not claim automatic code repair.',
               '',
               `- Run: ${runUrl}`,
               `- Commit: ${context.sha}`,
               `- Trigger: ${context.eventName}`,
               '',
-              'Open the run and download the integrated Playwright report artifact for failure details.',
-              'This issue is a tracking/reporting mechanism; it does not claim that code was automatically repaired.'
+              diagnostic
             ].join('\n');
             const { data: issues } = await github.rest.issues.listForRepo({
               ...context.repo, state: 'open', per_page: 100
@@ -71,8 +78,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: integrated-playwright-report
+          name: ssg-root-cause-diagnostics
           path: |
             playwright-report/
-            dashboard-previews/
-          retention-days: 14
+            test-diagnostics/
+          retention-days: 30
