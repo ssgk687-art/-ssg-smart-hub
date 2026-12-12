@@ -81,9 +81,7 @@ dashboard.innerHTML = `
     </div>
   </section>
 `;
-hero.insertAdjacentElement('afterend', dashboard);
-
-const categorySection = home.querySelector('#toolGrid')?.closest('.section');
+home.appendChild(dashboard);
 
 const oldExpansion = document.createElement('section');
 oldExpansion.id = 'ssgHub-workspace';
@@ -183,45 +181,41 @@ oldExpansion.innerHTML = `
     </section>
   </section>`;
 
-// The legacy tool views were nested inside #toolGrid, making each active tool a
-// grid item only one card wide on phones. Move the whole tool-view container into
-// its own full-width sibling workspace while preserving every existing tool ID.
+// Build one isolated tool runtime outside the dashboard. Keep the original tool
+// nodes and IDs so existing processing code and event listeners remain intact.
 const mainToolViews = home.querySelector('#toolViews');
-// Keep only the three approved legacy workspaces (Image, PDF and QR).
-// Color editing belongs inside Image Tools; Creator Studio has one dashboard entry,
-// and the old Web/Learning directories are not part of the current ten-tool set.
 ['tool-color','tool-creator','tool-web','tool-learning'].forEach(id => $(id)?.remove());
-let mainWorkspace = null;
-if (categorySection && mainToolViews) {
-  mainWorkspace = document.createElement('section');
-  mainWorkspace.id = 'ssgHub-main-workspace';
-  mainWorkspace.className = 'section ssgHub-main-workspace';
-  mainWorkspace.setAttribute('aria-label', 'Main tool workspace');
-  mainWorkspace.appendChild(mainToolViews);
-  categorySection.insertAdjacentElement('afterend', mainWorkspace);
-}
-if (mainWorkspace) mainWorkspace.appendChild(oldExpansion);
-else if (categorySection) categorySection.insertAdjacentElement('afterend', oldExpansion);
-else dashboard.insertAdjacentElement('afterend', oldExpansion);
-// Remove the legacy category directory after preserving its real tool-view container.
-categorySection?.remove();
+const mainWorkspace = document.createElement('section');
+mainWorkspace.id = 'ssgHub-main-workspace';
+mainWorkspace.className = 'section ssgHub-main-workspace';
+mainWorkspace.setAttribute('aria-label', 'Tool workspace');
+if (mainToolViews) mainWorkspace.appendChild(mainToolViews);
+mainWorkspace.appendChild(oldExpansion);
+mainWorkspace.hidden = true;
+
+// Replace the complete legacy home contents: the hero, old category grid,
+// secondary directory and nested workspace are not part of the new dashboard.
+home.replaceChildren(dashboard);
+home.parentElement.appendChild(mainWorkspace);
+
+// Show the workspace only after a dashboard action opens a tool. Browser Back
+// returns to the clean dashboard and removes the workspace from hit-testing.
+window.addEventListener('popstate', () => {
+  if (!history.state?.ssgHubView) mainWorkspace.hidden = true;
+});
 
 let latestOutput = '', creatorOutput = '', plannerOutput = '', businessOutput = '', resumeOutput = '', ideaOutput = '';
 const value = id => $(id)?.value?.trim() || '';
 const show = (id, text) => { if ($(id)) $(id).textContent = window.SSGTranslateValue ? window.SSGTranslateValue(text,$('language')?.value||'en') : text; };
 function openNx(name,options={}) {
+  mainWorkspace.hidden = false;
   if(window.SSGHubOpenWorkspace)window.SSGHubOpenWorkspace(name,options);
-  else {
-    document.querySelectorAll('.tool-view').forEach(view=>view.classList.toggle('active',view.id==='nx-'+name));
-    // Keep the selected tool in the current viewport.
-  }
+  else document.querySelectorAll('.tool-view').forEach(view=>view.classList.toggle('active',view.id==='nx-'+name));
 }
 function openTool(name,options={}) {
+  mainWorkspace.hidden = false;
   if(window.SSGHubOpenTool)window.SSGHubOpenTool(name,options);
-  else {
-    document.querySelectorAll('.tool-view').forEach(view=>view.classList.toggle('active',view.id==='tool-'+name));
-    // Keep the selected tool in the current viewport.
-  }
+  else document.querySelectorAll('.tool-view').forEach(view=>view.classList.toggle('active',view.id==='tool-'+name));
 }
 
 // Compact, task-specific tool switchers: keep only the selected PDF task or QR mode visible.
@@ -1085,6 +1079,43 @@ if (!document.getElementById('ssgHub-style')) {
  }
 
 `;
+
+ /* Standalone mobile-first home and isolated workspace. */
+ #ssgHub-main-workspace[hidden]{display:none!important}
+ #ssgHub-main-workspace:not([hidden]){display:block!important;position:relative;z-index:1}
+ #ssgHub-dashboard{width:min(100% - 24px,720px);margin:12px auto 24px;padding:14px;border-radius:18px}
+ #ssgHub-dashboard .ssgHub-intro{margin:0 0 10px;gap:8px}
+ #ssgHub-dashboard .ssgHub-intro h2{font-size:1.35rem;line-height:1.2;margin:4px 0}
+ #ssgHub-dashboard .ssgHub-intro p{font-size:.82rem;line-height:1.35}
+ #ssgHub-dashboard .ssgHub-free{font-size:.65rem;padding:5px 9px}
+ #ssgHub-dashboard .ssgHub-welcome-banner{min-height:0;margin:8px 0 12px;padding:12px 14px;border-radius:13px}
+ #ssgHub-dashboard .ssgHub-welcome-banner h2{font-size:1.05rem;margin:4px 0}
+ #ssgHub-dashboard .ssgHub-welcome-banner p{font-size:.78rem}
+ #ssgHub-dashboard .ssgHub-welcome-kicker{font-size:.65rem}
+ #ssgHub-dashboard .ssgHub-search-row{grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:9px;margin-bottom:12px}
+ #ssgHub-dashboard .ssgHub-search-row label{grid-column:1/-1;font-size:.78rem}
+ #ssgHub-dashboard .ssgHub-search-row input{min-width:0;width:100%;padding:10px}
+ #ssgHub-dashboard .ssgHub-search-hint{display:none}
+ #ssgHub-dashboard .ssgHub-primary-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #ssgHub-dashboard .ssgHub-primary-card{min-height:145px;padding:12px;border-radius:14px;gap:6px}
+ #ssgHub-dashboard .ssgHub-primary-icon{width:38px;height:38px;font-size:22px;border-radius:11px}
+ #ssgHub-dashboard .ssgHub-primary-label{font-size:.58rem;letter-spacing:.08em}
+ #ssgHub-dashboard .ssgHub-primary-card strong{font-size:1.02rem}
+ #ssgHub-dashboard .ssgHub-primary-card small{font-size:.69rem;line-height:1.35}
+ #ssgHub-dashboard .ssgHub-primary-action{font-size:.72rem;padding-top:2px}
+ #ssgHub-dashboard .ssgHub-quick-access{margin-top:16px;padding-top:12px}
+ #ssgHub-dashboard .ssgHub-section-heading{margin-bottom:9px}
+ #ssgHub-dashboard .ssgHub-section-heading h3{font-size:1rem;margin:3px 0}
+ #ssgHub-dashboard .ssgHub-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #ssgHub-dashboard .ssgHub-quick-grid button{min-width:0;min-height:72px;padding:9px 10px;border-radius:12px;display:grid;grid-template-columns:30px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;gap:2px 8px;text-align:left}
+ #ssgHub-dashboard .ssgHub-quick-icon{grid-row:1/3;width:30px;height:30px;font-size:1.1rem}
+ #ssgHub-dashboard .ssgHub-quick-grid button strong{font-size:.77rem;line-height:1.2;overflow-wrap:anywhere}
+ #ssgHub-dashboard .ssgHub-quick-grid button small{font-size:.65rem;line-height:1.2}
+ @media(max-width:360px){
+  #ssgHub-dashboard{width:calc(100% - 16px);padding:10px}
+  #ssgHub-dashboard .ssgHub-primary-card{padding:9px}
+  #ssgHub-dashboard .ssgHub-quick-grid button{padding:8px 6px}
+ }
  document.head.appendChild(style);
 }
 
