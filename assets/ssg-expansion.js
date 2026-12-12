@@ -208,12 +208,36 @@ categorySection?.remove();
 
 let latestOutput = '', creatorOutput = '', plannerOutput = '', businessOutput = '', resumeOutput = '', ideaOutput = '';
 const value = id => $(id)?.value?.trim() || '';
-const show = (id, text) => { if ($(id)) $(id).textContent = window.SSGTranslateValue ? window.SSGTranslateValue(text,$('language')?.value||'en') : text; };
+const expansionLabels = {
+ ur: {
+  'Water & irrigation':'پانی اور آبپاشی','Science':'سائنس','Technology':'ٹیکنالوجی','Business & economy':'کاروبار اور معیشت','Environment & climate':'ماحول اور آب و ہوا','Education & learning':'تعلیم اور سیکھنا','Sports':'کھیل','Health & daily life':'صحت اور روزمرہ زندگی','World news':'دنیا کی خبریں',
+  'Soil health':'مٹی کی صحت','Seeds & planting':'بیج اور کاشت','Plant nutrition':'پودوں کی غذائیت','Pests & diseases':'کیڑے اور بیماریاں','Crop planning':'فصلوں کی منصوبہ بندی','Harvest & storage':'کٹائی اور ذخیرہ',
+  'World':'دنیا','Science':'سائنس','Technology':'ٹیکنالوجی','Business':'کاروبار','Environment':'ماحول','Education':'تعلیم','Health & daily life':'صحت اور روزمرہ زندگی'
+ },
+ hi: {
+  'Water & irrigation':'पानी और सिंचाई','Science':'विज्ञान','Technology':'प्रौद्योगिकी','Business & economy':'व्यापार और अर्थव्यवस्था','Environment & climate':'पर्यावरण और जलवायु','Education & learning':'शिक्षा और सीखना','Sports':'खेल','Health & daily life':'स्वास्थ्य और दैनिक जीवन','World news':'विश्व समाचार',
+  'Soil health':'मिट्टी का स्वास्थ्य','Seeds & planting':'बीज और बुवाई','Plant nutrition':'पौधों का पोषण','Pests & diseases':'कीट और रोग','Crop planning':'फसल योजना','Harvest & storage':'कटाई और भंडारण',
+  'World':'विश्व','Science':'विज्ञान','Technology':'प्रौद्योगिकी','Business':'व्यापार','Environment':'पर्यावरण','Education':'शिक्षा'
+ }
+};
+const translateExpansion = (text, lang=$('language')?.value||'en') =>
+ expansionLabels[lang]?.[text] || (window.SSGTranslateValue ? window.SSGTranslateValue(text,lang) : text);
+const show = (id, text) => { if ($(id)) $(id).textContent = translateExpansion(text); };
+function applyExpansionLabels() {
+ const lang=$('language')?.value||'en';
+ oldExpansion.querySelectorAll('[data-news-category],[data-agri-topic]').forEach(button=>{
+  if(!button.dataset.originalLabel)button.dataset.originalLabel=button.textContent.trim();
+  button.textContent=translateExpansion(button.dataset.originalLabel,lang);
+ });
+}
+window.addEventListener('ssg:language-change',applyExpansionLabels);
 function openNx(name,options={}) {
   if(window.SSGHubOpenWorkspace)window.SSGHubOpenWorkspace(name,options);
-  else {
-    document.querySelectorAll('.tool-view').forEach(view=>view.classList.toggle('active',view.id==='nx-'+name));
-    // Keep the selected tool in the current viewport.
+  const target=$('nx-'+name);
+  // Defensive fallback: guarantee the selected workspace is visible even if
+  // browser history restoration or a previous view transition interrupted opening.
+  if(target && !target.classList.contains('active')) {
+    document.querySelectorAll('.tool-view').forEach(view=>view.classList.toggle('active',view===target));
   }
 }
 function openTool(name,options={}) {
@@ -526,6 +550,7 @@ function showNewsCategory(category){
 newsButtons.forEach(button=>button.addEventListener('click',()=>showNewsCategory(button.dataset.newsCategory)));
 show('news-opened-date','Opened: '+new Intl.DateTimeFormat('en',{dateStyle:'medium'}).format(new Date()));
 showNewsCategory('world');
+applyExpansionLabels();
 window.addEventListener('ssg:language-change',()=>{
  showAgricultureTopic(activeAgricultureTopic);
  showNewsCategory(activeNewsCategory);
