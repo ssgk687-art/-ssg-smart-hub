@@ -2,8 +2,20 @@ const { test, expect } = require('@playwright/test');
 
 async function selectLanguage(page, value) {
   const language = page.locator('#language');
-  await expect(language).toBeVisible();
-  await language.selectOption(value);
+  await expect(language, 'language selector must be visible before changing locale').toBeVisible({ timeout: 5000 });
+  await language.selectOption(value, { timeout: 5000 });
+}
+
+async function openExpansionTool(page, key, panel, firstControl) {
+  const launcher = page.locator('#ssgHub-dashboard [data-open-nx="' + key + '"]');
+  await expect(launcher, key + ' launcher must be visible').toBeVisible({ timeout: 5000 });
+  await launcher.click({ timeout: 5000 });
+  const workspace = page.locator(panel);
+  await expect(workspace, key + ' workspace must open after its launcher is clicked').toBeVisible({ timeout: 5000 });
+  if (firstControl) {
+    await expect(workspace.locator(firstControl), key + ' first control must be visible').toBeVisible({ timeout: 5000 });
+  }
+  return workspace;
 }
 
 test('language selection translates the dashboard and expansion workspaces', async ({ page }) => {
@@ -112,20 +124,24 @@ test('two uploaded photos combine into one valid PDF download', async ({ page })
   await expect(page.locator('#imagesToPdfStatus')).toContainText('2 photos combined into one PDF');
 });
 
-test('planner and idea generator create output in the selected language', async ({ page }) => {
+test('planner generates seven-day output in Urdu', async ({ page }) => {
   await page.goto('/');
   await selectLanguage(page, 'ur');
-  await page.locator('#ssgHub-dashboard [data-open-nx="planner"]').click();
-  await page.locator('#nx-plan-topic').fill('تعلیم');
-  await page.locator('#nx-plan').click();
-  await expect(page.locator('#nx-plan-result')).toContainText('پیر');
-  await expect(page.locator('#nx-plan-result')).not.toContainText('Monday');
-  await page.locator('#nx-planner [data-nx-close]').click();
+  const workspace = await openExpansionTool(page, 'planner', '#nx-planner', '#nx-plan-topic');
+  await workspace.locator('#nx-plan-topic').fill('تعلیم');
+  await workspace.locator('#nx-plan').click({ timeout: 5000 });
+  const result = workspace.locator('#nx-plan-result');
+  await expect(result, 'planner should render localized Urdu output').toContainText('پیر');
+  await expect(result).not.toContainText('Monday');
+});
+
+test('idea generator creates output in Hindi', async ({ page }) => {
+  await page.goto('/');
   await selectLanguage(page, 'hi');
-  await page.locator('#ssgHub-dashboard [data-open-nx="ideas"]').click();
-  await page.locator('#nx-idea-topic').fill('शिक्षा');
-  await page.locator('#nx-ideas-generate').click();
-  await expect(page.locator('#nx-ideas-result')).toContainText('शुरू करने');
+  const workspace = await openExpansionTool(page, 'ideas', '#nx-ideas', '#nx-idea-topic');
+  await workspace.locator('#nx-idea-topic').fill('शिक्षा');
+  await workspace.locator('#nx-ideas-generate').click({ timeout: 5000 });
+  await expect(workspace.locator('#nx-ideas-result'), 'idea generator should render localized Hindi output').toContainText('शुरू करने');
 });
 
 test('business writer keeps option values stable and produces Urdu output', async ({ page }) => {
@@ -140,16 +156,20 @@ test('business writer keeps option values stable and produces Urdu output', asyn
   await expect(page.locator('#nx-business-result')).not.toContainText('Designed for people');
 });
 
-test('news and agriculture category controls translate when language changes', async ({ page }) => {
+test('news category controls translate to Urdu', async ({ page }) => {
   await page.goto('/');
   await selectLanguage(page, 'ur');
-  await page.locator('#ssgHub-dashboard [data-open-nx="news"]').click();
-  await page.locator('#nx-news [data-news-category="science"]').click();
-  await expect(page.locator('#news-category-title')).toHaveText('سائنس');
-  await page.locator('#nx-news [data-nx-close]').click();
-  await page.locator('#ssgHub-dashboard [data-open-nx="agriculture"]').click();
-  await page.locator('#nx-agriculture [data-agri-topic="water"]').click();
-  await expect(page.locator('#agri-lesson-title')).toHaveText('پانی اور آبپاشی');
+  const workspace = await openExpansionTool(page, 'news', '#nx-news', '[data-news-category="science"]');
+  await workspace.locator('[data-news-category="science"]').click({ timeout: 5000 });
+  await expect(workspace.locator('#news-category-title'), 'selected news category title should be Urdu').toHaveText('سائنس');
+});
+
+test('agriculture topic controls translate to Urdu', async ({ page }) => {
+  await page.goto('/');
+  await selectLanguage(page, 'ur');
+  const workspace = await openExpansionTool(page, 'agriculture', '#nx-agriculture', '[data-agri-topic="water"]');
+  await workspace.locator('[data-agri-topic="water"]').click({ timeout: 5000 });
+  await expect(workspace.locator('#agri-lesson-title'), 'selected agriculture lesson title should be Urdu').toHaveText('پانی اور آبپاشی');
 });
 
 test('Idea Generator business and hashtag modes produce useful localized output', async ({ page }) => {
