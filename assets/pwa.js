@@ -65,7 +65,10 @@
       const worker = reg.installing;
       if (!worker) return;
       worker.addEventListener('statechange', () => {
-        if (worker.state === 'installed' && navigator.serviceWorker.controller) showUpdate();
+        if (worker.state === 'installed') {
+          if (navigator.serviceWorker.controller) showUpdate();
+          else worker.postMessage({type: 'SKIP_WAITING'});
+        }
       });
     });
 
