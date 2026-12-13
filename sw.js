@@ -1,16 +1,25 @@
-
 'use strict';
 
 /*
  * SSG SMART HUB
  * Production Service Worker
- * Cache version: v21
+ * Cache version: v22
  */
 
 const CACHE_PREFIX = 'ssg-smart-hub-';
-const CACHE_NAME = `${CACHE_PREFIX}shell-v21`;
+const CACHE_NAME = `${CACHE_PREFIX}shell-v22`;
 const MAX_CACHE_ENTRIES = 60;
 const MAX_CACHEABLE_BYTES = 5 * 1024 * 1024;
+
+const APP_SHELL = [
+  '',
+  'index.html',
+  'site.webmanifest',
+  'assets/dashboard.js',
+  'icons/ssg-mark.svg',
+  'icons/icon-192.png',
+  'icons/icon-512.png'
+];
 
 // Keep the app cache bounded so repeated visits and upgrades do not grow storage forever.
 async function trimCache(cache) {
@@ -29,16 +38,6 @@ async function cacheIfSmall(cache, request, response) {
   await trimCache(cache);
 }
 
-const APP_SHELL = [
-  '',
-  'index.html',
-  'site.webmanifest',
-  'assets/app.js',
-  'assets/ssg-expansion.js',
-  'icons/icon-192.png',
-  'icons/icon-512.png'
-];
-
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
@@ -52,10 +51,7 @@ self.addEventListener('activate', event => {
     caches.keys()
       .then(keys => Promise.all(
         keys
-          .filter(key =>
-            key.startsWith(CACHE_PREFIX) &&
-            key !== CACHE_NAME
-          )
+          .filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
           .map(key => caches.delete(key))
       ))
       .then(() => self.clients.claim())
@@ -64,70 +60,46 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   const request = event.request;
-
   if (request.method !== 'GET') return;
-
   const url = new URL(request.url);
-
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
       try {
         const response = await fetch(request);
-
         if (response.ok && response.type === 'basic') {
           const cache = await caches.open(CACHE_NAME);
           await cacheIfSmall(cache, new URL('index.html', self.registration.scope), response);
         }
-
         return response;
       } catch (error) {
         const cachedPage = await caches.match(new URL('index.html', self.registration.scope));
-
         if (cachedPage) return cachedPage;
-
-        return new Response(
-          'SSG SMART HUB is currently offline. Please reconnect and try again.',
-          {
-            status: 503,
-            headers: {
-              'Content-Type': 'text/plain; charset=utf-8',
-              'Cache-Control': 'no-store'
-            }
-          }
-        );
+        return new Response('SSG SMART HUB is currently offline. Please reconnect and try again.', {
+          status: 503,
+          headers: {'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}
+        });
       }
     })());
-
     return;
   }
 
   event.respondWith((async () => {
     const cachedResponse = await caches.match(request);
-
     if (cachedResponse) return cachedResponse;
-
     try {
       const response = await fetch(request);
-
       if (response.ok && response.type === 'basic') {
         const cache = await caches.open(CACHE_NAME);
         await cacheIfSmall(cache, request, response);
       }
-
       return response;
     } catch (error) {
-      return new Response(
-        'This resource is unavailable offline.',
-        {
-          status: 503,
-          headers: {
-            'Content-Type': 'text/plain; charset=utf-8',
-            'Cache-Control': 'no-store'
-          }
-        }
-      );
+      return new Response('This resource is unavailable offline.', {
+        status: 503,
+        headers: {'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}
+      });
     }
   })());
 });
