@@ -1,0 +1,85 @@
+(() => {
+  'use strict';
+
+  const offlineNotice = document.getElementById('offline-notice');
+  const installButton = document.getElementById('install-app');
+  const updateButton = document.getElementById('update-app');
+  let installPrompt = null;
+  let registration = null;
+  let reloading = false;
+
+  const setOfflineState = () => {
+    if (offlineNotice) offlineNotice.hidden = navigator.onLine;
+  };
+
+  window.addEventListener('online', setOfflineState);
+  window.addEventListener('offline', setOfflineState);
+  setOfflineState();
+
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    installPrompt = event;
+    if (installButton) installButton.hidden = false;
+  });
+
+  window.addEventListener('appinstalled', () => {
+    installPrompt = null;
+    if (installButton) installButton.hidden = true;
+  });
+
+  if (installButton) {
+    installButton.addEventListener('click', async () => {
+      if (!installPrompt) return;
+      const promptEvent = installPrompt;
+      installPrompt = null;
+      try {
+        await promptEvent.prompt();
+        await promptEvent.userChoice;
+      } finally {
+        installButton.hidden = true;
+      }
+    });
+  }
+
+  if (!('serviceWorker' in navigator)) return;
+
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (reloading) return;
+    reloading = true;
+    window.location.reload();
+  });
+
+  navigator.serviceWorker.register('./sw.js', {scope: './'}).then(reg => {
+    registration = reg;
+
+    const showUpdate = () => {
+      if (updateButton) updateButton.hidden = false;
+    };
+
+    if (reg.waiting) {
+      if (navigator.serviceWorker.controller) showUpdate();
+      else reg.waiting.postMessage({type: 'SKIP_WAITING'});
+    }
+
+    reg.addEventListener('updatefound', () => {
+      const worker = reg.installing;
+      if (!worker) return;
+      worker.addEventListener('statechange', () => {
+        if (worker.state === 'installed' && navigator.serviceWorker.controller) showUpdate();
+      });
+    });
+
+    if (updateButton) {
+      updateButton.addEventListener('click', () => {
+        const waitingWorker = registration && registration.waiting;
+        if (waitingWorker) waitingWorker.postMessage({type: 'SKIP_WAITING'});
+      });
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') reg.update().catch(() => {});
+    });
+  }).catch(() => {
+    // The app remains usable online when service-worker registration is unavailable.
+  });
+})();
