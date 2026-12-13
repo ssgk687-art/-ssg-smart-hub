@@ -24,14 +24,14 @@ test('shared dashboard search filters the ten tools, clears, and handles no matc
   const cards=page.locator('[data-tool-card]');
   await search.fill('pdf');
   await expect(cards).toHaveCount(10);
-  await expect(cards.filter({visible:true})).toHaveCount(1);
-  await expect(cards.filter({has:page.locator('.tool-name', {hasText:'PDF'})})).toHaveCount(1);
+  await expect(page.locator('[data-tool-card]:visible')).toHaveCount(1);
+  await expect(page.locator('[data-tool-card="pdf"]:visible')).toHaveCount(1);
   await expect(page.locator('#clear-search')).toBeVisible();
   await search.fill('nothing-matches-this');
   await expect(page.locator('#search-feedback')).toHaveText('No matching tools');
-  await expect(cards.filter({visible:true})).toHaveCount(0);
+  await expect(page.locator('[data-tool-card]:visible')).toHaveCount(0);
   await page.locator('#clear-search').click();
-  await expect(cards.filter({visible:true})).toHaveCount(10);
+  await expect(page.locator('[data-tool-card]:visible')).toHaveCount(10);
   await expect(page.locator('#clear-search')).toBeHidden();
 });
 
