@@ -44,6 +44,7 @@
         const key = node.getAttribute('data-i18n');
         node.textContent = api.t(key);
       });
+      document.querySelectorAll('[data-i18n-aria]').forEach(node => node.setAttribute('aria-label', api.t(node.getAttribute('data-i18n-aria'))));
       document.querySelectorAll('[data-tool-card]').forEach(card => {
         const key = card.getAttribute('data-tool-card');
         const label = card.querySelector('.tool-name');
