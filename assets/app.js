@@ -547,7 +547,12 @@ function setBrush(which){
   bgMessage(which==='recolor'?'Recolor brush selected. Paint over the area whose color you want to change.':' '+(which==='erase'?'Erase':'Restore')+' brush selected.');
 }
 bg?.addEventListener('pointerdown',e=>{
-  if(!mask)return;drawing=true;bg.setPointerCapture(e.pointerId);snapshot();last=canvasPoint(e);
+  if(!mask)return;
+  e.preventDefault();
+  drawing=true;
+  // Pointer capture can throw on some emulated/mobile pointer sequences; the brush must still start.
+  try{bg.setPointerCapture(e.pointerId);}catch{}
+  snapshot();last=canvasPoint(e);
   if(brush==='recolor'){
     activeRecolorStroke={points:[last],color:$('bgRecolorColor').value,size:Number($('bgBrushSize').value),opacity:Number($('bgRecolorOpacity').value)/100};
     recolorStrokes.push(activeRecolorStroke);drawRecolorStroke(activeRecolorStroke);paintBG();
