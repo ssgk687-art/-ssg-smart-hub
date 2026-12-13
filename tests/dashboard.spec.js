@@ -20,6 +20,7 @@ test('all ten languages translate all dashboard text and all ten cards',async({p
 test('language selection persists after reload',async({page})=>{for(const c of ['zh','ar','ur','id']){await page.locator('#language-picker').selectOption(c);await page.reload();await expect(page.locator('#language-picker')).toHaveValue(c);await expect(page.locator('html')).toHaveAttribute('lang',c);await expect(page.locator('html')).toHaveAttribute('dir',['ar','ur'].includes(c)?'rtl':'ltr')}});
 
 test('shared dashboard search filters the ten tools, clears, and handles no matches',async({page})=>{
+  await page.locator('#language-picker').selectOption('en');
   const search=page.locator('#tool-search');
   const cards=page.locator('[data-tool-card]');
   await search.fill('pdf');
