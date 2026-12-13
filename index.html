@@ -25,6 +25,13 @@ body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 .section-head{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 13px}
 .section-head h2{font-size:16px;margin:0;font-weight:800}
 .count{font-size:11px;color:var(--accent);background:#12313e;border:1px solid #24515f;padding:5px 9px;border-radius:20px}
+.search-box{display:grid;gap:6px;margin:18px 0 0}
+.search-box label{font-size:11px;color:var(--muted);font-weight:700}
+.search-row{display:flex;gap:8px;min-width:0}
+.search-row input{width:100%;min-width:0;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--text);padding:12px;font:inherit;font-size:14px}
+.search-row input:focus-visible,.search-clear:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.search-clear{flex-shrink:0;border:1px solid var(--line);border-radius:11px;padding:0 12px;background:var(--surface2);color:var(--text);font:inherit;font-size:12px;cursor:pointer}
+.search-feedback{min-height:16px;margin:0;color:var(--muted);font-size:11px}
 .tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
 .tool-card{appearance:none;width:100%;min-height:112px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px;text-align:right;color:var(--text);background:linear-gradient(145deg,var(--surface2),var(--surface));border:1px solid var(--line);border-radius:16px;cursor:pointer;transition:border-color .15s,transform .15s}
 .tool-card:active{transform:scale(.985)}
@@ -70,6 +77,14 @@ body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
     <div class="section-head">
       <h2 id="tools-heading" data-i18n="toolsHeading">تمام ٹولز</h2>
       <span class="count" data-i18n="count">10 ٹولز</span>
+    </div>
+    <div class="search-box" role="search">
+      <label for="tool-search" data-i18n="searchLabel">Find a tool</label>
+      <div class="search-row">
+        <input id="tool-search" type="search" autocomplete="off" data-i18n-placeholder="searchPlaceholder" data-i18n-aria="searchLabel" placeholder="Search the ten tools" aria-label="Find a tool">
+        <button id="clear-search" class="search-clear" type="button" data-i18n="clearSearch" hidden>Clear</button>
+      </div>
+      <p id="search-feedback" class="search-feedback" aria-live="polite" data-i18n="searchHint">Search by tool name</p>
     </div>
     <div class="tool-grid">
       <button class="tool-card" type="button" data-tool-card="image"><span class="tool-icon" aria-hidden="true">▧</span><span class="tool-name" data-i18n="image">امیج ٹولز</span></button>
