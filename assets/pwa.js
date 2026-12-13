@@ -7,6 +7,8 @@
   let installPrompt = null;
   let registration = null;
   let reloading = false;
+  // The first controllerchange is the initial takeover, not an app update.
+  let hasController = Boolean(navigator.serviceWorker && navigator.serviceWorker.controller);
 
   const setOfflineState = () => {
     if (offlineNotice) offlineNotice.hidden = navigator.onLine;
@@ -44,6 +46,10 @@
   if (!('serviceWorker' in navigator)) return;
 
   navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hasController) {
+      hasController = true;
+      return;
+    }
     if (reloading) return;
     reloading = true;
     window.location.reload();
