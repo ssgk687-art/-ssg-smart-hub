@@ -43,6 +43,29 @@ test('install button appears only after an install prompt and is consumed once',
   expect(await page.evaluate(()=>window.__installPromptCalled)).toBeTruthy();
 });
 
+test('all ten language choices apply locale, direction and complete shared copy',async({page})=>{
+  const languages=['en','zh','hi','es','ar','fr','bn','pt','id','ur'];
+  const keys=['tagline','toolsHeading','count','image','pdf','qr','agriculture','news','creator','planner','business','resume','ideas','stageMessage','back','offline','update','install','language'];
+  const supported=await page.evaluate(()=>window.SSGI18N.supported());
+  expect(supported).toEqual(languages);
+  for(const language of languages){
+    await page.locator('#language-picker').selectOption(language);
+    const state=await page.evaluate(keys=>({
+      lang:document.documentElement.lang,
+      dir:document.documentElement.dir,
+      values:keys.map(key=>window.SSGI18N.t(key))
+    }),keys);
+    expect(state.lang).toBe(language);
+    expect(state.dir).toBe(['ar','ur'].includes(language)?'rtl':'ltr');
+    expect(state.values).toHaveLength(keys.length);
+    for(const value of state.values) expect(value.trim().length).toBeGreaterThan(0);
+  }
+  await page.locator('#language-picker').selectOption('es');
+  await expect(page.locator('#offline-notice')).toHaveText('Estás sin conexión. Usa la aplicación guardada cuando esté disponible.');
+  await page.locator('#language-picker').selectOption('pt');
+  await expect(page.locator('#offline-notice')).toHaveText('Você está offline. Use o aplicativo salvo quando estiver disponível.');
+});
+
 test('update action remains hidden until a new worker is available',async({page})=>{
   await expect(page.locator('#update-app')).toBeHidden();
 });
