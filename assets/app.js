@@ -447,7 +447,7 @@ on('processImage','click',async()=>{
 
 // Manual photo editor: background masking, brush recoloring, filters and text
 const bg=$('bgCanvas'), bgctx=bg?.getContext('2d',{willReadFrequently:true});
-let original=null, mask=null, bgImage=null, brush='erase', zoom=1, drawing=false, last=null, activeRecolorStroke=null, undoStack=[], redoStack=[];
+let original=null, mask=null, bgImage=null, brush='erase', zoom=1, drawing=false, last=null, activeRecolorStroke=null, undoStack=[], redoStack=[], brushPointerHandled=false;
 const bgMaskCanvas=document.createElement('canvas');
 const recolorCanvas=document.createElement('canvas');
 const recolorStrokes=[];
@@ -548,6 +548,7 @@ function setBrush(which){
 }
 bg?.addEventListener('pointerdown',e=>{
   if(!mask)return;
+  brushPointerHandled=true;
   e.preventDefault();
   drawing=true;
   // Pointer capture can throw on some emulated/mobile pointer sequences; the brush must still start.
@@ -565,6 +566,18 @@ bg?.addEventListener('pointermove',e=>{
   last=p;
 });
 ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>bg?.addEventListener(ev,()=>{drawing=false;last=null;activeRecolorStroke=null;}));
+/* Some mobile WebViews and automation pointer sequences deliver click without a usable pointerdown.
+   Keep tap-to-edit functional as a fallback; normal drags remain handled by pointer events. */
+bg?.addEventListener('click',e=>{
+  if(brushPointerHandled){brushPointerHandled=false;return;}
+  if(!mask)return;
+  const p=canvasPoint(e);
+  snapshot();
+  if(brush==='recolor'){
+    const s={points:[p],color:$('bgRecolorColor').value,size:Number($('bgBrushSize').value),opacity:Number($('bgRecolorOpacity').value)/100};
+    recolorStrokes.push(s);drawRecolorStroke(s);paintBG();
+  }else stroke(p,p);
+});
 on('bgErase','click',()=>setBrush('erase'));on('bgRestore','click',()=>setBrush('restore'));on('bgRecolor','click',()=>setBrush('recolor'));
 on('bgUndo','click',()=>{if(!undoStack.length||!mask)return;redoStack.push(captureState());restoreState(undoStack.pop());updateMaskCanvas();paintBG();});
 on('bgRedo','click',()=>{if(!redoStack.length||!mask)return;undoStack.push(captureState());restoreState(redoStack.pop());updateMaskCanvas();paintBG();});
