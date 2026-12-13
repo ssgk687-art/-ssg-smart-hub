@@ -17,7 +17,7 @@ body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 .app{width:min(100%,480px);min-height:100dvh;margin:0 auto;padding:18px 16px 24px}
 .header{display:flex;align-items:center;gap:12px;padding:8px 2px 20px;border-bottom:1px solid var(--line)}
 .logo{width:46px;height:46px;object-fit:contain;border-radius:13px;background:#172943;padding:5px}
-.brand{min-width:0}
+.brand{min-width:0;flex:1}\n.language-control{display:flex;flex-direction:column;gap:4px;font-size:10px;color:var(--muted);flex-shrink:0}\n.language-control select{max-width:104px;border:1px solid var(--line);border-radius:9px;background:var(--surface2);color:var(--text);padding:8px 7px;font:inherit;font-size:12px}
 .brand h1{font-size:18px;line-height:1.25;letter-spacing:.2px;margin:0;font-weight:850}
 .brand p{margin:4px 0 0;color:var(--muted);font-size:12px}
 .section-head{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 13px}
@@ -29,10 +29,10 @@ body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 .tool-card:focus-visible,.back:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .tool-card:hover{border-color:#4b8195}
 .tool-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:#203b57;color:var(--accent);font-size:21px}
-.tool-name{font-size:13px;line-height:1.3;font-weight:750;direction:ltr;text-align:left;width:100%;overflow-wrap:anywhere}
+.tool-name{font-size:13px;line-height:1.3;font-weight:750;direction:inherit;text-align:start;width:100%;overflow-wrap:anywhere}
 #tool-stage{padding-top:22px}
 .stage-card{background:var(--surface);border:1px solid var(--line);border-radius:17px;padding:20px}
-.stage-card h2{font-size:19px;margin:0 0 12px;direction:ltr;text-align:left}
+.stage-card h2{font-size:19px;margin:0 0 12px;direction:inherit;text-align:start}
 .stage-card p{color:var(--muted);font-size:14px;line-height:1.8;margin:0 0 18px}
 .back{width:100%;border:0;border-radius:11px;padding:12px;background:var(--accent);color:#07131d;font-weight:800;font-size:14px;cursor:pointer}
 [hidden]{display:none!important}
@@ -40,6 +40,7 @@ body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 @media(max-width:350px){.app{padding-inline:12px}.tool-grid{gap:8px}.tool-card{min-height:104px;padding:11px}.tool-name{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 </style>
+<script src="./assets/i18n.js" defer></script>
 <script src="./assets/dashboard.js" defer></script>
 </head>
 <body>
@@ -58,24 +59,24 @@ body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
       <span class="count">10 TOOLS</span>
     </div>
     <div class="tool-grid">
-      <button class="tool-card" type="button" data-tool-card="image"><span class="tool-icon" aria-hidden="true">▧</span><span class="tool-name">Image Tools</span></button>
-      <button class="tool-card" type="button" data-tool-card="pdf"><span class="tool-icon" aria-hidden="true">▤</span><span class="tool-name">PDF Tools</span></button>
-      <button class="tool-card" type="button" data-tool-card="qr"><span class="tool-icon" aria-hidden="true">▦</span><span class="tool-name">QR Tools</span></button>
-      <button class="tool-card" type="button" data-tool-card="agriculture"><span class="tool-icon" aria-hidden="true">♧</span><span class="tool-name">Agriculture &amp; Farmers</span></button>
-      <button class="tool-card" type="button" data-tool-card="news"><span class="tool-icon" aria-hidden="true">▣</span><span class="tool-name">News &amp; Information</span></button>
-      <button class="tool-card" type="button" data-tool-card="creator"><span class="tool-icon" aria-hidden="true">✎</span><span class="tool-name">Creator Studio</span></button>
-      <button class="tool-card" type="button" data-tool-card="planner"><span class="tool-icon" aria-hidden="true">▦</span><span class="tool-name">7-Day Planner</span></button>
-      <button class="tool-card" type="button" data-tool-card="business"><span class="tool-icon" aria-hidden="true">▧</span><span class="tool-name">Business Writer</span></button>
-      <button class="tool-card" type="button" data-tool-card="resume"><span class="tool-icon" aria-hidden="true">▤</span><span class="tool-name">Resume Builder</span></button>
-      <button class="tool-card" type="button" data-tool-card="ideas"><span class="tool-icon" aria-hidden="true">✧</span><span class="tool-name">Idea Generator</span></button>
+      <button class="tool-card" type="button" data-tool-card="image"><span class="tool-icon" aria-hidden="true">▧</span><span class="tool-name" data-i18n="image">امیج ٹولز</span></button>
+      <button class="tool-card" type="button" data-tool-card="pdf"><span class="tool-icon" aria-hidden="true">▤</span><span class="tool-name" data-i18n="pdf">پی ڈی ایف ٹولز</span></button>
+      <button class="tool-card" type="button" data-tool-card="qr"><span class="tool-icon" aria-hidden="true">▦</span><span class="tool-name" data-i18n="qr">کیو آر ٹولز</span></button>
+      <button class="tool-card" type="button" data-tool-card="agriculture"><span class="tool-icon" aria-hidden="true">♧</span><span class="tool-name" data-i18n="agriculture">زراعت اور کسان</span></button>
+      <button class="tool-card" type="button" data-tool-card="news"><span class="tool-icon" aria-hidden="true">▣</span><span class="tool-name" data-i18n="news">خبریں اور معلومات</span></button>
+      <button class="tool-card" type="button" data-tool-card="creator"><span class="tool-icon" aria-hidden="true">✎</span><span class="tool-name" data-i18n="creator">کریئیٹر اسٹوڈیو</span></button>
+      <button class="tool-card" type="button" data-tool-card="planner"><span class="tool-icon" aria-hidden="true">▦</span><span class="tool-name" data-i18n="planner">7 دن کا پلانر</span></button>
+      <button class="tool-card" type="button" data-tool-card="business"><span class="tool-icon" aria-hidden="true">▧</span><span class="tool-name" data-i18n="business">بزنس رائٹر</span></button>
+      <button class="tool-card" type="button" data-tool-card="resume"><span class="tool-icon" aria-hidden="true">▤</span><span class="tool-name" data-i18n="resume">ریزیومے بلڈر</span></button>
+      <button class="tool-card" type="button" data-tool-card="ideas"><span class="tool-icon" aria-hidden="true">✧</span><span class="tool-name" data-i18n="ideas">آئیڈیا جنریٹر</span></button>
     </div>
   </section>
 
   <section id="tool-stage" hidden aria-live="polite">
     <div class="stage-card">
       <h2 id="tool-stage-title"></h2>
-      <p>یہ ٹول اگلے مرحلے میں الگ سے تیار اور مکمل ٹیسٹ کیا جائے گا۔</p>
-      <button id="back-to-dashboard" class="back" type="button">ڈیش بورڈ پر واپس جائیں</button>
+      <p data-i18n="stageMessage">یہ ٹول اگلے مرحلے میں الگ سے تیار اور مکمل ٹیسٹ کیا جائے گا۔</p>
+      <button id="back-to-dashboard" class="back" type="button" data-i18n="back">ڈیش بورڈ پر واپس جائیں</button>
     </div>
   </section>
 </main>
