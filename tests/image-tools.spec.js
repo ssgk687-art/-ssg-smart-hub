@@ -47,9 +47,9 @@ test('crop controls change the exported image dimensions',async({page})=>{
 test('brightness and grayscale-style saturation controls alter rendered pixels',async({page})=>{
   await openEditor(page);await makePng(page);
   const pixel=()=>page.locator('#ie-canvas').evaluate(c=>[...c.getContext('2d').getImageData(10,10,1,1).data]);
-  const before=await pixel();await page.locator('#ie-brightness').fill('150');
+  const before=await pixel();await page.locator('#ie-brightness').evaluate(el=>{el.value='150';el.dispatchEvent(new Event('input',{bubbles:true}));});
   const brighter=await pixel();expect(brighter[0]).toBeGreaterThan(before[0]);
-  await page.locator('#ie-saturation').fill('0');
+  await page.locator('#ie-saturation').evaluate(el=>{el.value='0';el.dispatchEvent(new Event('input',{bubbles:true}));});
   const grey=await pixel();expect(Math.max(grey[0],grey[1],grey[2])-Math.min(grey[0],grey[1],grey[2])).toBeLessThanOrEqual(2);
 });
 test('text overlay is rendered and included in the exported PNG',async({page})=>{
