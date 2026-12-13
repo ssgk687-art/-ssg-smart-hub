@@ -98,3 +98,21 @@ test('tool card text alignment follows the active writing direction',async({page
   await expect(page.locator('html')).toHaveAttribute('dir','rtl');
   await expect.poll(()=>card.evaluate(node=>getComputedStyle(node).textAlign)).toBe('start');
 });
+
+
+test('desktop dashboard uses a distinct wide layout while preserving mobile layout',async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  const desktop=await page.evaluate(()=>({
+    appWidth:document.querySelector('.app').getBoundingClientRect().width,
+    columns:getComputedStyle(document.querySelector('.tool-grid')).gridTemplateColumns.split(' ').length
+  }));
+  expect(desktop.appWidth).toBeGreaterThan(1000);
+  expect(desktop.columns).toBe(5);
+  await page.setViewportSize({width:393,height:852});
+  const mobile=await page.evaluate(()=>({
+    appWidth:document.querySelector('.app').getBoundingClientRect().width,
+    columns:getComputedStyle(document.querySelector('.tool-grid')).gridTemplateColumns.split(' ').length
+  }));
+  expect(mobile.appWidth).toBeLessThanOrEqual(480);
+  expect(mobile.columns).toBe(2);
+});
