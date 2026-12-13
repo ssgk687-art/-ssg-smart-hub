@@ -4,6 +4,8 @@
   const stage = document.getElementById('tool-stage');
   const title = document.getElementById('tool-stage-title');
   const back = document.getElementById('back-to-dashboard');
+  const languagePicker = document.getElementById('language-picker');
+  if (languagePicker) languagePicker.addEventListener('change', () => window.SSGI18N?.setLanguage(languagePicker.value));
   if (!dashboard || !stage || !title || !back) return;
 
   dashboard.addEventListener('click', (event) => {
