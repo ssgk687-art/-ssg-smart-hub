@@ -1,174 +1,78 @@
 const { test, expect } = require('@playwright/test');
 
+const tools = [
+  ['image', 'Image Tools'],
+  ['pdf', 'PDF Tools'],
+  ['qr', 'QR Tools'],
+  ['agriculture', 'Agriculture & Farmers'],
+  ['news', 'News & Information'],
+  ['creator', 'Creator Studio'],
+  ['planner', '7-Day Planner'],
+  ['business', 'Business Writer'],
+  ['resume', 'Resume Builder'],
+  ['ideas', 'Idea Generator']
+];
+
 test.beforeEach(async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 852 });
   await page.goto('/');
-  await expect(page.locator('#ssgHub-dashboard')).toBeVisible();
-  await expect(page.locator('#ssgHub-tool-search')).toBeVisible();
 });
 
-test('primary dashboard buttons open Image Tools and PDF Tools', async ({ page }) => {
-  await page.locator('#ssgHub-dashboard [data-open-tool="image"]').click();
-  await expect(page.locator('#tool-image')).toBeVisible();
-  await page.goto('/');
-  await page.locator('#ssgHub-dashboard [data-open-tool="pdf"]').click();
-  await expect(page.locator('#tool-pdf')).toBeVisible();
+test('mobile dashboard renders exactly ten approved tools', async ({ page }) => {
+  await expect(page.locator('[data-tool-card]')).toHaveCount(10);
+  for (const [id, name] of tools) {
+    const card = page.locator('[data-tool-card="' + id + '"]');
+    await expect(card).toBeVisible();
+    await expect(card).toContainText(name);
+  }
+  await expect(page.locator('body')).not.toContainText(/NEXORA|Text Tools|Owner Wallet/i);
 });
 
-test('quick access opens all eight dashboard tools', async ({ page }) => {
-  await page.locator('#ssgHub-dashboard [data-open-tool="qr"]').click();
-  await expect(page.locator('#tool-qr')).toBeVisible();
-  await page.goto('/');
-  await page.locator('#ssgHub-dashboard [data-open-nx="agriculture"]').click();
-  await expect(page.locator('#nx-agriculture')).toBeVisible();
-  for (const [key,id] of [['agriculture','nx-agriculture'],['news','nx-news'],['creator','nx-creator'],['planner','nx-planner'],['business','nx-business'],['resume','nx-resume'],['ideas','nx-ideas']]) {
-    await page.goto('/');
-    await page.locator('#ssgHub-dashboard [data-open-nx="'+key+'"]').click();
-    await expect(page.locator('#'+id)).toBeVisible();
+test('dashboard stays within phone width with compact two-column cards', async ({ page }) => {
+  const metrics = await page.evaluate(() => {
+    const cards = [...document.querySelectorAll('[data-tool-card]')];
+    const first = cards[0].getBoundingClientRect();
+    const second = cards[1].getBoundingClientRect();
+    return {
+      viewport: document.documentElement.clientWidth,
+      document: document.documentElement.scrollWidth,
+      columns: Math.abs(first.top - second.top) < 3 ? 2 : 1,
+      cardWidth: first.width
+    };
+  });
+  expect(metrics.document).toBeLessThanOrEqual(metrics.viewport + 1);
+  expect(metrics.columns).toBe(2);
+  expect(metrics.cardWidth).toBeGreaterThan(100);
+  expect(metrics.cardWidth).toBeLessThan(220);
+});
+
+test('each dashboard card opens its own clear next-step panel', async ({ page }) => {
+  for (const [id, name] of tools) {
+    await page.locator('[data-tool-card="' + id + '"]').click();
+    await expect(page.locator('#tool-stage')).toBeVisible();
+    await expect(page.locator('#tool-stage h2')).toHaveText(name);
+    await expect(page.locator('#tool-stage')).toContainText('اگلے مرحلے میں');
+    await page.locator('#back-to-dashboard').click();
+    await expect(page.locator('#tool-stage')).toBeHidden();
   }
 });
 
-test('dashboard contains one launcher for each of the ten tools and no legacy directory', async ({ page }) => {
-  await expect(page.locator('#ssgHub-dashboard .ssgHub-primary-card, #ssgHub-dashboard .ssgHub-quick-grid button')).toHaveCount(10);
-  await expect(page.locator('#ssgHub-all-tools')).toHaveCount(0);
-  await expect(page.locator('#nx-grid')).toHaveCount(0);
-});
-test('dashboard omits unverified social-link placeholders', async ({ page }) => {
-  await expect(page.locator('#ssgHub-dashboard .ssgHub-connect')).toHaveCount(0);
-  await expect(page.locator('#ssgHub-dashboard')).not.toContainText('Official link coming soon');
+test('dashboard has no unapproved navigation, search, or filler sections', async ({ page }) => {
+  await expect(page.locator('input, select, textarea')).toHaveCount(0);
+  await expect(page.locator('a[href]')).toHaveCount(0);
+  await expect(page.locator('[data-tool-card]')).toHaveCount(10);
+  await expect(page.locator('footer, .hero, .social, .all-tools')).toHaveCount(0);
 });
 
-test('desktop-sized screens keep the same compact phone-first dashboard without overflow', async ({ page }) => {
-  const primary=page.locator('#ssgHub-dashboard .ssgHub-primary-grid');
-  const quick=page.locator('#ssgHub-dashboard .ssgHub-quick-grid');
-  await page.setViewportSize({width:1440,height:900});
-  const desktop=await page.evaluate(()=>{
-    const p=getComputedStyle(document.querySelector('.ssgHub-primary-grid')).gridTemplateColumns.split(' ').length;
-    const q=getComputedStyle(document.querySelector('.ssgHub-quick-grid')).gridTemplateColumns.split(' ').length;
-    return {p,q,scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth};
-  });
-  expect(desktop.p).toBe(2);
-  expect(desktop.q).toBe(2);
-  expect(desktop.scroll).toBeLessThanOrEqual(desktop.client+1);
-
-  await page.setViewportSize({width:390,height:844});
-  const mobile=await page.evaluate(()=>{
-    const p=getComputedStyle(document.querySelector('.ssgHub-primary-grid')).gridTemplateColumns.split(' ').length;
-    const q=getComputedStyle(document.querySelector('.ssgHub-quick-grid')).gridTemplateColumns.split(' ').length;
-    return {p,q,scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth};
-  });
-  expect(mobile.p).toBe(2);
-  expect(mobile.q).toBe(2);
-  expect(mobile.scroll).toBeLessThanOrEqual(mobile.client+1);
-  await expect(primary).toBeVisible();
-  await expect(quick).toBeVisible();
-});
-
-test('dashboard controls are keyboard-focusable and old NEXORA branding is absent', async ({ page }) => {
-  await expect(page.locator('#ssgHub-dashboard button')).toHaveCount(11);
-  await expect(page.locator('#ssgHub-dashboard')).not.toContainText('NEXORA');
-  await page.locator('#ssgHub-dashboard [data-open-tool="image"]').focus();
-  await expect(page.locator('#ssgHub-dashboard [data-open-tool="image"]')).toBeFocused();
-});
-
-
-test('dedicated dashboard search filters the eight colored quick tools by name', async ({ page }) => {
-  const search=page.locator('#ssgHub-tool-search');
-  const cards=page.locator('#ssgHub-dashboard .ssgHub-quick-grid button');
-  await expect(cards).toHaveCount(8);
-  await search.fill('agriculture');
-  await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-grid button:visible')).toHaveCount(1);
-  await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-grid button:visible')).toContainText('Agriculture & Farmers');
-  await search.fill('');
-  await expect(cards).toHaveCount(8);
-});
-
-test('dashboard search returns relevant tool cards and clears cleanly', async ({ page }) => {
-  const search = page.locator('#ssgHub-tool-search');
-  const feedback = page.locator('#ssgHub-search-feedback');
-  const clear = page.locator('#ssgHub-search-clear');
-  const results = page.locator('#ssgHub-search-results');
-
-  await search.fill('background');
-  await expect(page.locator('#ssgHub-dashboard .ssgHub-primary-card.image')).toBeVisible();
-  await expect(page.locator('#ssgHub-dashboard .ssgHub-primary-card.pdf')).toBeHidden();
-  await expect(feedback).toContainText('matching tool');
-  await expect(results).toBeVisible();
-  await expect(results.locator('[data-search-result="tool:image"]')).toHaveCount(1);
-  await expect(clear).toBeVisible();
-
-  await search.fill('agriculture');
-  await expect(results.locator('[data-search-result="nx:agriculture"]')).toHaveCount(1);
-  await expect(feedback).toContainText('matching tool');
-
-  await search.fill('not-a-real-tool-query');
-  await expect(feedback).toContainText('No matching tools');
-  await expect(results).toContainText('No matching tool found');
-  await clear.click();
-  await expect(search).toHaveValue('');
-  await expect(results).toBeHidden();
-  await expect(page.locator('#ssgHub-dashboard .ssgHub-primary-card')).toHaveCount(2);
-  await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-grid button:visible')).toHaveCount(8);
-});
-
-test('dashboard search opens supported tools and does not offer the removed Text Tools', async ({ page }) => {
-  const search = page.locator('#ssgHub-tool-search');
-  const results = page.locator('#ssgHub-search-results');
-  const feedback = page.locator('#ssgHub-search-feedback');
-
-  await search.fill('word count');
-  await expect(feedback).toContainText('No matching tools');
-  await expect(results.locator('[data-search-result="tool:text"]')).toHaveCount(0);
-
-  await search.fill('QR code');
-  await results.locator('[data-search-result="tool:qr"]').click();
-  await expect(page.locator('#tool-qr')).toBeVisible();
-
-  await page.goto('/');
-  await search.fill('soil');
-  await page.locator('#ssgHub-search-results [data-search-result="nx:agriculture"]').click();
-  await expect(page.locator('#nx-agriculture')).toBeVisible();
-});
-
-test('dashboard hides unlinked social placeholders and decorative quick-tip filler', async ({ page }) => {
-  await expect(page.locator('#ssgHub-dashboard .ssgHub-connect')).toHaveCount(0);
-  await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-tips')).toHaveCount(0);
-});
-
-test('public app does not include the private Owner Control Center or owner wallet', async ({ page }) => {
-  await expect(page.locator('#ssgHub-owner-control-center')).toHaveCount(0);
-  await expect(page.locator('[data-owner-tab]')).toHaveCount(0);
-  await expect(page.locator('#ssgHub-dashboard')).not.toContainText('Owner Wallet');
-});
-
-test('Urdu and Hindi language changes also translate the dynamically inserted main dashboard', async ({ page }) => {
-  const featuredImage = page.locator('#ssgHub-dashboard [data-open-tool="image"] strong');
-  if (await page.locator('#menuToggle').isVisible()) await page.locator('#menuToggle').click();
-  await page.locator('#language').selectOption('ur');
-  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-  await expect(featuredImage).toHaveText('امیج ٹولز');
-  await expect(page.locator('#ssgHub-dashboard .ssgHub-intro h2')).toHaveText('آپ کے تمام ٹولز ایک ہی جگہ پر۔');
-  await expect(page.locator('#ssgHub-dashboard .ssgHub-welcome-banner h2')).toHaveText('👋 SSG SMART HUB میں خوش آمدید!');
-  await expect(page.locator('#ssgHub-dashboard .ssgHub-search-row label')).toHaveText('ٹول یا سہولت تلاش کریں');
-  await expect(page.locator('#ssgHub-dashboard .ssgHub-primary-card.image small')).toHaveText('تصویر کا سائز بدلیں، فائل چھوٹی کریں، فارمیٹ تبدیل کریں، کاٹیں اور خود ترمیم کریں۔');
-  await expect(page.locator('#ssgHub-dashboard .ssgHub-quick-grid button.agri strong')).toHaveText('زراعت اور کسان');
-  await expect(page.locator('html')).toHaveAttribute('lang','ur');
-  await expect(page.locator('#language')).toHaveValue('ur');
-  await page.locator('#language').selectOption('hi');
-  await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
-  await expect(featuredImage).toHaveText('इमेज टूल');
-});
-
-test('public header and footer navigation open every information page', async ({ page }) => {
-  for (const name of ['tools','about','contact','privacy','terms']) {
-    if (await page.locator('#menuToggle').isVisible()) {
-      await page.locator('#menuToggle').click();
-      await expect(page.locator('#navlinks')).toBeVisible();
-    }
-    await page.locator('[data-page="' + name + '"]').click();
-    await expect(page.locator('#page-' + name)).toHaveClass(/active/);
-  }
-  for (const name of ['about','contact','privacy','terms','disclaimer','cookies']) {
-    await page.locator('[data-footer-page="' + name + '"]').click();
-    await expect(page.locator('#page-' + name)).toHaveClass(/active/);
+test('dashboard remains phone-first at narrow and wide viewport widths', async ({ page }) => {
+  for (const width of [320, 360, 393, 430, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const result = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      client: document.documentElement.clientWidth,
+      cols: getComputedStyle(document.querySelector('.tool-grid')).gridTemplateColumns.split(' ').length
+    }));
+    expect(result.scroll).toBeLessThanOrEqual(result.client + 1);
+    expect(result.cols).toBe(2);
   }
 });
