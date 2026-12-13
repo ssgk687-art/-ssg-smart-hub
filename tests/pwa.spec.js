@@ -19,12 +19,12 @@ test('registers the app service worker and caches the complete app shell',async(
   expect(state.urls.some(url=>url.endsWith('/assets/pwa.js'))).toBeTruthy();
 });
 
-test('offline notice follows network state and current language',async({page})=>{
+test('offline notice follows real network state and current language',async({page,context})=>{
   await page.locator('#language-picker').selectOption('en');
-  await page.evaluate(()=>window.dispatchEvent(new Event('offline')));
+  await context.setOffline(true);
   await expect(page.locator('#offline-notice')).toBeVisible();
   await expect(page.locator('#offline-notice')).toHaveText('You are offline. Use the saved app shell when available.');
-  await page.evaluate(()=>window.dispatchEvent(new Event('online')));
+  await context.setOffline(false);
   await expect(page.locator('#offline-notice')).toBeHidden();
 });
 
