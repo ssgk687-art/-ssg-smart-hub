@@ -86,6 +86,11 @@ test('editor controls remain within a narrow mobile viewport',async({page})=>{
   const width=await page.evaluate(()=>document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(320);
 });
+test('editor workspace uses a two-column layout on desktop-sized screens',async({page})=>{
+  await page.setViewportSize({width:1280,height:900});await openEditor(page);await makePng(page);
+  const layout=await page.locator('.ie-workspace').evaluate(el=>({columns:getComputedStyle(el).gridTemplateColumns.split(' ').length,scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth}));
+  expect(layout.columns).toBe(2);expect(layout.scroll).toBeLessThanOrEqual(layout.client);
+});
 test('Image Tools labels update when the shared language changes',async({page})=>{
   await openEditor(page);await makePng(page);
   await page.locator('#language-picker').selectOption('ur');
