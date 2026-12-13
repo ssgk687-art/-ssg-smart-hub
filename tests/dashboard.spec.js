@@ -73,3 +73,28 @@ test('active search re-filters translated tool names and refreshes feedback afte
   await expect(page.locator('[data-tool-card]:visible')).toHaveCount(10);
   await expect(page.locator('#search-feedback')).toHaveText('ٹول کے نام سے تلاش کریں');
 });
+
+
+test('open tool title and stage copy update immediately when language changes',async({page})=>{
+  await page.locator('#language-picker').selectOption('en');
+  await page.locator('[data-tool-card="image"]').click();
+  await expect(page.locator('#tool-stage-title')).toHaveText('Image Tools');
+  await page.locator('#language-picker').selectOption('ur');
+  await expect(page.locator('#tool-stage-title')).toHaveText('امیج ٹولز');
+  await expect(page.locator('#tool-stage p')).toHaveText('ایپ کے بنیادی فیچرز مکمل ہونے کے بعد یہ حصہ تیار کیا جائے گا۔');
+  await expect(page.locator('html')).toHaveAttribute('dir','rtl');
+  await page.locator('#language-picker').selectOption('ar');
+  await expect(page.locator('#tool-stage-title')).toHaveText('أدوات الصور');
+  await expect(page.locator('html')).toHaveAttribute('dir','rtl');
+  await page.locator('#back-to-dashboard').click();
+  await expect(page.locator('[data-tool-card="image"]')).toBeFocused();
+});
+
+test('tool card text alignment follows the active writing direction',async({page})=>{
+  const card=page.locator('[data-tool-card="image"]');
+  await page.locator('#language-picker').selectOption('en');
+  await expect.poll(()=>card.evaluate(node=>getComputedStyle(node).textAlign)).toBe('start');
+  await page.locator('#language-picker').selectOption('ur');
+  await expect(page.locator('html')).toHaveAttribute('dir','rtl');
+  await expect.poll(()=>card.evaluate(node=>getComputedStyle(node).textAlign)).toBe('start');
+});
