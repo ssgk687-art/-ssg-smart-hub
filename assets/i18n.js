@@ -1,60 +1,27 @@
 (() => {
-  'use strict';
-  const dictionaries = {
-    ur: {
-      tagline:'آپ کے دس ضروری ٹولز، ایک جگہ', toolsHeading:'تمام ٹولز', count:'10 ٹولز',
-      image:'امیج ٹولز', pdf:'پی ڈی ایف ٹولز', qr:'کیو آر ٹولز',
-      agriculture:'زراعت اور کسان', news:'خبریں اور معلومات',
-      creator:'کریئیٹر اسٹوڈیو', planner:'7 دن کا پلانر',
-      business:'بزنس رائٹر', resume:'ریزیومے بلڈر', ideas:'آئیڈیا جنریٹر',
-      stageMessage:'یہ ٹول اگلے مرحلے میں الگ سے تیار اور مکمل ٹیسٹ کیا جائے گا۔',
-      back:'ڈیش بورڈ پر واپس جائیں', language:'زبان'
-    },
-    en: {
-      tagline:'Your ten essential tools, all in one place', toolsHeading:'All Tools', count:'10 TOOLS',
-      image:'Image Tools', pdf:'PDF Tools', qr:'QR Tools',
-      agriculture:'Agriculture & Farmers', news:'News & Information',
-      creator:'Creator Studio', planner:'7-Day Planner',
-      business:'Business Writer', resume:'Resume Builder', ideas:'Idea Generator',
-      stageMessage:'This tool will be built and fully tested separately in the next phase.',
-      back:'Back to dashboard', language:'Language'
-    },
-    hi: {
-      tagline:'आपके दस ज़रूरी टूल, एक ही जगह', toolsHeading:'सभी टूल', count:'10 टूल',
-      image:'इमेज टूल', pdf:'पीडीएफ टूल', qr:'क्यूआर टूल',
-      agriculture:'कृषि और किसान', news:'समाचार और जानकारी',
-      creator:'क्रिएटर स्टूडियो', planner:'7-दिन प्लानर',
-      business:'बिज़नेस राइटर', resume:'रिज़्यूमे बिल्डर', ideas:'आइडिया जनरेटर',
-      stageMessage:'यह टूल अगले चरण में अलग से बनाया और पूरी तरह टेस्ट किया जाएगा।',
-      back:'डैशबोर्ड पर वापस जाएँ', language:'भाषा'
-    }
-  };
-  const valid = key => Object.prototype.hasOwnProperty.call(dictionaries,key) ? key : 'ur';
-  let current = 'ur';
-  try { current = valid(localStorage.getItem('ssg-language') || 'ur'); } catch (_) {}
-  const api = {
-    current: () => current,
-    t: key => dictionaries[current][key] || dictionaries.en[key] || key,
-    setLanguage(language) {
-      current = valid(language);
-      try { localStorage.setItem('ssg-language',current); } catch (_) {}
-      document.documentElement.lang = current;
-      document.documentElement.dir = current === 'ur' ? 'rtl' : 'ltr';
-      document.querySelectorAll('[data-i18n]').forEach(node => {
-        const key = node.getAttribute('data-i18n');
-        node.textContent = api.t(key);
-      });
-      document.querySelectorAll('[data-i18n-aria]').forEach(node => node.setAttribute('aria-label', api.t(node.getAttribute('data-i18n-aria'))));
-      document.querySelectorAll('[data-tool-card]').forEach(card => {
-        const key = card.getAttribute('data-tool-card');
-        const label = card.querySelector('.tool-name');
-        if (label) label.textContent = api.t(key);
-      });
-      const picker = document.getElementById('language-picker');
-      if (picker) picker.value = current;
-      return current;
-    }
-  };
-  window.SSGI18N = api;
-  document.addEventListener('DOMContentLoaded', () => api.setLanguage(current));
+'use strict';
+const dictionaries={
+en:{tagline:'Ten essential tools, one place',toolsHeading:'All Tools',count:'10 TOOLS',image:'Image Tools',pdf:'PDF Tools',qr:'QR Tools',agriculture:'Agriculture & Farmers',news:'News & Information',creator:'Creator Studio',planner:'7-Day Planner',business:'Business Writer',resume:'Resume Builder',ideas:'Idea Generator',stageMessage:'This section will be completed after the core app features are ready.',back:'Back to dashboard',language:'Language'},
+zh:{tagline:'十项实用工具，尽在一处',toolsHeading:'全部工具',count:'10 个工具',image:'图片工具',pdf:'PDF 工具',qr:'二维码工具',agriculture:'农业与农民',news:'新闻与资讯',creator:'创作工作室',planner:'七日计划',business:'商业写作',resume:'简历制作',ideas:'创意生成器',stageMessage:'核心应用功能完成后，将继续完善此部分。',back:'返回主面板',language:'语言'},
+hi:{tagline:'दस ज़रूरी टूल, एक ही जगह',toolsHeading:'सभी टूल',count:'10 टूल',image:'इमेज टूल',pdf:'पीडीएफ टूल',qr:'क्यूआर टूल',agriculture:'कृषि और किसान',news:'समाचार और जानकारी',creator:'क्रिएटर स्टूडियो',planner:'7-दिन प्लानर',business:'बिज़नेस राइटर',resume:'रिज़्यूमे बिल्डर',ideas:'आइडिया जनरेटर',stageMessage:'मुख्य ऐप की सुविधाएँ पूरी होने के बाद यह हिस्सा तैयार किया जाएगा।',back:'डैशबोर्ड पर वापस जाएँ',language:'भाषा'},
+es:{tagline:'Diez herramientas esenciales en un solo lugar',toolsHeading:'Todas las herramientas',count:'10 HERRAMIENTAS',image:'Herramientas de imagen',pdf:'Herramientas PDF',qr:'Herramientas QR',agriculture:'Agricultura y agricultores',news:'Noticias e información',creator:'Estudio creativo',planner:'Planificador de 7 días',business:'Redactor empresarial',resume:'Creador de currículums',ideas:'Generador de ideas',stageMessage:'Esta sección se completará cuando estén listas las funciones principales de la aplicación.',back:'Volver al panel',language:'Idioma'},
+ar:{tagline:'عشر أدوات أساسية في مكان واحد',toolsHeading:'كل الأدوات',count:'١٠ أدوات',image:'أدوات الصور',pdf:'أدوات PDF',qr:'أدوات QR',agriculture:'الزراعة والمزارعون',news:'الأخبار والمعلومات',creator:'استوديو الإبداع',planner:'مخطط ٧ أيام',business:'كاتب الأعمال',resume:'منشئ السيرة الذاتية',ideas:'مولّد الأفكار',stageMessage:'سيتم إكمال هذا القسم بعد الانتهاء من الميزات الأساسية للتطبيق.',back:'العودة إلى لوحة التحكم',language:'اللغة'},
+fr:{tagline:'Dix outils essentiels au même endroit',toolsHeading:'Tous les outils',count:'10 OUTILS',image:'Outils image',pdf:'Outils PDF',qr:'Outils QR',agriculture:'Agriculture et agriculteurs',news:'Actualités et informations',creator:'Studio créatif',planner:'Planificateur sur 7 jours',business:'Rédacteur commercial',resume:'Créateur de CV',ideas:'Générateur d’idées',stageMessage:'Cette section sera finalisée après les fonctionnalités principales de l’application.',back:'Retour au tableau de bord',language:'Langue'},
+bn:{tagline:'দশটি প্রয়োজনীয় টুল, এক জায়গায়',toolsHeading:'সব টুল',count:'১০টি টুল',image:'ছবির টুল',pdf:'পিডিএফ টুল',qr:'কিউআর টুল',agriculture:'কৃষি ও কৃষক',news:'খবর ও তথ্য',creator:'ক্রিয়েটর স্টুডিও',planner:'৭ দিনের পরিকল্পক',business:'ব্যবসায়িক লেখক',resume:'জীবনবৃত্তান্ত নির্মাতা',ideas:'আইডিয়া জেনারেটর',stageMessage:'অ্যাপের মূল ফিচারগুলো সম্পন্ন হলে এই অংশটি তৈরি করা হবে।',back:'ড্যাশবোর্ডে ফিরে যান',language:'ভাষা'},
+pt:{tagline:'Dez ferramentas essenciais num só lugar',toolsHeading:'Todas as ferramentas',count:'10 FERRAMENTAS',image:'Ferramentas de imagem',pdf:'Ferramentas PDF',qr:'Ferramentas QR',agriculture:'Agricultura e agricultores',news:'Notícias e informações',creator:'Estúdio criativo',planner:'Planejador de 7 dias',business:'Redator empresarial',resume:'Criador de currículos',ideas:'Gerador de ideias',stageMessage:'Esta seção será concluída depois dos recursos principais do aplicativo.',back:'Voltar ao painel',language:'Idioma'},
+id:{tagline:'Sepuluh alat penting dalam satu tempat',toolsHeading:'Semua Alat',count:'10 ALAT',image:'Alat Gambar',pdf:'Alat PDF',qr:'Alat QR',agriculture:'Pertanian & Petani',news:'Berita & Informasi',creator:'Studio Kreator',planner:'Perencana 7 Hari',business:'Penulis Bisnis',resume:'Pembuat Resume',ideas:'Generator Ide',stageMessage:'Bagian ini akan diselesaikan setelah fitur utama aplikasi siap.',back:'Kembali ke dasbor',language:'Bahasa'},
+ur:{tagline:'دس ضروری ٹولز، ایک ہی جگہ',toolsHeading:'تمام ٹولز',count:'10 ٹولز',image:'امیج ٹولز',pdf:'پی ڈی ایف ٹولز',qr:'کیو آر ٹولز',agriculture:'زراعت اور کسان',news:'خبریں اور معلومات',creator:'کریئیٹر اسٹوڈیو',planner:'7 دن کا پلانر',business:'بزنس رائٹر',resume:'ریزیومے بلڈر',ideas:'آئیڈیا جنریٹر',stageMessage:'ایپ کے بنیادی فیچرز مکمل ہونے کے بعد یہ حصہ تیار کیا جائے گا۔',back:'ڈیش بورڈ پر واپس جائیں',language:'زبان'}
+};
+const rtl=new Set(['ar','ur']);
+const valid=k=>Object.prototype.hasOwnProperty.call(dictionaries,k)?k:'ur';
+let current='ur';try{current=valid(localStorage.getItem('ssg-language')||'ur')}catch(_){}
+const api={current:()=>current,supported:()=>Object.keys(dictionaries),t:key=>dictionaries[current][key]||dictionaries.en[key]||key,setLanguage(language){
+current=valid(language);try{localStorage.setItem('ssg-language',current)}catch(_){}
+document.documentElement.lang=current;document.documentElement.dir=rtl.has(current)?'rtl':'ltr';
+document.querySelectorAll('[data-i18n]').forEach(node=>node.textContent=api.t(node.getAttribute('data-i18n')));
+document.querySelectorAll('[data-i18n-aria]').forEach(node=>node.setAttribute('aria-label',api.t(node.getAttribute('data-i18n-aria'))));
+document.querySelectorAll('[data-tool-card]').forEach(card=>{const label=card.querySelector('.tool-name');if(label)label.textContent=api.t(card.getAttribute('data-tool-card'))});
+const picker=document.getElementById('language-picker');if(picker)picker.value=current;return current;
+}};
+window.SSGI18N=api;document.addEventListener('DOMContentLoaded',()=>api.setLanguage(current));
 })();
