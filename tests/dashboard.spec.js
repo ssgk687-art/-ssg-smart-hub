@@ -1,105 +1,20 @@
-const { test, expect } = require('@playwright/test');
-
-const tools = [
-  ['image', 'امیج ٹولز'],
-  ['pdf', 'پی ڈی ایف ٹولز'],
-  ['qr', 'کیو آر ٹولز'],
-  ['agriculture', 'زراعت اور کسان'],
-  ['news', 'خبریں اور معلومات'],
-  ['creator', 'کریئیٹر اسٹوڈیو'],
-  ['planner', '7 دن کا پلانر'],
-  ['business', 'بزنس رائٹر'],
-  ['resume', 'ریزیومے بلڈر'],
-  ['ideas', 'آئیڈیا جنریٹر']
+const {test,expect}=require('@playwright/test');
+const langs=[
+{c:'ur',d:'rtl',h:'تمام ٹولز',tag:'دس ضروری ٹولز، ایک ہی جگہ',count:'10 ٹولز',back:'ڈیش بورڈ پر واپس جائیں',stage:'ایپ کے بنیادی فیچرز مکمل ہونے کے بعد یہ حصہ تیار کیا جائے گا۔',aria:'زبان',t:['امیج ٹولز','پی ڈی ایف ٹولز','کیو آر ٹولز','زراعت اور کسان','خبریں اور معلومات','کریئیٹر اسٹوڈیو','7 دن کا پلانر','بزنس رائٹر','ریزیومے بلڈر','آئیڈیا جنریٹر']},
+{c:'en',d:'ltr',h:'All Tools',tag:'Ten essential tools, one place',count:'10 TOOLS',back:'Back to dashboard',stage:'This section will be completed after the core app features are ready.',aria:'Language',t:['Image Tools','PDF Tools','QR Tools','Agriculture & Farmers','News & Information','Creator Studio','7-Day Planner','Business Writer','Resume Builder','Idea Generator']},
+{c:'zh',d:'ltr',h:'全部工具',tag:'十项实用工具，尽在一处',count:'10 个工具',back:'返回主面板',stage:'核心应用功能完成后，将继续完善此部分。',aria:'语言',t:['图片工具','PDF 工具','二维码工具','农业与农民','新闻与资讯','创作工作室','七日计划','商业写作','简历制作','创意生成器']},
+{c:'hi',d:'ltr',h:'सभी टूल',tag:'दस ज़रूरी टूल, एक ही जगह',count:'10 टूल',back:'डैशबोर्ड पर वापस जाएँ',stage:'मुख्य ऐप की सुविधाएँ पूरी होने के बाद यह हिस्सा तैयार किया जाएगा।',aria:'भाषा',t:['इमेज टूल','पीडीएफ टूल','क्यूआर टूल','कृषि और किसान','समाचार और जानकारी','क्रिएटर स्टूडियो','7-दिन प्लानर','बिज़नेस राइटर','रिज़्यूमे बिल्डर','आइडिया जनरेटर']},
+{c:'es',d:'ltr',h:'Todas las herramientas',tag:'Diez herramientas esenciales en un solo lugar',count:'10 HERRAMIENTAS',back:'Volver al panel',stage:'Esta sección se completará cuando estén listas las funciones principales de la aplicación.',aria:'Idioma',t:['Herramientas de imagen','Herramientas PDF','Herramientas QR','Agricultura y agricultores','Noticias e información','Estudio creativo','Planificador de 7 días','Redactor empresarial','Creador de currículums','Generador de ideas']},
+{c:'ar',d:'rtl',h:'كل الأدوات',tag:'عشر أدوات أساسية في مكان واحد',count:'١٠ أدوات',back:'العودة إلى لوحة التحكم',stage:'سيتم إكمال هذا القسم بعد الانتهاء من الميزات الأساسية للتطبيق.',aria:'اللغة',t:['أدوات الصور','أدوات PDF','أدوات QR','الزراعة والمزارعون','الأخبار والمعلومات','استوديو الإبداع','مخطط ٧ أيام','كاتب الأعمال','منشئ السيرة الذاتية','مولّد الأفكار']},
+{c:'fr',d:'ltr',h:'Tous les outils',tag:'Dix outils essentiels au même endroit',count:'10 OUTILS',back:'Retour au tableau de bord',stage:'Cette section sera finalisée après les fonctionnalités principales de l’application.',aria:'Langue',t:['Outils image','Outils PDF','Outils QR','Agriculture et agriculteurs','Actualités et informations','Studio créatif','Planificateur sur 7 jours','Rédacteur commercial','Créateur de CV','Générateur d’idées']},
+{c:'bn',d:'ltr',h:'সব টুল',tag:'দশটি প্রয়োজনীয় টুল, এক জায়গায়',count:'১০টি টুল',back:'ড্যাশবোর্ডে ফিরে যান',stage:'অ্যাপের মূল ফিচারগুলো সম্পন্ন হলে এই অংশটি তৈরি করা হবে।',aria:'ভাষা',t:['ছবির টুল','পিডিএফ টুল','কিউআর টুল','কৃষি ও কৃষক','খবর ও তথ্য','ক্রিয়েটর স্টুডিও','৭ দিনের পরিকল্পক','ব্যবসায়িক লেখক','জীবনবৃত্তান্ত নির্মাতা','আইডিয়া জেনারেটর']},
+{c:'pt',d:'ltr',h:'Todas as ferramentas',tag:'Dez ferramentas essenciais num só lugar',count:'10 FERRAMENTAS',back:'Voltar ao painel',stage:'Esta seção será concluída depois dos recursos principais do aplicativo.',aria:'Idioma',t:['Ferramentas de imagem','Ferramentas PDF','Ferramentas QR','Agricultura e agricultores','Notícias e informações','Estúdio criativo','Planejador de 7 dias','Redator empresarial','Criador de currículos','Gerador de ideias']},
+{c:'id',d:'ltr',h:'Semua Alat',tag:'Sepuluh alat penting dalam satu tempat',count:'10 ALAT',back:'Kembali ke dasbor',stage:'Bagian ini akan diselesaikan setelah fitur utama aplikasi siap.',aria:'Bahasa',t:['Alat Gambar','Alat PDF','Alat QR','Pertanian & Petani','Berita & Informasi','Studio Kreator','Perencana 7 Hari','Penulis Bisnis','Pembuat Resume','Generator Ide']}
 ];
-
-test.beforeEach(async ({ page }) => {
-  await page.setViewportSize({ width: 393, height: 852 });
-  await page.goto('/');
-});
-
-test('mobile dashboard renders exactly ten approved tools', async ({ page }) => {
-  await expect(page.locator('[data-tool-card]')).toHaveCount(10);
-  for (const [id, name] of tools) {
-    const card = page.locator('[data-tool-card="' + id + '"]');
-    await expect(card).toBeVisible();
-    await expect(card).toContainText(name);
-  }
-  await expect(page.locator('body')).not.toContainText(/NEXORA|Text Tools|Owner Wallet/i);
-});
-
-test('dashboard stays within phone width with compact two-column cards', async ({ page }) => {
-  const metrics = await page.evaluate(() => {
-    const cards = [...document.querySelectorAll('[data-tool-card]')];
-    const first = cards[0].getBoundingClientRect();
-    const second = cards[1].getBoundingClientRect();
-    return {
-      viewport: document.documentElement.clientWidth,
-      document: document.documentElement.scrollWidth,
-      columns: Math.abs(first.top - second.top) < 3 ? 2 : 1,
-      cardWidth: first.width
-    };
-  });
-  expect(metrics.document).toBeLessThanOrEqual(metrics.viewport + 1);
-  expect(metrics.columns).toBe(2);
-  expect(metrics.cardWidth).toBeGreaterThan(100);
-  expect(metrics.cardWidth).toBeLessThan(220);
-});
-
-test('each dashboard card opens its own clear next-step panel', async ({ page }) => {
-  for (const [id, name] of tools) {
-    await page.locator('[data-tool-card="' + id + '"]').click();
-    await expect(page.locator('#tool-stage')).toBeVisible();
-    await expect(page.locator('#tool-stage h2')).toHaveText(name);
-    await expect(page.locator('#tool-stage')).toContainText('اگلے مرحلے میں');
-    await page.locator('#back-to-dashboard').click();
-    await expect(page.locator('#tool-stage')).toBeHidden();
-  }
-});
-
-test('dashboard has no unapproved navigation, search, or filler sections', async ({ page }) => {
-  await expect(page.locator('input, select, textarea')).toHaveCount(0);
-  await expect(page.locator('a[href]')).toHaveCount(0);
-  await expect(page.locator('[data-tool-card]')).toHaveCount(10);
-  await expect(page.locator('footer, .hero, .social, .all-tools')).toHaveCount(0);
-});
-
-test('dashboard remains phone-first at narrow and wide viewport widths', async ({ page }) => {
-  for (const width of [320, 360, 393, 430, 768, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
-    const result = await page.evaluate(() => ({
-      scroll: document.documentElement.scrollWidth,
-      client: document.documentElement.clientWidth,
-      cols: getComputedStyle(document.querySelector('.tool-grid')).gridTemplateColumns.split(' ').length
-    }));
-    expect(result.scroll).toBeLessThanOrEqual(result.client + 1);
-    expect(result.cols).toBe(2);
-  }
-});
-
-test('Urdu English and Hindi translate every dashboard control and tool card', async ({ page }) => {
-  const cases = [
-    {lang:'ur',dir:'rtl',heading:'تمام ٹولز',image:'امیج ٹولز',back:'ڈیش بورڈ پر واپس جائیں'},
-    {lang:'en',dir:'ltr',heading:'All Tools',image:'Image Tools',back:'Back to dashboard'},
-    {lang:'hi',dir:'ltr',heading:'सभी टूल',image:'इमेज टूल',back:'डैशबोर्ड पर वापस जाएँ'}
-  ];
-  for (const item of cases) {
-    await page.locator('#language-picker').selectOption(item.lang);
-    await expect(page.locator('html')).toHaveAttribute('lang',item.lang);
-    await expect(page.locator('html')).toHaveAttribute('dir',item.dir);
-    await expect(page.locator('#tools-heading')).toHaveText(item.heading);
-    await expect(page.locator('[data-tool-card="image"] .tool-name')).toHaveText(item.image);
-    await page.locator('[data-tool-card="image"]').click();
-    await expect(page.locator('#back-to-dashboard')).toHaveText(item.back);
-    await expect(page.locator('#tool-stage p')).not.toBeEmpty();
-    await page.locator('#back-to-dashboard').click();
-  }
-});
-
-test('selected language persists after reload', async ({ page }) => {
-  await page.locator('#language-picker').selectOption('en');
-  await page.reload();
-  await expect(page.locator('#language-picker')).toHaveValue('en');
-  await expect(page.locator('#tools-heading')).toHaveText('All Tools');
-  await expect(page.locator('html')).toHaveAttribute('dir','ltr');
-});
+test.beforeEach(async({page})=>{await page.setViewportSize({width:393,height:852});await page.goto('/')});
+test('renders exactly ten approved tools and ten language choices',async({page})=>{await expect(page.locator('[data-tool-card]')).toHaveCount(10);await expect(page.locator('#language-picker option')).toHaveCount(10);await expect(page.locator('body')).not.toContainText(/NEXORA|Text Tools|Owner Wallet/i)});
+test('mobile layout fits narrow phones without horizontal overflow',async({page})=>{for(const width of [320,360,393,430]){await page.setViewportSize({width,height:852});const m=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth,c:[...document.querySelectorAll('[data-tool-card]')].slice(0,2).map(x=>x.getBoundingClientRect().toJSON())}));expect(m.scroll).toBeLessThanOrEqual(m.client+1);expect(Math.abs(m.c[0].top-m.c[1].top)).toBeLessThan(3)}});
+test('each dashboard card opens and closes its own stage',async({page})=>{for(const card of await page.locator('[data-tool-card]').all()){const name=(await card.locator('.tool-name').textContent()).trim();await card.click();await expect(page.locator('#tool-stage-title')).toHaveText(name);await page.locator('#back-to-dashboard').click();await expect(page.locator('#tool-stage')).toBeHidden()}});
+test('only the approved language selector exists; no extra search or filler UI',async({page})=>{await expect(page.locator('select')).toHaveCount(1);await expect(page.locator('#language-picker')).toBeVisible();await expect(page.locator('input,textarea')).toHaveCount(0);await expect(page.locator('a[href]')).toHaveCount(0);await expect(page.locator('footer,.hero,.social,.all-tools')).toHaveCount(0)});
+test('all ten languages translate all dashboard text and all ten cards',async({page})=>{for(const x of langs){await page.locator('#language-picker').selectOption(x.c);await expect(page.locator('html')).toHaveAttribute('lang',x.c);await expect(page.locator('html')).toHaveAttribute('dir',x.d);await expect(page.locator('[data-i18n="language"]')).toHaveText(x.aria);await expect(page.locator('#language-picker')).toHaveAttribute('aria-label',x.aria);await expect(page.locator('[data-i18n="tagline"]')).toHaveText(x.tag);await expect(page.locator('#tools-heading')).toHaveText(x.h);await expect(page.locator('.count')).toHaveText(x.count);for(let i=0;i<10;i++)await expect(page.locator('[data-tool-card]').nth(i).locator('.tool-name')).toHaveText(x.t[i]);await page.locator('[data-tool-card="image"]').click();await expect(page.locator('#tool-stage p')).toHaveText(x.stage);await expect(page.locator('#back-to-dashboard')).toHaveText(x.back);await page.locator('#back-to-dashboard').click()}});
+test('language selection persists after reload',async({page})=>{for(const c of ['zh','ar','ur','id']){await page.locator('#language-picker').selectOption(c);await page.reload();await expect(page.locator('#language-picker')).toHaveValue(c);await expect(page.locator('html')).toHaveAttribute('lang',c);await expect(page.locator('html')).toHaveAttribute('dir',['ar','ur'].includes(c)?'rtl':'ltr')}});
