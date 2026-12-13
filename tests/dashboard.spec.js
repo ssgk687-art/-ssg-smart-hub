@@ -15,6 +15,45 @@ test.beforeEach(async({page})=>{await page.setViewportSize({width:393,height:852
 test('renders exactly ten approved tools and ten language choices',async({page})=>{await expect(page.locator('[data-tool-card]')).toHaveCount(10);await expect(page.locator('#language-picker option')).toHaveCount(10);await expect(page.locator('body')).not.toContainText(/NEXORA|Text Tools|Owner Wallet/i)});
 test('mobile layout fits narrow phones without horizontal overflow',async({page})=>{for(const width of [320,360,393,430]){await page.setViewportSize({width,height:852});const m=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth,c:[...document.querySelectorAll('[data-tool-card]')].slice(0,2).map(x=>x.getBoundingClientRect().toJSON())}));expect(m.scroll).toBeLessThanOrEqual(m.client+1);expect(Math.abs(m.c[0].top-m.c[1].top)).toBeLessThan(3)}});
 test('each dashboard card opens and closes its own stage',async({page})=>{for(const card of await page.locator('[data-tool-card]').all()){const name=(await card.locator('.tool-name').textContent()).trim();await card.click();await expect(page.locator('#tool-stage-title')).toHaveText(name);await page.locator('#back-to-dashboard').click();await expect(page.locator('#tool-stage')).toBeHidden()}});
-test('only the approved language selector exists; no extra search or filler UI',async({page})=>{await expect(page.locator('select')).toHaveCount(1);await expect(page.locator('#language-picker')).toBeVisible();await expect(page.locator('input,textarea')).toHaveCount(0);await expect(page.locator('a[href]')).toHaveCount(0);await expect(page.locator('footer,.hero,.social,.all-tools')).toHaveCount(0)});
+test('only the approved language selector and shared tool search are present',async({page})=>{await expect(page.locator('select')).toHaveCount(1);await expect(page.locator('#language-picker')).toBeVisible();await expect(page.locator('#tool-search')).toBeVisible();await expect(page.locator('input,textarea')).toHaveCount(1);await expect(page.locator('a[href]')).toHaveCount(0);await expect(page.locator('footer,.hero,.social,.all-tools')).toHaveCount(0)});
 test('all ten languages translate all dashboard text and all ten cards',async({page})=>{for(const x of langs){await page.locator('#language-picker').selectOption(x.c);await expect(page.locator('html')).toHaveAttribute('lang',x.c);await expect(page.locator('html')).toHaveAttribute('dir',x.d);await expect(page.locator('[data-i18n="language"]')).toHaveText(x.aria);await expect(page.locator('#language-picker')).toHaveAttribute('aria-label',x.aria);await expect(page.locator('[data-i18n="tagline"]')).toHaveText(x.tag);await expect(page.locator('#tools-heading')).toHaveText(x.h);await expect(page.locator('.count')).toHaveText(x.count);for(let i=0;i<10;i++)await expect(page.locator('[data-tool-card]').nth(i).locator('.tool-name')).toHaveText(x.t[i]);await page.locator('[data-tool-card="image"]').click();await expect(page.locator('#tool-stage p')).toHaveText(x.stage);await expect(page.locator('#back-to-dashboard')).toHaveText(x.back);await page.locator('#back-to-dashboard').click()}});
 test('language selection persists after reload',async({page})=>{for(const c of ['zh','ar','ur','id']){await page.locator('#language-picker').selectOption(c);await page.reload();await expect(page.locator('#language-picker')).toHaveValue(c);await expect(page.locator('html')).toHaveAttribute('lang',c);await expect(page.locator('html')).toHaveAttribute('dir',['ar','ur'].includes(c)?'rtl':'ltr')}});
+
+test('shared dashboard search filters the ten tools, clears, and handles no matches',async({page})=>{
+  const search=page.locator('#tool-search');
+  const cards=page.locator('[data-tool-card]');
+  await search.fill('pdf');
+  await expect(cards).toHaveCount(10);
+  await expect(cards.filter({visible:true})).toHaveCount(1);
+  await expect(cards.filter({has:page.locator('.tool-name', {hasText:'PDF'})})).toHaveCount(1);
+  await expect(page.locator('#clear-search')).toBeVisible();
+  await search.fill('nothing-matches-this');
+  await expect(page.locator('#search-feedback')).toHaveText('No matching tools');
+  await expect(cards.filter({visible:true})).toHaveCount(0);
+  await page.locator('#clear-search').click();
+  await expect(cards.filter({visible:true})).toHaveCount(10);
+  await expect(page.locator('#clear-search')).toBeHidden();
+});
+
+test('dashboard search label, placeholder and no-results feedback translate in all ten languages',async({page})=>{
+  const expected={
+    en:['Find a tool','Search the ten tools','No matching tools'],
+    zh:['查找工具','搜索这十项工具','没有找到匹配的工具'],
+    hi:['टूल खोजें','दस टूल में खोजें','कोई मिलता-जुलता टूल नहीं मिला'],
+    es:['Buscar una herramienta','Buscar entre las diez herramientas','No se encontraron herramientas'],
+    ar:['ابحث عن أداة','ابحث ضمن الأدوات العشر','لم يتم العثور على أدوات مطابقة'],
+    fr:['Rechercher un outil','Rechercher parmi les dix outils','Aucun outil correspondant'],
+    bn:['টুল খুঁজুন','দশটি টুলে খুঁজুন','মিলে যাওয়া কোনো টুল পাওয়া যায়নি'],
+    pt:['Encontrar uma ferramenta','Pesquisar nas dez ferramentas','Nenhuma ferramenta correspondente'],
+    id:['Cari alat','Cari di antara sepuluh alat','Tidak ada alat yang cocok'],
+    ur:['ٹول تلاش کریں','دس ٹولز میں تلاش کریں','کوئی متعلقہ ٹول نہیں ملا']
+  };
+  for(const [language,copy] of Object.entries(expected)){
+    await page.locator('#language-picker').selectOption(language);
+    await expect(page.locator('#tool-search')).toHaveAttribute('aria-label',copy[0]);
+    await expect(page.locator('#tool-search')).toHaveAttribute('placeholder',copy[1]);
+    await page.locator('#tool-search').fill('no-such-tool');
+    await expect(page.locator('#search-feedback')).toHaveText(copy[2]);
+    await page.locator('#clear-search').click();
+  }
+});
