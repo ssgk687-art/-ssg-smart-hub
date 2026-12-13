@@ -38,12 +38,16 @@ body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 .stage-card p{color:var(--muted);font-size:14px;line-height:1.8;margin:0 0 18px}
 .back{width:100%;border:0;border-radius:11px;padding:12px;background:var(--accent);color:#07131d;font-weight:800;font-size:14px;cursor:pointer}
 [hidden]{display:none!important}
+.app-notices{display:grid;gap:8px;margin:12px 0 0}
+.app-notice{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface);color:var(--text);font:inherit;font-size:12px;text-align:center}
+.app-notice.action{background:var(--accent);color:#07131d;border-color:var(--accent);font-weight:800;cursor:pointer}
 @media(min-width:481px){body{background:#070e19}.app{box-shadow:0 0 50px #0005;border-left:1px solid #182943;border-right:1px solid #182943}}
 @media(max-width:350px){.app{padding-inline:12px}.tool-grid{gap:8px}.tool-card{min-height:104px;padding:11px}.tool-name{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 </style>
 <script src="./assets/i18n.js" defer></script>
 <script src="./assets/dashboard.js" defer></script>
+<script src="./assets/pwa.js" defer></script>
 </head>
 <body>
 <main class="app">
@@ -55,6 +59,12 @@ body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
     </div>
     <label class="language-control"><span data-i18n="language">زبان</span><select id="language-picker" aria-label="Language" data-i18n-aria="language"><option value="en">English</option><option value="zh">中文</option><option value="hi">हिन्दी</option><option value="es">Español</option><option value="ar">العربية</option><option value="fr">Français</option><option value="bn">বাংলা</option><option value="pt">Português</option><option value="id">Bahasa Indonesia</option><option value="ur">اردو</option></select></label>
   </header>
+
+  <section class="app-notices" aria-live="polite" aria-atomic="true">
+    <p id="offline-notice" class="app-notice" data-i18n="offline" hidden>آپ آف لائن ہیں۔ محفوظ شدہ ایپ دستیاب ہونے پر استعمال کریں۔</p>
+    <button id="update-app" class="app-notice action" type="button" data-i18n="update" hidden>نئی اپڈیٹ دستیاب ہے — اپڈیٹ کریں</button>
+    <button id="install-app" class="app-notice action" type="button" data-i18n="install" hidden>ایپ انسٹال کریں</button>
+  </section>
 
   <section id="dashboard" aria-labelledby="tools-heading">
     <div class="section-head">
