@@ -22,7 +22,8 @@ document.querySelectorAll('[data-i18n]').forEach(node=>node.textContent=api.t(no
 document.querySelectorAll('[data-i18n-aria]').forEach(node=>node.setAttribute('aria-label',api.t(node.getAttribute('data-i18n-aria'))));
 document.querySelectorAll('[data-i18n-placeholder]').forEach(node=>node.setAttribute('placeholder',api.t(node.getAttribute('data-i18n-placeholder'))));
 document.querySelectorAll('[data-tool-card]').forEach(card=>{const label=card.querySelector('.tool-name');if(label)label.textContent=api.t(card.getAttribute('data-tool-card'))});
-const picker=document.getElementById('language-picker');if(picker)picker.value=current;return current;
+const picker=document.getElementById('language-picker');if(picker)picker.value=current;
+document.dispatchEvent(new CustomEvent('ssg:languagechange',{detail:{language:current}}));return current;
 }};
 window.SSGI18N=api;document.addEventListener('DOMContentLoaded',()=>api.setLanguage(current));
 })();

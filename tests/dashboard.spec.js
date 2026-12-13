@@ -58,3 +58,18 @@ test('dashboard search label, placeholder and no-results feedback translate in a
     await page.locator('#clear-search').click();
   }
 });
+
+test('active search re-filters translated tool names and refreshes feedback after language changes',async({page})=>{
+  const search=page.locator('#tool-search');
+  await page.locator('#language-picker').selectOption('en');
+  await search.fill('Image Tools');
+  await expect(page.locator('[data-tool-card]:visible')).toHaveCount(1);
+  await page.locator('#language-picker').selectOption('ur');
+  await expect(page.locator('[data-tool-card]:visible')).toHaveCount(0);
+  await expect(page.locator('#search-feedback')).toHaveText('کوئی متعلقہ ٹول نہیں ملا');
+  await search.fill('امیج');
+  await expect(page.locator('[data-tool-card="image"]:visible')).toHaveCount(1);
+  await page.locator('#clear-search').click();
+  await expect(page.locator('[data-tool-card]:visible')).toHaveCount(10);
+  await expect(page.locator('#search-feedback')).toHaveText('ٹول کے نام سے تلاش کریں');
+});

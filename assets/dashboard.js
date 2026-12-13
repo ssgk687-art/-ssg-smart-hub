@@ -28,6 +28,7 @@
   };
 
   if (searchInput) searchInput.addEventListener('input', applySearch);
+  document.addEventListener('ssg:languagechange', applySearch);
   if (clearSearch) clearSearch.addEventListener('click', () => {
     searchInput.value = '';
     applySearch();
