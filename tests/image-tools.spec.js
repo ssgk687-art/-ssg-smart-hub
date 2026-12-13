@@ -1,6 +1,7 @@
 const {test,expect}=require('@playwright/test');
 async function openEditor(page){
   await page.goto('/');
+  await page.locator('#language-picker').selectOption('en');
   await page.locator('[data-tool-card="image"]').click();
   await expect(page.locator('#image-editor')).toBeVisible();
 }
