@@ -3,11 +3,11 @@
 /*
  * SSG SMART HUB
  * Production Service Worker
- * Cache version: v24
+ * Cache version: v25
  */
 
 const CACHE_PREFIX = 'ssg-smart-hub-';
-const CACHE_NAME = `${CACHE_PREFIX}shell-v24`;
+const CACHE_NAME = `${CACHE_PREFIX}shell-v25`;
 const MAX_CACHE_ENTRIES = 60;
 const MAX_CACHEABLE_BYTES = 5 * 1024 * 1024;
 
@@ -17,6 +17,7 @@ const APP_SHELL = [
   'site.webmanifest',
   'assets/dashboard.js',
   'assets/i18n.js',
+  'assets/pwa.js',
   'icons/ssg-mark.svg',
   'icons/icon-192.png',
   'icons/icon-512.png'
@@ -39,11 +40,15 @@ async function cacheIfSmall(cache, request, response) {
   await trimCache(cache);
 }
 
+self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+});
+
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then(cache => cache.addAll(APP_SHELL.map(path => new URL(path, self.registration.scope).href)))
-      .then(() => self.skipWaiting())
+      .then(() => undefined)
   );
 });
 
