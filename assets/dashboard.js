@@ -53,6 +53,7 @@
     const heading = card.querySelector('.tool-name');
     if (!heading) return;
     activeToolKey = card.getAttribute('data-tool-card');
+    document.dispatchEvent(new CustomEvent('ssg:toolopen', { detail: { key: activeToolKey } }));
     title.textContent = window.SSGI18N?.t(activeToolKey) || heading.textContent.trim();
     dashboard.hidden = true;
     stage.hidden = false;
