@@ -9,6 +9,7 @@
   const clearSearch = document.getElementById('clear-search');
   const searchFeedback = document.getElementById('search-feedback');
   const cards = [...(dashboard?.querySelectorAll('[data-tool-card]') || [])];
+  let activeToolKey = null;
 
   const applySearch = () => {
     if (!searchInput || !dashboard) return;
@@ -28,7 +29,10 @@
   };
 
   if (searchInput) searchInput.addEventListener('input', applySearch);
-  document.addEventListener('ssg:languagechange', applySearch);
+  document.addEventListener('ssg:languagechange', () => {
+    applySearch();
+    if (activeToolKey && title) title.textContent = window.SSGI18N?.t(activeToolKey) || activeToolKey;
+  });
   if (clearSearch) clearSearch.addEventListener('click', () => {
     searchInput.value = '';
     applySearch();
@@ -48,7 +52,8 @@
     if (!card) return;
     const heading = card.querySelector('.tool-name');
     if (!heading) return;
-    title.textContent = heading.textContent.trim();
+    activeToolKey = card.getAttribute('data-tool-card');
+    title.textContent = window.SSGI18N?.t(activeToolKey) || heading.textContent.trim();
     dashboard.hidden = true;
     stage.hidden = false;
     back.focus();
@@ -58,8 +63,10 @@
     stage.hidden = true;
     dashboard.hidden = false;
     applySearch();
-    const selected = [...dashboard.querySelectorAll('[data-tool-card]')]
-      .find(card => card.querySelector('.tool-name')?.textContent.trim() === title.textContent);
+    const selected = activeToolKey
+      ? dashboard.querySelector(`[data-tool-card="${activeToolKey}"]`)
+      : null;
+    activeToolKey = null;
     (selected || dashboard.querySelector('[data-tool-card]'))?.focus();
   });
 })();
