@@ -25,6 +25,7 @@ body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 .section-head{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 13px}
 .section-head h2{font-size:16px;margin:0;font-weight:800}
 .count{font-size:11px;color:var(--accent);background:#12313e;border:1px solid #24515f;padding:5px 9px;border-radius:20px}
+.search-control{display:grid;gap:6px;margin:0 2px 12px;color:var(--muted);font-size:12px}.search-control input{width:100%;min-height:42px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--text);font:inherit;font-size:14px}.search-control input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.no-results{margin:12px 2px;color:var(--muted);font-size:13px;text-align:center}
 .tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
 .tool-card{appearance:none;width:100%;min-height:112px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px;text-align:right;color:var(--text);background:linear-gradient(145deg,var(--surface2),var(--surface));border:1px solid var(--line);border-radius:16px;cursor:pointer;transition:border-color .15s,transform .15s}
 .tool-card:active{transform:scale(.985)}
@@ -71,6 +72,8 @@ body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
       <h2 id="tools-heading" data-i18n="toolsHeading">تمام ٹولز</h2>
       <span class="count" data-i18n="count">10 ٹولز</span>
     </div>
+    <label class="search-control"><span data-i18n="searchLabel">ٹول تلاش کریں</span><input id="tool-search" type="search" autocomplete="off" data-i18n-placeholder="searchPlaceholder" data-i18n-aria="searchLabel" placeholder="ٹول کا نام لکھیں"></label>
+    <p id="no-tools-found" class="no-results" data-i18n="noResults" hidden>کوئی ٹول نہیں ملا۔</p>
     <div class="tool-grid">
       <button class="tool-card" type="button" data-tool-card="image"><span class="tool-icon" aria-hidden="true">▧</span><span class="tool-name" data-i18n="image">امیج ٹولز</span></button>
       <button class="tool-card" type="button" data-tool-card="pdf"><span class="tool-icon" aria-hidden="true">▤</span><span class="tool-name" data-i18n="pdf">پی ڈی ایف ٹولز</span></button>
