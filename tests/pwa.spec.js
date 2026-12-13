@@ -10,13 +10,13 @@ test('registers the app service worker and caches the complete app shell',async(
   await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
   const state=await page.evaluate(async()=>{
     const keys=await caches.keys();
-    const shellCaches=keys.filter(key=>/^ssg-smart-hub-shell-v\\d+$/.test(key));
+    const shellCaches=keys.filter(key=>/^ssg-smart-hub-shell-v\d+$/.test(key));
     const activeShell=shellCaches.at(-1);
     const urls=activeShell ? (await (await caches.open(activeShell)).keys()).map(request=>new URL(request.url).pathname) : [];
     return {keys,shellCaches,activeShell,urls};
   });
   expect(state.shellCaches).toHaveLength(1);
-  expect(state.activeShell).toMatch(/^ssg-smart-hub-shell-v\\d+$/);
+  expect(state.activeShell).toMatch(/^ssg-smart-hub-shell-v\d+$/);
   expect(state.urls.some(url=>url.endsWith('/index.html'))).toBeTruthy();
   expect(state.urls.some(url=>url.endsWith('/assets/pwa.js'))).toBeTruthy();
 });
