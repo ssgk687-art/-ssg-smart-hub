@@ -1,16 +1,16 @@
 const { test, expect } = require('@playwright/test');
 
 const tools = [
-  ['image', 'Image Tools'],
-  ['pdf', 'PDF Tools'],
-  ['qr', 'QR Tools'],
-  ['agriculture', 'Agriculture & Farmers'],
-  ['news', 'News & Information'],
-  ['creator', 'Creator Studio'],
-  ['planner', '7-Day Planner'],
-  ['business', 'Business Writer'],
-  ['resume', 'Resume Builder'],
-  ['ideas', 'Idea Generator']
+  ['image', 'امیج ٹولز'],
+  ['pdf', 'پی ڈی ایف ٹولز'],
+  ['qr', 'کیو آر ٹولز'],
+  ['agriculture', 'زراعت اور کسان'],
+  ['news', 'خبریں اور معلومات'],
+  ['creator', 'کریئیٹر اسٹوڈیو'],
+  ['planner', '7 دن کا پلانر'],
+  ['business', 'بزنس رائٹر'],
+  ['resume', 'ریزیومے بلڈر'],
+  ['ideas', 'آئیڈیا جنریٹر']
 ];
 
 test.beforeEach(async ({ page }) => {
@@ -75,4 +75,31 @@ test('dashboard remains phone-first at narrow and wide viewport widths', async (
     expect(result.scroll).toBeLessThanOrEqual(result.client + 1);
     expect(result.cols).toBe(2);
   }
+});
+
+test('Urdu English and Hindi translate every dashboard control and tool card', async ({ page }) => {
+  const cases = [
+    {lang:'ur',dir:'rtl',heading:'تمام ٹولز',image:'امیج ٹولز',back:'ڈیش بورڈ پر واپس جائیں'},
+    {lang:'en',dir:'ltr',heading:'All Tools',image:'Image Tools',back:'Back to dashboard'},
+    {lang:'hi',dir:'ltr',heading:'सभी टूल',image:'इमेज टूल',back:'डैशबोर्ड पर वापस जाएँ'}
+  ];
+  for (const item of cases) {
+    await page.locator('#language-picker').selectOption(item.lang);
+    await expect(page.locator('html')).toHaveAttribute('lang',item.lang);
+    await expect(page.locator('html')).toHaveAttribute('dir',item.dir);
+    await expect(page.locator('#tools-heading')).toHaveText(item.heading);
+    await expect(page.locator('[data-tool-card="image"] .tool-name')).toHaveText(item.image);
+    await page.locator('[data-tool-card="image"]').click();
+    await expect(page.locator('#back-to-dashboard')).toHaveText(item.back);
+    await expect(page.locator('#tool-stage p')).not.toBeEmpty();
+    await page.locator('#back-to-dashboard').click();
+  }
+});
+
+test('selected language persists after reload', async ({ page }) => {
+  await page.locator('#language-picker').selectOption('en');
+  await page.reload();
+  await expect(page.locator('#language-picker')).toHaveValue('en');
+  await expect(page.locator('#tools-heading')).toHaveText('All Tools');
+  await expect(page.locator('html')).toHaveAttribute('dir','ltr');
 });
