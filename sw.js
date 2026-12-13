@@ -3,11 +3,11 @@
 /*
  * SSG SMART HUB
  * Production Service Worker
- * Cache version: v22
+ * Cache version: v23
  */
 
 const CACHE_PREFIX = 'ssg-smart-hub-';
-const CACHE_NAME = `${CACHE_PREFIX}shell-v22`;
+const CACHE_NAME = `${CACHE_PREFIX}shell-v23`;
 const MAX_CACHE_ENTRIES = 60;
 const MAX_CACHEABLE_BYTES = 5 * 1024 * 1024;
 
@@ -16,6 +16,7 @@ const APP_SHELL = [
   'index.html',
   'site.webmanifest',
   'assets/dashboard.js',
+  'assets/i18n.js',
   'icons/ssg-mark.svg',
   'icons/icon-192.png',
   'icons/icon-512.png'
