@@ -3,11 +3,11 @@
 /*
  * SSG SMART HUB
  * Production Service Worker
- * Cache version: v28
+ * Cache version: v29
  */
 
 const CACHE_PREFIX = 'ssg-smart-hub-';
-const CACHE_NAME = `${CACHE_PREFIX}shell-v28`;
+const CACHE_NAME = `${CACHE_PREFIX}shell-v29`;
 const MAX_CACHE_ENTRIES = 60;
 const MAX_CACHEABLE_BYTES = 5 * 1024 * 1024;
 
