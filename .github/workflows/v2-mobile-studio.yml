@@ -27,4 +27,4 @@ jobs:
       - run: npm install
       - run: npx playwright install --with-deps chromium
       - name: Run new V2-only mobile acceptance suite
-        run: npx playwright test v2/tests/image-creator.spec.js --project=chromium
+        run: npx playwright test -c v2/playwright.config.js --project=mobile-chromium
