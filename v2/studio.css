@@ -5,3 +5,7 @@
 .canvas-wrap{overscroll-behavior:contain;touch-action:pan-y}
 .canvas-stack canvas{pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
 #design-overlay{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+
+/* Prevent intrinsic portrait-image dimensions from expanding the square mobile viewport. */
+.canvas-stack{min-width:0;min-height:0;max-width:100%;max-height:100%}
+.canvas-stack canvas{min-width:0;min-height:0}
