@@ -51,12 +51,15 @@ const updateZoom=()=>{const next=Number($('zoom-range').value);zoom=Math.max(.5,
 $('zoom-range').addEventListener('input',updateZoom);
 $('zoom-range').addEventListener('change',updateZoom);
 const stepZoom=delta=>{zoom=Math.max(.5,Math.min(2.5,Math.round((zoom+delta)*100)/100));setZoom();say('Zoom set to '+Math.round(zoom*100)+'%.')};
-$('zoom-in').onclick=()=>stepZoom(.1);
-$('zoom-out').onclick=()=>stepZoom(-.1);
+window.__ssgZoomIn=()=>stepZoom(.1);
+window.__ssgZoomOut=()=>stepZoom(-.1);
+$('zoom-in').onclick=window.__ssgZoomIn;
+$('zoom-out').onclick=window.__ssgZoomOut;
 $('fit-view').addEventListener('click',()=>{zoom=1;pan={x:0,y:0};$('zoom-range').value=100;setZoom()});
 $('pan-mode').addEventListener('click',e=>{const b=e.currentTarget,a=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(a));b.classList.toggle('selected',a);say(a?'Pan mode: drag the canvas to move around.':'Pan mode off.')});
 const compose=()=>{const out=document.createElement('canvas');out.width=canvas.width;out.height=canvas.height;const c=out.getContext('2d');if(bgImage)c.drawImage(bgImage,0,0,out.width,out.height);else if(bgColor!=='transparent'){c.fillStyle=bgColor;c.fillRect(0,0,out.width,out.height)}c.drawImage(canvas,0,0);c.drawImage(overlay,0,0);return out};
 const exportFile=()=>{if(!original){say('Choose a photo before exporting.');return}say('Preparing your image…');try{const type=$('export-format').value,ext=type==='image/jpeg'?'jpg':'png',out=compose();if(type==='image/jpeg'){const c=out.getContext('2d');c.globalCompositeOperation='destination-over';c.fillStyle='#fff';c.fillRect(0,0,out.width,out.height);c.globalCompositeOperation='source-over'}const data=out.toDataURL(type,.92);if(!data||data==='data:,')throw new Error('The image is empty or too large to export.');let a=$('download-link');if(!a){a=document.createElement('a');a.id='download-link';a.className='primary-btn full';a.textContent='Save file to device';$('download-btn').after(a)}a.href=data;a.download='ssg-image-creator.'+ext;a.hidden=false;say(ext.toUpperCase()+' is ready. Tap “Save file to device” to save it.')}catch(error){say('Export failed: '+error.message)}};
+window.__ssgExport=exportFile;
 saveBtn.onclick=exportFile;
 downloadBtn.onclick=exportFile;enable(false);renderLayersList();
 })();
