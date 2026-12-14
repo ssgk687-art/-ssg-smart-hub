@@ -19,6 +19,19 @@ test('registers the app service worker and caches the complete app shell',async(
   expect(state.activeShell).toMatch(/^ssg-smart-hub-shell-v\d+$/);
   expect(state.urls.some(url=>url.endsWith('/index.html'))).toBeTruthy();
   expect(state.urls.some(url=>url.endsWith('/assets/pwa.js'))).toBeTruthy();
+  expect(state.urls.some(url=>url.endsWith('/v2/index.html'))).toBeTruthy();
+  expect(state.urls.some(url=>url.endsWith('/v2/studio.css'))).toBeTruthy();
+  expect(state.urls.some(url=>url.endsWith('/v2/image-creator.js'))).toBeTruthy();
+});
+
+test('offline navigation opens the cached Image Creator page instead of falling back to the dashboard',async({page,context})=>{
+  await page.evaluate(()=>navigator.serviceWorker.ready);
+  await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+  await context.setOffline(true);
+  await page.goto('/v2/index.html');
+  await expect(page.locator('#canvas-wrap')).toBeVisible();
+  await expect(page.locator('#choose-image')).toBeVisible();
+  await context.setOffline(false);
 });
 
 test('offline notice follows real network state and current language',async({page,context})=>{
