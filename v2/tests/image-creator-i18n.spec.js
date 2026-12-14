@@ -1,3 +1,4 @@
+const {test,expect}=require('@playwright/test');
 
 test('Image Creator follows the saved ten-language preference and direction',async({page})=>{
   await page.goto('/v2/index.html');
