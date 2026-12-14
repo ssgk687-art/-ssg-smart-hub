@@ -9,3 +9,18 @@
 /* Prevent intrinsic portrait-image dimensions from expanding the square mobile viewport. */
 .canvas-stack{min-width:0;min-height:0;max-width:100%;max-height:100%}
 .canvas-stack canvas{min-width:0;min-height:0}
+
+
+/* Compact mobile-first tool dock and one-panel-at-a-time controls */
+.editor-dock{display:flex;gap:5px;overflow-x:auto;overscroll-behavior-x:contain;padding:8px 1px 10px;margin:8px 0 0;scrollbar-width:thin;border-top:1px solid #ffffff12}
+.editor-dock button{flex:0 0 62px;min-width:62px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px solid transparent;border-radius:11px;background:transparent;color:var(--muted);font-size:19px;cursor:pointer}
+.editor-dock button span{font-size:9px;white-space:nowrap}
+.editor-dock button.active{background:#1d3944;border-color:#4c777c;color:var(--cyan)}
+[data-editor-panel][hidden]{display:none!important}
+.filter-presets{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px}
+.filter-presets button{flex:0 0 auto;border:1px solid #3a506b;border-radius:10px;background:#22334a;color:#e7eef8;padding:9px 12px;font-size:10px}
+.filter-presets button.active{border-color:var(--cyan);color:var(--cyan)}
+#auto-remove-bg{margin:0 0 8px}
+#bg-tolerance{width:100%;accent-color:var(--cyan)}
+#bg-tolerance-value{color:var(--cyan)}
+@media(min-width:700px){.editor-dock{justify-content:center;max-width:500px;margin:10px auto}.editor-dock button{flex-basis:72px}.controls{max-width:620px;margin-inline:auto}}
