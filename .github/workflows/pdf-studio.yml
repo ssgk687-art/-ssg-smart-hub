@@ -1,0 +1,27 @@
+name: PDF Studio Mobile Acceptance
+on:
+  push:
+    branches:
+      - "work/pdf-studio-rebuild-2026-12-14"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "pdf-studio.html"
+      - "pdf-studio.css"
+      - "pdf-studio.js"
+      - "assets/dashboard.js"
+      - "tests/pdf-studio.spec.js"
+      - "playwright.config.js"
+      - "package.json"
+jobs:
+  pdf-studio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/pdf-studio.spec.js
