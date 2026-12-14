@@ -1,0 +1,30 @@
+name: V2 Mobile Studio Tests
+on:
+  push:
+    branches: [rebuild/mobile-studio-v2]
+    paths:
+      - 'v2/**'
+      - '.github/workflows/v2-mobile-studio.yml'
+      - 'package.json'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'v2/**'
+      - '.github/workflows/v2-mobile-studio.yml'
+      - 'package.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  v2-mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - name: Run new V2-only mobile acceptance suite
+        run: npx playwright test v2/tests/image-creator.spec.js --project=chromium
