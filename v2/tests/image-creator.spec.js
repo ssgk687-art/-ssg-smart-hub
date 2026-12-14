@@ -97,8 +97,8 @@ test('top action bar undo, redo, reset and save are connected after photo import
  await expect(page.locator('#redo-btn')).toBeDisabled();
  await expect(page.locator('#reset-btn')).toBeEnabled();
  await expect(page.locator('#save-btn')).toBeEnabled();
- await page.locator('#text-input').fill('Top bar test');
  await openPanel(page,'text');
+ await page.locator('#text-input').fill('Top bar test');
  await page.locator('#add-text').click();
  await expect(page.locator('#undo-btn')).toBeEnabled();
  await page.locator('#undo-btn').click();
