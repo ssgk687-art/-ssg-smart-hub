@@ -124,7 +124,7 @@ test('Image Tools opens the certified Image Creator editor and returns to the da
   await expect(page.locator('#canvas-wrap')).toBeVisible();
   await expect(page.locator('#choose-image')).toBeVisible();
   await expect(page.locator('#undo-btn')).toBeDisabled();
-  await expect(page.locator('.brand')).toHaveAttribute('href','../index.html');
+  await expect(page.locator('.brand')).toHaveAttribute('href','../');
   await page.locator('.brand').click();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator('#dashboard')).toBeVisible();
