@@ -241,7 +241,7 @@ const revokeExportUrl = () => {
 
 const loadPhoto = file => {
   if (!file) return;
-  if (!/^image\\/(png|jpeg|webp)$/.test(file.type)) {
+  if (!/^image\/(png|jpeg|webp)$/.test(file.type)) {
     say('Please choose a PNG, JPG or WebP image.');
     return;
   }
@@ -455,7 +455,7 @@ $('background-input').addEventListener('change', event => {
   const file = event.target.files?.[0];
   event.target.value = '';
   if (!file) return;
-  if (!/^image\\/(png|jpeg|webp)$/.test(file.type) || file.size > MAX_FILE_BYTES) {
+  if (!/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > MAX_FILE_BYTES) {
     say('Choose a PNG, JPG or WebP background smaller than 25 MB.');
     return;
   }
