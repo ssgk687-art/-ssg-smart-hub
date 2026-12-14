@@ -44,7 +44,6 @@ let gesture = null;
 let activePointerId = null;
 let loadToken = 0;
 let exportUrl = null;
-let lastPointerDiagnostic = null;
 
 const say = message => { status.textContent = message; };
 const cloneLayers = source => source.map(layer => ({ ...layer }));
@@ -358,7 +357,6 @@ const finishGesture = pointerId => {
 overlay.addEventListener('pointerdown', event => {
   if (!original || activePointerId !== null || (event.pointerType === 'mouse' && event.button !== 0)) return;
   const point = canvasPoint(event);
-  lastPointerDiagnostic = { phase: 'down', pointerType: event.pointerType, pointerId: event.pointerId, clientX: event.clientX, clientY: event.clientY, point, rect: (() => { const r = overlay.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height }; })(), canvas: { width: canvas.width, height: canvas.height } };
   if (!point) return;
   event.preventDefault();
   activePointerId = event.pointerId;
@@ -389,7 +387,6 @@ overlay.addEventListener('pointerdown', event => {
 });
 
 overlay.addEventListener('pointermove', event => {
-  lastPointerDiagnostic = { ...(lastPointerDiagnostic || {}), phase: 'move', pointerType: event.pointerType, pointerId: event.pointerId, clientX: event.clientX, clientY: event.clientY, gesture: gesture?.kind || null };
   if (!gesture || gesture.pointerId !== event.pointerId) return;
   event.preventDefault();
   if (gesture.kind === 'brush') {
@@ -667,7 +664,6 @@ window.__ssgExport = exportFile;
 saveBtn.addEventListener('click', exportFile);
 downloadBtn.addEventListener('click', exportFile);
 
-window.__ssgDebug = () => ({ mode, gesture: gesture?.kind || null, activePointerId, lastPointerDiagnostic, rect: (() => { const r = overlay.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height }; })(), canvas: { width: canvas.width, height: canvas.height } });
 setEnabled(false);
 renderLayersList();
 })();
