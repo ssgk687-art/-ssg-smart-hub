@@ -3,11 +3,11 @@
 /*
  * SSG SMART HUB
  * Production Service Worker
- * Cache version: v29
+ * Cache version: v30
  */
 
 const CACHE_PREFIX = 'ssg-smart-hub-';
-const CACHE_NAME = `${CACHE_PREFIX}shell-v29`;
+const CACHE_NAME = `${CACHE_PREFIX}shell-v30`;
 const MAX_CACHE_ENTRIES = 60;
 const MAX_CACHEABLE_BYTES = 5 * 1024 * 1024;
 
@@ -20,7 +20,10 @@ const APP_SHELL = [
   'assets/pwa.js',
   'icons/ssg-mark.svg',
   'icons/icon-192.png',
-  'icons/icon-512.png'
+  'icons/icon-512.png',
+  'v2/index.html',
+  'v2/studio.css',
+  'v2/image-creator.js'
 ];
 
 // Keep the app cache bounded so repeated visits and upgrades do not grow storage forever.
@@ -76,12 +79,14 @@ self.addEventListener('fetch', event => {
         const response = await fetch(request);
         if (response.ok && response.type === 'basic') {
           const cache = await caches.open(CACHE_NAME);
-          await cacheIfSmall(cache, new URL('index.html', self.registration.scope), response);
+          await cacheIfSmall(cache, request, response);
         }
         return response;
       } catch (error) {
-        const cachedPage = await caches.match(new URL('index.html', self.registration.scope));
+        const cachedPage = await caches.match(request);
         if (cachedPage) return cachedPage;
+        const cachedHome = await caches.match(new URL('index.html', self.registration.scope));
+        if (cachedHome) return cachedHome;
         return new Response('SSG SMART HUB is currently offline. Please reconnect and try again.', {
           status: 503,
           headers: {'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}
