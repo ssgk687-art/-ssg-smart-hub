@@ -1,0 +1,18 @@
+
+test('Image Creator follows the saved ten-language preference and direction',async({page})=>{
+  await page.goto('/v2/index.html');
+  const samples={en:'Choose image',zh:'选择图片',hi:'इमेज चुनें',es:'Elegir imagen',ar:'اختر صورة',fr:'Choisir une image',bn:'ছবি বেছে নিন',pt:'Escolher imagem',id:'Pilih gambar',ur:'تصویر منتخب کریں'};
+  for(const [language,label] of Object.entries(samples)){
+    await page.evaluate(code=>{localStorage.setItem('ssg-language',code);document.dispatchEvent(new CustomEvent('ssg:languagechange',{detail:{language:code}}));},language);
+    await expect(page.locator('#choose-image')).toHaveText(label);
+    await expect(page.locator('html')).toHaveAttribute('lang',language);
+    await expect(page.locator('html')).toHaveAttribute('dir',['ar','ur'].includes(language)?'rtl':'ltr');
+  }
+});
+test('Image Creator restores the previously selected language after reload',async({page})=>{
+  await page.goto('/v2/index.html');
+  await page.evaluate(()=>{localStorage.setItem('ssg-language','ur');document.dispatchEvent(new CustomEvent('ssg:languagechange',{detail:{language:'ur'}}));});
+  await page.reload();
+  await expect(page.locator('#choose-image')).toHaveText('تصویر منتخب کریں');
+  await expect(page.locator('html')).toHaveAttribute('dir','rtl');
+});
