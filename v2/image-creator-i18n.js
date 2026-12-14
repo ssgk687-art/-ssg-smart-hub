@@ -21,9 +21,9 @@ function apply(){
  document.documentElement.lang=language;document.documentElement.dir=['ur','ar'].includes(language)?'rtl':'ltr';
  Object.entries(ids).forEach(([key,selector])=>{const node=document.querySelector(selector);if(!node)return;const value=t(key);if(key==='placeholder')node.placeholder=value;else if(key==='zoom')node.firstChild.textContent=value+' ';else if(key==='textSize'||key==='color')node.firstChild.nodeValue=value+' ';else if(key==='sticker')node.setAttribute('aria-label',value);else if(key==='workspace')node.setAttribute('aria-label',value);else node.textContent=value;});
  document.querySelectorAll('[data-bg]').forEach(b=>{const key={transparent:'transparent', '#ffffff':'white','#111827':'dark','#e9b9a7':'peach','#b8d9cc':'mint'}[b.dataset.bg];b.setAttribute('aria-label',t(key));});
- const options=$('#export-format');if(options){options.options[0].text=t('png');options.options[1].text=t('jpg');}
- const cards=document.querySelectorAll('.control-card');if(cards[0])cards[0].querySelector('h3').textContent=t('background');if(cards[1])cards[1].querySelector('h3').textContent=t('design');const status=$('#status');if(status&&!status.dataset.userMessage)status.textContent=t('initialStatus');
- const count=$('#layer-count');if(count){const n=document.querySelectorAll('#layers-list .layer-row').length;count.textContent=n+' '+t(n===1?'layer':'layersPlural');}
+ const options=document.getElementById('export-format');if(options){options.options[0].text=t('png');options.options[1].text=t('jpg');}
+ const cards=document.querySelectorAll('.control-card');if(cards[0])cards[0].querySelector('h3').textContent=t('background');if(cards[1])cards[1].querySelector('h3').textContent=t('design');const status=document.getElementById('status');if(status&&!status.dataset.userMessage)status.textContent=t('initialStatus');
+ const count=document.getElementById('layer-count');if(count){const n=document.querySelectorAll('#layers-list .layer-row').length;count.textContent=n+' '+t(n===1?'layer':'layersPlural');}
 }
 window.SSGImageI18N={t,apply,get language(){return language;}};
 document.addEventListener('DOMContentLoaded',apply);
