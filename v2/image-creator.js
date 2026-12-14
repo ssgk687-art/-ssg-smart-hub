@@ -675,8 +675,8 @@ const editorPanels = [...document.querySelectorAll('[data-editor-panel]')];
 const openEditorPanel = key => {
   editorPanels.forEach(panel => { panel.hidden = panel.dataset.editorPanel !== key; });
   const panelTitle = $('panel-title');
-  const panelNames = {cutout:'Cutout',background:'Background',filters:'Filters & looks',text:'Text & design',layers:'Layers',settings:'Canvas settings',export:'Export'};
-  if (panelTitle) panelTitle.textContent = panelNames[key] || 'Tools';
+  const panelNames = {cutout:'tools',background:'background',filters:'edit',text:'design',layers:'layers',settings:'zoom',export:'export'};
+  if (panelTitle) panelTitle.textContent = window.SSGImageI18N?.t(panelNames[key]) || key;
   document.querySelectorAll('[data-panel-open]').forEach(button => {
     const active = button.dataset.panelOpen === key;
     button.classList.toggle('active', active);
