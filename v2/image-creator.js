@@ -53,7 +53,7 @@ const setEnabled = enabled => {
     'brush-size', 'text-input', 'add-text', 'clear-text', 'clear-bg',
     'text-color', 'font-size', 'add-shape', 'add-sticker', 'sticker-choice',
     'export-format', 'delete-layer', 'layer-up', 'layer-down', 'zoom-range',
-    'zoom-in', 'zoom-out', 'fit-view', 'pan-mode', 'background-input'
+    'zoom-in', 'zoom-out', 'fit-view', 'pan-mode', 'background-input', 'auto-remove-bg', 'bg-tolerance', 'filter-brightness', 'filter-contrast', 'apply-filter'
   ];
   ids.forEach(id => { const element = $(id); if (element) element.disabled = !enabled; });
   document.querySelectorAll('[data-bg]').forEach(element => { element.disabled = !enabled; });
@@ -663,6 +663,97 @@ const exportFile = async () => {
 window.__ssgExport = exportFile;
 saveBtn.addEventListener('click', exportFile);
 downloadBtn.addEventListener('click', exportFile);
+
+
+/* Compact dock: show one short control panel at a time. */
+const editorPanels = [...document.querySelectorAll('[data-editor-panel]')];
+const openEditorPanel = key => {
+  editorPanels.forEach(panel => { panel.hidden = panel.dataset.editorPanel !== key; });
+  document.querySelectorAll('[data-panel-open]').forEach(button => {
+    const active = button.dataset.panelOpen === key;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+};
+document.querySelectorAll('[data-panel-open]').forEach(button => {
+  button.addEventListener('click', () => openEditorPanel(button.dataset.panelOpen));
+});
+openEditorPanel('cutout');
+
+/* Offline, non-AI background removal: flood-fill similar edge-connected colors.
+   This deliberately does not claim semantic person/object detection. */
+const autoRemoveBackground = () => {
+  if (!original) { say('Choose a photo before removing its background.'); return; }
+  remember();
+  const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const data = image.data, width = canvas.width, height = canvas.height;
+  const count = width * height;
+  const seen = new Uint8Array(count);
+  const queue = new Int32Array(count);
+  let head = 0, tail = 0;
+  const corners = [[0,0],[width-1,0],[0,height-1],[width-1,height-1]].map(([x,y]) => {
+    const i = (y * width + x) * 4;
+    return [data[i], data[i+1], data[i+2]];
+  });
+  const reference = [0,1,2].map(channel => corners.reduce((sum, pixel) => sum + pixel[channel], 0) / corners.length);
+  const tolerance = Number($('bg-tolerance').value || 36) * 2.25;
+  const enqueue = index => { if (index >= 0 && index < count && !seen[index]) { seen[index] = 1; queue[tail++] = index; } };
+  for (let x=0; x<width; x++) { enqueue(x); enqueue((height-1)*width+x); }
+  for (let y=0; y<height; y++) { enqueue(y*width); enqueue(y*width+width-1); }
+  while (head < tail) {
+    const index = queue[head++], offset = index * 4;
+    const distance = Math.hypot(data[offset]-reference[0], data[offset+1]-reference[1], data[offset+2]-reference[2]);
+    if (distance > tolerance) continue;
+    data[offset+3] = 0;
+    const x = index % width, y = Math.floor(index / width);
+    if (x) enqueue(index-1);
+    if (x < width-1) enqueue(index+1);
+    if (y) enqueue(index-width);
+    if (y < height-1) enqueue(index+width);
+  }
+  ctx.putImageData(image, 0, 0);
+  say('Automatic color-based removal complete. Check the edges and use Restore for missed areas.');
+};
+$('auto-remove-bg').addEventListener('click', autoRemoveBackground);
+$('bg-tolerance').addEventListener('input', () => {
+  $('bg-tolerance-value').textContent = $('bg-tolerance').value;
+});
+const filterNames = {
+  original: 'none', grayscale: 'grayscale(1)', sepia: 'sepia(1)',
+  warm: 'sepia(.3) saturate(1.25)', cool: 'hue-rotate(16deg) saturate(.9)',
+  vivid: 'saturate(1.65) contrast(1.08)'
+};
+let selectedFilter = 'original';
+document.querySelectorAll('[data-filter]').forEach(button => {
+  button.addEventListener('click', () => {
+    selectedFilter = button.dataset.filter;
+    document.querySelectorAll('[data-filter]').forEach(item => item.classList.toggle('active', item === button));
+  });
+});
+$('apply-filter').addEventListener('click', () => {
+  if (!original) { say('Choose a photo before applying a filter.'); return; }
+  remember();
+  const temporary = document.createElement('canvas');
+  temporary.width = canvas.width; temporary.height = canvas.height;
+  const tempContext = temporary.getContext('2d');
+  tempContext.filter = filterNames[selectedFilter] || 'none';
+  tempContext.drawImage(canvas, 0, 0);
+  const brightness = Number($('filter-brightness').value || 100);
+  const contrast = Number($('filter-contrast').value || 100);
+  if (brightness !== 100 || contrast !== 100) {
+    const adjusted = document.createElement('canvas');
+    adjusted.width = canvas.width; adjusted.height = canvas.height;
+    const adjustedContext = adjusted.getContext('2d');
+    adjustedContext.filter = 'brightness(' + brightness + '%) contrast(' + contrast + '%)';
+    adjustedContext.drawImage(temporary, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(adjusted, 0, 0);
+  } else {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(temporary, 0, 0);
+  }
+  say('Filter applied. Use Undo to compare or reverse.');
+});
 
 setEnabled(false);
 renderLayersList();
