@@ -14,9 +14,9 @@ const langs=[
 test.beforeEach(async({page})=>{await page.setViewportSize({width:393,height:852});await page.goto('/')});
 test('renders exactly ten approved tools and ten language choices',async({page})=>{await expect(page.locator('[data-tool-card]')).toHaveCount(10);await expect(page.locator('#language-picker option')).toHaveCount(10);await expect(page.locator('body')).not.toContainText(/NEXORA|Text Tools|Owner Wallet/i)});
 test('mobile layout fits narrow phones without horizontal overflow',async({page})=>{for(const width of [320,360,393,430]){await page.setViewportSize({width,height:852});const m=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth,c:[...document.querySelectorAll('[data-tool-card]')].slice(0,2).map(x=>x.getBoundingClientRect().toJSON())}));expect(m.scroll).toBeLessThanOrEqual(m.client+1);expect(Math.abs(m.c[0].top-m.c[1].top)).toBeLessThan(3)}});
-test('each dashboard card opens and closes its own stage',async({page})=>{for(const card of await page.locator('[data-tool-card]').all()){const name=(await card.locator('.tool-name').textContent()).trim();await card.click();await expect(page.locator('#tool-stage-title')).toHaveText(name);await page.locator('#back-to-dashboard').click();await expect(page.locator('#tool-stage')).toBeHidden()}});
+test('all dashboard cards open their intended destination',async({page})=>{for(const card of await page.locator('[data-tool-card]').all()){const name=(await card.locator('.tool-name').textContent()).trim();const key=await card.getAttribute('data-tool-card');await card.click();if(key==='image'){await expect(page).toHaveURL(/\/v2\/index\.html$/);await expect(page.locator('#canvas-wrap')).toBeVisible();await page.goto('/');}else{await expect(page.locator('#tool-stage-title')).toHaveText(name);await page.locator('#back-to-dashboard').click();await expect(page.locator('#tool-stage')).toBeHidden()}}});
 test('only the approved language selector and shared tool search are present',async({page})=>{await expect(page.locator('select')).toHaveCount(1);await expect(page.locator('#language-picker')).toBeVisible();await expect(page.locator('#tool-search')).toBeVisible();await expect(page.locator('input,textarea')).toHaveCount(1);await expect(page.locator('a[href]')).toHaveCount(0);await expect(page.locator('footer,.hero,.social,.all-tools')).toHaveCount(0)});
-test('all ten languages translate all dashboard text and all ten cards',async({page})=>{for(const x of langs){await page.locator('#language-picker').selectOption(x.c);await expect(page.locator('html')).toHaveAttribute('lang',x.c);await expect(page.locator('html')).toHaveAttribute('dir',x.d);await expect(page.locator('[data-i18n="language"]')).toHaveText(x.aria);await expect(page.locator('#language-picker')).toHaveAttribute('aria-label',x.aria);await expect(page.locator('[data-i18n="tagline"]')).toHaveText(x.tag);await expect(page.locator('#tools-heading')).toHaveText(x.h);await expect(page.locator('.count')).toHaveText(x.count);for(let i=0;i<10;i++)await expect(page.locator('[data-tool-card]').nth(i).locator('.tool-name')).toHaveText(x.t[i]);await page.locator('[data-tool-card="image"]').click();await expect(page.locator('#tool-stage p')).toHaveText(x.stage);await expect(page.locator('#back-to-dashboard')).toHaveText(x.back);await page.locator('#back-to-dashboard').click()}});
+test('all ten languages translate all dashboard text and all ten cards',async({page})=>{for(const x of langs){await page.locator('#language-picker').selectOption(x.c);await expect(page.locator('html')).toHaveAttribute('lang',x.c);await expect(page.locator('html')).toHaveAttribute('dir',x.d);await expect(page.locator('[data-i18n="language"]')).toHaveText(x.aria);await expect(page.locator('#language-picker')).toHaveAttribute('aria-label',x.aria);await expect(page.locator('[data-i18n="tagline"]')).toHaveText(x.tag);await expect(page.locator('#tools-heading')).toHaveText(x.h);await expect(page.locator('.count')).toHaveText(x.count);for(let i=0;i<10;i++)await expect(page.locator('[data-tool-card]').nth(i).locator('.tool-name')).toHaveText(x.t[i]);await page.locator('[data-tool-card="pdf"]').click();await expect(page.locator('#tool-stage p')).toHaveText(x.stage);await expect(page.locator('#back-to-dashboard')).toHaveText(x.back);await page.locator('#back-to-dashboard').click()}});
 test('language selection persists after reload',async({page})=>{for(const c of ['zh','ar','ur','id']){await page.locator('#language-picker').selectOption(c);await page.reload();await expect(page.locator('#language-picker')).toHaveValue(c);await expect(page.locator('html')).toHaveAttribute('lang',c);await expect(page.locator('html')).toHaveAttribute('dir',['ar','ur'].includes(c)?'rtl':'ltr')}});
 
 test('shared dashboard search filters the ten tools, clears, and handles no matches',async({page})=>{
@@ -77,17 +77,17 @@ test('active search re-filters translated tool names and refreshes feedback afte
 
 test('open tool title and stage copy update immediately when language changes',async({page})=>{
   await page.locator('#language-picker').selectOption('en');
-  await page.locator('[data-tool-card="image"]').click();
-  await expect(page.locator('#tool-stage-title')).toHaveText('Image Tools');
+  await page.locator('[data-tool-card="pdf"]').click();
+  await expect(page.locator('#tool-stage-title')).toHaveText('PDF Tools');
   await page.locator('#language-picker').selectOption('ur');
-  await expect(page.locator('#tool-stage-title')).toHaveText('امیج ٹولز');
+  await expect(page.locator('#tool-stage-title')).toHaveText('پی ڈی ایف ٹولز');
   await expect(page.locator('#tool-stage p')).toHaveText('ایپ کے بنیادی فیچرز مکمل ہونے کے بعد یہ حصہ تیار کیا جائے گا۔');
   await expect(page.locator('html')).toHaveAttribute('dir','rtl');
   await page.locator('#language-picker').selectOption('ar');
-  await expect(page.locator('#tool-stage-title')).toHaveText('أدوات الصور');
+  await expect(page.locator('#tool-stage-title')).toHaveText('أدوات PDF');
   await expect(page.locator('html')).toHaveAttribute('dir','rtl');
   await page.locator('#back-to-dashboard').click();
-  await expect(page.locator('[data-tool-card="image"]')).toBeFocused();
+  await expect(page.locator('[data-tool-card="pdf"]')).toBeFocused();
 });
 
 test('tool card text alignment follows the active writing direction',async({page})=>{
@@ -115,4 +115,17 @@ test('desktop dashboard uses a distinct wide layout while preserving mobile layo
   }));
   expect(mobile.appWidth).toBeLessThanOrEqual(480);
   expect(mobile.columns).toBe(2);
+});
+
+test('Image Tools opens the certified Image Creator editor and returns to the dashboard',async({page})=>{
+  await page.locator('#language-picker').selectOption('en');
+  await page.locator('[data-tool-card="image"]').click();
+  await expect(page).toHaveURL(/\/v2\/index\.html$/);
+  await expect(page.locator('#canvas-wrap')).toBeVisible();
+  await expect(page.locator('#choose-image')).toBeVisible();
+  await expect(page.locator('#undo-btn')).toBeDisabled();
+  await expect(page.locator('.brand')).toHaveAttribute('href','../index.html');
+  await page.locator('.brand').click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator('#dashboard')).toBeVisible();
 });
