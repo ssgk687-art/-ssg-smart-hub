@@ -235,3 +235,11 @@ button:disabled{cursor:not-allowed}
 .template-event{background:linear-gradient(145deg,#39234f,#9b5a8b);aspect-ratio:4/5}
 .design-template strong{font-size:11px}.design-template small{font-size:9px;color:var(--muted,#9aa8bd)}
 .panel-note{font-size:11px;line-height:1.45;color:var(--muted,#9aa8bd)}
+.design-kit-section{margin-top:18px;padding-top:14px;border-top:1px solid var(--line,#29344a)}
+.design-kit-section h3{margin:0 0 5px}
+.brand-kit-colors{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.brand-kit-colors label{display:flex;flex-direction:column;gap:6px;font-size:10px;color:var(--muted,#9aa8bd)}
+.brand-kit-colors input[type=color]{width:100%;height:38px;min-height:38px;padding:3px;border:1px solid var(--line,#29344a);border-radius:8px;background:var(--panel,#111a2b)}
+.layout-preset-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.layout-preset-grid button{font-size:10px;min-height:42px;padding:7px 5px}
+@media(min-width:760px){.brand-kit-colors input[type=color]{height:42px}}
