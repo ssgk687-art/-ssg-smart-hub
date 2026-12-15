@@ -58,6 +58,7 @@
       <button type="button" data-panel-open="cutout" class="active" aria-pressed="true"><b>✂</b><span>Cutout</span></button>
       <button type="button" data-panel-open="background" aria-pressed="false"><b>▧</b><span>Background</span></button>
       <button type="button" data-panel-open="filters" aria-pressed="false"><b>◐</b><span>Filters</span></button>
+      <button type="button" data-panel-open="photos" aria-pressed="false"><b>▧</b><span>Photos</span></button>
       <button type="button" data-panel-open="text" aria-pressed="false"><b>T</b><span>Text</span></button>
       <button type="button" data-panel-open="layers" aria-pressed="false"><b>▱</b><span>Layers</span></button>
       <button type="button" data-panel-open="settings" aria-pressed="false"><b>⚙</b><span>Settings</span></button>
@@ -116,6 +117,13 @@
       <label class="range-control" for="filter-contrast"><span>Contrast</span></label>
       <input id="filter-contrast" type="range" min="50" max="150" value="100" disabled>
       <button id="apply-filter" class="secondary-btn full" type="button" disabled>Apply filter</button>
+    </div>
+
+    <div data-editor-panel="photos" class="tool-content" hidden>
+      <h3>Photo collage</h3>
+      <button class="secondary-btn full" id="add-photo-layer" type="button" disabled>＋ Add another photo</button>
+      <input id="layer-image-input" type="file" accept="image/png,image/jpeg,image/webp" hidden disabled>
+      <p class="helper">Add several photos to one design. Select each photo layer, then drag it on the canvas. Photos stay on this device.</p>
     </div>
 
     <div data-editor-panel="text" class="tool-content" hidden>
