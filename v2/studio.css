@@ -201,3 +201,11 @@ button:disabled{cursor:not-allowed}
  .editor-dock{justify-content:center;gap:8px}
  .editor-dock button{flex:0 1 92px;min-width:76px}
 }
+
+
+/* Live, image-based filter gallery: each preset shows the current photo treatment. */
+.filter-presets{display:grid;grid-auto-flow:column;grid-auto-columns:88px;grid-template-rows:repeat(2,auto);gap:9px;overflow-x:auto;padding:5px 2px 10px;scroll-snap-type:x proximity}
+.filter-presets button{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0;padding:5px;border-radius:11px;background:#111d30;border:1px solid #344761;color:#e7eef8;font-size:9px;font-weight:700;scroll-snap-align:start}
+.filter-presets button.active{border-color:var(--accent);background:#1a3542;box-shadow:0 0 0 1px #7ce6dc35}
+.filter-thumb{display:block;width:100%;height:58px;object-fit:cover;border-radius:7px;background:#26354a}
+.filter-presets button{white-space:normal}
