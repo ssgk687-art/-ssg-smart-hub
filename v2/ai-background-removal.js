@@ -20,15 +20,17 @@
       script.src = ORT_SCRIPT;
       script.async = true;
       script.onload = () => window.ort ? resolve(window.ort) : reject(new Error('AI runtime did not initialize.'));
-      script.onerror = () => reject(new Error('Could not load the free AI runtime. Connect to the internet once, then retry.'));
+      script.onerror = () => { script.remove(); reject(new Error('Could not load the free AI runtime. Connect to the internet once, then retry.')); };
       document.head.append(script);
-    });
+    }).catch(error => { runtimePromise = null; throw error; });
     return runtimePromise;
   };
 
   const loadModelBytes = async () => {
-    const cache = 'caches' in window ? await caches.open(MODEL_CACHE) : null;
-    let response = cache ? await cache.match(MODEL_URL) : null;
+    let cache = null;
+    try { if ('caches' in window) cache = await window.caches.open(MODEL_CACHE); } catch (_) { /* storage may be unavailable */ }
+    let response = null;
+    try { if (cache) response = await cache.match(MODEL_URL); } catch (_) { /* fetch fresh below */ }
     if (!response) {
       response = await fetch(MODEL_URL, { mode: 'cors', credentials: 'omit' });
       if (!response.ok) throw new Error('The AI model could not be downloaded. Check your connection and retry.');
@@ -37,11 +39,11 @@
       }
     }
     const bytes = await response.arrayBuffer();
-    if (bytes.byteLength !== 4574861) throw new Error('The AI model file is incomplete. Please retry the download.');
+    if (bytes.byteLength !== 4574861) { if (cache) try { await cache.delete(MODEL_URL); } catch (_) {} throw new Error('The AI model file is incomplete. Please retry the download.'); }
     if (window.crypto?.subtle?.digest) {
       const digest = await window.crypto.subtle.digest('SHA-256', bytes);
       const actual = [...new Uint8Array(digest)].map(value => value.toString(16).padStart(2, '0')).join('');
-      if (actual !== MODEL_SHA256) throw new Error('AI model integrity check failed. No image was changed.');
+      if (actual !== MODEL_SHA256) { if (cache) try { await cache.delete(MODEL_URL); } catch (_) {} throw new Error('AI model integrity check failed. No image was changed.'); }
     }
     return bytes;
   };
