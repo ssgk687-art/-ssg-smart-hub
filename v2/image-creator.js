@@ -799,7 +799,16 @@ $('bg-tolerance').addEventListener('input', () => {
 const filterNames = {
   original: 'none', grayscale: 'grayscale(1)', sepia: 'sepia(1)',
   warm: 'sepia(.3) saturate(1.25)', cool: 'hue-rotate(16deg) saturate(.9)',
-  vivid: 'saturate(1.65) contrast(1.08)'
+  vivid: 'saturate(1.65) contrast(1.08)',
+  cinematic: 'contrast(1.22) saturate(.82) sepia(.12)',
+  portrait: 'brightness(1.04) saturate(.88) contrast(.96)',
+  matte: 'contrast(.88) brightness(1.06) saturate(.78)',
+  fade: 'brightness(1.08) contrast(.82) saturate(.72)',
+  dramatic: 'contrast(1.38) saturate(1.12)',
+  sunset: 'sepia(.28) saturate(1.48) hue-rotate(-8deg)',
+  emerald: 'hue-rotate(78deg) saturate(1.22) contrast(1.04)',
+  noir: 'grayscale(1) contrast(1.42) brightness(.92)',
+  film: 'sepia(.16) contrast(.92) saturate(.82) brightness(1.03)'
 };
 let selectedFilter = 'original';
 const updateFilterPreview = () => {
