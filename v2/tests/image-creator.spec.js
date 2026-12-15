@@ -398,3 +398,24 @@ test('design template gallery creates editable canvases in all six formats',asyn
   await expect(page.locator('#layers-list')).toContainText('Headline');
  }
 });
+
+
+test('editable project can be saved and reopened with its layers',async({page})=>{
+ await loadFixture(page);
+ await openPanel(page,'text');
+ await page.locator('#text-input').fill('Saved design');
+ await page.locator('#add-text').click();
+ await openPanel(page,'export');
+ const downloadPromise=page.waitForEvent('download');
+ await page.locator('#save-project-btn').click();
+ const download=await downloadPromise;
+ const stream=await download.createReadStream();
+ const chunks=[];
+ for await (const chunk of stream) chunks.push(chunk);
+ const buffer=Buffer.concat(chunks);
+ expect(buffer.length).toBeGreaterThan(100);
+ await page.locator('#project-input').setInputFiles({name:'roundtrip.ssgproject',mimeType:'application/json',buffer});
+ await expect(page.locator('#status')).toContainText('Project opened');
+ await expect(page.locator('#layer-count')).toHaveText('1 layer');
+ await expect(page.locator('#layers-list')).toContainText('Saved design');
+});
