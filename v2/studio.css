@@ -63,7 +63,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .free-label{font-size:8px;color:var(--muted);white-space:nowrap}
 .tool-content{min-width:0}
 .tool-content h3{font-size:11px;margin:0 0 10px}
-.mode-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:4px;border:1px solid var(--line);border-radius:11px;background:#0b1423}
+.mode-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:4px;border:1px solid var(--line);border-radius:11px;background:#0b1423}
 .mode-tab{min-width:0;border:0;border-radius:8px;background:transparent;color:var(--muted);padding:9px 3px;font-size:9px;white-space:nowrap}
 .mode-tab.selected{background:#d8f8f2;color:#10232b;font-weight:850}
 .range-control{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0 6px;font-size:10px;color:var(--text)}
