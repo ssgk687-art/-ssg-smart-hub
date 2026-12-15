@@ -25,7 +25,7 @@
     <div class="intro">
       <p class="eyebrow">FREE CREATIVE WORKSPACE</p>
       <h1>Make it yours.</h1>
-      <p>Cut out by hand, restore details, build backgrounds and create your own designs — no AI, no uploads.</p>
+      <p>Remove backgrounds with on-device AI or manual tools, restore details, build backgrounds and create your own designs — no photo uploads.</p>
     </div>
     <span class="privacy-chip"><i></i> Files stay on your device</span>
   </section>
@@ -83,11 +83,11 @@
 
     <div data-editor-panel="background" class="tool-content" hidden>
       <h3>Background</h3>
-      <button class="secondary-btn full" id="auto-remove-bg" type="button" disabled>✂ Auto remove background</button>
+      <button class="primary-btn full" id="ai-remove-bg" type="button" disabled>✦ AI remove background</button>\n      <p class="helper ai-privacy-note">Free AI model · Runs on your device · First use downloads about 4.6 MB · Your photo is never uploaded.</p>\n      <button class="secondary-btn full" id="auto-remove-bg" type="button" disabled>Remove by sampled color</button>
       <div class="sampled-color-row"><span>Sampled color</span><i id="sampled-bg-color" hidden></i><small>Tap Sample BG, then tap a background area on the photo.</small></div>
       <label class="field-label" for="bg-tolerance">Removal strength <output id="bg-tolerance-value">36</output></label>
       <input id="bg-tolerance" type="range" min="8" max="100" value="36" disabled>
-      <p class="helper">Automatic color-based removal; no AI subject recognition. Refine edges with Restore.</p>
+      <p class="helper">Color matching is a useful manual fallback. For people and objects, use AI removal above. Refine edges with Restore.</p>
       <div class="swatches" role="group" aria-label="Background color">
         <button class="swatch checker active" type="button" data-bg="transparent" aria-label="Transparent background" aria-pressed="true"></button>
         <button class="swatch" style="--swatch:#ffffff" type="button" data-bg="#ffffff" aria-label="White background" aria-pressed="false"></button>
@@ -185,7 +185,7 @@
       <p id="status" class="status" role="status" aria-live="polite">Choose a photo to start. Your files are not uploaded.</p>
     </div>
   </section>
-  <footer><b>SSG SMART HUB</b><span>Private by design · No AI · No paid tools</span></footer>
+  <footer><b>SSG SMART HUB</b><span>Private by design · On-device AI · No paid tools</span></footer>
 </main>
 <script src="./image-creator-i18n.js" defer></script>
 <script src="./image-creator.js" defer></script>
