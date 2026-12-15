@@ -17,3 +17,20 @@ test('Image Creator restores the previously selected language after reload',asyn
   await expect(page.locator('#choose-image')).toHaveText('تصویر منتخب کریں');
   await expect(page.locator('html')).toHaveAttribute('dir','rtl');
 });
+
+
+test('design templates and the new Designs panel are translated in all ten languages',async({page})=>{
+ await page.goto('/v2/index.html');
+ const samples={
+  en:['Designs','Social Post'],zh:['设计','社交帖子'],hi:['डिज़ाइन','सोशल पोस्ट'],es:['Diseños','Publicación social'],
+  ar:['التصاميم','منشور اجتماعي'],fr:['Modèles','Publication sociale'],bn:['ডিজাইন','সোশ্যাল পোস্ট'],
+  pt:['Designs','Publicação social'],id:['Desain','Posting sosial'],ur:['ڈیزائن','سوشل میڈیا پوسٹ']
+ };
+ for(const [language,labels] of Object.entries(samples)){
+  await page.evaluate(code=>{localStorage.setItem('ssg-language',code);document.dispatchEvent(new CustomEvent('ssg:languagechange',{detail:{language:code}}));},language);
+  await page.locator('[data-panel-open="designs"]').click();
+  await expect(page.locator('#panel-title')).toHaveText(labels[0]);
+  await expect(page.locator('[data-i18n="socialTemplate"]')).toHaveText(labels[1]);
+  await expect(page.locator('[data-i18n="templateHint"]')).not.toBeEmpty();
+ }
+});
