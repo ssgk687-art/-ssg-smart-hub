@@ -337,3 +337,13 @@ test('selected layer can be duplicated and nudged with precision controls',async
  await page.locator('[data-nudge="up"]').click();
  await expect(page.locator('#layer-count')).toHaveText('2 layers');
 });
+
+
+test('canvas crop includes social story, reel and photography layout ratios',async({page})=>{
+ await loadFixture(page);await openPanel(page,'settings');
+ const crop=page.locator('#crop-ratio');
+ for(const value of ['1:1','4:5','9:16','3:2','2:3','16:9']) await expect(crop.locator('option[value="'+value+'"]')).toHaveCount(1);
+ await crop.selectOption('9:16');await page.locator('#apply-crop').click();
+ const size=await page.locator('#editor-canvas').evaluate(c=>({w:c.width,h:c.height}));
+ expect(size.h).toBeGreaterThan(size.w);
+});
