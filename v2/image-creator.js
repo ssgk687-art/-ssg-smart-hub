@@ -54,7 +54,7 @@ const setEnabled = enabled => {
     'brush-size', 'text-input', 'add-text', 'clear-text', 'clear-bg', 'add-photo-layer',
     'text-color', 'font-size', 'add-shape', 'add-sticker', 'sticker-choice',
     'export-format', 'delete-layer', 'layer-up', 'layer-down', 'clear-text', 'zoom-range', 'layer-image-input',
-    'zoom-in', 'zoom-out', 'fit-view', 'pan-mode', 'background-input', 'auto-remove-bg', 'ai-remove-bg', 'bg-tolerance', 'filter-brightness', 'filter-contrast', 'apply-filter'
+    'zoom-in', 'zoom-out', 'fit-view', 'pan-mode', 'background-input', 'auto-remove-bg', 'ai-remove-bg', 'bg-tolerance', 'filter-brightness', 'filter-contrast', 'apply-filter', 'layer-scale', 'layer-opacity', 'layer-rotation', 'layer-flip-h', 'layer-flip-v', 'font-family'
   ];
   ids.forEach(id => { const element = $(id); if (element) element.disabled = !enabled; });
   document.querySelectorAll('[data-bg]').forEach(element => { element.disabled = !enabled; });
@@ -144,21 +144,25 @@ const drawLayers = () => {
       octx.strokeRect(bounds.left - 8, bounds.top - 8, bounds.right - bounds.left + 16, bounds.bottom - bounds.top + 16);
     }
     octx.setLineDash([]);
+    octx.globalAlpha = Math.max(0.05, Math.min(1, Number(layer.opacity ?? 100) / 100));
+    octx.translate(layer.x, layer.y);
+    octx.rotate((Number(layer.rotation) || 0) * Math.PI / 180);
+    octx.scale((layer.flipX ? -1 : 1) * (Number(layer.scale) || 1), (layer.flipY ? -1 : 1) * (Number(layer.scale) || 1));
     octx.fillStyle = layer.color;
     if (layer.type === 'image' && layer.image) {
-      octx.drawImage(layer.image, layer.x - layer.width / 2, layer.y - layer.height / 2, layer.width, layer.height);
+      octx.drawImage(layer.image, -layer.width / 2, -layer.height / 2, layer.width, layer.height);
     } else if (layer.type === 'text') {
       octx.font = layer.font;
       octx.textAlign = 'center';
       octx.textBaseline = 'middle';
-      octx.fillText(layer.text, layer.x, layer.y);
+      octx.fillText(layer.text, 0, 0);
     } else if (layer.type === 'shape') {
-      octx.fillRect(layer.x - layer.size / 2, layer.y - layer.size / 2, layer.size, layer.size);
+      octx.fillRect(-layer.size / 2, -layer.size / 2, layer.size, layer.size);
     } else if (layer.type === 'sticker') {
       octx.font = layer.size + 'px system-ui';
       octx.textAlign = 'center';
       octx.textBaseline = 'middle';
-      octx.fillText(layer.text, layer.x, layer.y);
+      octx.fillText(layer.text, 0, 0);
     }
     octx.restore();
   });
@@ -183,11 +187,17 @@ const layerBounds = layer => {
     height = layer.size;
     octx.restore();
   }
+  const scale = Number(layer.scale) || 1;
+  width *= scale;
+  height *= scale;
+  const angle = (Number(layer.rotation) || 0) * Math.PI / 180;
+  const rotatedWidth = Math.abs(width * Math.cos(angle)) + Math.abs(height * Math.sin(angle));
+  const rotatedHeight = Math.abs(width * Math.sin(angle)) + Math.abs(height * Math.cos(angle));
   return {
-    left: layer.x - width / 2,
-    right: layer.x + width / 2,
-    top: layer.y - height / 2,
-    bottom: layer.y + height / 2
+    left: layer.x - rotatedWidth / 2,
+    right: layer.x + rotatedWidth / 2,
+    top: layer.y - rotatedHeight / 2,
+    bottom: layer.y + rotatedHeight / 2
   };
 };
 
@@ -239,6 +249,19 @@ const renderLayersList = () => {
   $('delete-layer').disabled = selected < 0;
   $('layer-up').disabled = selected < 0 || selected === layers.length - 1;
   $('layer-down').disabled = selected <= 0;
+  const layer = layers[selected];
+  const controls = ['layer-scale','layer-opacity','layer-rotation','layer-flip-h','layer-flip-v'];
+  controls.forEach(id => { if ($(id)) $(id).disabled = !layer; });
+  if ($('font-family')) $('font-family').disabled = !layer || layer.type !== 'text';
+  if (layer) {
+    $('layer-scale').value = String(Math.round((Number(layer.scale) || 1) * 100));
+    $('layer-scale-value').textContent = $('layer-scale').value + '%';
+    $('layer-opacity').value = String(layer.opacity ?? 100);
+    $('layer-opacity-value').textContent = $('layer-opacity').value + '%';
+    $('layer-rotation').value = String(layer.rotation || 0);
+    $('layer-rotation-value').textContent = $('layer-rotation').value + '°';
+    if (layer.type === 'text') $('font-family').value = layer.family || 'Arial';
+  }
 };
 
 const revokeExportUrl = () => {
@@ -565,7 +588,8 @@ $('add-text').addEventListener('click', () => {
     return;
   }
   const size = Number($('font-size').value);
-  addLayer({ type: 'text', text, x: canvas.width / 2, y: canvas.height * 0.78, color: $('text-color').value, size, font: 'bold ' + size + 'px system-ui' });
+  const family = $('font-family').value || 'Arial';
+  addLayer({ type: 'text', text, x: canvas.width / 2, y: canvas.height * 0.78, color: $('text-color').value, size, family, font: 'bold ' + size + 'px "' + family + '"' });
   say('Text added. Tap its layer and drag it on the canvas.');
 });
 $('add-shape').addEventListener('click', () => addLayer({
@@ -603,9 +627,60 @@ $('font-size').addEventListener('input', () => {
   if (selected < 0 || layers[selected].type !== 'text') return;
   const layer = layers[selected];
   layer.size = Number($('font-size').value);
-  layer.font = 'bold ' + layer.size + 'px system-ui';
+  layer.font = 'bold ' + layer.size + 'px "' + (layer.family || 'Arial') + '"';
   drawLayers();
 });
+$('font-family').addEventListener('change', () => {
+  if (selected < 0 || layers[selected].type !== 'text') return;
+  remember();
+  const layer = layers[selected];
+  layer.family = $('font-family').value;
+  layer.font = 'bold ' + layer.size + 'px "' + layer.family + '"';
+  drawLayers();
+});
+const beginTransformEdit = event => {
+  if (selected < 0) return;
+  if (event.type === 'pointerdown' || event.type === 'focus' || event.type === 'keydown') {
+    if (event.currentTarget.dataset.historyOpen !== 'true') {
+      remember();
+      event.currentTarget.dataset.historyOpen = 'true';
+    }
+  }
+};
+['layer-scale','layer-opacity','layer-rotation'].forEach(id => {
+  const control = $(id);
+  control.addEventListener('pointerdown', beginTransformEdit);
+  control.addEventListener('focus', beginTransformEdit);
+  control.addEventListener('keydown', beginTransformEdit);
+  control.addEventListener('change', () => { delete control.dataset.historyOpen; renderLayersList(); });
+  control.addEventListener('blur', () => { delete control.dataset.historyOpen; });
+});
+$('layer-scale').addEventListener('input', () => {
+  if (selected < 0) return;
+  layers[selected].scale = Number($('layer-scale').value) / 100;
+  $('layer-scale-value').textContent = $('layer-scale').value + '%';
+  drawLayers();
+});
+$('layer-opacity').addEventListener('input', () => {
+  if (selected < 0) return;
+  layers[selected].opacity = Number($('layer-opacity').value);
+  $('layer-opacity-value').textContent = $('layer-opacity').value + '%';
+  drawLayers();
+});
+$('layer-rotation').addEventListener('input', () => {
+  if (selected < 0) return;
+  layers[selected].rotation = Number($('layer-rotation').value);
+  $('layer-rotation-value').textContent = $('layer-rotation').value + '°';
+  drawLayers();
+});
+['layer-flip-h','layer-flip-v'].forEach((id,index) => $(id).addEventListener('click', () => {
+  if (selected < 0) return;
+  remember();
+  const key = index === 0 ? 'flipX' : 'flipY';
+  layers[selected][key] = !layers[selected][key];
+  drawLayers();
+  say(index === 0 ? 'Layer flipped horizontally.' : 'Layer flipped vertically.');
+}));
 
 $('delete-layer').addEventListener('click', () => {
   if (selected < 0) return;
