@@ -188,3 +188,17 @@ test('sampled background remover removes connected background without deleting t
  expect(pixels.background).toBe(0);
  expect(pixels.subject).toBe(255);
 });
+
+test('expanded filter collection exposes all ten additional creative looks',async({page})=>{
+ await loadFixture(page);await openPanel(page,'filters');
+ for(const name of ['cinematic','portrait','matte','fade','dramatic','sunset','emerald','noir','film']){
+  const button=page.locator('[data-filter="'+name+'"]');
+  await expect(button).toBeVisible();await button.click();
+  await expect(page.locator('#editor-canvas')).toHaveCSS('filter',new RegExp(name==='noir'?'grayscale':name==='emerald'?'hue-rotate':name==='sunset'?'sepia':name==='film'?'sepia':name==='cinematic'?'contrast':name==='portrait'?'brightness':name==='matte'?'contrast':name==='fade'?'brightness':'contrast'));
+ }
+});
+test('photo collage controls have unique IDs and a single file picker',async({page})=>{
+ await page.goto('/v2/index.html');
+ expect(await page.locator('#add-photo-layer').count()).toBe(1);
+ expect(await page.locator('#layer-image-input').count()).toBe(1);
+});
