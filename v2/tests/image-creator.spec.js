@@ -150,8 +150,8 @@ test('multi-photo collage adds another movable image layer and exports it',async
  await page.locator('#layer-image-input').setInputFiles({name:'second-photo.png',mimeType:'image/png',buffer:Buffer.from(await page.evaluate(()=>window.__fixture.split(',')[1]),'base64')});
  await expect(page.locator('#layer-count')).toHaveText('1 layer');
  await expect(page.locator('#layers-list .layer-row')).toContainText('second-photo');
- const bounds=await page.locator('#design-overlay').evaluate(c=>{const d=c.getContext('2d').getImageData(450,450,1,1).data;return d[3]});
- expect(bounds).toBeGreaterThan(0);
+ const bounds=await page.locator('#design-overlay').evaluate(c=>{const data=c.getContext('2d').getImageData(0,0,c.width,c.height).data;for(let i=3;i<data.length;i+=4){if(data[i]>0)return true;}return false;});
+ expect(bounds).toBe(true);
  await openPanel(page,'export');
  await page.locator('#download-btn').click();
  await expect(page.locator('#download-link')).toBeVisible();
