@@ -48,7 +48,7 @@ test('filter preset can be selected and applied with undo support',async({page})
 test('reference editor dock opens exactly one matching settings panel',async({page})=>{
  await page.setViewportSize({width:393,height:873});
  await loadFixture(page);
- for(const key of ['cutout','background','filters','text','layers','settings','export']){
+ for(const key of ['cutout','background','filters','photos','text','layers','settings','export']){
   await openPanel(page,key);
   await expect(page.locator('[data-editor-panel]:visible')).toHaveCount(1);
   await expect(page.locator('[data-editor-panel="'+key+'"]')).toBeVisible();
