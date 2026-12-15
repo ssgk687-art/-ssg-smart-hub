@@ -43,3 +43,70 @@ test('text color changes can be undone to the previous layer style',async({page}
 test('compact bottom dock opens one tool panel at a time',async({page})=>{await loadFixture(page);for(const key of ['cutout','background','filters','text','layers','settings','export']){await page.locator('[data-panel-open="'+key+'"]').click();await expect(page.locator('[data-editor-panel="'+key+'"]')).toBeVisible();await expect(page.locator('[data-editor-panel]:visible')).toHaveCount(1);}});
 test('automatic edge-color background removal clears background and preserves contrasting subject',async({page})=>{await loadFixture(page);await page.locator('[data-panel-open="background"]').click();await page.locator('#auto-remove-bg').click();const result=await page.locator('#editor-canvas').evaluate(c=>({edge:c.getContext('2d').getImageData(5,5,1,1).data[3],center:c.getContext('2d').getImageData(60,60,1,1).data[3]}));expect(result.edge).toBe(0);expect(result.center).toBe(255);});
 test('filter preset can be selected and applied with undo support',async({page})=>{await loadFixture(page);await page.locator('[data-panel-open="filters"]').click();await page.locator('[data-filter="grayscale"]').click();await page.locator('#apply-filter').click();const pixel=await page.locator('#editor-canvas').evaluate(c=>Array.from(c.getContext('2d').getImageData(10,10,1,1).data));expect(Math.max(pixel[0],pixel[1],pixel[2])-Math.min(pixel[0],pixel[1],pixel[2])).toBeLessThanOrEqual(2);await page.locator('#undo-btn').click();});
+
+
+test('reference editor dock opens exactly one matching settings panel',async({page})=>{
+ await page.setViewportSize({width:393,height:873});
+ await loadFixture(page);
+ for(const key of ['cutout','background','filters','text','layers','settings','export']){
+  await openPanel(page,key);
+  await expect(page.locator('[data-editor-panel]:visible')).toHaveCount(1);
+  await expect(page.locator('[data-editor-panel="'+key+'"]')).toBeVisible();
+  await expect(page.locator('[data-panel-open="'+key+'"]')).toHaveAttribute('aria-pressed','true');
+ }
+});
+
+test('new editor keeps canvas, dock and active tool panel in a clean vertical flow',async({page})=>{
+ await page.setViewportSize({width:360,height:800});
+ await loadFixture(page);
+ await openPanel(page,'background');
+ const layout=await page.evaluate(()=>{
+  const rect=id=>{const r=document.querySelector(id).getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,width:r.width}};
+  return {canvas:rect('#canvas-wrap'),dock:rect('.editor-dock'),panel:rect('.tool-panel'),viewport:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth};
+ });
+ expect(layout.scroll).toBeLessThanOrEqual(layout.viewport);
+ expect(layout.dock.top).toBeGreaterThanOrEqual(layout.canvas.bottom-1);
+ expect(layout.panel.top).toBeGreaterThanOrEqual(layout.dock.bottom-1);
+ expect(layout.canvas.left).toBeGreaterThanOrEqual(0);
+ expect(layout.canvas.right).toBeLessThanOrEqual(layout.viewport+1);
+});
+
+test('all four approved phone widths avoid horizontal overflow and keep the editor actions visible',async({page})=>{
+ await loadFixture(page);
+ for(const width of [320,360,393,412]){
+  await page.setViewportSize({width,height:820});
+  await openPanel(page,'export');
+  const result=await page.evaluate(()=>({
+   width:document.documentElement.clientWidth,
+   scroll:document.documentElement.scrollWidth,
+   save:document.querySelector('#save-btn').getBoundingClientRect(),
+   canvas:document.querySelector('#canvas-wrap').getBoundingClientRect(),
+   dock:document.querySelector('.editor-dock').getBoundingClientRect()
+  }));
+  expect(result.scroll,{width}).toBeLessThanOrEqual(result.width);
+  expect(result.canvas.left,{width}).toBeGreaterThanOrEqual(0);
+  expect(result.canvas.right,{width}).toBeLessThanOrEqual(result.width+1);
+  expect(result.dock.right,{width}).toBeLessThanOrEqual(result.width+1);
+  expect(result.save.width,{width}).toBeGreaterThan(0);
+ }
+});
+
+test('top action bar undo, redo, reset and save are connected after photo import',async({page})=>{
+ await loadFixture(page);
+ await expect(page.locator('#undo-btn')).toBeDisabled();
+ await expect(page.locator('#redo-btn')).toBeDisabled();
+ await expect(page.locator('#reset-btn')).toBeEnabled();
+ await expect(page.locator('#save-btn')).toBeEnabled();
+ await openPanel(page,'text');
+ await page.locator('#text-input').fill('Top bar test');
+ await page.locator('#add-text').click();
+ await expect(page.locator('#undo-btn')).toBeEnabled();
+ await page.locator('#undo-btn').click();
+ await expect(page.locator('#redo-btn')).toBeEnabled();
+ await page.locator('#redo-btn').click();
+ await page.locator('#save-btn').click();
+ await expect(page.locator('#status')).toContainText('is ready');
+ await expect(page.locator('#download-link')).toBeVisible();
+ await page.locator('#reset-btn').click();
+ await expect(page.locator('#status')).toContainText('reset');
+});

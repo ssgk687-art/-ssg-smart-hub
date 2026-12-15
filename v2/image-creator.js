@@ -52,7 +52,7 @@ const setEnabled = enabled => {
     'undo-btn', 'redo-btn', 'reset-btn', 'save-btn', 'download-btn',
     'brush-size', 'text-input', 'add-text', 'clear-text', 'clear-bg',
     'text-color', 'font-size', 'add-shape', 'add-sticker', 'sticker-choice',
-    'export-format', 'delete-layer', 'layer-up', 'layer-down', 'zoom-range',
+    'export-format', 'delete-layer', 'layer-up', 'layer-down', 'clear-text', 'zoom-range',
     'zoom-in', 'zoom-out', 'fit-view', 'pan-mode', 'background-input', 'auto-remove-bg', 'bg-tolerance', 'filter-brightness', 'filter-contrast', 'apply-filter'
   ];
   ids.forEach(id => { const element = $(id); if (element) element.disabled = !enabled; });
@@ -101,6 +101,8 @@ const restoreSnapshot = item => {
 const setZoom = () => {
   stack.style.transform = 'translate(' + pan.x + 'px,' + pan.y + 'px) scale(' + zoom + ')';
   $('zoom-value').textContent = Math.round(zoom * 100) + '%';
+  const panelZoom = $('zoom-value-panel');
+  if (panelZoom) panelZoom.textContent = Math.round(zoom * 100) + '%';
   $('zoom-range').value = String(Math.round(zoom * 100));
 };
 
@@ -227,6 +229,7 @@ const renderLayersList = () => {
     list.append(row);
   });
   $('layer-count').textContent = layers.length + ' layer' + (layers.length === 1 ? '' : 's');
+  $('clear-text').disabled = layers.length === 0;
   $('delete-layer').disabled = selected < 0;
   $('layer-up').disabled = selected < 0 || selected === layers.length - 1;
   $('layer-down').disabled = selected <= 0;
@@ -298,6 +301,8 @@ const loadPhoto = file => {
 };
 
 $('choose-image').addEventListener('click', () => input.click());
+const fallbackChoose = $('choose-image-fallback');
+if (fallbackChoose) fallbackChoose.addEventListener('click', () => input.click());
 input.addEventListener('change', () => {
   loadPhoto(input.files?.[0]);
   input.value = '';
@@ -661,7 +666,7 @@ const exportFile = async () => {
   }
 };
 window.__ssgExport = exportFile;
-saveBtn.addEventListener('click', exportFile);
+saveBtn.addEventListener('click', () => { openEditorPanel('export'); exportFile(); });
 downloadBtn.addEventListener('click', exportFile);
 
 
@@ -669,6 +674,9 @@ downloadBtn.addEventListener('click', exportFile);
 const editorPanels = [...document.querySelectorAll('[data-editor-panel]')];
 const openEditorPanel = key => {
   editorPanels.forEach(panel => { panel.hidden = panel.dataset.editorPanel !== key; });
+  const panelTitle = $('panel-title');
+  const panelNames = {cutout:'tools',background:'background',filters:'edit',text:'design',layers:'layers',settings:'zoom',export:'export'};
+  if (panelTitle) panelTitle.textContent = window.SSGImageI18N?.t(panelNames[key]) || key;
   document.querySelectorAll('[data-panel-open]').forEach(button => {
     const active = button.dataset.panelOpen === key;
     button.classList.toggle('active', active);
