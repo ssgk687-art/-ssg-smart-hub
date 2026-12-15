@@ -209,3 +209,6 @@ button:disabled{cursor:not-allowed}
 .filter-presets button.active{border-color:var(--accent);background:#1a3542;box-shadow:0 0 0 1px #7ce6dc35}
 .filter-thumb{display:block;width:100%;height:58px;object-fit:cover;border-radius:7px;background:#26354a}
 .filter-presets button{white-space:normal}
+
+/* Expanded pro color controls */
+.filter-adjustments{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 12px;margin-top:8px}.filter-adjustments .range-control{margin:7px 0 0;font-size:9px}.filter-adjustments input[type=range]{margin:0 0 5px;min-height:26px}.filter-presets{grid-auto-columns:92px}.filter-thumb{height:62px}
