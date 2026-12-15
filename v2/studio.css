@@ -152,3 +152,19 @@ footer b{color:#c4d1e1;letter-spacing:.08em}
 
 .transform-heading{margin:14px 0 4px;padding-top:10px;border-top:1px solid var(--line);font-size:10px;color:var(--accent)}
 #layer-flip-h,#layer-flip-v{font-size:8px;padding-inline:5px}
+
+
+/* Precision editor controls: comfortable touch targets with compact, crisp styling. */
+.mode-tab{min-height:42px;font-size:10px;font-weight:700;border:1px solid transparent}
+.mode-tab.selected{box-shadow:inset 0 0 0 1px #9bece2}
+.secondary-btn,.primary-btn,.icon-action,.save-action,.editor-dock button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.secondary-btn,.primary-btn{min-height:42px}
+input[type=range]{min-height:30px;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{width:20px;height:20px}
+input[type=range]::-moz-range-thumb{width:20px;height:20px}
+.layer-row{min-height:40px}
+@media(max-width:420px){
+ .mode-tabs{gap:4px;padding:3px}
+ .mode-tab{padding:8px 2px;font-size:9px;min-height:44px}
+ .tool-panel{scroll-margin-top:8px}
+}
