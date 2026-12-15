@@ -132,11 +132,29 @@
         <button type="button" data-filter="emerald">Emerald</button>
         <button type="button" data-filter="noir">Noir</button>
         <button type="button" data-filter="film">Film</button>
+        <button type="button" data-filter="soft">Soft</button>
+        <button type="button" data-filter="golden">Golden</button>
+        <button type="button" data-filter="arctic">Arctic</button>
+        <button type="button" data-filter="rose">Rose</button>
+        <button type="button" data-filter="teal">Teal</button>
+        <button type="button" data-filter="pastel">Pastel</button>
+        <button type="button" data-filter="highkey">High Key</button>
+        <button type="button" data-filter="lowkey">Low Key</button>
+        <button type="button" data-filter="vividwarm">Vivid Warm</button>
       </div>
-      <label class="range-control" for="filter-brightness"><span>Brightness</span></label>
-      <input id="filter-brightness" type="range" min="50" max="150" value="100" disabled>
-      <label class="range-control" for="filter-contrast"><span>Contrast</span></label>
-      <input id="filter-contrast" type="range" min="50" max="150" value="100" disabled>
+      <div class="settings-grid filter-adjustments">
+        <label class="range-control" for="filter-brightness"><span>Brightness</span><output id="filter-brightness-value">100%</output></label>
+        <label class="range-control" for="filter-contrast"><span>Contrast</span><output id="filter-contrast-value">100%</output></label>
+        <input id="filter-brightness" type="range" min="50" max="150" value="100" disabled>
+        <input id="filter-contrast" type="range" min="50" max="150" value="100" disabled>
+        <label class="range-control" for="filter-saturation"><span>Saturation</span><output id="filter-saturation-value">100%</output></label>
+        <label class="range-control" for="filter-warmth"><span>Warmth</span><output id="filter-warmth-value">0%</output></label>
+        <input id="filter-saturation" type="range" min="0" max="200" value="100" disabled>
+        <input id="filter-warmth" type="range" min="0" max="100" value="0" disabled>
+        <label class="range-control" for="filter-tint"><span>Tint</span><output id="filter-tint-value">0°</output></label>
+        <span></span>
+        <input id="filter-tint" type="range" min="-45" max="45" value="0" disabled>
+      </div>
       <button id="apply-filter" class="secondary-btn full" type="button" disabled>Apply filter</button>
     </div>
 
