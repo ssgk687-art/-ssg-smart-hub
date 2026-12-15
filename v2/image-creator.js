@@ -257,6 +257,7 @@ const renderLayersList = () => {
     row.setAttribute('aria-pressed', String(index === selected));
     row.addEventListener('click', () => {
       selected = index;
+      if (layers[index].type === 'text') $('text-input').value = layers[index].text;
       drawLayers();
       renderLayersList();
     });
@@ -274,6 +275,7 @@ const renderLayersList = () => {
   ['text-color','duplicate-layer'].forEach(id => { if ($(id)) $(id).disabled = !layer; });
   document.querySelectorAll('[data-nudge]').forEach(button => { button.disabled = !layer; });
   if (layer) {
+    if (layer.type === 'text') $('text-input').value = layer.text;
     $('layer-scale').value = String(Math.round((Number(layer.scale) || 1) * 100));
     $('layer-scale-value').textContent = $('layer-scale').value + '%';
     $('layer-opacity').value = String(layer.opacity ?? 100);
@@ -430,7 +432,7 @@ const finishGesture = pointerId => {
 };
 
 overlay.addEventListener('pointerdown', event => {
-  if (!original || activePointerId !== null || (event.pointerType === 'mouse' && event.button !== 0)) return;
+  if (pinchBase || !original || activePointerId !== null || (event.pointerType === 'mouse' && event.button !== 0)) return;
   const point = canvasPoint(event);
   if (!point) return;
   event.preventDefault();
@@ -477,7 +479,7 @@ overlay.addEventListener('pointerdown', event => {
 });
 
 overlay.addEventListener('pointermove', event => {
-  if (!gesture || gesture.pointerId !== event.pointerId) return;
+  if (pinchBase || !gesture || gesture.pointerId !== event.pointerId) return;
   event.preventDefault();
   if (gesture.kind === 'brush') {
     const point = canvasPoint(event);
