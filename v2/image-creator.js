@@ -956,6 +956,50 @@ const exportFile = async () => {
   }
 };
 
+
+const designTemplates = {
+  social: { name:'Social Post', width:1080, height:1080, colors:['#171b38','#6044a8'], accent:'#f5c86a', title:'YOUR STORY', subtitle:'CREATE • SHARE • INSPIRE', titleY:.47, subtitleY:.59, titleSize:.105 },
+  story: { name:'Story Design', width:1080, height:1920, colors:['#101d36','#137b80'], accent:'#f5d17c', title:'MAKE IT HAPPEN', subtitle:'YOUR MOMENT STARTS HERE', titleY:.48, subtitleY:.56, titleSize:.09 },
+  banner: { name:'Web Banner', width:1600, height:900, colors:['#102d35','#167b78'], accent:'#f6c85f', title:'BIG IDEAS.', subtitle:'MAKE AN IMPACT', titleY:.48, subtitleY:.61, titleSize:.12 },
+  thumbnail: { name:'Video Thumbnail', width:1280, height:720, colors:['#25133f','#a42c62'], accent:'#ffe36d', title:'WATCH NOW!', subtitle:'NEW VIDEO • NEW IDEAS', titleY:.48, subtitleY:.62, titleSize:.12 },
+  profile: { name:'Profile / Logo', width:1080, height:1080, colors:['#101b34','#247e89'], accent:'#f6d27b', title:'SS', subtitle:'YOUR BRAND', titleY:.47, subtitleY:.63, titleSize:.24 },
+  ad: { name:'Ad Creative', width:1080, height:1350, colors:['#3b1837','#bd5c53'], accent:'#ffe0a1', title:'NEW COLLECTION', subtitle:'DISCOVER MORE', titleY:.48, subtitleY:.59, titleSize:.095 }
+};
+const createDesignTemplate = key => {
+  const spec = designTemplates[key];
+  if (!spec) return;
+  [canvas, overlay, bgCanvas].forEach(target => { target.width = spec.width; target.height = spec.height; });
+  original = document.createElement('canvas');
+  original.width = spec.width; original.height = spec.height;
+  const bg = original.getContext('2d');
+  const gradient = bg.createLinearGradient(0, 0, spec.width, spec.height);
+  gradient.addColorStop(0, spec.colors[0]);
+  gradient.addColorStop(1, spec.colors[1]);
+  bg.fillStyle = gradient; bg.fillRect(0, 0, spec.width, spec.height);
+  bg.save();
+  bg.globalAlpha = .16; bg.fillStyle = spec.accent;
+  bg.beginPath(); bg.arc(spec.width*.82, spec.height*.18, Math.min(spec.width,spec.height)*.23, 0, Math.PI*2); bg.fill();
+  bg.globalAlpha = .10; bg.fillRect(spec.width*.08, spec.height*.13, spec.width*.012, spec.height*.72);
+  bg.restore();
+  ctx.clearRect(0,0,canvas.width,canvas.height); ctx.drawImage(original,0,0);
+  layers = [
+    {type:'text',name:'Headline',text:spec.title,x:spec.width/2,y:spec.height*spec.titleY,color:'#ffffff',size:Math.round(Math.min(spec.width,spec.height)*spec.titleSize),family:'Arial',font:'900 '+Math.round(Math.min(spec.width,spec.height)*spec.titleSize)+'px "Arial"',strokeColor:'#111827',strokeWidth:0,shadowBlur:12,shadowColor:'#101020',spacing:0,align:'center'},
+    {type:'text',name:'Subtitle',text:spec.subtitle,x:spec.width/2,y:spec.height*spec.subtitleY,color:spec.accent,size:Math.round(Math.min(spec.width,spec.height)*.032),family:'Arial',font:'bold '+Math.round(Math.min(spec.width,spec.height)*.032)+'px "Arial"',strokeColor:'#101827',strokeWidth:0,shadowBlur:0,spacing:2,align:'center'},
+    {type:'shape',name:'Accent bar',text:'',x:spec.width/2,y:spec.height*(spec.titleY+.075),size:Math.round(Math.min(spec.width,spec.height)*.006),color:spec.accent,opacity:100}
+  ];
+  selected = -1; bgColor='transparent'; bgImage=null; history=[]; future=[];
+  zoom=1; pan={x:0,y:0}; gesture=null; activePointerId=null; mode='select';
+  revokeExportUrl(); setZoom(); drawLayers(); syncBackground(); renderLayersList(); setEnabled(true); syncHistory();
+  empty.hidden=true; canvas.hidden=false; overlay.hidden=false; bgCanvas.hidden=false; stack.hidden=false;
+  fileState.textContent=spec.name+' · '+spec.width+' × '+spec.height;
+  $('resize-width').value=String(spec.width); $('resize-height').value=String(spec.height);
+  $('canvas-hint').textContent='Template ready · Add photos, edit text and customize layers';
+  document.querySelectorAll('[data-mode]').forEach(button=>button.classList.toggle('active',button.dataset.mode==='select'));
+  openEditorPanel('photos');
+  say(spec.name+' template created. Add your photos and customize every layer.');
+};
+document.querySelectorAll('[data-template]').forEach(button => button.addEventListener('click', () => createDesignTemplate(button.dataset.template)));
+
 const imageToProjectData = image => {
   const source = document.createElement('canvas');
   source.width = image.naturalWidth || image.width;
