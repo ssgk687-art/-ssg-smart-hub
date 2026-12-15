@@ -963,7 +963,12 @@ const designTemplates = {
   banner: { name:'Web Banner', width:1600, height:900, colors:['#102d35','#167b78'], accent:'#f6c85f', title:'BIG IDEAS.', subtitle:'MAKE AN IMPACT', titleY:.48, subtitleY:.61, titleSize:.12 },
   thumbnail: { name:'Video Thumbnail', width:1280, height:720, colors:['#25133f','#a42c62'], accent:'#ffe36d', title:'WATCH NOW!', subtitle:'NEW VIDEO • NEW IDEAS', titleY:.48, subtitleY:.62, titleSize:.12 },
   profile: { name:'Profile / Logo', width:1080, height:1080, colors:['#101b34','#247e89'], accent:'#f6d27b', title:'SS', subtitle:'YOUR BRAND', titleY:.47, subtitleY:.63, titleSize:.24 },
-  ad: { name:'Ad Creative', width:1080, height:1350, colors:['#3b1837','#bd5c53'], accent:'#ffe0a1', title:'NEW COLLECTION', subtitle:'DISCOVER MORE', titleY:.48, subtitleY:.59, titleSize:.095 }
+  ad: { name:'Ad Creative', width:1080, height:1350, colors:['#3b1837','#bd5c53'], accent:'#ffe0a1', title:'NEW COLLECTION', subtitle:'DISCOVER MORE', titleY:.48, subtitleY:.59, titleSize:.095 },
+  facebook: { name:'Facebook Cover', width:1640, height:624, colors:['#18385f','#3476a8'], accent:'#d9edff', title:'YOUR COMMUNITY', subtitle:'CONNECT WITH US', titleY:.47, subtitleY:.66, titleSize:.095 },
+  pinterest: { name:'Pinterest Pin', width:1000, height:1500, colors:['#55202d','#c24d55'], accent:'#ffe3df', title:'PIN YOUR IDEAS', subtitle:'SAVE FOR LATER', titleY:.47, subtitleY:.57, titleSize:.105 },
+  linkedin: { name:'LinkedIn Banner', width:1584, height:396, colors:['#12334c','#246c83'], accent:'#c8efff', title:'BUILD YOUR BRAND', subtitle:'PROFESSIONAL PROFILE', titleY:.46, subtitleY:.70, titleSize:.105 },
+  product: { name:'Product Card', width:1080, height:1080, colors:['#283c32','#8a9c63'], accent:'#f4e7bd', title:'MADE FOR YOU', subtitle:'FEATURED PRODUCT', titleY:.48, subtitleY:.61, titleSize:.105 },
+  event: { name:'Event Poster', width:1080, height:1350, colors:['#39234f','#9b5a8b'], accent:'#f4d6ff', title:'SAVE THE DATE', subtitle:"YOU'RE INVITED", titleY:.48, subtitleY:.61, titleSize:.105 }
 };
 const createDesignTemplate = key => {
   const spec = designTemplates[key];
