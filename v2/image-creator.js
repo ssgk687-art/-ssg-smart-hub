@@ -59,7 +59,7 @@ const setEnabled = enabled => {
     'brush-size', 'brush-hardness', 'brush-opacity', 'free-crop-mode', 'apply-free-crop', 'cancel-free-crop', 'text-input', 'add-text', 'clear-text', 'clear-bg', 'add-photo-layer',
     'text-color', 'font-size', 'text-outline-color', 'text-outline-width', 'text-shadow', 'text-spacing', 'text-align', 'update-text', 'duplicate-layer', 'add-shape', 'add-sticker', 'sticker-choice',
     'export-format', 'delete-layer', 'layer-up', 'layer-down', 'clear-text', 'zoom-range', 'layer-image-input',
-    'zoom-in', 'zoom-out', 'fit-view', 'pan-mode', 'background-input', 'auto-remove-bg', 'ai-remove-bg', 'bg-tolerance', 'filter-brightness', 'filter-contrast', 'apply-filter', 'layer-scale', 'layer-opacity', 'layer-rotation', 'layer-flip-h', 'layer-flip-v', 'font-family', 'rotate-left', 'rotate-right', 'crop-ratio', 'apply-crop', 'resize-width', 'resize-height', 'apply-resize'
+    'zoom-in', 'zoom-out', 'fit-view', 'pan-mode', 'background-input', 'auto-remove-bg', 'ai-remove-bg', 'bg-tolerance', 'filter-brightness', 'filter-contrast', 'filter-saturation', 'filter-warmth', 'filter-tint', 'apply-filter', 'layer-scale', 'layer-opacity', 'layer-rotation', 'layer-flip-h', 'layer-flip-v', 'font-family', 'rotate-left', 'rotate-right', 'crop-ratio', 'apply-crop', 'resize-width', 'resize-height', 'apply-resize'
   ];
   ids.forEach(id => { const element = $(id); if (element) element.disabled = !enabled; });
   document.querySelectorAll('[data-bg]').forEach(element => { element.disabled = !enabled; });
@@ -1070,7 +1070,16 @@ const filterNames = {
   sunset: 'sepia(.28) saturate(1.48) hue-rotate(-8deg)',
   emerald: 'hue-rotate(78deg) saturate(1.22) contrast(1.04)',
   noir: 'grayscale(1) contrast(1.42) brightness(.92)',
-  film: 'sepia(.16) contrast(.92) saturate(.82) brightness(1.03)'
+  film: 'sepia(.16) contrast(.92) saturate(.82) brightness(1.03)',
+  soft: 'brightness(1.06) contrast(.9) saturate(.88)',
+  golden: 'sepia(.22) saturate(1.28) brightness(1.04)',
+  arctic: 'hue-rotate(178deg) saturate(.72) brightness(1.04)',
+  rose: 'sepia(.12) hue-rotate(322deg) saturate(1.18)',
+  teal: 'hue-rotate(145deg) saturate(1.12) contrast(1.05)',
+  pastel: 'saturate(.72) brightness(1.08) contrast(.9)',
+  highkey: 'brightness(1.18) contrast(.86) saturate(.9)',
+  lowkey: 'brightness(.82) contrast(1.22) saturate(.92)',
+  vividwarm: 'sepia(.12) saturate(1.55) contrast(1.12)'
 };
 const renderFilterThumbnails = () => {
   document.querySelectorAll('[data-filter]').forEach(button => {
@@ -1105,11 +1114,24 @@ const renderFilterThumbnails = () => {
   });
 };
 let selectedFilter = 'original';
-const updateFilterPreview = () => {
+const filterAdjustments = () => {
   const brightness = Number($('filter-brightness').value || 100);
   const contrast = Number($('filter-contrast').value || 100);
-  const preset = filterNames[selectedFilter] || 'none';
-  canvas.style.filter = [preset, 'brightness(' + brightness + '%)', 'contrast(' + contrast + '%)'].filter(value => value !== 'none').join(' ');
+  const saturation = Number($('filter-saturation').value || 100);
+  const warmth = Number($('filter-warmth').value || 0);
+  const tint = Number($('filter-tint').value || 0);
+  return [filterNames[selectedFilter] || 'none', 'brightness(' + brightness + '%)', 'contrast(' + contrast + '%)', 'saturate(' + saturation + '%)', 'sepia(' + warmth + '%)', 'hue-rotate(' + tint + 'deg)'].filter(value => value !== 'none').join(' ');
+};
+const updateFilterReadouts = () => {
+  $('filter-brightness-value').textContent = $('filter-brightness').value + '%';
+  $('filter-contrast-value').textContent = $('filter-contrast').value + '%';
+  $('filter-saturation-value').textContent = $('filter-saturation').value + '%';
+  $('filter-warmth-value').textContent = $('filter-warmth').value + '%';
+  $('filter-tint-value').textContent = $('filter-tint').value + '°';
+};
+const updateFilterPreview = () => {
+  canvas.style.filter = filterAdjustments();
+  updateFilterReadouts();
 };
 document.querySelectorAll('[data-filter]').forEach(button => {
   button.addEventListener('click', () => {
@@ -1119,29 +1141,17 @@ document.querySelectorAll('[data-filter]').forEach(button => {
     say(button.textContent.trim() + ' preview selected. Apply to keep it in your design.');
   });
 });
-['filter-brightness', 'filter-contrast'].forEach(id => $(id).addEventListener('input', updateFilterPreview));
+['filter-brightness', 'filter-contrast', 'filter-saturation', 'filter-warmth', 'filter-tint'].forEach(id => $(id).addEventListener('input', updateFilterPreview));
 $('apply-filter').addEventListener('click', () => {
   if (!original) { say('Choose a photo before applying a filter.'); return; }
   remember();
   const temporary = document.createElement('canvas');
   temporary.width = canvas.width; temporary.height = canvas.height;
   const tempContext = temporary.getContext('2d');
-  tempContext.filter = filterNames[selectedFilter] || 'none';
+  tempContext.filter = filterAdjustments();
   tempContext.drawImage(canvas, 0, 0);
-  const brightness = Number($('filter-brightness').value || 100);
-  const contrast = Number($('filter-contrast').value || 100);
-  if (brightness !== 100 || contrast !== 100) {
-    const adjusted = document.createElement('canvas');
-    adjusted.width = canvas.width; adjusted.height = canvas.height;
-    const adjustedContext = adjusted.getContext('2d');
-    adjustedContext.filter = 'brightness(' + brightness + '%) contrast(' + contrast + '%)';
-    adjustedContext.drawImage(temporary, 0, 0);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(adjusted, 0, 0);
-  } else {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(temporary, 0, 0);
-  }
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(temporary, 0, 0);
   canvas.style.filter = 'none';
   say('Filter applied. Use Undo to compare or reverse.');
 });
