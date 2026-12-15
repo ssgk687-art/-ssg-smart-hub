@@ -35,6 +35,7 @@ let brushHardness = Number($('brush-hardness').value) || 70;
 let brushOpacity = Number($('brush-opacity').value) || 100;
 let cropMode = false;
 let cropSelection = null;
+let brushCursor = null;
 let bgColor = 'transparent';
 let bgImage = null;
 let history = [];
@@ -183,6 +184,7 @@ const drawLayers = () => {
     }
     octx.restore();
   });
+  if (brushCursor && (mode === 'erase' || mode === 'restore')) { octx.save(); octx.beginPath(); octx.arc(brushCursor.x,brushCursor.y,brushSize/2,0,Math.PI*2); octx.strokeStyle='#ffffff'; octx.lineWidth=Math.max(1,canvas.width/900); octx.setLineDash([5,4]); octx.stroke(); octx.restore(); }
   if (cropSelection) { octx.save(); octx.strokeStyle = '#ffffff'; octx.lineWidth = Math.max(2, canvas.width / 500); octx.setLineDash([12,7]); octx.fillStyle = '#68e6d8'; octx.globalAlpha = .13; octx.fillRect(cropSelection.left,cropSelection.top,cropSelection.width,cropSelection.height); octx.globalAlpha = 1; octx.strokeRect(cropSelection.left,cropSelection.top,cropSelection.width,cropSelection.height); octx.restore(); }
 };
 
@@ -479,7 +481,9 @@ overlay.addEventListener('pointerdown', event => {
 });
 
 overlay.addEventListener('pointermove', event => {
-  if (pinchBase || !gesture || gesture.pointerId !== event.pointerId) return;
+  if (pinchBase) return;
+  if (!gesture) { if (mode === 'erase' || mode === 'restore') { const point=canvasPoint(event,true); if(point){brushCursor=point;drawLayers();} } return; }
+  if (gesture.pointerId !== event.pointerId) return;
   event.preventDefault();
   if (gesture.kind === 'brush') {
     const point = canvasPoint(event);
@@ -501,6 +505,7 @@ overlay.addEventListener('pointermove', event => {
   }
 });
 let pinchBase=null;const touchDistance=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);overlay.addEventListener('touchstart',e=>{if(e.touches.length!==2)return;e.preventDefault();gesture=null;activePointerId=null;pinchBase={distance:Math.max(1,touchDistance(e.touches)),zoom};},{passive:false});overlay.addEventListener('touchmove',e=>{if(!pinchBase||e.touches.length!==2)return;e.preventDefault();zoom=Math.max(.5,Math.min(2.5,pinchBase.zoom*touchDistance(e.touches)/pinchBase.distance));setZoom();},{passive:false});const finishPinch=e=>{if(e.touches.length<2&&pinchBase){pinchBase=null;say('Pinch zoom: '+Math.round(zoom*100)+'%.');}};overlay.addEventListener('touchend',finishPinch,{passive:true});overlay.addEventListener('touchcancel',finishPinch,{passive:true});
+overlay.addEventListener('pointerleave',()=>{if(brushCursor){brushCursor=null;drawLayers();}});
 overlay.addEventListener('pointerup', event => finishGesture(event.pointerId));
 overlay.addEventListener('pointercancel', event => finishGesture(event.pointerId));
 overlay.addEventListener('lostpointercapture', event => finishGesture(event.pointerId));
