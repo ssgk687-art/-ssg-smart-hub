@@ -77,16 +77,33 @@
     }
     const tensor = new window.ort.Tensor('float32', input, [1, 3, 320, 320]);
     const result = await session.run({ [session.inputNames[0]]: tensor });
-    const raw = result[session.outputNames[0]].data;
+    // Some ONNX exports expose auxiliary decoder outputs before/after the
+    // final saliency map. Select the full-resolution 320x320 mask explicitly.
+    const output = session.outputNames
+      .map(name => result[name])
+      .find(item => item?.data?.length === 320 * 320);
+    if (!output) throw new Error('The AI model returned an unexpected mask size. Your photo was not changed.');
+    const raw = output.data;
     let min = Infinity, max = -Infinity;
-    for (let i = 0; i < raw.length; i++) { if (raw[i] < min) min = raw[i]; if (raw[i] > max) max = raw[i]; }
+    for (let i = 0; i < raw.length; i++) {
+      const value = Number(raw[i]);
+      if (!Number.isFinite(value)) throw new Error('The AI model returned invalid mask values. Your photo was not changed.');
+      if (value < min) min = value;
+      if (value > max) max = value;
+    }
     const range = Math.max(1e-8, max - min);
+    if (range < 1e-5) throw new Error('The AI model could not distinguish the subject from this background. Try another photo.');
     const smallMask = document.createElement('canvas');
     smallMask.width = 320; smallMask.height = 320;
     const smallContext = smallMask.getContext('2d');
     const maskPixels = smallContext.createImageData(320, 320);
     for (let i = 0; i < 320 * 320; i++) {
-      const offset = i * 4, alpha = Math.round(Math.max(0, Math.min(1, (raw[i] - min) / range)) * 255);
+      // Convert the saliency map into a cleaner cutout while retaining a
+      // feathered transition around hair, clothing and other fine edges.
+      const normalized = Math.max(0, Math.min(1, (raw[i] - min) / range));
+      const t = Math.max(0, Math.min(1, (normalized - 0.16) / 0.58));
+      const alphaValue = t * t * (3 - 2 * t);
+      const offset = i * 4, alpha = Math.round(alphaValue * 255);
       maskPixels.data[offset] = 255; maskPixels.data[offset + 1] = 255; maskPixels.data[offset + 2] = 255; maskPixels.data[offset + 3] = alpha;
     }
     smallContext.putImageData(maskPixels, 0, 0);
