@@ -271,7 +271,12 @@
       <h3>Save your design</h3>
       <label class="field-label" for="export-format">Export format</label>
       <select id="export-format" class="text-field"><option value="image/png">PNG · transparent</option><option value="image/jpeg">JPG · photo</option></select>
-      <button class="primary-btn full" id="download-btn" type="button" disabled>Prepare download</button>
+      <button class="primary-btn full" id="download-btn" type="button" disabled>Prepare image download</button>
+      <div class="button-row project-actions">
+        <button class="secondary-btn" id="save-project-btn" type="button" disabled>Save editable project</button>
+        <button class="secondary-btn" id="open-project-btn" type="button">Open project</button>
+      </div>
+      <input id="project-input" type="file" accept=".ssgproject,application/json" hidden>
       <p id="status" class="status" role="status" aria-live="polite">Choose a photo to start. Your files are not uploaded.</p>
     </div>
   </section>
