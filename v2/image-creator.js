@@ -666,7 +666,7 @@ const exportFile = async () => {
   }
 };
 window.__ssgExport = exportFile;
-saveBtn.addEventListener('click', exportFile);
+saveBtn.addEventListener('click', () => { openEditorPanel('export'); exportFile(); });
 downloadBtn.addEventListener('click', exportFile);
 
 
