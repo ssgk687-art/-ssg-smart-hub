@@ -44,15 +44,16 @@ let gesture = null;
 let activePointerId = null;
 let loadToken = 0;
 let exportUrl = null;
+let sampledBackgroundColor = null;
 
 const say = message => { status.textContent = message; };
 const cloneLayers = source => source.map(layer => ({ ...layer }));
 const setEnabled = enabled => {
   const ids = [
     'undo-btn', 'redo-btn', 'reset-btn', 'save-btn', 'download-btn',
-    'brush-size', 'text-input', 'add-text', 'clear-text', 'clear-bg',
+    'brush-size', 'text-input', 'add-text', 'clear-text', 'clear-bg', 'add-photo-layer',
     'text-color', 'font-size', 'add-shape', 'add-sticker', 'sticker-choice',
-    'export-format', 'delete-layer', 'layer-up', 'layer-down', 'clear-text', 'zoom-range',
+    'export-format', 'delete-layer', 'layer-up', 'layer-down', 'clear-text', 'zoom-range', 'layer-image-input',
     'zoom-in', 'zoom-out', 'fit-view', 'pan-mode', 'background-input', 'auto-remove-bg', 'bg-tolerance', 'filter-brightness', 'filter-contrast', 'apply-filter'
   ];
   ids.forEach(id => { const element = $(id); if (element) element.disabled = !enabled; });
@@ -144,7 +145,9 @@ const drawLayers = () => {
     }
     octx.setLineDash([]);
     octx.fillStyle = layer.color;
-    if (layer.type === 'text') {
+    if (layer.type === 'image' && layer.image) {
+      octx.drawImage(layer.image, layer.x - layer.width / 2, layer.y - layer.height / 2, layer.width, layer.height);
+    } else if (layer.type === 'text') {
       octx.font = layer.font;
       octx.textAlign = 'center';
       octx.textBaseline = 'middle';
@@ -164,7 +167,10 @@ const drawLayers = () => {
 const layerBounds = layer => {
   let width = layer.size;
   let height = layer.size;
-  if (layer.type === 'text') {
+  if (layer.type === 'image') {
+    width = layer.width || layer.size;
+    height = layer.height || layer.size;
+  } else if (layer.type === 'text') {
     octx.save();
     octx.font = layer.font;
     width = Math.max(24, octx.measureText(layer.text).width);
@@ -219,7 +225,7 @@ const renderLayersList = () => {
     const row = document.createElement('button');
     row.type = 'button';
     row.className = 'layer-row' + (index === selected ? ' selected' : '');
-    row.textContent = (layer.type === 'text' ? 'T' : layer.type === 'sticker' ? '★' : '■') + ' ' + (layer.text || 'Shape').slice(0, 22);
+    row.textContent = (layer.type === 'image' ? '▧' : layer.type === 'text' ? 'T' : layer.type === 'sticker' ? '★' : '■') + ' ' + (layer.name || layer.text || (layer.type === 'image' ? 'Photo' : 'Shape')).slice(0, 22);
     row.setAttribute('aria-pressed', String(index === selected));
     row.addEventListener('click', () => {
       selected = index;
@@ -383,6 +389,20 @@ overlay.addEventListener('pointerdown', event => {
     gesture = { kind: 'pan', pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, panX: pan.x, panY: pan.y };
     return;
   }
+  if (mode === 'sample') {
+    const pixel = ctx.getImageData(Math.floor(point.x), Math.floor(point.y), 1, 1).data;
+    sampledBackgroundColor = [pixel[0], pixel[1], pixel[2]];
+    const chip = $('sampled-bg-color');
+    if (chip) { chip.hidden = false; chip.style.backgroundColor = 'rgb(' + sampledBackgroundColor.join(',') + ')'; }
+    say('Background color sampled. Open Background and tap Remove background.');
+    mode = 'select';
+    document.querySelectorAll('[data-mode]').forEach(button => {
+      const active = button.dataset.mode === 'select';
+      button.classList.toggle('selected', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+    return;
+  }
   if (mode === 'erase' || mode === 'restore') {
     remember();
     gesture = { kind: 'brush', pointerId: event.pointerId, last: point };
@@ -500,6 +520,33 @@ $('clear-bg').addEventListener('click', () => {
   bgImage = null;
   syncBackground();
   say('Background cleared.');
+});
+
+const photoLayerInput = $('layer-image-input');
+$('add-photo-layer').addEventListener('click', () => photoLayerInput.click());
+photoLayerInput.addEventListener('change', event => {
+  const file = event.target.files?.[0];
+  event.target.value = '';
+  if (!file) return;
+  if (!/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > MAX_FILE_BYTES) {
+    say('Choose a PNG, JPG or WebP photo smaller than 25 MB.');
+    return;
+  }
+  const url = URL.createObjectURL(file);
+  const photo = new Image();
+  photo.onload = () => {
+    URL.revokeObjectURL(url);
+    const maxWidth = canvas.width * .42;
+    const scale = Math.min(maxWidth / photo.naturalWidth, (canvas.height * .55) / photo.naturalHeight, 1);
+    remember();
+    layers.push({type:'image',name:file.name.replace(/\.[^.]+$/,'').slice(0,24),image:photo,x:canvas.width/2,y:canvas.height/2,width:photo.naturalWidth*scale,height:photo.naturalHeight*scale});
+    selected=layers.length-1;
+    drawLayers();
+    renderLayersList();
+    say('Photo layer added. Drag it to position; add more photos to build a collage.');
+  };
+  photo.onerror = () => { URL.revokeObjectURL(url); say('This photo could not be opened.'); };
+  photo.src = url;
 });
 
 const addLayer = layer => {
@@ -704,36 +751,45 @@ openEditorPanel('cutout');
    This deliberately does not claim semantic person/object detection. */
 const autoRemoveBackground = () => {
   if (!original) { say('Choose a photo before removing its background.'); return; }
-  remember();
   const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
   const data = image.data, width = canvas.width, height = canvas.height;
   const count = width * height;
   const seen = new Uint8Array(count);
   const queue = new Int32Array(count);
-  let head = 0, tail = 0;
-  const corners = [[0,0],[width-1,0],[0,height-1],[width-1,height-1]].map(([x,y]) => {
-    const i = (y * width + x) * 4;
-    return [data[i], data[i+1], data[i+2]];
-  });
-  const reference = [0,1,2].map(channel => corners.reduce((sum, pixel) => sum + pixel[channel], 0) / corners.length);
-  const tolerance = Number($('bg-tolerance').value || 36) * 2.25;
-  const enqueue = index => { if (index >= 0 && index < count && !seen[index]) { seen[index] = 1; queue[tail++] = index; } };
-  for (let x=0; x<width; x++) { enqueue(x); enqueue((height-1)*width+x); }
-  for (let y=0; y<height; y++) { enqueue(y*width); enqueue(y*width+width-1); }
-  while (head < tail) {
-    const index = queue[head++], offset = index * 4;
-    const distance = Math.hypot(data[offset]-reference[0], data[offset+1]-reference[1], data[offset+2]-reference[2]);
-    if (distance > tolerance) continue;
-    data[offset+3] = 0;
-    const x = index % width, y = Math.floor(index / width);
-    if (x) enqueue(index-1);
-    if (x < width-1) enqueue(index+1);
-    if (y) enqueue(index-width);
-    if (y < height-1) enqueue(index+width);
+  let head = 0, tail = 0, removed = 0;
+  let reference = sampledBackgroundColor;
+  if (!reference) {
+    const edge = [];
+    for (let x=0; x<width; x+=Math.max(1,Math.floor(width/32))) {
+      for (const y of [0,height-1]) { const i=(y*width+x)*4; edge.push([data[i],data[i+1],data[i+2]]); }
+    }
+    for (let y=0; y<height; y+=Math.max(1,Math.floor(height/32))) {
+      for (const x of [0,width-1]) { const i=(y*width+x)*4; edge.push([data[i],data[i+1],data[i+2]]); }
+    }
+    reference=[0,1,2].map(c=>{const v=edge.map(p=>p[c]).sort((a,b)=>a-b);return v[Math.floor(v.length/2)]||0;});
   }
-  ctx.putImageData(image, 0, 0);
-  say('Automatic color-based removal complete. Check the edges and use Restore for missed areas.');
-};
+  const tolerance = Number($('bg-tolerance').value || 36) * 1.7;
+  const enqueue = index => { if(index>=0&&index<count&&!seen[index]){seen[index]=1;queue[tail++]=index;} };
+  for(let x=0;x<width;x++){enqueue(x);enqueue((height-1)*width+x);}
+  for(let y=0;y<height;y++){enqueue(y*width);enqueue(y*width+width-1);}
+  while(head<tail){
+    const index=queue[head++],offset=index*4;
+    const distance=Math.hypot(data[offset]-reference[0],data[offset+1]-reference[1],data[offset+2]-reference[2]);
+    if(distance>tolerance)continue;
+    data[offset+3]=0;removed++;
+    const x=index%width,y=Math.floor(index/width);
+    if(x)enqueue(index-1);if(x<width-1)enqueue(index+1);if(y)enqueue(index-width);if(y<height-1)enqueue(index+width);
+  }
+  if(removed/count>.82){
+    say('Safety stop: this color would remove most of the photo. Tap Sample BG and choose a background-only area, then try again with lower strength.');
+    return;
+  }
+  remember();
+  ctx.putImageData(image,0,0);
+  sampledBackgroundColor=null;
+  const chip=$('sampled-bg-color');if(chip)chip.hidden=true;
+  say('Background removed from connected matching areas. Refine edges with Erase and Restore.');
+
 $('auto-remove-bg').addEventListener('click', autoRemoveBackground);
 $('bg-tolerance').addEventListener('input', () => {
   $('bg-tolerance-value').textContent = $('bg-tolerance').value;
