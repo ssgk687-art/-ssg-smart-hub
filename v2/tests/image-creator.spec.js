@@ -142,3 +142,28 @@ test('both add-photo controls open the native photo picker',async({page})=>{
  await page.locator('#choose-image-icon').click();
  expect(await picker).toBeTruthy();
 });
+
+test('multi-photo collage adds another movable image layer and exports it',async({page})=>{
+ await loadFixture(page);
+ await openPanel(page,'text');
+ await expect(page.locator('#add-photo-layer')).toBeEnabled();
+ await page.locator('#layer-image-input').setInputFiles({name:'second-photo.png',mimeType:'image/png',buffer:Buffer.from(await page.evaluate(()=>window.__fixture.split(',')[1]),'base64')});
+ await expect(page.locator('#layer-count')).toHaveText('1 layer');
+ await expect(page.locator('#layers-list .layer-row')).toContainText('second-photo');
+ const bounds=await page.locator('#design-overlay').evaluate(c=>{const d=c.getContext('2d').getImageData(450,450,1,1).data;return d[3]});
+ expect(bounds).toBeGreaterThan(0);
+ await openPanel(page,'export');
+ await page.locator('#download-btn').click();
+ await expect(page.locator('#download-link')).toBeVisible();
+});
+
+test('sampled background removal safety-stops when it would erase most of the photo',async({page})=>{
+ await loadFixture(page);
+ await openPanel(page,'cutout');
+ await page.getByRole('button',{name:'Sample BG'}).click();
+ const overlay=page.locator('#design-overlay');
+ await overlay.evaluate(c=>{c.setPointerCapture=()=>{};const r=c.getBoundingClientRect(),x=r.left+r.width*.08,y=r.top+r.height*.08;c.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:12,pointerType:'touch',clientX:x,clientY:y}));c.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:12,pointerType:'touch',clientX:x,clientY:y}))});
+ await openPanel(page,'background');
+ await page.locator('#auto-remove-bg').click();
+ await expect(page.locator('#status')).toContainText('Safety stop');
+});
