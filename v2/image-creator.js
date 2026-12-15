@@ -29,7 +29,7 @@ const MAX_HISTORY_BYTES = 48 * 1024 * 1024;
 const MAX_HISTORY_STEPS = 16;
 
 let original = null;
-let mode = 'erase';
+let mode = 'select';
 let brushSize = Number(brush.value) || 36;
 let bgColor = 'transparent';
 let bgImage = null;
@@ -291,7 +291,17 @@ const loadPhoto = file => {
     setEnabled(true);
     syncHistory();
     renderLayersList();
-    say('Photo ready. Erase, restore, add text and build your design.');
+    mode = 'select';
+    document.querySelectorAll('[data-mode]').forEach(button => {
+      const active = button.dataset.mode === 'select';
+      button.classList.toggle('selected', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+    canvas.style.filter = 'none';
+    selectedFilter = 'original';
+    document.querySelectorAll('[data-filter]').forEach(button => button.classList.toggle('active', button.dataset.filter === 'original'));
+    updateFilterPreview();
+    say('Photo ready. Select / Move is active. Choose Erase only when you want to remove pixels.');
   };
   image.onerror = () => {
     URL.revokeObjectURL(url);
@@ -301,6 +311,8 @@ const loadPhoto = file => {
 };
 
 $('choose-image').addEventListener('click', () => input.click());
+const chooseImageIcon = $('choose-image-icon');
+if (chooseImageIcon) chooseImageIcon.addEventListener('click', () => input.click());
 const fallbackChoose = $('choose-image-fallback');
 if (fallbackChoose) fallbackChoose.addEventListener('click', () => input.click());
 input.addEventListener('change', () => {
@@ -732,12 +744,21 @@ const filterNames = {
   vivid: 'saturate(1.65) contrast(1.08)'
 };
 let selectedFilter = 'original';
+const updateFilterPreview = () => {
+  const brightness = Number($('filter-brightness').value || 100);
+  const contrast = Number($('filter-contrast').value || 100);
+  const preset = filterNames[selectedFilter] || 'none';
+  canvas.style.filter = [preset, 'brightness(' + brightness + '%)', 'contrast(' + contrast + '%)'].filter(value => value !== 'none').join(' ');
+};
 document.querySelectorAll('[data-filter]').forEach(button => {
   button.addEventListener('click', () => {
     selectedFilter = button.dataset.filter;
     document.querySelectorAll('[data-filter]').forEach(item => item.classList.toggle('active', item === button));
+    updateFilterPreview();
+    say(button.textContent.trim() + ' preview selected. Apply to keep it in your design.');
   });
 });
+['filter-brightness', 'filter-contrast'].forEach(id => $(id).addEventListener('input', updateFilterPreview));
 $('apply-filter').addEventListener('click', () => {
   if (!original) { say('Choose a photo before applying a filter.'); return; }
   remember();
@@ -760,6 +781,7 @@ $('apply-filter').addEventListener('click', () => {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(temporary, 0, 0);
   }
+  canvas.style.filter = 'none';
   say('Filter applied. Use Undo to compare or reverse.');
 });
 
