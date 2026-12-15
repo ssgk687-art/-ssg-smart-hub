@@ -223,3 +223,35 @@ test('real U2NetP model loads in-browser and returns a usable local alpha mask',
  expect(result.nonzero).toBeGreaterThan(0);
  expect(result.nonzero).toBeLessThan(result.length);
 });
+
+
+test('selected layer transform controls resize rotate change opacity and flip',async({page})=>{
+ await loadFixture(page);
+ await openPanel(page,'text');
+ await page.locator('#text-input').fill('Transform');
+ await page.locator('#add-text').click();
+ await openPanel(page,'layers');
+ await expect(page.locator('#layer-scale')).toBeEnabled();
+ await page.locator('#layer-scale').fill('150');
+ await page.locator('#layer-opacity').fill('65');
+ await page.locator('#layer-rotation').fill('35');
+ await page.locator('#layer-flip-h').click();
+ const state=await page.locator('#design-overlay').evaluate(canvas=>{
+  const ctx=canvas.getContext('2d');
+  return {width:canvas.width,height:canvas.height,hasPixels:ctx.getImageData(0,0,canvas.width,canvas.height).data.some((v,i)=>i%4===3&&v>0)};
+ });
+ expect(state.hasPixels).toBeTruthy();
+ await page.locator('#undo-btn').click();
+ await page.locator('#redo-btn').click();
+});
+
+test('text font family selector is enabled for a selected text layer',async({page})=>{
+ await loadFixture(page);
+ await openPanel(page,'text');
+ await page.locator('#text-input').fill('Typography');
+ await page.locator('#add-text').click();
+ await expect(page.locator('#font-family')).toBeEnabled();
+ await page.locator('#font-family').selectOption('Georgia');
+ await openPanel(page,'layers');
+ await expect(page.locator('#layer-count')).toHaveText('1 layer');
+});
