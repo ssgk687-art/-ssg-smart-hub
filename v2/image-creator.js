@@ -54,7 +54,7 @@ const setEnabled = enabled => {
     'brush-size', 'text-input', 'add-text', 'clear-text', 'clear-bg', 'add-photo-layer',
     'text-color', 'font-size', 'add-shape', 'add-sticker', 'sticker-choice',
     'export-format', 'delete-layer', 'layer-up', 'layer-down', 'clear-text', 'zoom-range', 'layer-image-input',
-    'zoom-in', 'zoom-out', 'fit-view', 'pan-mode', 'background-input', 'auto-remove-bg', 'bg-tolerance', 'filter-brightness', 'filter-contrast', 'apply-filter'
+    'zoom-in', 'zoom-out', 'fit-view', 'pan-mode', 'background-input', 'auto-remove-bg', 'ai-remove-bg', 'bg-tolerance', 'filter-brightness', 'filter-contrast', 'apply-filter'
   ];
   ids.forEach(id => { const element = $(id); if (element) element.disabled = !enabled; });
   document.querySelectorAll('[data-bg]').forEach(element => { element.disabled = !enabled; });
@@ -750,6 +750,36 @@ openEditorPanel('cutout');
 
 /* Offline, non-AI background removal: flood-fill similar edge-connected colors.
    This deliberately does not claim semantic person/object detection. */
+const autoRemoveWithAI = async () => {
+  const button = $('ai-remove-bg');
+  if (!original) { say('Choose a photo before using AI background removal.'); return; }
+  if (!window.SSGAIBackground?.remove) { say('The on-device AI engine is not ready. Refresh the editor and retry.'); return; }
+  button.disabled = true;
+  const oldLabel = button.textContent;
+  button.textContent = 'Loading AI model…';
+  say('Preparing the free AI model. The first download is about 4.6 MB; your photo stays on this device.');
+  try {
+    const mask = await window.SSGAIBackground.remove(canvas);
+    let total = 0, visible = 0;
+    for (let i = 0; i < mask.length; i++) { total += mask[i]; if (mask[i] > 24) visible++; }
+    const coverage = visible / Math.max(1, mask.length);
+    if (coverage < 0.015 || coverage > 0.985) {
+      say('AI result was uncertain for this photo, so no pixels were changed. Try the color tool or manual brush instead.');
+      return;
+    }
+    const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    for (let i = 0; i < mask.length; i++) image.data[i * 4 + 3] = Math.round(image.data[i * 4 + 3] * mask[i] / 255);
+    remember();
+    ctx.putImageData(image, 0, 0);
+    say('AI background removed on your device. Use Restore to bring back details or Undo to reverse.');
+  } catch (error) {
+    say(error?.message || 'AI background removal could not run. Your photo was not changed.');
+  } finally {
+    button.disabled = !original;
+    button.textContent = oldLabel;
+  }
+};
+
 const autoRemoveBackground = () => {
   if (!original) { say('Choose a photo before removing its background.'); return; }
   const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
@@ -793,6 +823,7 @@ const autoRemoveBackground = () => {
 };
 
 $('auto-remove-bg').addEventListener('click', autoRemoveBackground);
+$('ai-remove-bg').addEventListener('click', autoRemoveWithAI);
 $('bg-tolerance').addEventListener('input', () => {
   $('bg-tolerance-value').textContent = $('bg-tolerance').value;
 });
