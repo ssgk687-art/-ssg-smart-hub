@@ -86,6 +86,33 @@
         <button type="button" class="design-template" data-template="product"><span class="template-art template-product"><b>MADE<br>FOR YOU</b><i>FEATURED PRODUCT</i></span><strong data-i18n="productTemplate">Product Card</strong><small data-i18n="productSize">Square · 1080 × 1080</small></button>
         <button type="button" class="design-template" data-template="event"><span class="template-art template-event"><b>SAVE<br>THE DATE</b><i>YOU'RE INVITED</i></span><strong data-i18n="eventTemplate">Event Poster</strong><small data-i18n="eventSize">Portrait · 1080 × 1350</small></button>
       </div>
+      <section class="design-kit-section" aria-label="Brand kit">
+        <h3 data-i18n="brandKitTitle">Your brand kit</h3>
+        <p class="helper" data-i18n="brandKitHint">Save your colors and font on this device, then apply them to any design.</p>
+        <div class="design-settings brand-kit-colors">
+          <label data-i18n="brandPrimary">Primary<input id="brand-primary" type="color" value="#ffffff"></label>
+          <label data-i18n="brandSecondary">Secondary<input id="brand-secondary" type="color" value="#f5c86a"></label>
+          <label data-i18n="brandAccent">Accent<input id="brand-accent" type="color" value="#66e6df"></label>
+        </div>
+        <label class="field-label" for="brand-font" data-i18n="brandFont">Brand font</label>
+        <select id="brand-font" class="text-field">
+          <option value="Arial">Modern</option><option value="Georgia">Classic</option><option value="Impact">Bold</option><option value="Trebuchet MS">Friendly</option><option value="Verdana">Clean</option>
+        </select>
+        <div class="button-row">
+          <button class="secondary-btn" id="save-brand-kit" type="button" data-i18n="saveBrandKit">Save brand kit</button>
+          <button class="secondary-btn" id="apply-brand-kit" type="button" data-i18n="applyBrandKit">Apply to design</button>
+        </div>
+        <p class="helper" id="brand-kit-status" role="status" data-i18n="brandKitLocal">Saved only on this device.</p>
+      </section>
+      <section class="design-kit-section" aria-label="Layout grids">
+        <h3 data-i18n="layoutGridTitle">Layout grids</h3>
+        <p class="helper" data-i18n="layoutGridHint">Create editable photo-and-text compositions on your canvas.</p>
+        <div class="layout-preset-grid">
+          <button class="secondary-btn" type="button" data-layout="split" data-i18n="layoutSplit">Two columns</button>
+          <button class="secondary-btn" type="button" data-layout="stacked" data-i18n="layoutStacked">Hero + caption</button>
+          <button class="secondary-btn" type="button" data-layout="three" data-i18n="layoutThree">Three panels</button>
+        </div>
+      </section>
     </div>
     <div data-editor-panel="cutout" class="tool-content">
       <div class="mode-tabs" role="group" aria-label="Brush mode">
