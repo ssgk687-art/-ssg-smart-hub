@@ -317,11 +317,11 @@ test('free crop lets the user draw and apply a custom selection',async({page})=>
 test('selected text supports outline, shadow, spacing, alignment and text replacement',async({page})=>{
  await loadFixture(page);await openPanel(page,'text');
  await page.locator('#text-input').fill('PRO');
+ await page.locator('#add-text').click();
  await page.locator('#text-outline-width').fill('5');
  await page.locator('#text-shadow').fill('8');
  await page.locator('#text-spacing').fill('3');
  await page.locator('#text-align').selectOption('left');
- await page.locator('#add-text').click();
  await page.locator('#text-input').fill('PRO EDITOR');
  await page.locator('#update-text').click();
  await expect(page.locator('#layers-list')).toContainText('PRO EDITOR');
