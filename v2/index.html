@@ -37,7 +37,7 @@
     </div>
     <div class="canvas-wrap" id="canvas-wrap">
       <div class="empty-state" id="empty-state">
-        <span class="upload-symbol" aria-hidden="true">＋</span>
+        <button class="upload-symbol" id="choose-image-icon" type="button" aria-label="Choose a photo">＋</button>
         <b>Start with a photo</b>
         <span>Choose a photo from your phone to begin editing.</span>
         <button class="primary-btn" id="choose-image-fallback" type="button">Choose image</button>
@@ -70,9 +70,9 @@
 
     <div data-editor-panel="cutout" class="tool-content">
       <div class="mode-tabs" role="group" aria-label="Brush mode">
-        <button class="mode-tab selected" type="button" data-mode="erase" aria-pressed="true">Erase</button>
+        <button class="mode-tab" type="button" data-mode="erase" aria-pressed="false">Erase</button>
         <button class="mode-tab" type="button" data-mode="restore" aria-pressed="false">Restore</button>
-        <button class="mode-tab" type="button" data-mode="select" aria-pressed="false">Select / Move</button>
+        <button class="mode-tab selected" type="button" data-mode="select" aria-pressed="true">Select / Move</button>
       </div>
       <label class="range-control" for="brush-size"><span>Brush size</span><output id="brush-size-value">36 px</output></label>
       <input id="brush-size" type="range" min="6" max="140" value="36" disabled>
