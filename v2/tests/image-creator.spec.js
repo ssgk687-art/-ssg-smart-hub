@@ -264,47 +264,6 @@ test('real U2NetP model segments a CC0 long-hair portrait with a busy background
  expect(result.backgroundCorner).toBeLessThan(180);
  expect(result.softEdges).toBeGreaterThan(0);
 });
- await page.goto('/v2/index.html');
- // CC0 sample photo by Halima Waziri, Wikimedia Commons:
- // https://commons.wikimedia.org/wiki/File:A_woman_with_beautiful_hair_style.jpg
- const fixtureHeaders={'User-Agent':'Mozilla/5.0 (compatible; SSG-SMART-HUB-Tests/1.0)','Referer':'https://commons.wikimedia.org/'};
- let response=await page.request.get('https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/A_woman_with_beautiful_hair_style.jpg/500px-A_woman_with_beautiful_hair_style.jpg',{headers:fixtureHeaders,timeout:45000});
- if(!response.ok())response=await page.request.get('https://upload.wikimedia.org/wikipedia/commons/e/e2/A_woman_with_beautiful_hair_style.jpg',{headers:fixtureHeaders,timeout:45000});
- expect(response.ok(), 'CC0 portrait fixture request returned HTTP '+response.status()+' from '+response.url()).toBeTruthy();
- const photo=await response.body();
- expect(photo.length).toBeGreaterThan(50000);
- await page.locator('#image-input').setInputFiles({name:'cc0-braided-hair-portrait.jpg',mimeType:'image/jpeg',buffer:photo});
- await expect(page.locator('#editor-canvas')).toBeVisible();
- const result=await page.evaluate(async()=>{
-  const canvas=document.querySelector('#editor-canvas');
-  const mask=await window.SSGAIBackground.remove(canvas);
-  let min=255,max=0,foreground=0,soft=0;
-  for(const value of mask){if(value<min)min=value;if(value>max)max=value;if(value>24)foreground++;if(value>0&&value<255)soft++;}
-  const average=(x0,y0,x1,y1)=>{
-   let sum=0,count=0;
-   for(let y=Math.floor(y0*canvas.height);y<Math.ceil(y1*canvas.height);y++)
-    for(let x=Math.floor(x0*canvas.width);x<Math.ceil(x1*canvas.width);x++){sum+=mask[y*canvas.width+x];count++;}
-   return sum/Math.max(1,count);
-  };
-  return {
-   length:mask.length,width:canvas.width,height:canvas.height,min,max,
-   coverage:foreground/mask.length,softEdges:soft,
-   backgroundCorners:(average(0,0,.12,.12)+average(.88,0,1,.12)+average(0,.88,.12,1)+average(.88,.88,1,1))/4,
-   subjectCore:average(.2,.25,.8,.85),
-   braidRegion:average(.05,.05,.95,.55)
-  };
- });
- expect(result.length).toBe(result.width*result.height);
- expect(result.max).toBeGreaterThan(result.min);
- expect(result.coverage).toBeGreaterThan(.05);
- expect(result.coverage).toBeLessThan(.95);
- expect(result.backgroundCorners).toBeLessThan(100);
- expect(result.subjectCore).toBeGreaterThan(80);
- expect(result.braidRegion).toBeGreaterThan(40);
- expect(result.softEdges).toBeGreaterThan(0);
-});
-
-
 test('selected layer transform controls resize rotate change opacity and flip',async({page})=>{
  await loadFixture(page);
  await openPanel(page,'text');
