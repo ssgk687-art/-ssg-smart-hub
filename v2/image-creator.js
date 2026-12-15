@@ -789,6 +789,7 @@ const autoRemoveBackground = () => {
   sampledBackgroundColor=null;
   const chip=$('sampled-bg-color');if(chip)chip.hidden=true;
   say('Background removed from connected matching areas. Refine edges with Erase and Restore.');
+};
 
 $('auto-remove-bg').addEventListener('click', autoRemoveBackground);
 $('bg-tolerance').addEventListener('input', () => {
