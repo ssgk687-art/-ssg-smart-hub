@@ -229,8 +229,10 @@ test('real U2NetP model segments a CC0 braided-hair portrait locally',async({pag
  await page.goto('/v2/index.html');
  // CC0 sample photo by Halima Waziri, Wikimedia Commons:
  // https://commons.wikimedia.org/wiki/File:A_woman_with_beautiful_hair_style.jpg
- const response=await page.request.get('https://upload.wikimedia.org/wikipedia/commons/e/e2/A_woman_with_beautiful_hair_style.jpg');
- expect(response.ok()).toBeTruthy();
+ const fixtureHeaders={'User-Agent':'Mozilla/5.0 (compatible; SSG-SMART-HUB-Tests/1.0)','Referer':'https://commons.wikimedia.org/'};
+ let response=await page.request.get('https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/A_woman_with_beautiful_hair_style.jpg/500px-A_woman_with_beautiful_hair_style.jpg',{headers:fixtureHeaders,timeout:45000});
+ if(!response.ok())response=await page.request.get('https://upload.wikimedia.org/wikipedia/commons/e/e2/A_woman_with_beautiful_hair_style.jpg',{headers:fixtureHeaders,timeout:45000});
+ expect(response.ok(), 'CC0 portrait fixture request returned HTTP '+response.status()+' from '+response.url()).toBeTruthy();
  const photo=await response.body();
  expect(photo.length).toBeGreaterThan(50000);
  await page.locator('#image-input').setInputFiles({name:'cc0-braided-hair-portrait.jpg',mimeType:'image/jpeg',buffer:photo});
