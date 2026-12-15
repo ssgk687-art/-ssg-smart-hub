@@ -178,5 +178,5 @@
     for (let i = 0; i < alpha.length; i++) alpha[i] = fullPixels[i * 4 + 3];
     return alpha;
   };
-  window.SSGAIBackground = { remove };
+  window.SSGAIBackground = { remove, refineMatte };
 })();
