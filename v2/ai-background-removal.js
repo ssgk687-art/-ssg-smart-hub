@@ -60,6 +60,69 @@
     return sessionPromise;
   };
 
+  // Guided filtering aligns the soft saliency matte to real image edges.
+  // This preserves fine boundaries (hair, fur, fabric) better than a hard threshold.
+  const boxMean = (values, width, height, radius) => {
+    const stride = width + 1;
+    const integral = new Float64Array((width + 1) * (height + 1));
+    for (let y = 1; y <= height; y++) {
+      let row = 0;
+      for (let x = 1; x <= width; x++) {
+        row += values[(y - 1) * width + x - 1];
+        integral[y * stride + x] = integral[(y - 1) * stride + x] + row;
+      }
+    }
+    const output = new Float32Array(width * height);
+    for (let y = 0; y < height; y++) {
+      const y0 = Math.max(0, y - radius), y1 = Math.min(height, y + radius + 1);
+      for (let x = 0; x < width; x++) {
+        const x0 = Math.max(0, x - radius), x1 = Math.min(width, x + radius + 1);
+        const sum = integral[y1 * stride + x1] - integral[y0 * stride + x1] - integral[y1 * stride + x0] + integral[y0 * stride + x0];
+        output[y * width + x] = sum / ((x1 - x0) * (y1 - y0));
+      }
+    }
+    return output;
+  };
+
+  const refineMatte = (rawMask, guidePixels, width, height) => {
+    const count = width * height;
+    const guide = new Float32Array(count);
+    const mask = new Float32Array(count);
+    for (let i = 0; i < count; i++) {
+      const p = i * 4;
+      guide[i] = (0.299 * guidePixels[p] + 0.587 * guidePixels[p + 1] + 0.114 * guidePixels[p + 2]) / 255;
+      // U²-NetP exports a sigmoid saliency map. Keep its absolute confidence;
+      // per-photo min/max stretching can turn weak background noise into hair.
+      mask[i] = Math.max(0, Math.min(1, Number(rawMask[i])));
+    }
+    const radius = 4;
+    const meanGuide = boxMean(guide, width, height, radius);
+    const meanMask = boxMean(mask, width, height, radius);
+    const guideSquared = new Float32Array(count);
+    const guideMask = new Float32Array(count);
+    for (let i = 0; i < count; i++) { guideSquared[i] = guide[i] * guide[i]; guideMask[i] = guide[i] * mask[i]; }
+    const meanGuideSquared = boxMean(guideSquared, width, height, radius);
+    const meanGuideMask = boxMean(guideMask, width, height, radius);
+    const a = new Float32Array(count), b = new Float32Array(count);
+    for (let i = 0; i < count; i++) {
+      const variance = Math.max(0, meanGuideSquared[i] - meanGuide[i] * meanGuide[i]);
+      const covariance = meanGuideMask[i] - meanGuide[i] * meanMask[i];
+      a[i] = covariance / (variance + 0.0001);
+      b[i] = meanMask[i] - a[i] * meanGuide[i];
+    }
+    const meanA = boxMean(a, width, height, radius);
+    const meanB = boxMean(b, width, height, radius);
+    const refined = new Uint8ClampedArray(count);
+    for (let i = 0; i < count; i++) {
+      const confidence = Math.max(0, Math.min(1, meanA[i] * guide[i] + meanB[i]));
+      // A gentle smoothstep retains semi-transparent wisps instead of clipping
+      // every pixel below a hard foreground threshold.
+      const t = Math.max(0, Math.min(1, (confidence - 0.075) / 0.62));
+      refined[i] = Math.round((t * t * (3 - 2 * t)) * 255);
+    }
+    return refined;
+  };
+
   const remove = async sourceCanvas => {
     if (!sourceCanvas?.width || !sourceCanvas?.height) throw new Error('Choose a photo before using AI background removal.');
     const session = await getSession();
@@ -92,30 +155,15 @@
       .map(name => result[name])
       .find(item => item?.data?.length === 320 * 320);
     if (!output) throw new Error('The AI model returned an unexpected mask size. Your photo was not changed.');
-    const raw = output.data;
-    let min = Infinity, max = -Infinity;
-    // Ignore letterbox padding while estimating saliency contrast.
-    for (let y = offsetY; y < offsetY + drawHeight; y++) for (let x = offsetX; x < offsetX + drawWidth; x++) {
-      const value = Number(raw[y * 320 + x]);
-      if (!Number.isFinite(value)) throw new Error('The AI model returned invalid mask values. Your photo was not changed.');
-      if (value < min) min = value;
-      if (value > max) max = value;
-    }
-    const range = Math.max(1e-8, max - min);
-    if (range < 1e-5) throw new Error('The AI model could not distinguish the subject from this background. Try another photo.');
+    for (let i = 0; i < raw.length; i++) if (!Number.isFinite(Number(raw[i]))) throw new Error('The AI model returned invalid mask values. Your photo was not changed.');
+    const refinedAlpha = refineMatte(raw, pixels, 320, 320);
     const smallMask = document.createElement('canvas');
     smallMask.width = 320; smallMask.height = 320;
     const smallContext = smallMask.getContext('2d');
     const maskPixels = smallContext.createImageData(320, 320);
     for (let y = offsetY; y < offsetY + drawHeight; y++) for (let x = offsetX; x < offsetX + drawWidth; x++) {
-      // Convert saliency to a clean, feathered alpha edge. Letterbox pixels
-      // remain transparent and are excluded from subject confidence.
-      const i = y * 320 + x;
-      const normalized = Math.max(0, Math.min(1, (raw[i] - min) / range));
-      const t = Math.max(0, Math.min(1, (normalized - 0.16) / 0.58));
-      const alphaValue = t * t * (3 - 2 * t);
-      const offset = i * 4, alpha = Math.round(alphaValue * 255);
-      maskPixels.data[offset] = 255; maskPixels.data[offset + 1] = 255; maskPixels.data[offset + 2] = 255; maskPixels.data[offset + 3] = alpha;
+      const i = y * 320 + x, offset = i * 4;
+      maskPixels.data[offset] = 255; maskPixels.data[offset + 1] = 255; maskPixels.data[offset + 2] = 255; maskPixels.data[offset + 3] = refinedAlpha[i];
     }
     smallContext.putImageData(maskPixels, 0, 0);
     const fullMask = document.createElement('canvas');
