@@ -255,3 +255,36 @@ test('text font family selector is enabled for a selected text layer',async({pag
  await openPanel(page,'layers');
  await expect(page.locator('#layer-count')).toHaveText('1 layer');
 });
+
+
+test('canvas crop rotate resize and undo preserve editable dimensions',async({page})=>{
+ await loadFixture(page);
+ await openPanel(page,'settings');
+ await page.locator('#crop-ratio').selectOption('4:5');
+ await page.locator('#apply-crop').click();
+ let size=await page.locator('#editor-canvas').evaluate(el=>({w:el.width,h:el.height}));
+ expect(size).toEqual({w:96,h:120});
+ await page.locator('#rotate-right').click();
+ size=await page.locator('#editor-canvas').evaluate(el=>({w:el.width,h:el.height}));
+ expect(size).toEqual({w:120,h:96});
+ await page.locator('#resize-width').fill('240');
+ await page.locator('#resize-height').fill('192');
+ await page.locator('#apply-resize').click();
+ size=await page.locator('#editor-canvas').evaluate(el=>({w:el.width,h:el.height}));
+ expect(size).toEqual({w:240,h:192});
+ await page.locator('#undo-btn').click();
+ size=await page.locator('#editor-canvas').evaluate(el=>({w:el.width,h:el.height}));
+ expect(size).toEqual({w:120,h:96});
+ await page.locator('#redo-btn').click();
+ size=await page.locator('#editor-canvas').evaluate(el=>({w:el.width,h:el.height}));
+ expect(size).toEqual({w:240,h:192});
+});
+
+test('canvas rotate left and right return to original dimensions',async({page})=>{
+ await loadFixture(page);
+ await openPanel(page,'settings');
+ await page.locator('#rotate-right').click();
+ await page.locator('#rotate-left').click();
+ const size=await page.locator('#editor-canvas').evaluate(el=>({w:el.width,h:el.height}));
+ expect(size).toEqual({w:120,h:120});
+});
