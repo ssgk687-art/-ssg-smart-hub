@@ -197,8 +197,8 @@ const layerBounds = layer => {
   } else if (layer.type === 'text') {
     octx.save();
     octx.font = layer.font;
-    width = Math.max(24, octx.measureText(layer.text).width);
-    height = Math.max(layer.size, 24);
+    width = Math.max(24, octx.measureText(layer.text).width + (Number(layer.spacing) || 0) * Math.max(0, String(layer.text).length - 1));
+    height = Math.max(layer.size, 24) + (Number(layer.shadowBlur) || 0) * 2;
     octx.restore();
   } else if (layer.type === 'sticker') {
     octx.save();
@@ -213,9 +213,11 @@ const layerBounds = layer => {
   const angle = (Number(layer.rotation) || 0) * Math.PI / 180;
   const rotatedWidth = Math.abs(width * Math.cos(angle)) + Math.abs(height * Math.sin(angle));
   const rotatedHeight = Math.abs(width * Math.sin(angle)) + Math.abs(height * Math.cos(angle));
+  const alignmentOffset = layer.type === 'text' ? (layer.align === 'left' ? width / 2 : layer.align === 'right' ? -width / 2 : 0) * scale : 0;
+  const centerX = layer.x + alignmentOffset;
   return {
-    left: layer.x - rotatedWidth / 2,
-    right: layer.x + rotatedWidth / 2,
+    left: centerX - rotatedWidth / 2,
+    right: centerX + rotatedWidth / 2,
     top: layer.y - rotatedHeight / 2,
     bottom: layer.y + rotatedHeight / 2
   };
