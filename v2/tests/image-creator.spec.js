@@ -40,7 +40,7 @@ test('restore brush brings erased original pixels back on touch',async({page})=>
 test('pan gesture moves the canvas without altering image pixels',async({page})=>{await loadFixture(page);await openPanel(page,'settings');await page.locator('#pan-mode').click();const overlay=page.locator('#design-overlay');await overlay.scrollIntoViewIfNeeded();const before=await page.locator('#canvas-stack').evaluate(el=>el.style.transform);const box=await overlay.boundingBox();await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.mouse.move(box.x+box.width/2+24,box.y+box.height/2+18,{steps:4});await page.mouse.up();const after=await page.locator('#canvas-stack').evaluate(el=>el.style.transform);expect(after).not.toBe(before);const alpha=await page.locator('#editor-canvas').evaluate(c=>c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data[3]);expect(alpha).toBe(255)});
 test('text color changes can be undone to the previous layer style',async({page})=>{await loadFixture(page);await openPanel(page,'text');await page.locator('#text-input').fill('RED');await page.locator('#add-text').click();const color=page.locator('#text-color');await color.focus();await color.evaluate(e=>{e.value='#ff0000';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))});const red=await page.locator('#design-overlay').evaluate(c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]>200&&d[i+1]<80&&d[i+2]<80&&d[i+3]>0)n++;return n});expect(red).toBeGreaterThan(0);await page.locator('#undo-btn').click();const restored=await page.locator('#design-overlay').evaluate(c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let white=0,red=0;for(let i=0;i<d.length;i+=4){if(d[i]>200&&d[i+1]>200&&d[i+2]>200&&d[i+3]>0)white++;if(d[i]>200&&d[i+1]<80&&d[i+2]<80&&d[i+3]>0)red++}return {white,red}});expect(restored.white).toBeGreaterThan(0);expect(restored.red).toBe(0)});
 
-test('compact bottom dock opens one tool panel at a time',async({page})=>{await loadFixture(page);for(const key of ['cutout','background','filters','photos','text','layers','settings','export']){await page.locator('[data-panel-open="'+key+'"]').click();await expect(page.locator('[data-editor-panel="'+key+'"]')).toBeVisible();await expect(page.locator('[data-editor-panel]:visible')).toHaveCount(1);}});
+test('compact bottom dock opens one tool panel at a time',async({page})=>{await loadFixture(page);for(const key of ['designs','cutout','background','filters','photos','text','layers','settings','export']){await page.locator('[data-panel-open="'+key+'"]').click();await expect(page.locator('[data-editor-panel="'+key+'"]')).toBeVisible();await expect(page.locator('[data-editor-panel]:visible')).toHaveCount(1);}});
 test('background removal safety stop prevents a high-coverage color from deleting most of the photo',async({page})=>{await loadFixture(page);await page.locator('[data-panel-open="background"]').click();await page.locator('#auto-remove-bg').click();const result=await page.locator('#editor-canvas').evaluate(c=>({edge:c.getContext('2d').getImageData(5,5,1,1).data[3],center:c.getContext('2d').getImageData(60,60,1,1).data[3]}));expect(result.edge).toBe(255);expect(result.center).toBe(255);await expect(page.locator('#status')).toContainText('Safety stop');});
 test('filter preset can be selected and applied with undo support',async({page})=>{await loadFixture(page);await page.locator('[data-panel-open="filters"]').click();await page.locator('[data-filter="grayscale"]').click();await page.locator('#apply-filter').click();const pixel=await page.locator('#editor-canvas').evaluate(c=>Array.from(c.getContext('2d').getImageData(10,10,1,1).data));expect(Math.max(pixel[0],pixel[1],pixel[2])-Math.min(pixel[0],pixel[1],pixel[2])).toBeLessThanOrEqual(2);await page.locator('#undo-btn').click();});
 
@@ -383,4 +383,18 @@ test('professional editor remains balanced and usable on desktop viewport',async
  await page.locator('#add-text').click();
  await page.locator('#duplicate-layer').click();
  await expect(page.locator('#layer-count')).toHaveText('2 layers');
+});
+
+
+test('design template gallery creates editable canvases in all six formats',async({page})=>{
+ await loadFixture(page);
+ await openPanel(page,'designs');
+ await expect(page.locator('[data-template]')).toHaveCount(6);
+ for(const [key,width,height] of [['social',1080,1080],['story',1080,1920],['banner',1600,900],['thumbnail',1280,720],['profile',1080,1080],['ad',1080,1350]]){
+  await page.locator('[data-template="'+key+'"]').click();
+  const result=await page.locator('#editor-canvas').evaluate(c=>({width:c.width,height:c.height,visible:!c.hidden}));
+  expect(result).toEqual({width,height,visible:true});
+  await expect(page.locator('[data-editor-panel="photos"]')).toBeVisible();
+  await expect(page.locator('#layers-list')).toContainText('Headline');
+ }
 });
