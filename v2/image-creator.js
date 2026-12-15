@@ -31,6 +31,10 @@ const MAX_HISTORY_STEPS = 16;
 let original = null;
 let mode = 'select';
 let brushSize = Number(brush.value) || 36;
+let brushHardness = Number($('brush-hardness').value) || 70;
+let brushOpacity = Number($('brush-opacity').value) || 100;
+let cropMode = false;
+let cropSelection = null;
 let bgColor = 'transparent';
 let bgImage = null;
 let history = [];
@@ -51,8 +55,8 @@ const cloneLayers = source => source.map(layer => ({ ...layer }));
 const setEnabled = enabled => {
   const ids = [
     'undo-btn', 'redo-btn', 'reset-btn', 'save-btn', 'download-btn',
-    'brush-size', 'text-input', 'add-text', 'clear-text', 'clear-bg', 'add-photo-layer',
-    'text-color', 'font-size', 'add-shape', 'add-sticker', 'sticker-choice',
+    'brush-size', 'brush-hardness', 'brush-opacity', 'free-crop-mode', 'apply-free-crop', 'cancel-free-crop', 'text-input', 'add-text', 'clear-text', 'clear-bg', 'add-photo-layer',
+    'text-color', 'font-size', 'text-outline-color', 'text-outline-width', 'text-shadow', 'text-spacing', 'text-align', 'update-text', 'duplicate-layer', 'add-shape', 'add-sticker', 'sticker-choice',
     'export-format', 'delete-layer', 'layer-up', 'layer-down', 'clear-text', 'zoom-range', 'layer-image-input',
     'zoom-in', 'zoom-out', 'fit-view', 'pan-mode', 'background-input', 'auto-remove-bg', 'ai-remove-bg', 'bg-tolerance', 'filter-brightness', 'filter-contrast', 'apply-filter', 'layer-scale', 'layer-opacity', 'layer-rotation', 'layer-flip-h', 'layer-flip-v', 'font-family', 'rotate-left', 'rotate-right', 'crop-ratio', 'apply-crop', 'resize-width', 'resize-height', 'apply-resize'
   ];
@@ -162,8 +166,12 @@ const drawLayers = () => {
       octx.drawImage(layer.image, -layer.width / 2, -layer.height / 2, layer.width, layer.height);
     } else if (layer.type === 'text') {
       octx.font = layer.font;
-      octx.textAlign = 'center';
+      octx.textAlign = layer.align || 'center';
       octx.textBaseline = 'middle';
+      octx.letterSpacing = (Number(layer.spacing) || 0) + 'px';
+      octx.shadowColor = layer.shadowBlur ? (layer.shadowColor || '#000000') : 'transparent';
+      octx.shadowBlur = Number(layer.shadowBlur) || 0;
+      if (Number(layer.strokeWidth) > 0) { octx.lineWidth = Number(layer.strokeWidth); octx.lineJoin = 'round'; octx.strokeStyle = layer.strokeColor || '#101827'; octx.strokeText(layer.text, 0, 0); }
       octx.fillText(layer.text, 0, 0);
     } else if (layer.type === 'shape') {
       octx.fillRect(-layer.size / 2, -layer.size / 2, layer.size, layer.size);
@@ -175,6 +183,7 @@ const drawLayers = () => {
     }
     octx.restore();
   });
+  if (cropSelection) { octx.save(); octx.strokeStyle = '#ffffff'; octx.lineWidth = Math.max(2, canvas.width / 500); octx.setLineDash([12,7]); octx.fillStyle = '#68e6d8'; octx.globalAlpha = .13; octx.fillRect(cropSelection.left,cropSelection.top,cropSelection.width,cropSelection.height); octx.globalAlpha = 1; octx.strokeRect(cropSelection.left,cropSelection.top,cropSelection.width,cropSelection.height); octx.restore(); }
 };
 
 const layerBounds = layer => {
@@ -261,7 +270,9 @@ const renderLayersList = () => {
   const layer = layers[selected];
   const controls = ['layer-scale','layer-opacity','layer-rotation','layer-flip-h','layer-flip-v'];
   controls.forEach(id => { if ($(id)) $(id).disabled = !layer; });
-  if ($('font-family')) $('font-family').disabled = !layer || layer.type !== 'text';
+  ['font-family','font-size','text-outline-color','text-outline-width','text-shadow','text-spacing','text-align','update-text'].forEach(id => { if ($(id)) $(id).disabled = !layer || layer.type !== 'text'; });
+  ['text-color','duplicate-layer'].forEach(id => { if ($(id)) $(id).disabled = !layer; });
+  document.querySelectorAll('[data-nudge]').forEach(button => { button.disabled = !layer; });
   if (layer) {
     $('layer-scale').value = String(Math.round((Number(layer.scale) || 1) * 100));
     $('layer-scale-value').textContent = $('layer-scale').value + '%';
@@ -269,7 +280,7 @@ const renderLayersList = () => {
     $('layer-opacity-value').textContent = $('layer-opacity').value + '%';
     $('layer-rotation').value = String(layer.rotation || 0);
     $('layer-rotation-value').textContent = $('layer-rotation').value + '°';
-    if (layer.type === 'text') $('font-family').value = layer.family || 'Arial';
+    if (layer.type === 'text') { $('font-family').value=layer.family||'Arial';$('font-size').value=String(layer.size||48);$('text-color').value=layer.color||'#ffffff';$('text-outline-color').value=layer.strokeColor||'#101827';$('text-outline-width').value=String(layer.strokeWidth||0);$('text-shadow').value=String(layer.shadowBlur||0);$('text-spacing').value=String(layer.spacing||0);$('text-align').value=layer.align||'center'; }
   }
 };
 
@@ -380,16 +391,21 @@ brush.addEventListener('input', () => {
   brushValue.value = brushSize + ' px';
   brushValue.textContent = brushSize + ' px';
 });
+$('brush-hardness').addEventListener('input',()=>{brushHardness=Number($('brush-hardness').value);$('brush-hardness-value').textContent=brushHardness+'%';});
+$('brush-opacity').addEventListener('input',()=>{brushOpacity=Number($('brush-opacity').value);$('brush-opacity-value').textContent=brushOpacity+'%';});
 
 const dab = point => {
-  const radius = brushSize / 2;
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(point.x, point.y, radius, 0, Math.PI * 2);
-  ctx.clip();
-  if (mode === 'erase') ctx.clearRect(point.x - radius, point.y - radius, brushSize, brushSize);
-  else if (original) ctx.drawImage(original, 0, 0);
-  ctx.restore();
+  const radius=brushSize/2,left=Math.max(0,Math.floor(point.x-radius)),top=Math.max(0,Math.floor(point.y-radius)),right=Math.min(canvas.width,Math.ceil(point.x+radius)),bottom=Math.min(canvas.height,Math.ceil(point.y+radius));
+  if(right<=left||bottom<=top)return;
+  if(mode==='erase'){
+    const gradient=ctx.createRadialGradient(point.x,point.y,radius*brushHardness/100,point.x,point.y,radius);
+    gradient.addColorStop(0,'rgba(0,0,0,'+brushOpacity/100+')');gradient.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.save();ctx.globalCompositeOperation='destination-out';ctx.fillStyle=gradient;ctx.beginPath();ctx.arc(point.x,point.y,radius,0,Math.PI*2);ctx.fill();ctx.restore();
+  }else if(original){
+    const width=right-left,height=bottom-top,current=ctx.getImageData(left,top,width,height),source=original.getContext('2d').getImageData(left,top,width,height);
+    for(let y=0;y<height;y++)for(let x=0;x<width;x++){const distance=Math.hypot(left+x+.5-point.x,top+y+.5-point.y);if(distance>radius)continue;const edge=Math.max(0,Math.min(1,(radius-distance)/Math.max(1,radius*(1-brushHardness/100)))),strength=(brushHardness>=100?1:edge*edge*(3-2*edge))*brushOpacity/100,i=(y*width+x)*4;for(let channel=0;channel<4;channel++)current.data[i+channel]=Math.round(current.data[i+channel]*(1-strength)+source.data[i+channel]*strength);}
+    ctx.putImageData(current,left,top);
+  }
 };
 const paintSegment = (from, to) => {
   const distance = Math.hypot(to.x - from.x, to.y - from.y);
@@ -405,7 +421,8 @@ const finishGesture = pointerId => {
   const completed = gesture;
   gesture = null;
   activePointerId = null;
-  if (completed.kind === 'brush') say(mode === 'erase' ? 'Cutout updated.' : 'Original pixels restored.');
+  if (completed.kind === 'brush') say(mode === 'erase' ? 'Soft-edge erase stroke applied.' : 'Original pixels restored with brush strength.');
+  if (completed.kind === 'crop') { cropSelection={left:Math.min(completed.start.x,completed.last.x),top:Math.min(completed.start.y,completed.last.y),width:Math.abs(completed.last.x-completed.start.x),height:Math.abs(completed.last.y-completed.start.y)};drawLayers();say('Crop area selected. Tap Apply selection.'); }
   if (completed.kind === 'layer') {
     renderLayersList();
     say('Layer position updated.');
@@ -420,6 +437,7 @@ overlay.addEventListener('pointerdown', event => {
   activePointerId = event.pointerId;
   try { overlay.setPointerCapture(event.pointerId); } catch (_) { /* capture can be unavailable in synthetic events */ }
 
+  if(cropMode){gesture={kind:'crop',pointerId:event.pointerId,start:point,last:point};cropSelection={left:point.x,top:point.y,width:0,height:0};drawLayers();return;}
   if ($('pan-mode').getAttribute('aria-pressed') === 'true') {
     gesture = { kind: 'pan', pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, panX: pan.x, panY: pan.y };
     return;
@@ -473,12 +491,14 @@ overlay.addEventListener('pointermove', event => {
     layer.x = Math.max(0, Math.min(canvas.width, point.x - gesture.offsetX));
     layer.y = Math.max(0, Math.min(canvas.height, point.y - gesture.offsetY));
     drawLayers();
+  } else if(gesture.kind==='crop'){const point=canvasPoint(event,true);if(!point)return;gesture.last=point;cropSelection={left:Math.min(gesture.start.x,point.x),top:Math.min(gesture.start.y,point.y),width:Math.abs(point.x-gesture.start.x),height:Math.abs(point.y-gesture.start.y)};drawLayers();
   } else if (gesture.kind === 'pan') {
     pan.x = gesture.panX + event.clientX - gesture.startX;
     pan.y = gesture.panY + event.clientY - gesture.startY;
     setZoom();
   }
 });
+let pinchBase=null;const touchDistance=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);overlay.addEventListener('touchstart',e=>{if(e.touches.length!==2)return;e.preventDefault();gesture=null;activePointerId=null;pinchBase={distance:Math.max(1,touchDistance(e.touches)),zoom};},{passive:false});overlay.addEventListener('touchmove',e=>{if(!pinchBase||e.touches.length!==2)return;e.preventDefault();zoom=Math.max(.5,Math.min(2.5,pinchBase.zoom*touchDistance(e.touches)/pinchBase.distance));setZoom();},{passive:false});const finishPinch=e=>{if(e.touches.length<2&&pinchBase){pinchBase=null;say('Pinch zoom: '+Math.round(zoom*100)+'%.');}};overlay.addEventListener('touchend',finishPinch,{passive:true});overlay.addEventListener('touchcancel',finishPinch,{passive:true});
 overlay.addEventListener('pointerup', event => finishGesture(event.pointerId));
 overlay.addEventListener('pointercancel', event => finishGesture(event.pointerId));
 overlay.addEventListener('lostpointercapture', event => finishGesture(event.pointerId));
@@ -600,7 +620,7 @@ $('add-text').addEventListener('click', () => {
   }
   const size = Number($('font-size').value);
   const family = $('font-family').value || 'Arial';
-  addLayer({ type: 'text', text, x: canvas.width / 2, y: canvas.height * 0.78, color: $('text-color').value, size, family, font: 'bold ' + size + 'px "' + family + '"' });
+  addLayer({ type:'text',text,x:canvas.width/2,y:canvas.height*.78,color:$('text-color').value,size,family,font:'bold '+size+'px "'+family+'"',strokeColor:$('text-outline-color').value,strokeWidth:Number($('text-outline-width').value),shadowBlur:Number($('text-shadow').value),shadowColor:'#000000',spacing:Number($('text-spacing').value),align:$('text-align').value });
   say('Text added. Tap its layer and drag it on the canvas.');
 });
 $('add-shape').addEventListener('click', () => addLayer({
@@ -649,6 +669,11 @@ $('font-family').addEventListener('change', () => {
   layer.font = 'bold ' + layer.size + 'px "' + layer.family + '"';
   drawLayers();
 });
+const updateSelectedTextStyle=()=>{if(selected<0||layers[selected].type!=='text')return;const l=layers[selected];l.color=$('text-color').value;l.strokeColor=$('text-outline-color').value;l.strokeWidth=Number($('text-outline-width').value);l.shadowBlur=Number($('text-shadow').value);l.spacing=Number($('text-spacing').value);l.align=$('text-align').value;l.size=Number($('font-size').value);l.family=$('font-family').value||'Arial';l.font='bold '+l.size+'px "'+l.family+'"';drawLayers();};
+['text-outline-color','text-outline-width','text-shadow','text-spacing','text-align'].forEach(id=>{const c=$(id);c.addEventListener('pointerdown',beginLayerStyleEdit);c.addEventListener('focus',beginLayerStyleEdit);c.addEventListener('input',updateSelectedTextStyle);c.addEventListener('change',()=>delete c.dataset.historyOpen);c.addEventListener('blur',()=>delete c.dataset.historyOpen);});
+$('update-text').addEventListener('click',()=>{if(selected<0||layers[selected].type!=='text')return;const value=textInput.value.trim();if(!value){say('Type the new wording first.');return;}remember();layers[selected].text=value;updateSelectedTextStyle();renderLayersList();say('Selected text updated.');});
+$('duplicate-layer').addEventListener('click',()=>{if(selected<0)return;remember();const c={...layers[selected],x:Math.min(canvas.width,layers[selected].x+24),y:Math.min(canvas.height,layers[selected].y+24)};layers.push(c);selected=layers.length-1;drawLayers();renderLayersList();say('Layer duplicated.');});
+document.querySelectorAll('[data-nudge]').forEach(button=>button.addEventListener('click',()=>{if(selected<0)return;remember();const amount=1/Math.max(.5,zoom),d=button.dataset.nudge;if(d==='up')layers[selected].y-=amount;if(d==='down')layers[selected].y+=amount;if(d==='left')layers[selected].x-=amount;if(d==='right')layers[selected].x+=amount;drawLayers();renderLayersList();}));
 const beginTransformEdit = event => {
   if (selected < 0) return;
   if (event.type === 'pointerdown' || event.type === 'focus' || event.type === 'keydown') {
@@ -773,6 +798,9 @@ const rotateCanvas = direction => {
 };
 $('rotate-left').addEventListener('click', () => rotateCanvas(-1));
 $('rotate-right').addEventListener('click', () => rotateCanvas(1));
+$('free-crop-mode').addEventListener('click',()=>{cropMode=!cropMode;cropSelection=null;drawLayers();$('free-crop-mode').classList.toggle('selected',cropMode);$('free-crop-mode').setAttribute('aria-pressed',String(cropMode));say(cropMode?'Free crop active. Drag a rectangle over the photo.':'Free crop mode closed.');});
+$('cancel-free-crop').addEventListener('click',()=>{cropMode=false;cropSelection=null;$('free-crop-mode').classList.remove('selected');$('free-crop-mode').setAttribute('aria-pressed','false');drawLayers();say('Crop selection cancelled.');});
+$('apply-free-crop').addEventListener('click',()=>{if(!original||!cropSelection||cropSelection.width<4||cropSelection.height<4){say('Select a larger crop area first.');return;}remember();const left=Math.max(0,Math.floor(cropSelection.left)),top=Math.max(0,Math.floor(cropSelection.top)),width=Math.min(canvas.width-left,Math.round(cropSelection.width)),height=Math.min(canvas.height-top,Math.round(cropSelection.height));const crop=source=>makeCanvas(width,height,source,(context,image)=>context.drawImage(image,left,top,width,height,0,0,width,height));const ni=crop(canvas),no=crop(original),nb=bgImage?crop(bgImage):null;layers.forEach(l=>{l.x-=left;l.y-=top;});cropMode=false;cropSelection=null;$('free-crop-mode').classList.remove('selected');$('free-crop-mode').setAttribute('aria-pressed','false');updateCanvasDimensions(width,height,ni,no,nb);renderLayersList();say('Free crop applied to the complete composition.');});
 $('apply-crop').addEventListener('click', () => {
   if (!original) return;
   const ratioValue = $('crop-ratio').value;
@@ -851,6 +879,7 @@ $('zoom-out').onclick = window.__ssgZoomOut;
 $('fit-view').addEventListener('click', () => {
   zoom = 1;
   pan = { x: 0, y: 0 };
+  pinchBase = null;
   setZoom();
 });
 $('pan-mode').addEventListener('click', event => {
