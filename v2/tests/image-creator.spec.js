@@ -41,7 +41,7 @@ test('pan gesture moves the canvas without altering image pixels',async({page})=
 test('text color changes can be undone to the previous layer style',async({page})=>{await loadFixture(page);await openPanel(page,'text');await page.locator('#text-input').fill('RED');await page.locator('#add-text').click();const color=page.locator('#text-color');await color.focus();await color.evaluate(e=>{e.value='#ff0000';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))});const red=await page.locator('#design-overlay').evaluate(c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]>200&&d[i+1]<80&&d[i+2]<80&&d[i+3]>0)n++;return n});expect(red).toBeGreaterThan(0);await page.locator('#undo-btn').click();const restored=await page.locator('#design-overlay').evaluate(c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let white=0,red=0;for(let i=0;i<d.length;i+=4){if(d[i]>200&&d[i+1]>200&&d[i+2]>200&&d[i+3]>0)white++;if(d[i]>200&&d[i+1]<80&&d[i+2]<80&&d[i+3]>0)red++}return {white,red}});expect(restored.white).toBeGreaterThan(0);expect(restored.red).toBe(0)});
 
 test('compact bottom dock opens one tool panel at a time',async({page})=>{await loadFixture(page);for(const key of ['cutout','background','filters','text','layers','settings','export']){await page.locator('[data-panel-open="'+key+'"]').click();await expect(page.locator('[data-editor-panel="'+key+'"]')).toBeVisible();await expect(page.locator('[data-editor-panel]:visible')).toHaveCount(1);}});
-test('automatic edge-color background removal clears background and preserves contrasting subject',async({page})=>{await loadFixture(page);await page.locator('[data-panel-open="background"]').click();await page.locator('#auto-remove-bg').click();const result=await page.locator('#editor-canvas').evaluate(c=>({edge:c.getContext('2d').getImageData(5,5,1,1).data[3],center:c.getContext('2d').getImageData(60,60,1,1).data[3]}));expect(result.edge).toBe(0);expect(result.center).toBe(255);});
+test('background removal safety stop prevents a high-coverage color from deleting most of the photo',async({page})=>{await loadFixture(page);await page.locator('[data-panel-open="background"]').click();await page.locator('#auto-remove-bg').click();const result=await page.locator('#editor-canvas').evaluate(c=>({edge:c.getContext('2d').getImageData(5,5,1,1).data[3],center:c.getContext('2d').getImageData(60,60,1,1).data[3]}));expect(result.edge).toBe(255);expect(result.center).toBe(255);await expect(page.locator('#status')).toContainText('Safety stop');});
 test('filter preset can be selected and applied with undo support',async({page})=>{await loadFixture(page);await page.locator('[data-panel-open="filters"]').click();await page.locator('[data-filter="grayscale"]').click();await page.locator('#apply-filter').click();const pixel=await page.locator('#editor-canvas').evaluate(c=>Array.from(c.getContext('2d').getImageData(10,10,1,1).data));expect(Math.max(pixel[0],pixel[1],pixel[2])-Math.min(pixel[0],pixel[1],pixel[2])).toBeLessThanOrEqual(2);await page.locator('#undo-btn').click();});
 
 
@@ -166,4 +166,25 @@ test('sampled background removal safety-stops when it would erase most of the ph
  await openPanel(page,'background');
  await page.locator('#auto-remove-bg').click();
  await expect(page.locator('#status')).toContainText('Safety stop');
+});
+
+test('sampled background remover removes connected background without deleting the subject',async({page})=>{
+ await page.goto('/v2/index.html');
+ await page.evaluate(()=>{
+  const c=document.createElement('canvas');c.width=120;c.height=120;const x=c.getContext('2d');
+  x.fillStyle='#2244cc';x.fillRect(0,0,120,120);
+  x.fillStyle='#ffffff';x.fillRect(25,10,70,100);
+  window.__fixture=c.toDataURL('image/png');
+ });
+ const data=await page.evaluate(()=>window.__fixture);
+ await page.locator('#image-input').setInputFiles({name:'sampled-background.png',mimeType:'image/png',buffer:Buffer.from(data.split(',')[1],'base64')});
+ await expect(page.locator('#editor-canvas')).toBeVisible();
+ await page.getByRole('button',{name:'Sample BG'}).click();
+ const overlay=page.locator('#design-overlay');
+ await overlay.evaluate(c=>{c.setPointerCapture=()=>{};const r=c.getBoundingClientRect(),x=r.left+r.width*.08,y=r.top+r.height*.08;c.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:15,pointerType:'touch',clientX:x,clientY:y}));c.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:15,pointerType:'touch',clientX:x,clientY:y}))});
+ await openPanel(page,'background');
+ await page.locator('#auto-remove-bg').click();
+ const pixels=await page.locator('#editor-canvas').evaluate(c=>({background:c.getContext('2d').getImageData(5,5,1,1).data[3],subject:c.getContext('2d').getImageData(60,60,1,1).data[3]}));
+ expect(pixels.background).toBe(0);
+ expect(pixels.subject).toBe(255);
 });
