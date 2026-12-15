@@ -305,9 +305,14 @@ test('precision brush exposes hardness and strength and applies a partial soft e
 test('free crop lets the user draw and apply a custom selection',async({page})=>{
  await loadFixture(page);await page.locator('#free-crop-mode').click();
  const overlay=page.locator('#design-overlay');await overlay.scrollIntoViewIfNeeded();
- const box=await overlay.boundingBox();
- await page.mouse.move(box.x+box.width*.25,box.y+box.height*.25);
- await page.mouse.down();await page.mouse.move(box.x+box.width*.75,box.y+box.height*.75,{steps:6});await page.mouse.up();
+ const imageBox=await overlay.evaluate(c=>{
+  const r=c.getBoundingClientRect(),imageRatio=c.width/c.height,boxRatio=r.width/r.height;
+  let width=r.width,height=r.height;
+  if(imageRatio>boxRatio)height=r.width/imageRatio;else width=r.height*imageRatio;
+  return {x:r.left+(r.width-width)/2,y:r.top+(r.height-height)/2,width,height};
+ });
+ await page.mouse.move(imageBox.x+imageBox.width*.25,imageBox.y+imageBox.height*.25);
+ await page.mouse.down();await page.mouse.move(imageBox.x+imageBox.width*.75,imageBox.y+imageBox.height*.75,{steps:6});await page.mouse.up();
  await expect(page.locator('#status')).toContainText('Crop area selected');
  await page.locator('#apply-free-crop').click();
  const size=await page.locator('#editor-canvas').evaluate(c=>({w:c.width,h:c.height}));
@@ -333,6 +338,7 @@ test('selected layer can be duplicated and nudged with precision controls',async
  await loadFixture(page);await openPanel(page,'text');await page.locator('#text-input').fill('Duplicate');
  await page.locator('#add-text').click();await page.locator('#duplicate-layer').click();
  await expect(page.locator('#layer-count')).toHaveText('2 layers');
+ await openPanel(page,'layers');
  await expect(page.locator('[data-nudge="up"]')).toBeEnabled();
  await page.locator('[data-nudge="up"]').click();
  await expect(page.locator('#layer-count')).toHaveText('2 layers');
