@@ -1426,13 +1426,23 @@ $('apply-filter').addEventListener('click', () => {
   remember();
   const temporary = document.createElement('canvas');
   temporary.width = canvas.width; temporary.height = canvas.height;
-  const tempContext = temporary.getContext('2d');
+  const tempContext = temporary.getContext('2d', { willReadFrequently: true });
+  tempContext.imageSmoothingEnabled = true;
+  tempContext.imageSmoothingQuality = 'high';
   tempContext.filter = filterAdjustments();
-  tempContext.drawImage(canvas, 0, 0);
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.drawImage(temporary, 0, 0);
+  // Draw the source pixels once at native resolution. CSS preview effects are
+  // intentionally not part of drawImage(), so apply the exact same filter here.
+  tempContext.drawImage(canvas, 0, 0, canvas.width, canvas.height);
+  const filteredPixels = tempContext.getImageData(0, 0, canvas.width, canvas.height);
+  ctx.putImageData(filteredPixels, 0, 0);
+  // Keep Restore aligned with the newly filtered image rather than restoring
+  // unfiltered pixels over the user's chosen look.
+  if (original) original.getContext('2d').putImageData(filteredPixels, 0, 0);
   canvas.style.filter = 'none';
-  say('Filter applied. Use Undo to compare or reverse.');
+  selectedFilter = 'original';
+  document.querySelectorAll('[data-filter]').forEach(item => item.classList.toggle('active', item.dataset.filter === 'original'));
+  updateFilterPreview();
+  say('Filter applied at full canvas resolution. Undo restores the previous image.');
 });
 
 setEnabled(false);
