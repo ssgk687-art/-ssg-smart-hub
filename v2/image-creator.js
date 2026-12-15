@@ -751,11 +751,14 @@ const rotateCanvas = direction => {
   if (!original) return;
   remember();
   const width = canvas.width, height = canvas.height;
-  const rotate = source => makeCanvas(height, width, source, (context, image) => {
-    if (direction > 0) { context.translate(height, 0); context.rotate(Math.PI / 2); }
-    else { context.translate(0, width); context.rotate(-Math.PI / 2); }
-    context.drawImage(image, 0, 0);
-  });
+  const rotate = source => {
+    const normalized = makeCanvas(width, height, source);
+    return makeCanvas(height, width, normalized, (context, image) => {
+      if (direction > 0) { context.translate(height, 0); context.rotate(Math.PI / 2); }
+      else { context.translate(0, width); context.rotate(-Math.PI / 2); }
+      context.drawImage(image, 0, 0);
+    });
+  };
   const nextImage = rotate(canvas), nextOriginal = rotate(original);
   const nextBackground = bgImage ? rotate(bgImage) : null;
   layers.forEach(layer => {
@@ -787,9 +790,12 @@ $('apply-crop').addEventListener('click', () => {
   remember();
   const left = Math.floor((canvas.width - cropWidth) / 2);
   const top = Math.floor((canvas.height - cropHeight) / 2);
-  const crop = source => makeCanvas(cropWidth, cropHeight, source, (context, image) => {
-    context.drawImage(image, left, top, cropWidth, cropHeight, 0, 0, cropWidth, cropHeight);
-  });
+  const crop = source => {
+    const normalized = makeCanvas(canvas.width, canvas.height, source);
+    return makeCanvas(cropWidth, cropHeight, normalized, (context, image) => {
+      context.drawImage(image, left, top, cropWidth, cropHeight, 0, 0, cropWidth, cropHeight);
+    });
+  };
   const nextImage = crop(canvas), nextOriginal = crop(original);
   const nextBackground = bgImage ? crop(bgImage) : null;
   layers.forEach(layer => {
