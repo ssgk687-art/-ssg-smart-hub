@@ -222,23 +222,46 @@ test('hair-aware matte refinement keeps translucent fine strands and removes fla
  expect(result.background).toBeLessThan(8);
 });
 
-test('real U2NetP model loads in-browser and returns a usable local alpha mask',async({page},testInfo)=>{
- test.skip(testInfo.project.name!=='android-compact-320','Run the network-backed model smoke test once per suite.');
- test.setTimeout(90000);
- await loadFixture(page);
+test('real U2NetP model segments a CC0 braided-hair portrait locally',async({page},testInfo)=>{
+ test.skip(testInfo.project.name!=='android-compact-320','Run the network-backed real-photo model test once per suite.');
+ test.setTimeout(120000);
+ page.on('pageerror',error=>{const errors=pageErrors.get(page)||[];errors.push(error.message);pageErrors.set(page,errors);});
+ await page.goto('/v2/index.html');
+ // CC0 sample photo by Halima Waziri, Wikimedia Commons:
+ // https://commons.wikimedia.org/wiki/File:A_woman_with_beautiful_hair_style.jpg
+ const response=await page.request.get('https://upload.wikimedia.org/wikipedia/commons/e/e2/A_woman_with_beautiful_hair_style.jpg');
+ expect(response.ok()).toBeTruthy();
+ const photo=await response.body();
+ expect(photo.length).toBeGreaterThan(50000);
+ await page.locator('#image-input').setInputFiles({name:'cc0-braided-hair-portrait.jpg',mimeType:'image/jpeg',buffer:photo});
+ await expect(page.locator('#editor-canvas')).toBeVisible();
  const result=await page.evaluate(async()=>{
   const canvas=document.querySelector('#editor-canvas');
   const mask=await window.SSGAIBackground.remove(canvas);
-  let min=255,max=0,nonzero=0;
-  for(const value of mask){if(value<min)min=value;if(value>max)max=value;if(value>0)nonzero++;}
-  return {length:mask.length,width:canvas.width,height:canvas.height,min,max,nonzero};
+  let min=255,max=0,foreground=0,soft=0;
+  for(const value of mask){if(value<min)min=value;if(value>max)max=value;if(value>24)foreground++;if(value>0&&value<255)soft++;}
+  const average=(x0,y0,x1,y1)=>{
+   let sum=0,count=0;
+   for(let y=Math.floor(y0*canvas.height);y<Math.ceil(y1*canvas.height);y++)
+    for(let x=Math.floor(x0*canvas.width);x<Math.ceil(x1*canvas.width);x++){sum+=mask[y*canvas.width+x];count++;}
+   return sum/Math.max(1,count);
+  };
+  return {
+   length:mask.length,width:canvas.width,height:canvas.height,min,max,
+   coverage:foreground/mask.length,softEdges:soft,
+   backgroundCorners:(average(0,0,.12,.12)+average(.88,0,1,.12)+average(0,.88,.12,1)+average(.88,.88,1,1))/4,
+   subjectCore:average(.2,.25,.8,.85),
+   braidRegion:average(.05,.05,.95,.55)
+  };
  });
  expect(result.length).toBe(result.width*result.height);
  expect(result.max).toBeGreaterThan(result.min);
- expect(result.min).toBeGreaterThanOrEqual(0);
- expect(result.max).toBeLessThanOrEqual(255);
- expect(result.nonzero).toBeGreaterThan(0);
- expect(result.nonzero).toBeLessThan(result.length);
+ expect(result.coverage).toBeGreaterThan(.05);
+ expect(result.coverage).toBeLessThan(.95);
+ expect(result.backgroundCorners).toBeLessThan(100);
+ expect(result.subjectCore).toBeGreaterThan(80);
+ expect(result.braidRegion).toBeGreaterThan(40);
+ expect(result.softEdges).toBeGreaterThan(0);
 });
 
 
