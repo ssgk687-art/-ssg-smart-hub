@@ -437,6 +437,49 @@ test('design template gallery creates and exports all eleven editable formats',a
 });
 
 
+test('brand kit saves locally and applies primary secondary accent colors and font',async({page})=>{
+ await loadFixture(page);
+ await openPanel(page,'designs');
+ await page.locator('[data-template="social"]').click();
+ await openPanel(page,'designs');
+ await page.locator('#brand-primary').evaluate(e=>{e.value='#ff0000';e.dispatchEvent(new Event('input',{bubbles:true}))});
+ await page.locator('#brand-secondary').evaluate(e=>{e.value='#00cc44';e.dispatchEvent(new Event('input',{bubbles:true}))});
+ await page.locator('#brand-accent').evaluate(e=>{e.value='#2255ff';e.dispatchEvent(new Event('input',{bubbles:true}))});
+ await page.locator('#brand-font').selectOption('Georgia');
+ await page.locator('#save-brand-kit').click();
+ const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('ssg-image-creator-brand-kit-v1')));
+ expect(saved).toEqual({primary:'#ff0000',secondary:'#00cc44',accent:'#2255ff',font:'Georgia'});
+ await page.locator('#apply-brand-kit').click();
+ const colors=await page.locator('#design-overlay').evaluate(c=>{
+  const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+  const counts={red:0,green:0,blue:0};
+  for(let i=0;i<d.length;i+=4){if(d[i]>200&&d[i+1]<80&&d[i+2]<80&&d[i+3]>0)counts.red++;if(d[i+1]>120&&d[i]<80&&d[i+2]<100&&d[i+3]>0)counts.green++;if(d[i+2]>150&&d[i]<100&&d[i+1]<130&&d[i+3]>0)counts.blue++;}
+  return counts;
+ });
+ expect(colors.red).toBeGreaterThan(0);
+ expect(colors.green).toBeGreaterThan(0);
+ expect(colors.blue).toBeGreaterThan(0);
+ await expect(page.locator('#brand-kit-status')).toContainText('applied');
+});
+
+test('layout grid presets create editable two-column, hero and three-panel compositions',async({page})=>{
+ await loadFixture(page);
+ await openPanel(page,'designs');
+ await page.locator('[data-layout="split"]').click();
+ await expect(page.locator('#layer-count')).toHaveText('7 layers');
+ await expect(page.locator('#layers-list')).toContainText('Photo frame left');
+ await expect(page.locator('#layers-list')).toContainText('Photo frame right');
+ await openPanel(page,'designs');
+ await page.locator('[data-layout="stacked"]').click();
+ await expect(page.locator('#layer-count')).toHaveText('5 layers');
+ await expect(page.locator('#layers-list')).toContainText('Hero photo frame');
+ await openPanel(page,'designs');
+ await page.locator('[data-layout="three"]').click();
+ await expect(page.locator('#layer-count')).toHaveText('9 layers');
+ await expect(page.locator('#layers-list')).toContainText('Photo panel 1');
+ await expect(page.locator('#layers-list')).toContainText('Photo panel 3');
+});
+
 test('editable project can be saved and reopened with its layers',async({page})=>{
  await loadFixture(page);
  await openPanel(page,'text');
