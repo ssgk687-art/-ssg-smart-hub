@@ -67,7 +67,16 @@
     inputCanvas.width = 320;
     inputCanvas.height = 320;
     const inputContext = inputCanvas.getContext('2d', { willReadFrequently: true });
-    inputContext.drawImage(sourceCanvas, 0, 0, 320, 320);
+    // Preserve the subject's aspect ratio. Stretching a portrait photo into
+    // a square distorts people and objects and can make the saliency mask fail.
+    const scale = Math.min(320 / sourceCanvas.width, 320 / sourceCanvas.height);
+    const drawWidth = Math.max(1, Math.round(sourceCanvas.width * scale));
+    const drawHeight = Math.max(1, Math.round(sourceCanvas.height * scale));
+    const offsetX = Math.floor((320 - drawWidth) / 2);
+    const offsetY = Math.floor((320 - drawHeight) / 2);
+    inputContext.fillStyle = 'rgb(124,116,104)';
+    inputContext.fillRect(0, 0, 320, 320);
+    inputContext.drawImage(sourceCanvas, offsetX, offsetY, drawWidth, drawHeight);
     const pixels = inputContext.getImageData(0, 0, 320, 320).data;
     const mean = [0.485, 0.456, 0.406], std = [0.229, 0.224, 0.225];
     const input = new Float32Array(3 * 320 * 320);
@@ -85,8 +94,9 @@
     if (!output) throw new Error('The AI model returned an unexpected mask size. Your photo was not changed.');
     const raw = output.data;
     let min = Infinity, max = -Infinity;
-    for (let i = 0; i < raw.length; i++) {
-      const value = Number(raw[i]);
+    // Ignore letterbox padding while estimating saliency contrast.
+    for (let y = offsetY; y < offsetY + drawHeight; y++) for (let x = offsetX; x < offsetX + drawWidth; x++) {
+      const value = Number(raw[y * 320 + x]);
       if (!Number.isFinite(value)) throw new Error('The AI model returned invalid mask values. Your photo was not changed.');
       if (value < min) min = value;
       if (value > max) max = value;
@@ -97,9 +107,10 @@
     smallMask.width = 320; smallMask.height = 320;
     const smallContext = smallMask.getContext('2d');
     const maskPixels = smallContext.createImageData(320, 320);
-    for (let i = 0; i < 320 * 320; i++) {
-      // Convert the saliency map into a cleaner cutout while retaining a
-      // feathered transition around hair, clothing and other fine edges.
+    for (let y = offsetY; y < offsetY + drawHeight; y++) for (let x = offsetX; x < offsetX + drawWidth; x++) {
+      // Convert saliency to a clean, feathered alpha edge. Letterbox pixels
+      // remain transparent and are excluded from subject confidence.
+      const i = y * 320 + x;
       const normalized = Math.max(0, Math.min(1, (raw[i] - min) / range));
       const t = Math.max(0, Math.min(1, (normalized - 0.16) / 0.58));
       const alphaValue = t * t * (3 - 2 * t);
@@ -111,7 +122,9 @@
     fullMask.width = sourceCanvas.width; fullMask.height = sourceCanvas.height;
     const fullContext = fullMask.getContext('2d', { willReadFrequently: true });
     fullContext.imageSmoothingEnabled = true; fullContext.imageSmoothingQuality = 'high';
-    fullContext.drawImage(smallMask, 0, 0, fullMask.width, fullMask.height);
+    // Remove the letterbox and scale only the real photo area back to its
+    // original dimensions, so the final mask lines up with the untouched photo.
+    fullContext.drawImage(smallMask, offsetX, offsetY, drawWidth, drawHeight, 0, 0, fullMask.width, fullMask.height);
     const fullPixels = fullContext.getImageData(0, 0, fullMask.width, fullMask.height).data;
     const alpha = new Uint8ClampedArray(fullMask.width * fullMask.height);
     for (let i = 0; i < alpha.length; i++) alpha[i] = fullPixels[i * 4 + 3];
