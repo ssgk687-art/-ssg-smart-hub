@@ -54,20 +54,23 @@ const setEnabled = enabled => {
     'brush-size', 'text-input', 'add-text', 'clear-text', 'clear-bg', 'add-photo-layer',
     'text-color', 'font-size', 'add-shape', 'add-sticker', 'sticker-choice',
     'export-format', 'delete-layer', 'layer-up', 'layer-down', 'clear-text', 'zoom-range', 'layer-image-input',
-    'zoom-in', 'zoom-out', 'fit-view', 'pan-mode', 'background-input', 'auto-remove-bg', 'ai-remove-bg', 'bg-tolerance', 'filter-brightness', 'filter-contrast', 'apply-filter', 'layer-scale', 'layer-opacity', 'layer-rotation', 'layer-flip-h', 'layer-flip-v', 'font-family'
+    'zoom-in', 'zoom-out', 'fit-view', 'pan-mode', 'background-input', 'auto-remove-bg', 'ai-remove-bg', 'bg-tolerance', 'filter-brightness', 'filter-contrast', 'apply-filter', 'layer-scale', 'layer-opacity', 'layer-rotation', 'layer-flip-h', 'layer-flip-v', 'font-family', 'rotate-left', 'rotate-right', 'crop-ratio', 'apply-crop', 'resize-width', 'resize-height', 'apply-resize'
   ];
   ids.forEach(id => { const element = $(id); if (element) element.disabled = !enabled; });
   document.querySelectorAll('[data-bg]').forEach(element => { element.disabled = !enabled; });
 };
 
 const snapshot = () => ({
+  width: canvas.width,
+  height: canvas.height,
   pixels: ctx.getImageData(0, 0, canvas.width, canvas.height),
+  originalPixels: original ? original.getContext('2d').getImageData(0, 0, original.width, original.height) : null,
   layers: cloneLayers(layers),
   selected,
   bgColor,
   bgImage
 });
-const snapshotBytes = item => item?.pixels?.data?.byteLength || 0;
+const snapshotBytes = item => (item?.pixels?.data?.byteLength || 0) + (item?.originalPixels?.data?.byteLength || 0);
 const totalHistoryBytes = () => [...history, ...future].reduce((sum, item) => sum + snapshotBytes(item), 0);
 const trimHistory = () => {
   while (history.length + future.length > MAX_HISTORY_STEPS || totalHistoryBytes() > MAX_HISTORY_BYTES) {
@@ -88,7 +91,13 @@ const remember = () => {
   trimHistory();
 };
 const restoreSnapshot = item => {
+  if (item.width && item.height && (canvas.width !== item.width || canvas.height !== item.height)) {
+    [canvas, overlay, bgCanvas, original].forEach(target => {
+      if (target) { target.width = item.width; target.height = item.height; }
+    });
+  }
   ctx.putImageData(item.pixels, 0, 0);
+  if (original && item.originalPixels) original.getContext('2d').putImageData(item.originalPixels, 0, 0);
   layers = cloneLayers(item.layers);
   selected = Math.min(item.selected ?? -1, layers.length - 1);
   bgColor = item.bgColor;
@@ -330,6 +339,8 @@ const loadPhoto = file => {
     selectedFilter = 'original';
     document.querySelectorAll('[data-filter]').forEach(button => button.classList.toggle('active', button.dataset.filter === 'original'));
     updateFilterPreview();
+    $('resize-width').value = String(width);
+    $('resize-height').value = String(height);
     say('Photo ready. Select / Move is active. Choose Erase only when you want to remove pixels.');
   };
   image.onerror = () => {
@@ -714,6 +725,101 @@ $('clear-text').addEventListener('click', () => {
   drawLayers();
   renderLayersList();
   say('All design layers removed.');
+});
+
+const makeCanvas = (width, height, source, draw) => {
+  const output = document.createElement('canvas');
+  output.width = width; output.height = height;
+  const context = output.getContext('2d');
+  if (draw) draw(context, source);
+  else context.drawImage(source, 0, 0, width, height);
+  return output;
+};
+const updateCanvasDimensions = (width, height, nextImage, nextOriginal, nextBackground) => {
+  canvas.width = width; canvas.height = height;
+  ctx.drawImage(nextImage, 0, 0);
+  original.width = width; original.height = height;
+  original.getContext('2d').drawImage(nextOriginal, 0, 0);
+  overlay.width = width; overlay.height = height;
+  bgCanvas.width = width; bgCanvas.height = height;
+  if (nextBackground) bgImage = nextBackground;
+  $('resize-width').value = String(width);
+  $('resize-height').value = String(height);
+  drawLayers(); syncBackground(); setZoom();
+};
+const rotateCanvas = direction => {
+  if (!original) return;
+  remember();
+  const width = canvas.width, height = canvas.height;
+  const rotate = source => makeCanvas(height, width, source, (context, image) => {
+    if (direction > 0) { context.translate(height, 0); context.rotate(Math.PI / 2); }
+    else { context.translate(0, width); context.rotate(-Math.PI / 2); }
+    context.drawImage(image, 0, 0);
+  });
+  const nextImage = rotate(canvas), nextOriginal = rotate(original);
+  const nextBackground = bgImage ? rotate(bgImage) : null;
+  layers.forEach(layer => {
+    const x = layer.x;
+    layer.x = direction > 0 ? height - layer.y : layer.y;
+    layer.y = direction > 0 ? x : width - x;
+    layer.rotation = (Number(layer.rotation) || 0) + direction * 90;
+  });
+  updateCanvasDimensions(height, width, nextImage, nextOriginal, nextBackground);
+  renderLayersList();
+  say(direction > 0 ? 'Canvas rotated 90° clockwise.' : 'Canvas rotated 90° counter-clockwise.');
+};
+$('rotate-left').addEventListener('click', () => rotateCanvas(-1));
+$('rotate-right').addEventListener('click', () => rotateCanvas(1));
+$('apply-crop').addEventListener('click', () => {
+  if (!original) return;
+  const ratioValue = $('crop-ratio').value;
+  let targetRatio = canvas.width / canvas.height;
+  if (ratioValue !== 'free') {
+    const parts = ratioValue.split(':').map(Number);
+    targetRatio = parts[0] / parts[1];
+  }
+  let cropWidth = canvas.width, cropHeight = canvas.height;
+  if (canvas.width / canvas.height > targetRatio) cropWidth = Math.round(canvas.height * targetRatio);
+  else cropHeight = Math.round(canvas.width / targetRatio);
+  if (cropWidth === canvas.width && cropHeight === canvas.height) {
+    say('This crop ratio already matches the canvas.'); return;
+  }
+  remember();
+  const left = Math.floor((canvas.width - cropWidth) / 2);
+  const top = Math.floor((canvas.height - cropHeight) / 2);
+  const crop = source => makeCanvas(cropWidth, cropHeight, source, (context, image) => {
+    context.drawImage(image, left, top, cropWidth, cropHeight, 0, 0, cropWidth, cropHeight);
+  });
+  const nextImage = crop(canvas), nextOriginal = crop(original);
+  const nextBackground = bgImage ? crop(bgImage) : null;
+  layers.forEach(layer => {
+    layer.x -= left; layer.y -= top;
+  });
+  updateCanvasDimensions(cropWidth, cropHeight, nextImage, nextOriginal, nextBackground);
+  renderLayersList();
+  say('Centered crop applied to the complete design. Use Undo to restore.');
+});
+$('apply-resize').addEventListener('click', () => {
+  if (!original) return;
+  const width = Math.round(Number($('resize-width').value));
+  const height = Math.round(Number($('resize-height').value));
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width < 64 || height < 64 || width > 2400 || height > 2400) {
+    say('Enter width and height between 64 and 2400 pixels.'); return;
+  }
+  if (width === canvas.width && height === canvas.height) { say('Canvas already has those dimensions.'); return; }
+  remember();
+  const sx = width / canvas.width, sy = height / canvas.height;
+  const nextImage = makeCanvas(width, height, canvas);
+  const nextOriginal = makeCanvas(width, height, original);
+  const nextBackground = bgImage ? makeCanvas(width, height, bgImage) : null;
+  layers.forEach(layer => {
+    layer.x *= sx; layer.y *= sy;
+    if (layer.type === 'image') { layer.width *= sx; layer.height *= sy; }
+    else if (layer.type === 'text' || layer.type === 'sticker' || layer.type === 'shape') layer.size *= Math.min(sx, sy);
+  });
+  updateCanvasDimensions(width, height, nextImage, nextOriginal, nextBackground);
+  renderLayersList();
+  say('Canvas resized to ' + width + ' × ' + height + ' pixels. Use Undo to restore.');
 });
 
 const updateZoom = () => {
