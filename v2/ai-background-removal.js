@@ -155,6 +155,7 @@
       .map(name => result[name])
       .find(item => item?.data?.length === 320 * 320);
     if (!output) throw new Error('The AI model returned an unexpected mask size. Your photo was not changed.');
+    const raw = output.data;
     for (let i = 0; i < raw.length; i++) if (!Number.isFinite(Number(raw[i]))) throw new Error('The AI model returned invalid mask values. Your photo was not changed.');
     const refinedAlpha = refineMatte(raw, pixels, 320, 320);
     const smallMask = document.createElement('canvas');
