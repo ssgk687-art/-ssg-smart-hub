@@ -192,6 +192,25 @@
         <button class="secondary-btn" id="zoom-in" type="button" disabled>＋ Zoom in</button>
         <button class="secondary-btn" id="fit-view" type="button" disabled>Fit canvas</button>
       </div>
+      <h3 class="transform-heading">Canvas orientation</h3>
+      <div class="button-row">
+        <button class="secondary-btn" id="rotate-left" type="button" disabled>↶ Rotate 90°</button>
+        <button class="secondary-btn" id="rotate-right" type="button" disabled>↷ Rotate 90°</button>
+      </div>
+      <h3 class="transform-heading">Crop canvas</h3>
+      <label class="field-label" for="crop-ratio">Crop ratio</label>
+      <select id="crop-ratio" class="text-field" disabled>
+        <option value="free">Free / original</option><option value="1:1">Square 1:1</option>
+        <option value="4:5">Portrait 4:5</option><option value="16:9">Landscape 16:9</option>
+      </select>
+      <button class="secondary-btn full" id="apply-crop" type="button" disabled>Apply centered crop</button>
+      <h3 class="transform-heading">Resize image</h3>
+      <div class="button-row">
+        <label class="field-label">Width<input class="text-field" id="resize-width" type="number" min="64" max="2400" step="1" disabled></label>
+        <label class="field-label">Height<input class="text-field" id="resize-height" type="number" min="64" max="2400" step="1" disabled></label>
+      </div>
+      <button class="secondary-btn full" id="apply-resize" type="button" disabled>Apply resize</button>
+      <p class="helper">Rotate, crop and resize apply to the complete design. Undo can restore the previous canvas.</p>
       <label class="range-control" for="zoom-range"><span>Zoom level</span><output id="zoom-value-panel">100%</output></label>
       <input id="zoom-range" type="range" min="50" max="250" step="10" value="100" disabled>
     </div>
