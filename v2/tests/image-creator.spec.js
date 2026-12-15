@@ -347,3 +347,17 @@ test('canvas crop includes social story, reel and photography layout ratios',asy
  const size=await page.locator('#editor-canvas').evaluate(c=>({w:c.width,h:c.height}));
  expect(size.h).toBeGreaterThan(size.w);
 });
+
+
+test('professional editor remains balanced and usable on desktop viewport',async({page})=>{
+ await page.setViewportSize({width:1280,height:900});await loadFixture(page);
+ await openPanel(page,'text');
+ const layout=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,canvas:document.querySelector('#canvas-wrap').getBoundingClientRect(),panel:document.querySelector('.tool-panel').getBoundingClientRect()}));
+ expect(layout.scroll).toBeLessThanOrEqual(layout.viewport);
+ expect(layout.canvas.width).toBeGreaterThan(500);
+ expect(layout.panel.width).toBeGreaterThan(500);
+ await page.locator('#text-input').fill('Desktop layout');
+ await page.locator('#add-text').click();
+ await page.locator('#duplicate-layer').click();
+ await expect(page.locator('#layer-count')).toHaveText('2 layers');
+});
