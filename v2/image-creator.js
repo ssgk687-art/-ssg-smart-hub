@@ -1014,14 +1014,14 @@ const openProjectFile = async file => {
   say('Opening editable project…');
   try {
     const parsed = JSON.parse(await file.text());
-    if (parsed.format !== 'SSG-SMART-HUB-PROJECT' || parsed.version !== 1 || !parsed.canvas || !parsed.original || !Number.isInteger(parsed.width) || !Number.isInteger(parsed.height) || parsed.width < 1 || parsed.height < 1 || parsed.width > MAX_IMAGE_EDGE || parsed.height > MAX_IMAGE_EDGE) {
+    if (parsed.format !== 'SSG-SMART-HUB-PROJECT' || parsed.version !== 1 || !parsed.canvas || !parsed.original || !Number.isInteger(parsed.width) || !Number.isInteger(parsed.height) || parsed.width < 1 || parsed.height < 1 || parsed.width > 2400 || parsed.height > 2400) {
       throw new Error('This is not a supported SSG project file.');
     }
     const [canvasImage, originalImage, backgroundImage, restoredLayers] = await Promise.all([
       loadProjectImage(parsed.canvas),
       loadProjectImage(parsed.original),
       parsed.backgroundImage ? loadProjectImage(parsed.backgroundImage) : Promise.resolve(null),
-      Promise.all((Array.isArray(parsed.layers) ? parsed.layers : []).map(async layer => {
+      Promise.all((Array.isArray(parsed.layers) ? parsed.layers.slice(0, 100) : []).map(async layer => {
         const { imageData, ...properties } = layer;
         return { ...properties, image: imageData ? await loadProjectImage(imageData) : null };
       }))
