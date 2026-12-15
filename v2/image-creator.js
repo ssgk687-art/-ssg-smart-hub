@@ -354,6 +354,7 @@ const loadPhoto = file => {
     });
     canvas.style.filter = 'none';
     selectedFilter = 'original';
+    renderFilterThumbnails();
     document.querySelectorAll('[data-filter]').forEach(button => button.classList.toggle('active', button.dataset.filter === 'original'));
     updateFilterPreview();
     $('resize-width').value = String(width);
@@ -1070,6 +1071,38 @@ const filterNames = {
   emerald: 'hue-rotate(78deg) saturate(1.22) contrast(1.04)',
   noir: 'grayscale(1) contrast(1.42) brightness(.92)',
   film: 'sepia(.16) contrast(.92) saturate(.82) brightness(1.03)'
+};
+const renderFilterThumbnails = () => {
+  document.querySelectorAll('[data-filter]').forEach(button => {
+    let preview = button.querySelector('canvas');
+    if (!preview) {
+      preview = document.createElement('canvas');
+      preview.width = 96;
+      preview.height = 64;
+      preview.className = 'filter-thumb';
+      preview.setAttribute('aria-hidden', 'true');
+      button.prepend(preview);
+    }
+    const previewContext = preview.getContext('2d');
+    previewContext.clearRect(0, 0, preview.width, preview.height);
+    previewContext.fillStyle = '#26354a';
+    previewContext.fillRect(0, 0, preview.width, preview.height);
+    if (original) {
+      previewContext.save();
+      previewContext.filter = filterNames[button.dataset.filter] || 'none';
+      const scale = Math.max(preview.width / original.width, preview.height / original.height);
+      const w = original.width * scale, h = original.height * scale;
+      previewContext.drawImage(original, (preview.width - w) / 2, (preview.height - h) / 2, w, h);
+      previewContext.restore();
+    } else {
+      const gradient = previewContext.createLinearGradient(0, 0, preview.width, preview.height);
+      gradient.addColorStop(0, '#f6c56f');
+      gradient.addColorStop(.5, '#c66a83');
+      gradient.addColorStop(1, '#436b9a');
+      previewContext.fillStyle = gradient;
+      previewContext.fillRect(0, 0, preview.width, preview.height);
+    }
+  });
 };
 let selectedFilter = 'original';
 const updateFilterPreview = () => {
