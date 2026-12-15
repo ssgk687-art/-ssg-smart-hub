@@ -465,7 +465,7 @@ overlay.addEventListener('pointerdown', event => {
   if (mode === 'erase' || mode === 'restore') {
     remember();
     gesture = { kind: 'brush', pointerId: event.pointerId, last: point };
-    dab(point);
+    brushCursor = point; drawLayers(); dab(point);
     return;
   }
   const hit = hitTestLayer(point);
@@ -491,7 +491,7 @@ overlay.addEventListener('pointermove', event => {
     const point = canvasPoint(event);
     if (!point) return;
     paintSegment(gesture.last, point);
-    gesture.last = point;
+    gesture.last = point; brushCursor = point; drawLayers();
   } else if (gesture.kind === 'layer') {
     const point = canvasPoint(event, true);
     const layer = layers[selected];
