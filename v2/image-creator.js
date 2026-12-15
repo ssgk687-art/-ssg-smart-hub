@@ -336,6 +336,7 @@ document.querySelectorAll('[data-mode]').forEach(button => {
     });
     say(mode === 'erase' ? 'Erase mode: brush away pixels.' :
       mode === 'restore' ? 'Restore mode: bring original pixels back.' :
+      mode === 'sample' ? 'Tap a background-only area on the photo to sample its color.' :
       'Select mode: tap a layer and drag it to position.');
   });
 });
@@ -734,7 +735,7 @@ const editorPanels = [...document.querySelectorAll('[data-editor-panel]')];
 const openEditorPanel = key => {
   editorPanels.forEach(panel => { panel.hidden = panel.dataset.editorPanel !== key; });
   const panelTitle = $('panel-title');
-  const panelNames = {cutout:'tools',background:'background',filters:'edit',text:'design',layers:'layers',settings:'zoom',export:'export'};
+  const panelNames = {cutout:'tools',background:'background',filters:'edit',photos:'Photos',text:'design',layers:'layers',settings:'zoom',export:'export'};
   if (panelTitle) panelTitle.textContent = window.SSGImageI18N?.t(panelNames[key]) || key;
   document.querySelectorAll('[data-panel-open]').forEach(button => {
     const active = button.dataset.panelOpen === key;
