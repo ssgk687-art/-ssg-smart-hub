@@ -175,7 +175,9 @@ const drawLayers = () => {
       if (Number(layer.strokeWidth) > 0) { octx.lineWidth = Number(layer.strokeWidth); octx.lineJoin = 'round'; octx.strokeStyle = layer.strokeColor || '#101827'; octx.strokeText(layer.text, 0, 0); }
       octx.fillText(layer.text, 0, 0);
     } else if (layer.type === 'shape') {
-      octx.fillRect(-layer.size / 2, -layer.size / 2, layer.size, layer.size);
+      const shapeWidth = Number(layer.width) || layer.size;
+      const shapeHeight = Number(layer.height) || layer.size;
+      octx.fillRect(-shapeWidth / 2, -shapeHeight / 2, shapeWidth, shapeHeight);
     } else if (layer.type === 'sticker') {
       octx.font = layer.size + 'px system-ui';
       octx.textAlign = 'center';
@@ -194,6 +196,9 @@ const layerBounds = layer => {
   if (layer.type === 'image') {
     width = layer.width || layer.size;
     height = layer.height || layer.size;
+  } else if (layer.type === 'shape') {
+    width = Number(layer.width) || layer.size;
+    height = Number(layer.height) || layer.size;
   } else if (layer.type === 'text') {
     octx.save();
     octx.font = layer.font;
@@ -1004,6 +1009,110 @@ const createDesignTemplate = key => {
   say(spec.name+' template created. Add your photos and customize every layer.');
 };
 document.querySelectorAll('[data-template]').forEach(button => button.addEventListener('click', () => createDesignTemplate(button.dataset.template)));
+
+const BRAND_KIT_STORAGE_KEY = 'ssg-image-creator-brand-kit-v1';
+const readBrandKit = () => ({
+  primary: $('brand-primary').value,
+  secondary: $('brand-secondary').value,
+  accent: $('brand-accent').value,
+  font: $('brand-font').value
+});
+const loadBrandKit = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(BRAND_KIT_STORAGE_KEY) || 'null');
+    if (!saved) return;
+    if (/^#[0-9a-f]{6}$/i.test(saved.primary || '')) $('brand-primary').value = saved.primary;
+    if (/^#[0-9a-f]{6}$/i.test(saved.secondary || '')) $('brand-secondary').value = saved.secondary;
+    if (/^#[0-9a-f]{6}$/i.test(saved.accent || '')) $('brand-accent').value = saved.accent;
+    if (['Arial','Georgia','Impact','Trebuchet MS','Verdana'].includes(saved.font)) $('brand-font').value = saved.font;
+    $('brand-kit-status').textContent = 'Brand kit loaded from this device.';
+  } catch { $('brand-kit-status').textContent = 'Local brand kit is unavailable in this browser session.'; }
+};
+const saveBrandKit = () => {
+  try {
+    localStorage.setItem(BRAND_KIT_STORAGE_KEY, JSON.stringify(readBrandKit()));
+    $('brand-kit-status').textContent = 'Brand kit saved on this device.';
+    say('Brand kit saved on this device.');
+  } catch {
+    $('brand-kit-status').textContent = 'Could not save the brand kit in this browser session.';
+    say('Brand kit could not be saved. Check browser storage settings.');
+  }
+};
+const applyBrandKit = () => {
+  if (!original) createDesignTemplate('social');
+  remember();
+  const kit = readBrandKit();
+  layers = layers.map(layer => {
+    if (layer.type === 'text') {
+      const size = Math.max(18, Number(layer.size) || 48);
+      const headline = /headline/i.test(layer.name || '');
+      return {
+        ...layer,
+        color: headline ? kit.primary : kit.secondary,
+        family: kit.font,
+        font: (headline ? '900 ' : 'bold ') + size + 'px "' + kit.font + '"'
+      };
+    }
+    if (layer.type === 'shape') return { ...layer, color: kit.accent };
+    return layer;
+  });
+  drawLayers(); renderLayersList(); syncHistory();
+  $('brand-kit-status').textContent = 'Brand kit applied to editable text and shape layers.';
+  say('Brand kit applied to your design.');
+  openEditorPanel('designs');
+};
+const createLayoutPreset = key => {
+  if (!original) createDesignTemplate('social');
+  remember();
+  const w = canvas.width, h = canvas.height, kit = readBrandKit();
+  const shape = (name,x,y,width,height,color,opacity=34) => ({
+    type:'shape',name,x,y,width,height,size:Math.max(width,height),color,opacity
+  });
+  const text = (name,value,x,y,size,color=kit.primary) => ({
+    type:'text',name,text:value,x,y,size,color,family:kit.font,
+    font:'900 '+size+'px "'+kit.font+'"',strokeColor:'#101827',
+    strokeWidth:0,shadowBlur:0,spacing:0,align:'center'
+  });
+  const panelLabel = (name,value,x,y,size=Math.round(Math.min(w,h)*.035)) => ({
+    ...text(name,value,x,y,size,kit.secondary),font:'bold '+size+'px "'+kit.font+'"' 
+  });
+  const layersForLayout = [shape('Layout accent',w/2,h*.92,w*.72,Math.max(8,h*.009),kit.accent,100)];
+  if (key === 'split') {
+    layersForLayout.unshift(
+      shape('Photo frame left',w*.27,h*.52,w*.42,h*.64,kit.primary,28),
+      shape('Photo frame right',w*.73,h*.52,w*.42,h*.64,kit.accent,34),
+      text('Headline','YOUR STORY',w/2,h*.13,Math.round(Math.min(w,h)*.075)),
+      panelLabel('Left photo label','PHOTO 1',w*.27,h*.52),
+      panelLabel('Right photo label','PHOTO 2',w*.73,h*.52),
+      panelLabel('Subtitle','ADD YOUR PHOTOS',w/2,h*.84)
+    );
+  } else if (key === 'stacked') {
+    layersForLayout.unshift(
+      shape('Hero photo frame',w/2,h*.36,w*.86,h*.56,kit.primary,30),
+      text('Headline','MAKE IT HAPPEN',w/2,h*.72,Math.round(Math.min(w,h)*.075)),
+      panelLabel('Hero photo label','ADD HERO PHOTO',w/2,h*.36),
+      panelLabel('Subtitle','YOUR MESSAGE GOES HERE',w/2,h*.82)
+    );
+  } else if (key === 'three') {
+    const panelWidth=w*.27, gap=w*.035, start=w/2-(panelWidth+gap);
+    for(let i=0;i<3;i++){
+      const x=start+i*(panelWidth+gap);
+      layersForLayout.unshift(shape('Photo panel '+(i+1),x,h*.5,panelWidth,h*.62,[kit.primary,kit.secondary,kit.accent][i],30));
+      layersForLayout.unshift(panelLabel('Photo label '+(i+1),'PHOTO '+(i+1),x,h*.5,Math.round(Math.min(w,h)*.03)));
+    }
+    layersForLayout.unshift(text('Headline','THREE MOMENTS',w/2,h*.13,Math.round(Math.min(w,h)*.07)));
+    layersForLayout.unshift(panelLabel('Subtitle','TELL YOUR STORY',w/2,h*.88));
+  } else return;
+  layers = layersForLayout;
+  selected = -1;
+  drawLayers(); renderLayersList(); setEnabled(true); syncHistory();
+  say('Editable layout grid added. Add photos and move them into each frame.');
+  openEditorPanel('layers');
+};
+loadBrandKit();
+$('save-brand-kit').addEventListener('click', saveBrandKit);
+$('apply-brand-kit').addEventListener('click', applyBrandKit);
+document.querySelectorAll('[data-layout]').forEach(button => button.addEventListener('click', () => createLayoutPreset(button.dataset.layout)));
 
 const imageToProjectData = image => {
   const source = document.createElement('canvas');
