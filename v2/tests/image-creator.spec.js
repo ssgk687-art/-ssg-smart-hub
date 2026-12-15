@@ -386,18 +386,32 @@ test('professional editor remains balanced and usable on desktop viewport',async
 });
 
 
-test('design template gallery creates editable canvases in all six formats',async({page})=>{
+test('design template gallery creates and exports all eleven editable formats',async({page})=>{
+ test.setTimeout(90000);
  await loadFixture(page);
  await openPanel(page,'designs');
- await expect(page.locator('[data-template]')).toHaveCount(6);
- for(const [key,width,height] of [['social',1080,1080],['story',1080,1920],['banner',1600,900],['thumbnail',1280,720],['profile',1080,1080],['ad',1080,1350]]){
+ await expect(page.locator('[data-template]')).toHaveCount(11);
+ const templates=[['social',1080,1080],['story',1080,1920],['banner',1600,900],['thumbnail',1280,720],['profile',1080,1080],['ad',1080,1350],['facebook',1640,624],['pinterest',1000,1500],['linkedin',1584,396],['product',1080,1080],['event',1080,1350]];
+ for(const [key,width,height] of templates){
   await openPanel(page,'designs');
   await page.locator('[data-template="'+key+'"]').click();
   const result=await page.locator('#editor-canvas').evaluate(c=>({width:c.width,height:c.height,visible:!c.hidden}));
   expect(result).toEqual({width,height,visible:true});
   await expect(page.locator('[data-editor-panel="photos"]')).toBeVisible();
   await expect(page.locator('#layers-list')).toContainText('Headline');
+  await openPanel(page,'export');
+  await page.locator('#download-btn').click();
+  await expect(page.locator('#status')).toContainText('PNG is ready');
+  const href=await page.locator('#download-link').getAttribute('href');
+  const exported=await page.evaluate(async url=>{const img=new Image();img.src=url;await img.decode();return {width:img.naturalWidth,height:img.naturalHeight}},href);
+  expect(exported).toEqual({width,height});
  }
+ await page.locator('#export-format').selectOption('image/jpeg');
+ await page.locator('#download-btn').click();
+ await expect(page.locator('#status')).toContainText('JPG is ready');
+ const jpgHref=await page.locator('#download-link').getAttribute('href');
+ const jpg=await page.evaluate(async url=>{const response=await fetch(url);const blob=await response.blob();const img=new Image();img.src=url;await img.decode();return {type:blob.type,width:img.naturalWidth,height:img.naturalHeight}},jpgHref);
+ expect(jpg).toEqual({type:'image/jpeg',width:1080,height:1350});
 });
 
 
