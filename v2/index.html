@@ -145,6 +145,12 @@
         <label>Text size<input id="font-size" type="range" min="18" max="120" value="48" disabled></label>
         <label>Color<input id="text-color" type="color" value="#ffffff" disabled></label>
       </div>
+      <label class="field-label" for="font-family">Font style</label>
+      <select id="font-family" class="text-field" disabled>
+        <option value="Arial">Modern</option><option value="Georgia">Classic</option>
+        <option value="Impact">Bold</option><option value="Trebuchet MS">Friendly</option>
+        <option value="Courier New">Typewriter</option>
+      </select>
       <div class="button-row">
         <button class="secondary-btn" id="add-text" type="button" disabled>＋ Add text</button>
         <button class="secondary-btn" id="add-shape" type="button" disabled>＋ Square shape</button>
@@ -164,6 +170,17 @@
         <button class="secondary-btn" id="layer-up" type="button" disabled>Move up</button>
         <button class="secondary-btn" id="layer-down" type="button" disabled>Move down</button>
         <button class="secondary-btn" id="delete-layer" type="button" disabled>Delete</button>
+      </div>
+      <h3 class="transform-heading">Selected layer transform</h3>
+      <label class="range-control" for="layer-scale"><span>Size</span><output id="layer-scale-value">100%</output></label>
+      <input id="layer-scale" type="range" min="25" max="300" value="100" disabled>
+      <label class="range-control" for="layer-opacity"><span>Opacity</span><output id="layer-opacity-value">100%</output></label>
+      <input id="layer-opacity" type="range" min="5" max="100" value="100" disabled>
+      <label class="range-control" for="layer-rotation"><span>Rotation</span><output id="layer-rotation-value">0°</output></label>
+      <input id="layer-rotation" type="range" min="-180" max="180" value="0" disabled>
+      <div class="button-row">
+        <button class="secondary-btn" id="layer-flip-h" type="button" disabled>Flip horizontal</button>
+        <button class="secondary-btn" id="layer-flip-v" type="button" disabled>Flip vertical</button>
       </div>
     </div>
 
