@@ -23,7 +23,8 @@ const APP_SHELL = [
   'icons/icon-512.png',
   'v2/index.html',
   'v2/studio.css',
-  'v2/image-creator.js',\n  'v2/ai-background-removal.js',
+  'v2/image-creator.js',
+  'v2/ai-background-removal.js',
   'v2/image-creator-i18n.js'
 ];
 
