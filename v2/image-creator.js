@@ -55,7 +55,7 @@ const say = message => { status.textContent = message; };
 const cloneLayers = source => source.map(layer => ({ ...layer }));
 const setEnabled = enabled => {
   const ids = [
-    'undo-btn', 'redo-btn', 'reset-btn', 'save-btn', 'download-btn',
+    'undo-btn', 'redo-btn', 'reset-btn', 'save-btn', 'download-btn', 'save-project-btn',
     'brush-size', 'brush-hardness', 'brush-opacity', 'free-crop-mode', 'apply-free-crop', 'cancel-free-crop', 'text-input', 'add-text', 'clear-text', 'clear-bg', 'add-photo-layer',
     'text-color', 'font-size', 'text-outline-color', 'text-outline-width', 'text-shadow', 'text-spacing', 'text-align', 'update-text', 'duplicate-layer', 'add-shape', 'add-sticker', 'sticker-choice',
     'export-format', 'delete-layer', 'layer-up', 'layer-down', 'clear-text', 'zoom-range', 'layer-image-input',
@@ -955,6 +955,127 @@ const exportFile = async () => {
     downloadBtn.disabled = false;
   }
 };
+
+const imageToProjectData = image => {
+  const source = document.createElement('canvas');
+  source.width = image.naturalWidth || image.width;
+  source.height = image.naturalHeight || image.height;
+  source.getContext('2d').drawImage(image, 0, 0);
+  return source.toDataURL('image/png');
+};
+const loadProjectImage = src => new Promise((resolve, reject) => {
+  const image = new Image();
+  image.onload = () => resolve(image);
+  image.onerror = () => reject(new Error('A project image could not be restored.'));
+  image.src = src;
+});
+const saveProjectFile = async () => {
+  if (!original) { say('Choose a photo before saving a project.'); return; }
+  const button = $('save-project-btn');
+  button.disabled = true;
+  say('Preparing editable project file on this device…');
+  try {
+    const projectLayers = await Promise.all(layers.map(async layer => {
+      const { image, ...properties } = layer;
+      return { ...properties, imageData: image ? imageToProjectData(image) : null };
+    }));
+    const project = {
+      format: 'SSG-SMART-HUB-PROJECT',
+      version: 1,
+      savedAt: new Date().toISOString(),
+      width: canvas.width,
+      height: canvas.height,
+      canvas: canvas.toDataURL('image/png'),
+      original: original.toDataURL('image/png'),
+      backgroundColor: bgColor,
+      backgroundImage: bgImage ? imageToProjectData(bgImage) : null,
+      layers: projectLayers,
+      selected
+    };
+    const blob = new Blob([JSON.stringify(project)], { type: 'application/vnd.ssg-smart-hub.project+json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'ssg-smart-hub-project.ssgproject';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    say('Editable project saved to your device. Reopen the .ssgproject file any time.');
+  } catch (error) {
+    say('Project save failed: ' + error.message);
+  } finally {
+    button.disabled = false;
+  }
+};
+const openProjectFile = async file => {
+  if (!file) return;
+  if (file.size > 60 * 1024 * 1024) { say('This project file is larger than 60 MB.'); return; }
+  say('Opening editable project…');
+  try {
+    const parsed = JSON.parse(await file.text());
+    if (parsed.format !== 'SSG-SMART-HUB-PROJECT' || parsed.version !== 1 || !parsed.canvas || !parsed.original || !Number.isInteger(parsed.width) || !Number.isInteger(parsed.height) || parsed.width < 1 || parsed.height < 1 || parsed.width > MAX_IMAGE_EDGE || parsed.height > MAX_IMAGE_EDGE) {
+      throw new Error('This is not a supported SSG project file.');
+    }
+    const [canvasImage, originalImage, backgroundImage, restoredLayers] = await Promise.all([
+      loadProjectImage(parsed.canvas),
+      loadProjectImage(parsed.original),
+      parsed.backgroundImage ? loadProjectImage(parsed.backgroundImage) : Promise.resolve(null),
+      Promise.all((Array.isArray(parsed.layers) ? parsed.layers : []).map(async layer => {
+        const { imageData, ...properties } = layer;
+        return { ...properties, image: imageData ? await loadProjectImage(imageData) : null };
+      }))
+    ]);
+    [canvas, overlay, bgCanvas].forEach(target => { target.width = parsed.width; target.height = parsed.height; });
+    original = document.createElement('canvas');
+    original.width = parsed.width;
+    original.height = parsed.height;
+    original.getContext('2d').drawImage(originalImage, 0, 0, parsed.width, parsed.height);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(canvasImage, 0, 0, canvas.width, canvas.height);
+    layers = restoredLayers;
+    selected = Math.max(-1, Math.min(Number(parsed.selected) || -1, layers.length - 1));
+    bgColor = typeof parsed.backgroundColor === 'string' ? parsed.backgroundColor : 'transparent';
+    bgImage = backgroundImage;
+    history = [];
+    future = [];
+    zoom = 1;
+    pan = { x: 0, y: 0 };
+    gesture = null;
+    activePointerId = null;
+    revokeExportUrl();
+    setZoom();
+    drawLayers();
+    syncBackground();
+    renderLayersList();
+    empty.hidden = true;
+    canvas.hidden = false;
+    overlay.hidden = false;
+    bgCanvas.hidden = false;
+    stack.hidden = false;
+    fileState.textContent = file.name.replace(/\.ssgproject$/i, '').slice(0, 24);
+    setEnabled(true);
+    syncHistory();
+    selectedFilter = 'original';
+    canvas.style.filter = 'none';
+    renderFilterThumbnails();
+    document.querySelectorAll('[data-filter]').forEach(button => button.classList.toggle('active', button.dataset.filter === 'original'));
+    updateFilterPreview();
+    $('resize-width').value = String(canvas.width);
+    $('resize-height').value = String(canvas.height);
+    say('Project opened. Layers, background and canvas are editable again.');
+  } catch (error) {
+    say('Could not open project: ' + error.message);
+  }
+};
+$('save-project-btn').addEventListener('click', saveProjectFile);
+$('open-project-btn').addEventListener('click', () => $('project-input').click());
+$('project-input').addEventListener('change', event => {
+  const file = event.target.files?.[0];
+  event.target.value = '';
+  openProjectFile(file);
+});
+
 window.__ssgExport = exportFile;
 saveBtn.addEventListener('click', () => { openEditorPanel('export'); exportFile(); });
 downloadBtn.addEventListener('click', exportFile);
