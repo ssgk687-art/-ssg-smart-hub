@@ -288,3 +288,52 @@ test('canvas rotate left and right return to original dimensions',async({page})=
  const size=await page.locator('#editor-canvas').evaluate(el=>({w:el.width,h:el.height}));
  expect(size).toEqual({w:120,h:120});
 });
+
+
+test('precision brush exposes hardness and strength and applies a partial soft erase',async({page})=>{
+ await loadFixture(page);
+ await page.getByRole('button',{name:'Erase'}).click();
+ await page.locator('#brush-size').fill('24');
+ await page.locator('#brush-hardness').fill('95');
+ await page.locator('#brush-opacity').fill('50');
+ const overlay=page.locator('#design-overlay');await overlay.scrollIntoViewIfNeeded();
+ const box=await overlay.boundingBox();await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+ const alpha=await page.locator('#editor-canvas').evaluate(c=>c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data[3]);
+ expect(alpha).toBeGreaterThan(90);expect(alpha).toBeLessThan(180);
+});
+
+test('free crop lets the user draw and apply a custom selection',async({page})=>{
+ await loadFixture(page);await page.locator('#free-crop-mode').click();
+ const overlay=page.locator('#design-overlay');await overlay.scrollIntoViewIfNeeded();
+ const box=await overlay.boundingBox();
+ await page.mouse.move(box.x+box.width*.25,box.y+box.height*.25);
+ await page.mouse.down();await page.mouse.move(box.x+box.width*.75,box.y+box.height*.75,{steps:6});await page.mouse.up();
+ await expect(page.locator('#status')).toContainText('Crop area selected');
+ await page.locator('#apply-free-crop').click();
+ const size=await page.locator('#editor-canvas').evaluate(c=>({w:c.width,h:c.height}));
+ expect(size.w).toBe(60);expect(size.h).toBe(60);
+});
+
+test('selected text supports outline, shadow, spacing, alignment and text replacement',async({page})=>{
+ await loadFixture(page);await openPanel(page,'text');
+ await page.locator('#text-input').fill('PRO');
+ await page.locator('#text-outline-width').fill('5');
+ await page.locator('#text-shadow').fill('8');
+ await page.locator('#text-spacing').fill('3');
+ await page.locator('#text-align').selectOption('left');
+ await page.locator('#add-text').click();
+ await page.locator('#text-input').fill('PRO EDITOR');
+ await page.locator('#update-text').click();
+ await expect(page.locator('#layers-list')).toContainText('PRO EDITOR');
+ const pixels=await page.locator('#design-overlay').evaluate(c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>0)n++;return n});
+ expect(pixels).toBeGreaterThan(0);
+});
+
+test('selected layer can be duplicated and nudged with precision controls',async({page})=>{
+ await loadFixture(page);await openPanel(page,'text');await page.locator('#text-input').fill('Duplicate');
+ await page.locator('#add-text').click();await page.locator('#duplicate-layer').click();
+ await expect(page.locator('#layer-count')).toHaveText('2 layers');
+ await expect(page.locator('[data-nudge="up"]')).toBeEnabled();
+ await page.locator('[data-nudge="up"]').click();
+ await expect(page.locator('#layer-count')).toHaveText('2 layers');
+});
