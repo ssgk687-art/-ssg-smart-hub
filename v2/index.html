@@ -77,7 +77,17 @@
         <button class="mode-tab" type="button" data-mode="sample" aria-pressed="false">Sample BG</button>
       </div>
       <label class="range-control" for="brush-size"><span>Brush size</span><output id="brush-size-value">36 px</output></label>
-      <input id="brush-size" type="range" min="6" max="140" value="36" disabled>
+      <input id="brush-size" type="range" min="2" max="180" value="36" disabled>
+      <label class="range-control" for="brush-hardness"><span>Edge hardness</span><output id="brush-hardness-value">70%</output></label>
+      <input id="brush-hardness" type="range" min="0" max="100" value="70" disabled>
+      <label class="range-control" for="brush-opacity"><span>Brush strength</span><output id="brush-opacity-value">100%</output></label>
+      <input id="brush-opacity" type="range" min="5" max="100" value="100" disabled>
+      <div class="button-row">
+        <button class="secondary-btn" id="free-crop-mode" type="button" disabled>▣ Free crop</button>
+        <button class="secondary-btn" id="apply-free-crop" type="button" disabled>Apply selection</button>
+        <button class="secondary-btn" id="cancel-free-crop" type="button" disabled>Cancel</button>
+      </div>
+      <p class="helper">Choose Free crop, then drag a rectangle over the photo. Pinch with two fingers to zoom; use the zoom controls for precision.</p>
       <p class="helper">Use your finger to erase unwanted areas. Restore brings original pixels back.</p>
     </div>
 
@@ -149,8 +159,23 @@
       <select id="font-family" class="text-field" disabled>
         <option value="Arial">Modern</option><option value="Georgia">Classic</option>
         <option value="Impact">Bold</option><option value="Trebuchet MS">Friendly</option>
-        <option value="Courier New">Typewriter</option>
+        <option value="Courier New">Typewriter</option><option value="Verdana">Clean</option>
+        <option value="Times New Roman">Editorial</option>
       </select>
+      <div class="design-settings">
+        <label>Outline color<input id="text-outline-color" type="color" value="#101827" disabled></label>
+        <label>Outline width<input id="text-outline-width" type="range" min="0" max="16" value="0" disabled></label>
+      </div>
+      <div class="design-settings">
+        <label>Shadow<input id="text-shadow" type="range" min="0" max="32" value="0" disabled></label>
+        <label>Letter spacing<input id="text-spacing" type="range" min="-4" max="20" value="0" disabled></label>
+      </div>
+      <label class="field-label" for="text-align">Text alignment</label>
+      <select id="text-align" class="text-field" disabled><option value="center">Center</option><option value="left">Left</option><option value="right">Right</option></select>
+      <div class="button-row">
+        <button class="secondary-btn" id="update-text" type="button" disabled>Update selected text</button>
+        <button class="secondary-btn" id="duplicate-layer" type="button" disabled>Duplicate layer</button>
+      </div>
       <div class="button-row">
         <button class="secondary-btn" id="add-text" type="button" disabled>＋ Add text</button>
         <button class="secondary-btn" id="add-shape" type="button" disabled>＋ Square shape</button>
@@ -181,6 +206,13 @@
       <div class="button-row">
         <button class="secondary-btn" id="layer-flip-h" type="button" disabled>Flip horizontal</button>
         <button class="secondary-btn" id="layer-flip-v" type="button" disabled>Flip vertical</button>
+      </div>
+      <h3 class="transform-heading">Fine position</h3>
+      <div class="nudge-pad" aria-label="Nudge selected layer">
+        <button type="button" data-nudge="up" disabled aria-label="Move layer up">↑</button>
+        <button type="button" data-nudge="left" disabled aria-label="Move layer left">←</button>
+        <button type="button" data-nudge="down" disabled aria-label="Move layer down">↓</button>
+        <button type="button" data-nudge="right" disabled aria-label="Move layer right">→</button>
       </div>
     </div>
 
