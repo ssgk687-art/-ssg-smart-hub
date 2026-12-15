@@ -391,6 +391,7 @@ test('design template gallery creates editable canvases in all six formats',asyn
  await openPanel(page,'designs');
  await expect(page.locator('[data-template]')).toHaveCount(6);
  for(const [key,width,height] of [['social',1080,1080],['story',1080,1920],['banner',1600,900],['thumbnail',1280,720],['profile',1080,1080],['ad',1080,1350]]){
+  await openPanel(page,'designs');
   await page.locator('[data-template="'+key+'"]').click();
   const result=await page.locator('#editor-canvas').evaluate(c=>({width:c.width,height:c.height,visible:!c.hidden}));
   expect(result).toEqual({width,height,visible:true});
