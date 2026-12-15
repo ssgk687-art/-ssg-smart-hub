@@ -25,7 +25,7 @@ jobs:
         with:
           node-version: 22
       - run: npm install
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install chromium
       - name: Run new V2-only mobile acceptance suite
         run: npx playwright test -c v2/playwright.config.js
       - name: Upload Playwright diagnostics
