@@ -228,5 +228,10 @@ button:disabled{cursor:not-allowed}
 .template-thumb{background:linear-gradient(130deg,#25133f,#a42c62);aspect-ratio:16/9}
 .template-profile{background:linear-gradient(135deg,#101b34,#247e89);border-radius:50%;aspect-ratio:1;width:75%;align-self:center}
 .template-ad{background:linear-gradient(145deg,#3b1837,#bd5c53);aspect-ratio:4/5}
+.template-facebook{background:linear-gradient(110deg,#18385f,#3476a8);aspect-ratio:16/7}
+.template-pinterest{background:linear-gradient(150deg,#55202d,#c24d55);aspect-ratio:2/3}
+.template-linkedin{background:linear-gradient(110deg,#12334c,#246c83);aspect-ratio:16/5}
+.template-product{background:linear-gradient(135deg,#283c32,#8a9c63);aspect-ratio:1}
+.template-event{background:linear-gradient(145deg,#39234f,#9b5a8b);aspect-ratio:4/5}
 .design-template strong{font-size:11px}.design-template small{font-size:9px;color:var(--muted,#9aa8bd)}
 .panel-note{font-size:11px;line-height:1.45;color:var(--muted,#9aa8bd)}
