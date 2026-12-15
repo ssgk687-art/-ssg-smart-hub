@@ -760,8 +760,9 @@ const autoRemoveWithAI = async () => {
   say('Preparing the free AI model. The first download is about 4.6 MB; your photo stays on this device.');
   try {
     const mask = await window.SSGAIBackground.remove(canvas);
-    let total = 0, visible = 0;
-    for (let i = 0; i < mask.length; i++) { total += mask[i]; if (mask[i] > 24) visible++; }
+    if (!mask || mask.length !== canvas.width * canvas.height) throw new Error('The AI model returned an invalid mask. Your photo was not changed.');
+    let visible = 0;
+    for (let i = 0; i < mask.length; i++) if (mask[i] > 24) visible++;
     const coverage = visible / Math.max(1, mask.length);
     if (coverage < 0.015 || coverage > 0.985) {
       say('AI result was uncertain for this photo, so no pixels were changed. Try the color tool or manual brush instead.');
