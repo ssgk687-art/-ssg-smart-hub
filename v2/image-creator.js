@@ -821,7 +821,11 @@ $('apply-resize').addEventListener('click', () => {
   layers.forEach(layer => {
     layer.x *= sx; layer.y *= sy;
     if (layer.type === 'image') { layer.width *= sx; layer.height *= sy; }
-    else if (layer.type === 'text' || layer.type === 'sticker' || layer.type === 'shape') layer.size *= Math.min(sx, sy);
+    else if (layer.type === 'text') {
+      const factor = Math.min(sx, sy);
+      layer.size *= factor;
+      layer.font = layer.font.replace(/(\\d+(?:\\.\\d+)?)px/, (match, value) => (Number(value) * factor) + 'px');
+    } else if (layer.type === 'sticker' || layer.type === 'shape') layer.size *= Math.min(sx, sy);
   });
   updateCanvasDimensions(width, height, nextImage, nextOriginal, nextBackground);
   renderLayersList();
