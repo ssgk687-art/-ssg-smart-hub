@@ -404,7 +404,7 @@ const dab = point => {
   const radius=brushSize/2,left=Math.max(0,Math.floor(point.x-radius)),top=Math.max(0,Math.floor(point.y-radius)),right=Math.min(canvas.width,Math.ceil(point.x+radius)),bottom=Math.min(canvas.height,Math.ceil(point.y+radius));
   if(right<=left||bottom<=top)return;
   if(mode==='erase'){
-    const gradient=ctx.createRadialGradient(point.x,point.y,radius*brushHardness/100,point.x,point.y,radius);
+    const gradient=ctx.createRadialGradient(point.x,point.y,radius*Math.min(.98,brushHardness/100),point.x,point.y,radius);
     gradient.addColorStop(0,'rgba(0,0,0,'+brushOpacity/100+')');gradient.addColorStop(1,'rgba(0,0,0,0)');
     ctx.save();ctx.globalCompositeOperation='destination-out';ctx.fillStyle=gradient;ctx.beginPath();ctx.arc(point.x,point.y,radius,0,Math.PI*2);ctx.fill();ctx.restore();
   }else if(original){
