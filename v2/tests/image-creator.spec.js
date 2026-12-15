@@ -205,6 +205,23 @@ test('photo collage controls have unique IDs and a single file picker',async({pa
 
 test('on-device AI background result applies a soft alpha mask and supports undo',async({page})=>{await loadFixture(page);await openPanel(page,'background');await page.evaluate(()=>{window.SSGAIBackground.remove=async canvas=>{const mask=new Uint8ClampedArray(canvas.width*canvas.height);for(let y=0;y<canvas.height;y++)for(let x=0;x<canvas.width;x++)mask[y*canvas.width+x]=x<canvas.width/2?0:255;return mask}});const ai=page.locator('#ai-remove-bg');await expect(ai).toBeEnabled();await ai.click();await expect(page.locator('#status')).toContainText('AI background removed on your device');const pixels=await page.locator('#editor-canvas').evaluate(c=>({left:c.getContext('2d').getImageData(10,60,1,1).data[3],right:c.getContext('2d').getImageData(90,60,1,1).data[3]}));expect(pixels.left).toBe(0);expect(pixels.right).toBe(255);await page.locator('#undo-btn').click();const restored=await page.locator('#editor-canvas').evaluate(c=>c.getContext('2d').getImageData(10,60,1,1).data[3]);expect(restored).toBe(255)});
 
+test('hair-aware matte refinement keeps translucent fine strands and removes flat background',async({page})=>{
+ await page.goto('/v2/index.html');
+ const result=await page.evaluate(()=>{
+  const width=64,height=64,count=width*height;
+  const guide=new Uint8ClampedArray(count*4),raw=new Float32Array(count);
+  for(let i=0;i<count;i++){guide[i*4]=38;guide[i*4+1]=38;guide[i*4+2]=38;guide[i*4+3]=255;raw[i]=0.02;}
+  for(let y=10;y<55;y++)for(let x=20;x<45;x++){const i=y*width+x;guide[i*4]=210;guide[i*4+1]=210;guide[i*4+2]=210;raw[i]=0.98;}
+  // A one-pixel, low-confidence strand extending beyond the main subject.
+  for(let x=10;x<21;x++){const i=20*width+x;guide[i*4]=210;guide[i*4+1]=210;guide[i*4+2]=210;raw[i]=0.18;}
+  const alpha=window.SSGAIBackground.refineMatte(raw,guide,width,height);
+  return {strand:alpha[20*width+15],background:alpha[5*width+5],subject:alpha[30*width+30]};
+ });
+ expect(result.strand).toBeGreaterThan(0);
+ expect(result.subject).toBeGreaterThan(220);
+ expect(result.background).toBeLessThan(8);
+});
+
 test('real U2NetP model loads in-browser and returns a usable local alpha mask',async({page},testInfo)=>{
  test.skip(testInfo.project.name!=='android-compact-320','Run the network-backed model smoke test once per suite.');
  test.setTimeout(90000);
