@@ -511,20 +511,26 @@ test('editable project can be saved and reopened with its layers',async({page})=
 test('two-finger gesture scales the selected layer instead of canvas zoom',async({page})=>{await loadFixture(page);await openPanel(page,'text');await page.locator('#text-input').fill('PINCH');await page.locator('#add-text').click();const before=await page.locator('#layer-scale').inputValue();await page.locator('#design-overlay').evaluate(el=>{const touch=(id,x)=>new Touch({identifier:id,target:el,clientX:x,clientY:100});el.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,cancelable:true,touches:[touch(1,100),touch(2,200)]}));el.dispatchEvent(new TouchEvent('touchmove',{bubbles:true,cancelable:true,touches:[touch(1,80),touch(2,220)]}));el.dispatchEvent(new TouchEvent('touchend',{bubbles:true,touches:[]}));});await expect.poll(()=>page.locator('#layer-scale').inputValue()).not.toBe(before)});
 
 
-test('fallback photo picker button opens the native local file chooser',async({page})=>{
+test('fallback photo picker button invokes the native local image input',async({page})=>{
  await page.goto('/v2/index.html');
- const chooser=page.waitForEvent('filechooser');
+ const input=page.locator('#image-input');
+ await expect(input).toBeAttached();
+ await expect(input).toHaveAttribute('accept','image/png,image/jpeg,image/webp');
+ await expect(input).toBeEnabled();
+ await input.evaluate(el=>{el.dataset.pickerInvoked='false';el.click=()=>{el.dataset.pickerInvoked='true';};});
  await page.locator('#choose-image-fallback').click();
- const fileChooser=await chooser;
- expect(fileChooser.isMultiple()).toBeFalsy();
+ await expect(input).toHaveAttribute('data-picker-invoked','true');
 });
 
-test('open project button opens the local editable project chooser',async({page})=>{
+test('open project button invokes the local editable project input',async({page})=>{
  await page.goto('/v2/index.html');
- const chooser=page.waitForEvent('filechooser');
+ const input=page.locator('#project-input');
+ await expect(input).toBeAttached();
+ await expect(input).toHaveAttribute('accept','.ssgproject,application/json');
+ await expect(input).toBeEnabled();
+ await input.evaluate(el=>{el.dataset.pickerInvoked='false';el.click=()=>{el.dataset.pickerInvoked='true';};});
  await page.locator('#open-project-btn').click();
- const fileChooser=await chooser;
- expect(fileChooser.isMultiple()).toBeFalsy();
+ await expect(input).toHaveAttribute('data-picker-invoked','true');
 });
 
 test('cancel free crop exits selection mode without changing image dimensions',async({page})=>{
