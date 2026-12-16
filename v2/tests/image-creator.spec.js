@@ -509,3 +509,64 @@ test('editable project can be saved and reopened with its layers',async({page})=
 
 
 test('two-finger gesture scales the selected layer instead of canvas zoom',async({page})=>{await loadFixture(page);await openPanel(page,'text');await page.locator('#text-input').fill('PINCH');await page.locator('#add-text').click();const before=await page.locator('#layer-scale').inputValue();await page.locator('#design-overlay').evaluate(el=>{const touch=(id,x)=>new Touch({identifier:id,target:el,clientX:x,clientY:100});el.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,cancelable:true,touches:[touch(1,100),touch(2,200)]}));el.dispatchEvent(new TouchEvent('touchmove',{bubbles:true,cancelable:true,touches:[touch(1,80),touch(2,220)]}));el.dispatchEvent(new TouchEvent('touchend',{bubbles:true,touches:[]}));});await expect.poll(()=>page.locator('#layer-scale').inputValue()).not.toBe(before)});
+
+
+test('fallback photo picker button opens the native local file chooser',async({page})=>{
+ await page.goto('/v2/index.html');
+ const chooser=page.waitForEvent('filechooser');
+ await page.locator('#choose-image-fallback').click();
+ const fileChooser=await chooser;
+ expect(fileChooser.isMultiple()).toBeFalsy();
+});
+
+test('open project button opens the local editable project chooser',async({page})=>{
+ await page.goto('/v2/index.html');
+ const chooser=page.waitForEvent('filechooser');
+ await page.locator('#open-project-btn').click();
+ const fileChooser=await chooser;
+ expect(fileChooser.isMultiple()).toBeFalsy();
+});
+
+test('cancel free crop exits selection mode without changing image dimensions',async({page})=>{
+ await loadFixture(page);
+ const before=await page.locator('#editor-canvas').evaluate(c=>({w:c.width,h:c.height}));
+ await page.locator('#free-crop-mode').click();
+ await expect(page.locator('#cancel-free-crop')).toBeEnabled();
+ await page.locator('#cancel-free-crop').click();
+ await expect(page.locator('#status')).toContainText('Crop selection cancelled');
+ const after=await page.locator('#editor-canvas').evaluate(c=>({w:c.width,h:c.height}));
+ expect(after).toEqual(before);
+ await expect(page.locator('#apply-free-crop')).toBeDisabled();
+});
+
+test('zoom out and zoom in buttons change canvas zoom and report the new level',async({page})=>{
+ await loadFixture(page);
+ await openPanel(page,'settings');
+ await page.locator('#zoom-out').click();
+ await expect(page.locator('#status')).toContainText('Zoom set to 90%');
+ await page.locator('#zoom-in').click();
+ await expect(page.locator('#status')).toContainText('Zoom set to 100%');
+ await page.locator('#fit-view').click();
+});
+
+test('vertical flip and layer move up/down controls respond to user actions',async({page})=>{
+ await loadFixture(page);
+ await openPanel(page,'text');
+ await page.locator('#text-input').fill('First layer');
+ await page.locator('#add-text').click();
+ await page.locator('#text-input').fill('Second layer');
+ await page.locator('#add-text').click();
+ await openPanel(page,'layers');
+ await expect(page.locator('#layer-flip-v')).toBeEnabled();
+ await page.locator('#layer-flip-v').click();
+ await expect(page.locator('#status')).toContainText('Layer flipped vertically');
+ const before=(await page.locator('#layers-list').innerText()).split('\\n').map(x=>x.trim()).filter(Boolean);
+ await expect(page.locator('#layer-down')).toBeEnabled();
+ await page.locator('#layer-down').click();
+ const movedDown=(await page.locator('#layers-list').innerText()).split('\\n').map(x=>x.trim()).filter(Boolean);
+ expect(movedDown).not.toEqual(before);
+ await expect(page.locator('#layer-up')).toBeEnabled();
+ await page.locator('#layer-up').click();
+ const restored=(await page.locator('#layers-list').innerText()).split('\\n').map(x=>x.trim()).filter(Boolean);
+ expect(restored).toEqual(before);
+});
