@@ -55,7 +55,7 @@ const say = message => { status.textContent = message; };
 const cloneLayers = source => source.map(layer => ({ ...layer }));
 const setEnabled = enabled => {
   const ids = [
-    'undo-btn', 'redo-btn', 'reset-btn', 'save-btn', 'download-btn', 'save-project-btn',
+    'undo-btn', 'redo-btn', 'reset-btn', 'save-btn', 'download-btn', 'save-project-btn', 'add-frame',
     'brush-size', 'brush-hardness', 'brush-opacity', 'free-crop-mode', 'apply-free-crop', 'cancel-free-crop', 'text-input', 'add-text', 'clear-text', 'clear-bg', 'add-photo-layer',
     'text-color', 'font-size', 'text-outline-color', 'text-outline-width', 'text-shadow', 'text-spacing', 'text-align', 'update-text', 'duplicate-layer', 'add-shape', 'add-sticker', 'sticker-choice',
     'export-format', 'delete-layer', 'layer-up', 'layer-down', 'clear-text', 'zoom-range', 'layer-image-input',
@@ -177,7 +177,13 @@ const drawLayers = () => {
     } else if (layer.type === 'shape') {
       const shapeWidth = Number(layer.width) || layer.size;
       const shapeHeight = Number(layer.height) || layer.size;
-      octx.fillRect(-shapeWidth / 2, -shapeHeight / 2, shapeWidth, shapeHeight);
+      const left = -shapeWidth / 2, top = -shapeHeight / 2;
+      if (layer.shapeKind === 'circle') { octx.beginPath(); octx.ellipse(0, 0, shapeWidth / 2, shapeHeight / 2, 0, 0, Math.PI * 2); octx.fill(); }
+      else if (layer.shapeKind === 'triangle') { octx.beginPath(); octx.moveTo(0, top); octx.lineTo(shapeWidth / 2, shapeHeight / 2); octx.lineTo(left, shapeHeight / 2); octx.closePath(); octx.fill(); }
+      else if (layer.shapeKind === 'line') { octx.beginPath(); octx.moveTo(left, 0); octx.lineTo(shapeWidth / 2, 0); octx.strokeStyle = layer.color; octx.lineWidth = Math.max(3, Number(layer.borderWidth) || 8); octx.stroke(); }
+      else if (layer.shapeKind === 'frame') { octx.strokeStyle = layer.color; octx.lineWidth = Math.max(3, Number(layer.borderWidth) || 14); if (layer.frameStyle === 'circle') { octx.beginPath(); octx.ellipse(0, 0, shapeWidth / 2, shapeHeight / 2, 0, 0, Math.PI * 2); octx.stroke(); } else if (layer.frameStyle === 'rounded' && octx.roundRect) { octx.beginPath(); octx.roundRect(left, top, shapeWidth, shapeHeight, Math.min(shapeWidth, shapeHeight) * .08); octx.stroke(); } else octx.strokeRect(left, top, shapeWidth, shapeHeight); }
+      else if (layer.shapeKind === 'rounded' && octx.roundRect) { octx.beginPath(); octx.roundRect(left, top, shapeWidth, shapeHeight, Math.min(shapeWidth, shapeHeight) * .12); octx.fill(); }
+      else octx.fillRect(left, top, shapeWidth, shapeHeight);
     } else if (layer.type === 'sticker') {
       octx.font = layer.size + 'px system-ui';
       octx.textAlign = 'center';
@@ -514,7 +520,7 @@ overlay.addEventListener('pointermove', event => {
     setZoom();
   }
 });
-let pinchBase=null;const touchDistance=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);overlay.addEventListener('touchstart',e=>{if(e.touches.length!==2)return;e.preventDefault();gesture=null;activePointerId=null;pinchBase={distance:Math.max(1,touchDistance(e.touches)),zoom};},{passive:false});overlay.addEventListener('touchmove',e=>{if(!pinchBase||e.touches.length!==2)return;e.preventDefault();zoom=Math.max(.5,Math.min(2.5,pinchBase.zoom*touchDistance(e.touches)/pinchBase.distance));setZoom();},{passive:false});const finishPinch=e=>{if(e.touches.length<2&&pinchBase){pinchBase=null;say('Pinch zoom: '+Math.round(zoom*100)+'%.');}};overlay.addEventListener('touchend',finishPinch,{passive:true});overlay.addEventListener('touchcancel',finishPinch,{passive:true});
+let pinchBase=null;const touchDistance=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);overlay.addEventListener('touchstart',e=>{if(e.touches.length!==2)return;e.preventDefault();gesture=null;activePointerId=null;const distance=Math.max(1,touchDistance(e.touches));if(selected>=0&&layers[selected]){remember();pinchBase={kind:'layer',distance,scale:Number(layers[selected].scale)||1};say('Pinch with two fingers to resize the selected layer.');}else pinchBase={kind:'canvas',distance,zoom};},{passive:false});overlay.addEventListener('touchmove',e=>{if(!pinchBase||e.touches.length!==2)return;e.preventDefault();const factor=touchDistance(e.touches)/pinchBase.distance;if(pinchBase.kind==='layer'&&selected>=0&&layers[selected]){layers[selected].scale=Math.max(.15,Math.min(5,pinchBase.scale*factor));drawLayers();renderLayersList();}else{zoom=Math.max(.5,Math.min(2.5,pinchBase.zoom*factor));setZoom();}},{passive:false});const finishPinch=e=>{if(e.touches.length<2&&pinchBase){const kind=pinchBase.kind;pinchBase=null;if(kind==='layer'){renderLayersList();say('Selected layer resized with two fingers.');}else say('Canvas zoom: '+Math.round(zoom*100)+'%.');}};overlay.addEventListener('touchend',finishPinch,{passive:true});overlay.addEventListener('touchcancel',finishPinch,{passive:true});
 overlay.addEventListener('pointerleave',()=>{if(brushCursor){brushCursor=null;drawLayers();}});
 overlay.addEventListener('pointerup', event => finishGesture(event.pointerId));
 overlay.addEventListener('pointercancel', event => finishGesture(event.pointerId));
@@ -649,13 +655,18 @@ $('add-text').addEventListener('click', () => {
   say('Text added. Tap its layer and drag it on the canvas.');
 });
 $('add-shape').addEventListener('click', () => addLayer({
-  type: 'shape', text: '', x: canvas.width / 2, y: canvas.height / 2,
-  size: Math.min(canvas.width, canvas.height) * 0.22, color: $('text-color').value
+  type: 'shape', name: $('shape-kind').selectedOptions[0].textContent, shapeKind: $('shape-kind').value, text: '', x: canvas.width / 2, y: canvas.height / 2,
+  size: Math.min(canvas.width, canvas.height) * 0.22, width: Math.min(canvas.width, canvas.height) * .34, height: Math.min(canvas.width, canvas.height) * .24, color: $('text-color').value
+}));
+$('add-frame').addEventListener('click', () => addLayer({
+  type: 'shape', name: 'Photo frame', shapeKind: 'frame', frameStyle: $('frame-style').value, text: '', x: canvas.width / 2, y: canvas.height / 2,
+  size: Math.min(canvas.width, canvas.height) * .34, width: Math.min(canvas.width, canvas.height) * .72, height: Math.min(canvas.width, canvas.height) * .54, borderWidth: Math.max(8, Math.min(canvas.width, canvas.height) * .012), color: $('text-color').value
 }));
 $('add-sticker').addEventListener('click', () => addLayer({
-  type: 'sticker', text: $('sticker-choice').value, x: canvas.width / 2, y: canvas.height / 2,
+  type: 'sticker', name: 'Sticker ' + $('sticker-choice').value, text: $('sticker-choice').value, x: canvas.width / 2, y: canvas.height / 2,
   size: Math.max(48, canvas.width * 0.14), color: $('text-color').value
 }));
+document.querySelectorAll('[data-sticker]').forEach(button => button.addEventListener('click', () => { $('sticker-choice').value = button.dataset.sticker; $('add-sticker').click(); }));
 
 const beginLayerStyleEdit = event => {
   if (selected < 0 || !layers[selected] || (event.target.id === 'font-size' && layers[selected].type !== 'text')) return;
@@ -983,7 +994,15 @@ const designTemplates = {
   pinterest: { name:'Pinterest Pin', width:1000, height:1500, colors:['#55202d','#c24d55'], accent:'#ffe3df', title:'PIN YOUR IDEAS', subtitle:'SAVE FOR LATER', titleY:.47, subtitleY:.57, titleSize:.105 },
   linkedin: { name:'LinkedIn Banner', width:1584, height:396, colors:['#12334c','#246c83'], accent:'#c8efff', title:'BUILD YOUR BRAND', subtitle:'PROFESSIONAL PROFILE', titleY:.46, subtitleY:.70, titleSize:.105 },
   product: { name:'Product Card', width:1080, height:1080, colors:['#283c32','#8a9c63'], accent:'#f4e7bd', title:'MADE FOR YOU', subtitle:'FEATURED PRODUCT', titleY:.48, subtitleY:.61, titleSize:.105 },
-  event: { name:'Event Poster', width:1080, height:1350, colors:['#39234f','#9b5a8b'], accent:'#f4d6ff', title:'SAVE THE DATE', subtitle:"YOU'RE INVITED", titleY:.48, subtitleY:.61, titleSize:.105 }
+  event: { name:'Event Poster', width:1080, height:1350, colors:['#39234f','#9b5a8b'], accent:'#f4d6ff', title:'SAVE THE DATE', subtitle:"YOU'RE INVITED", titleY:.48, subtitleY:.61, titleSize:.105 },
+  flyer: { name:'Business Flyer', width:1080, height:1350, colors:['#182d49','#3975a2'], accent:'#f5c86a', title:'YOUR BIG OFFER', subtitle:'QUALITY • VALUE • SERVICE', titleY:.40, subtitleY:.53, titleSize:.105 },
+  menu: { name:'Food Menu', width:1080, height:1350, colors:['#392a22','#98704c'], accent:'#f4d7a1', title:'TODAY’S MENU', subtitle:'FRESH • LOCAL • DELICIOUS', titleY:.22, subtitleY:.31, titleSize:.095 },
+  quote: { name:'Quote Card', width:1080, height:1080, colors:['#25304b','#596c91'], accent:'#f5d17c', title:'DREAM BIG.', subtitle:'MAKE IT HAPPEN', titleY:.46, subtitleY:.61, titleSize:.13 },
+  invitation: { name:'Invitation', width:1080, height:1350, colors:['#4a2b47','#a66d8c'], accent:'#f7dfc8', title:'YOU’RE INVITED', subtitle:'A SPECIAL DAY TO REMEMBER', titleY:.42, subtitleY:.55, titleSize:.09 },
+  sale: { name:'Sale Poster', width:1080, height:1350, colors:['#5a1f2d','#c84d52'], accent:'#ffe17c', title:'MEGA SALE', subtitle:'LIMITED TIME • SHOP NOW', titleY:.45, subtitleY:.59, titleSize:.15 },
+  business: { name:'Business Card', width:1050, height:600, colors:['#17283a','#356273'], accent:'#9be7dc', title:'YOUR BRAND', subtitle:'NAME • ROLE • CONTACT', titleY:.44, subtitleY:.64, titleSize:.12 },
+  certificate: { name:'Certificate', width:1600, height:1100, colors:['#24374b','#647b8d'], accent:'#f2d58a', title:'CERTIFICATE', subtitle:'OF ACHIEVEMENT • PRESENTED TO', titleY:.34, subtitleY:.47, titleSize:.11 },
+  cover: { name:'Book Cover', width:1600, height:2560, colors:['#24233f','#6c477d'], accent:'#f5d17c', title:'YOUR NEXT CHAPTER', subtitle:'A STORY WORTH SHARING', titleY:.45, subtitleY:.57, titleSize:.095 }
 };
 const createDesignTemplate = key => {
   const spec = designTemplates[key];
