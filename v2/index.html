@@ -85,6 +85,14 @@
         <button type="button" class="design-template" data-template="linkedin"><span class="template-art template-linkedin"><b>BUILD<br>YOUR BRAND</b><i>PROFESSIONAL PROFILE</i></span><strong data-i18n="linkedinTemplate">LinkedIn Banner</strong><small data-i18n="linkedinSize">Wide · 1584 × 396</small></button>
         <button type="button" class="design-template" data-template="product"><span class="template-art template-product"><b>MADE<br>FOR YOU</b><i>FEATURED PRODUCT</i></span><strong data-i18n="productTemplate">Product Card</strong><small data-i18n="productSize">Square · 1080 × 1080</small></button>
         <button type="button" class="design-template" data-template="event"><span class="template-art template-event"><b>SAVE<br>THE DATE</b><i>YOU'RE INVITED</i></span><strong data-i18n="eventTemplate">Event Poster</strong><small data-i18n="eventSize">Portrait · 1080 × 1350</small></button>
+        <button type="button" class="design-template" data-template="flyer"><span class="template-art template-banner"><b>BIG OFFER</b><i>BUSINESS FLYER</i></span><strong>Business Flyer</strong><small>Portrait · 1080 × 1350</small></button>
+        <button type="button" class="design-template" data-template="menu"><span class="template-art template-product"><b>TODAY’S MENU</b><i>FRESH & LOCAL</i></span><strong>Food Menu</strong><small>Portrait · 1080 × 1350</small></button>
+        <button type="button" class="design-template" data-template="quote"><span class="template-art template-social"><b>DREAM<br>BIG.</b><i>QUOTE CARD</i></span><strong>Quote Card</strong><small>Square · 1080 × 1080</small></button>
+        <button type="button" class="design-template" data-template="invitation"><span class="template-art template-event"><b>YOU’RE<br>INVITED</b><i>SPECIAL DAY</i></span><strong>Invitation</strong><small>Portrait · 1080 × 1350</small></button>
+        <button type="button" class="design-template" data-template="sale"><span class="template-art template-ad"><b>MEGA<br>SALE</b><i>SHOP NOW</i></span><strong>Sale Poster</strong><small>Portrait · 1080 × 1350</small></button>
+        <button type="button" class="design-template" data-template="business"><span class="template-art template-linkedin"><b>YOUR<br>BRAND</b><i>BUSINESS CARD</i></span><strong>Business Card</strong><small>Landscape · 1050 × 600</small></button>
+        <button type="button" class="design-template" data-template="certificate"><span class="template-art template-profile"><b>AWARD</b><i>CERTIFICATE</i></span><strong>Certificate</strong><small>Landscape · 1600 × 1100</small></button>
+        <button type="button" class="design-template" data-template="cover"><span class="template-art template-thumb"><b>NEXT<br>CHAPTER</b><i>BOOK COVER</i></span><strong>Book Cover</strong><small>Portrait · 1600 × 2560</small></button>
       </div>
       <section class="design-kit-section" aria-label="Brand kit">
         <h3 data-i18n="brandKitTitle">Your brand kit</h3>
@@ -242,12 +250,13 @@
       </div>
       <div class="button-row">
         <button class="secondary-btn" id="add-text" type="button" disabled>＋ Add text</button>
-        <button class="secondary-btn" id="add-shape" type="button" disabled>＋ Square shape</button>
+        <select id="shape-kind" class="text-field" aria-label="Shape type"><option value="rectangle">Rectangle</option><option value="rounded">Rounded rectangle</option><option value="circle">Circle</option><option value="triangle">Triangle</option><option value="line">Line</option></select>
+        <button class="secondary-btn" id="add-shape" type="button" disabled>＋ Add shape</button>
       </div>
-      <div class="button-row">
-        <select id="sticker-choice" class="text-field" aria-label="Sticker"><option>★</option><option>♥</option><option>●</option><option>✦</option><option>✓</option></select>
-        <button class="secondary-btn" id="add-sticker" type="button" disabled>Add sticker</button>
-      </div>
+      <div class="button-row"><select id="frame-style" class="text-field" aria-label="Photo frame style"><option value="rectangle">Square frame</option><option value="rounded">Rounded frame</option><option value="circle">Circle frame</option></select><button class="secondary-btn" id="add-frame" type="button" disabled>＋ Add frame</button></div>
+      <label class="field-label" for="sticker-choice">Emoji and sticker library</label>
+      <div class="sticker-palette" aria-label="Quick emoji stickers"><button type="button" data-sticker="❤️" aria-label="Add heart sticker">❤️</button><button type="button" data-sticker="⭐" aria-label="Add star sticker">⭐</button><button type="button" data-sticker="✨" aria-label="Add sparkle sticker">✨</button><button type="button" data-sticker="🔥" aria-label="Add fire sticker">🔥</button><button type="button" data-sticker="🌸" aria-label="Add flower sticker">🌸</button><button type="button" data-sticker="🌈" aria-label="Add rainbow sticker">🌈</button><button type="button" data-sticker="🎉" aria-label="Add party sticker">🎉</button><button type="button" data-sticker="👍" aria-label="Add thumbs up sticker">👍</button><button type="button" data-sticker="💎" aria-label="Add diamond sticker">💎</button><button type="button" data-sticker="☀️" aria-label="Add sun sticker">☀️</button><button type="button" data-sticker="🦋" aria-label="Add butterfly sticker">🦋</button><button type="button" data-sticker="🚀" aria-label="Add rocket sticker">🚀</button></div>
+      <div class="button-row"><select id="sticker-choice" class="text-field" aria-label="Sticker"><option>★</option><option>♥</option><option>●</option><option>✦</option><option>✓</option><option>❤️</option><option>⭐</option><option>✨</option><option>🔥</option><option>🌸</option><option>🌈</option><option>🎉</option><option>👍</option><option>💎</option><option>☀️</option><option>🦋</option><option>🚀</option><option>🎯</option><option>💡</option><option>🎁</option><option>🌿</option><option>🍀</option><option>☕</option><option>📌</option><option>🏆</option><option>💬</option><option>📷</option><option>🎨</option></select><button class="secondary-btn" id="add-sticker" type="button" disabled>Add sticker</button></div>
       <p class="helper">Select a layer, then drag it directly on the canvas to position it.</p>
     </div>
 
