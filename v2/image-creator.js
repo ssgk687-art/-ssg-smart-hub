@@ -59,7 +59,7 @@ const setEnabled = enabled => {
     'brush-size', 'brush-hardness', 'brush-opacity', 'free-crop-mode', 'apply-free-crop', 'cancel-free-crop', 'text-input', 'add-text', 'clear-text', 'clear-bg', 'add-photo-layer',
     'text-color', 'font-size', 'text-outline-color', 'text-outline-width', 'text-shadow', 'text-spacing', 'text-align', 'update-text', 'duplicate-layer', 'add-shape', 'add-sticker', 'sticker-choice',
     'export-format', 'delete-layer', 'layer-up', 'layer-down', 'clear-text', 'zoom-range', 'layer-image-input',
-    'zoom-in', 'zoom-out', 'fit-view', 'pan-mode', 'background-input', 'auto-remove-bg', 'ai-remove-bg', 'bg-tolerance', 'filter-brightness', 'filter-contrast', 'filter-saturation', 'filter-warmth', 'filter-tint', 'apply-filter', 'layer-scale', 'layer-opacity', 'layer-rotation', 'layer-flip-h', 'layer-flip-v', 'font-family', 'rotate-left', 'rotate-right', 'crop-ratio', 'apply-crop', 'resize-width', 'resize-height', 'apply-resize'
+    'zoom-in', 'zoom-out', 'fit-view', 'pan-mode', 'background-input', 'background-color-input', 'auto-remove-bg', 'ai-remove-bg', 'bg-tolerance', 'filter-brightness', 'filter-contrast', 'filter-saturation', 'filter-warmth', 'filter-tint', 'apply-filter', 'layer-scale', 'layer-opacity', 'layer-rotation', 'layer-flip-h', 'layer-flip-v', 'font-family', 'rotate-left', 'rotate-right', 'crop-ratio', 'apply-crop', 'resize-width', 'resize-height', 'apply-resize'
   ];
   ids.forEach(id => { const element = $(id); if (element) element.disabled = !enabled; });
   document.querySelectorAll('[data-bg]').forEach(element => { element.disabled = !enabled; });
@@ -252,6 +252,8 @@ const syncBackground = () => {
     button.classList.toggle('active', active);
     button.setAttribute('aria-pressed', String(active));
   });
+  const customColor = $('background-color-input');
+  if (customColor && /^#[0-9a-f]{6}$/i.test(bgColor)) customColor.value = bgColor;
   drawBackground();
 };
 
@@ -556,6 +558,14 @@ document.querySelectorAll('[data-bg]').forEach(button => {
     syncBackground();
     say('Background preview updated.');
   });
+});
+$('background-color-input').addEventListener('input', event => {
+  if (!original) return;
+  remember();
+  bgColor = event.target.value;
+  bgImage = null;
+  syncBackground();
+  say('Custom background color applied.');
 });
 
 $('background-input').addEventListener('change', event => {
