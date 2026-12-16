@@ -1450,8 +1450,16 @@ $('apply-filter').addEventListener('click', () => {
   if (original) original.getContext('2d').putImageData(filteredPixels, 0, 0);
   canvas.style.filter = 'none';
   selectedFilter = 'original';
+  // The adjustment values are now baked into the pixels; reset controls to
+  // neutral so the preview does not apply the same effect a second time.
+  $('filter-brightness').value = '100';
+  $('filter-contrast').value = '100';
+  $('filter-saturation').value = '100';
+  $('filter-warmth').value = '0';
+  $('filter-tint').value = '0';
+  canvas.style.filter = 'none';
+  updateFilterReadouts();
   document.querySelectorAll('[data-filter]').forEach(item => item.classList.toggle('active', item.dataset.filter === 'original'));
-  updateFilterPreview();
   say('Filter applied at full canvas resolution. Undo restores the previous image.');
 });
 
