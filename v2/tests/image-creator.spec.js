@@ -560,13 +560,13 @@ test('vertical flip and layer move up/down controls respond to user actions',asy
  await expect(page.locator('#layer-flip-v')).toBeEnabled();
  await page.locator('#layer-flip-v').click();
  await expect(page.locator('#status')).toContainText('Layer flipped vertically');
- const before=(await page.locator('#layers-list').innerText()).split('\\n').map(x=>x.trim()).filter(Boolean);
+ const before=(await page.locator('#layers-list').innerText()).split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
  await expect(page.locator('#layer-down')).toBeEnabled();
  await page.locator('#layer-down').click();
- const movedDown=(await page.locator('#layers-list').innerText()).split('\\n').map(x=>x.trim()).filter(Boolean);
+ const movedDown=(await page.locator('#layers-list').innerText()).split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
  expect(movedDown).not.toEqual(before);
  await expect(page.locator('#layer-up')).toBeEnabled();
  await page.locator('#layer-up').click();
- const restored=(await page.locator('#layers-list').innerText()).split('\\n').map(x=>x.trim()).filter(Boolean);
+ const restored=(await page.locator('#layers-list').innerText()).split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
  expect(restored).toEqual(before);
 });
