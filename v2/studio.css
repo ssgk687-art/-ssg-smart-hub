@@ -246,3 +246,6 @@ button:disabled{cursor:not-allowed}
 .layout-preset-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .layout-preset-grid button{font-size:10px;min-height:42px;padding:7px 5px}
 @media(min-width:760px){.brand-kit-colors input[type=color]{height:42px}}
+
+/* Touch-friendly editable design elements and frame/sticker palettes. */
+.sticker-palette{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:8px 0}.sticker-palette button{min-height:42px;border:1px solid #354961;border-radius:10px;background:#0b1423;font-size:21px;touch-action:manipulation}.sticker-palette button:active{background:#244653;transform:scale(.96)}@media(min-width:700px){.sticker-palette{grid-template-columns:repeat(8,minmax(0,1fr))}}
