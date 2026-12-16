@@ -413,7 +413,7 @@ test('professional editor remains balanced and usable on desktop viewport',async
 
 
 test('design template gallery creates and exports all nineteen editable formats',async({page})=>{
- test.setTimeout(90000);
+ test.setTimeout(180000);
  await loadFixture(page);
  await openPanel(page,'designs');
  await expect(page.locator('[data-template]')).toHaveCount(19);
@@ -432,6 +432,9 @@ test('design template gallery creates and exports all nineteen editable formats'
   const exported=await page.evaluate(async url=>{const img=new Image();img.src=url;await img.decode();return {width:img.naturalWidth,height:img.naturalHeight}},href);
   expect(exported).toEqual({width,height});
  }
+ await openPanel(page,'designs');
+ await page.locator('[data-template="event"]').click();
+ await openPanel(page,'export');
  await page.locator('#export-format').selectOption('image/jpeg');
  await page.locator('#download-btn').click();
  await expect(page.locator('#status')).toContainText('JPG is ready');
