@@ -75,6 +75,9 @@ input[type=range]{display:block;width:100%;accent-color:var(--accent);min-height
 .swatches{display:flex;gap:11px;align-items:center;padding:8px 3px 3px}
 .swatch{width:29px;height:29px;flex:0 0 29px;border:2px solid #52637b;border-radius:50%;background:var(--swatch);cursor:pointer}
 .swatch.active{outline:2px solid var(--accent);outline-offset:3px}
+.background-color-control{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 2px;padding:9px 10px;border:1px solid #354961;border-radius:10px;background:#0b1423;color:var(--text);font-size:10px}
+.background-color-control input{width:48px;height:30px;padding:0;border:0;border-radius:7px;background:transparent;cursor:pointer}
+.background-color-control input:disabled{opacity:.35;cursor:not-allowed}
 .swatch.checker{background-color:#f2f4f7;background-image:linear-gradient(45deg,#a9b3c1 25%,transparent 25%),linear-gradient(-45deg,#a9b3c1 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#a9b3c1 75%),linear-gradient(-45deg,transparent 75%,#a9b3c1 75%);background-size:8px 8px}
 .button-row{display:flex;gap:7px;margin-top:9px}
 .secondary-btn{min-width:0;flex:1;border:1px solid #3a506b;border-radius:9px;background:#20334b;color:#e7eef8;padding:10px 8px;font-size:9px;text-align:center;cursor:pointer}
