@@ -536,7 +536,9 @@ test('cancel free crop exits selection mode without changing image dimensions',a
  await expect(page.locator('#status')).toContainText('Crop selection cancelled');
  const after=await page.locator('#editor-canvas').evaluate(c=>({w:c.width,h:c.height}));
  expect(after).toEqual(before);
- await expect(page.locator('#apply-free-crop')).toBeDisabled();
+ await expect(page.locator('#apply-free-crop')).toBeEnabled();
+ await page.locator('#apply-free-crop').click();
+ await expect(page.locator('#status')).toContainText('Select a larger crop area first');
 });
 
 test('zoom out and zoom in buttons change canvas zoom and report the new level',async({page})=>{
