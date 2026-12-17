@@ -55,3 +55,12 @@ test('DIAGNOSTIC PDF runtime and CDN availability',async({page})=>{
  console.log('PDF_RUNTIME',JSON.stringify({pdfLib:!!(await page.evaluate(()=>window.PDFLib)),pdfjs:!!(await page.evaluate(()=>window.pdfjsLib)),jszip:!!(await page.evaluate(()=>window.JSZip)),queueListener:await page.locator('#imageFiles').evaluate(el=>({type:el.type,disabled:el.disabled,html:el.outerHTML})),responses,errors}));
  await expect(page.locator('#imageFiles')).toBeVisible({timeout:1000}).catch(()=>{});
 });
+
+test('Smart PDF Assistant summarizes locally and finds relevant passages',async({page})=>{
+ await page.goto('/pdf-studio.html');await page.locator('[data-tab="assistant"]').click();
+ const pdf=await page.evaluate(async()=>{const d=await PDFLib.PDFDocument.create();const p=d.addPage();const font=await d.embedFont(PDFLib.StandardFonts.Helvetica);p.drawText('Payment terms require invoices to be paid within thirty days. Late payments may incur an additional service fee. Customers can contact support for billing questions.',{x:40,y:700,size:12,font});return Array.from(await d.save())});
+ await page.locator('#assistantFile').setInputFiles({name:'terms.pdf',mimeType:'application/pdf',buffer:Buffer.from(pdf)});
+ await expect(page.locator('#assistantFileInfo')).toContainText('extracted characters',{timeout:15000});
+ await page.locator('#assistantSummarize').click();await expect(page.locator('#assistantOutput')).toContainText('Payment terms');
+ await page.locator('#assistantQuestion').fill('What are the payment terms?');await page.locator('#assistantAsk').click();await expect(page.locator('#assistantOutput')).toContainText('thirty days');
+});
