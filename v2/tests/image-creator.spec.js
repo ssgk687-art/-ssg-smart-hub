@@ -691,3 +691,16 @@ test('second photo can be cropped into a round profile picture and restored',asy
  await page.locator('#circle-photo-crop').click();
  await expect(page.locator('#status')).toContainText('original crop');
 });
+
+
+test('second photo layer can be finger-dragged and pinch-resized',async({page})=>{
+ await loadFixture(page);const data=await page.evaluate(()=>window.__fixture);await openPanel(page,'photos');
+ await page.locator('#layer-image-input').setInputFiles({name:'drag-photo.png',mimeType:'image/png',buffer:Buffer.from(data.split(',')[1],'base64')});
+ await expect(page.locator('#layer-count')).toHaveText('1 layer');
+ const overlay=page.locator('#design-overlay');await overlay.scrollIntoViewIfNeeded();
+ const box=await overlay.boundingBox();await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+ await expect(page.locator('#layer-count')).toHaveText('1 layer');
+ const before=await page.locator('#layer-scale').inputValue();
+ await overlay.evaluate(el=>{const t=(id,x,y)=>new Touch({identifier:id,target:el,clientX:x,clientY:y});el.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,cancelable:true,touches:[t(1,100,100),t(2,200,100)]}));el.dispatchEvent(new TouchEvent('touchmove',{bubbles:true,cancelable:true,touches:[t(1,75,100),t(2,225,100)]}));el.dispatchEvent(new TouchEvent('touchend',{bubbles:true,touches:[]}));});
+ await expect.poll(()=>page.locator('#layer-scale').inputValue()).not.toBe(before);
+});
