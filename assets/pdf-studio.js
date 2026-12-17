@@ -1,7 +1,7 @@
 (() => {
 'use strict';
 const $=id=>document.getElementById(id), status=$('status'), progress=$('progress');
-const say=(msg,busy=false)=>{status.textContent=msg;progress.hidden=!busy;document.querySelectorAll('.primary').forEach(b=>b.disabled=busy)};
+const say=(msg,busy=false)=>{status.textContent=msg;progress.hidden=!busy;document.querySelectorAll('.primary').forEach(b=>{if(busy){b.dataset.wasDisabled=b.disabled?'1':'0';b.disabled=true}else if(b.dataset.wasDisabled!==undefined){b.disabled=b.dataset.wasDisabled==='1';delete b.dataset.wasDisabled}})};
 const lib=()=>{if(!window.PDFLib)throw Error('PDF engine could not load. Connect to the internet and reload this page.');return window.PDFLib};
 const bytes=async f=>new Uint8Array(await f.arrayBuffer());
 const safeName=s=>(s||'document').replace(/[^\w.-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70)||'document';
