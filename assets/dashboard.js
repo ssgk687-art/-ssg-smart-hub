@@ -61,6 +61,10 @@
       window.location.assign('./pdf-studio.html');
       return;
     }
+    if (activeToolKey === 'qr') {
+      window.location.assign('./qr-studio.html');
+      return;
+    }
     title.textContent = window.SSGI18N?.t(activeToolKey) || heading.textContent.trim();
     dashboard.hidden = true;
     stage.hidden = false;
