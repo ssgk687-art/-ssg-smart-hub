@@ -37,7 +37,7 @@ test('country selector updates official resource links for all supported regions
     ['India', 'Indian Council of Agricultural Research (ICAR)', 'https://icar.gov.in/'],
     ['United Arab Emirates', 'Abu Dhabi Agriculture and Food Safety Authority (ADAFSA)', 'https://www.adafsa.gov.ae/'],
     ['Saudi Arabia', 'Ministry of Environment, Water and Agriculture', 'https://www.mewa.gov.sa/'],
-    ['United Kingdom', 'Department for Environment, Food & Rural Affairs', 'https://www.gov.uk/'],
+    ['United Kingdom', 'Department for Environment, Food & Rural Affairs', 'https://www.gov.uk/government/organisations/department-for-environment-food-rural-affairs'],
     ['United States', 'US Department of Agriculture (USDA)', 'https://www.usda.gov/'],
     ['Canada', 'Agriculture and Agri-Food Canada', 'https://agriculture.canada.ca/'],
     ['Australia', 'Australian Department of Agriculture, Fisheries and Forestry', 'https://www.agriculture.gov.au/']
