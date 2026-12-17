@@ -951,7 +951,32 @@ const compose = () => {
   output.height = canvas.height;
   const context = output.getContext('2d');
   if (bgImage) context.drawImage(bgImage, 0, 0, output.width, output.height);
-  else if (bgColor !== 'transparent') {
+  else if (bgGradient && Array.isArray(bgGradient.colors) && bgGradient.colors.length >= 2) {
+    const gradient = context.createLinearGradient(0, 0, output.width, output.height);
+    bgGradient.colors.forEach((color, index) => {
+      gradient.addColorStop(index / (bgGradient.colors.length - 1), color);
+    });
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, output.width, output.height);
+    if (bgGradient.pattern === 'dots' || bgGradient.pattern === 'grid') {
+      context.save();
+      context.globalAlpha = 0.15;
+      context.fillStyle = '#ffffff';
+      const step = Math.max(20, output.width / 24);
+      for (let y = 0; y < output.height; y += step) {
+        for (let x = 0; x < output.width; x += step) {
+          if (bgGradient.pattern === 'dots') {
+            context.beginPath();
+            context.arc(x, y, 2.5, 0, Math.PI * 2);
+            context.fill();
+          } else {
+            context.fillRect(x, y, 1.5, output.height);
+          }
+        }
+      }
+      context.restore();
+    }
+  } else if (bgColor !== 'transparent') {
     context.fillStyle = bgColor;
     context.fillRect(0, 0, output.width, output.height);
   }
