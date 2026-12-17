@@ -704,3 +704,15 @@ test('second photo layer can be finger-dragged and pinch-resized',async({page})=
  await overlay.evaluate(el=>{const t=(id,x,y)=>new Touch({identifier:id,target:el,clientX:x,clientY:y});el.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,cancelable:true,touches:[t(1,100,100),t(2,200,100)]}));el.dispatchEvent(new TouchEvent('touchmove',{bubbles:true,cancelable:true,touches:[t(1,75,100),t(2,225,100)]}));el.dispatchEvent(new TouchEvent('touchend',{bubbles:true,touches:[]}));});
  await expect.poll(()=>page.locator('#layer-scale').inputValue()).not.toBe(before);
 });
+
+
+test('photo layer can be moved directly with a finger drag',async({page})=>{
+ await loadFixture(page);const data=await page.evaluate(()=>window.__fixture);await openPanel(page,'photos');
+ await page.locator('#layer-image-input').setInputFiles({name:'move-photo.png',mimeType:'image/png',buffer:Buffer.from(data.split(',')[1],'base64')});
+ const overlay=page.locator('#design-overlay');await overlay.scrollIntoViewIfNeeded();const box=await overlay.boundingBox();
+ const before=await overlay.evaluate(c=>Array.from(c.getContext('2d').getImageData(0,0,c.width,c.height).data));
+ await overlay.evaluate((el,rect)=>{el.setPointerCapture=()=>{};const x=rect.x+rect.width/2,y=rect.y+rect.height/2;el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:31,pointerType:'touch',clientX:x,clientY:y}));el.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,cancelable:true,pointerId:31,pointerType:'touch',clientX:x+rect.width*.18,clientY:y+rect.height*.1}));el.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,cancelable:true,pointerId:31,pointerType:'touch',clientX:x+rect.width*.18,clientY:y+rect.height*.1}));},{x:box.x,y:box.y,width:box.width,height:box.height});
+ const after=await overlay.evaluate(c=>Array.from(c.getContext('2d').getImageData(0,0,c.width,c.height).data));
+ expect(after).not.toEqual(before);
+ await expect(page.locator('#status')).toContainText('Layer position updated');
+});
