@@ -579,3 +579,28 @@ test('vertical flip and layer move up/down controls respond to user actions',asy
  const restored=(await page.locator('#layers-list').innerText()).split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
  expect(restored).toEqual(before);
 });
+
+test('gradient background frames are included in exported PNG composition',async({page})=>{
+  await loadFixture(page);
+  await page.getByRole('button',{name:'Erase'}).click();
+  await page.locator('#brush-size').fill('36');
+  const overlay=page.locator('#design-overlay');
+  const box=await overlay.boundingBox();
+  await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
+  await page.mouse.down();
+  await page.mouse.up();
+  await openPanel(page,'background');
+  await page.locator('[data-bg-frame]').first().click();
+  await openPanel(page,'export');
+  await page.locator('#download-btn').click();
+  await expect(page.locator('#status')).toContainText('PNG is ready');
+  const href=await page.locator('#download-link').getAttribute('href');
+  const pixel=await page.evaluate(async url=>{
+    const img=new Image();img.src=url;await img.decode();
+    const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
+    const x=c.getContext('2d');x.drawImage(img,0,0);
+    return Array.from(x.getImageData(c.width/2,c.height/2,1,1).data);
+  },href);
+  expect(pixel[3]).toBe(255);
+  expect(pixel.slice(0,3)).not.toEqual([229,57,53]);
+});
