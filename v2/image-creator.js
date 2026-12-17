@@ -38,6 +38,8 @@ let cropSelection = null;
 let brushCursor = null;
 let bgColor = 'transparent';
 let bgImage = null;
+let bgGradient = null;
+let paintColor = '#ff3b81';
 let history = [];
 let future = [];
 let historyBytes = 0;
@@ -56,7 +58,7 @@ const cloneLayers = source => source.map(layer => ({ ...layer }));
 const setEnabled = enabled => {
   const ids = [
     'undo-btn', 'redo-btn', 'reset-btn', 'save-btn', 'download-btn', 'save-project-btn', 'add-frame',
-    'brush-size', 'brush-hardness', 'brush-opacity', 'free-crop-mode', 'apply-free-crop', 'cancel-free-crop', 'text-input', 'add-text', 'clear-text', 'clear-bg', 'add-photo-layer',
+    'brush-size', 'brush-hardness', 'brush-opacity', 'paint-color', 'free-crop-mode', 'apply-free-crop', 'cancel-free-crop', 'text-input', 'add-text', 'clear-text', 'clear-bg', 'add-photo-layer',
     'text-color', 'font-size', 'text-outline-color', 'text-outline-width', 'text-shadow', 'text-spacing', 'text-align', 'update-text', 'duplicate-layer', 'add-shape', 'add-sticker', 'sticker-choice',
     'export-format', 'delete-layer', 'layer-up', 'layer-down', 'clear-text', 'zoom-range', 'layer-image-input',
     'zoom-in', 'zoom-out', 'fit-view', 'pan-mode', 'background-input', 'background-color-input', 'auto-remove-bg', 'ai-remove-bg', 'bg-tolerance', 'filter-brightness', 'filter-contrast', 'filter-saturation', 'filter-warmth', 'filter-tint', 'apply-filter', 'layer-scale', 'layer-opacity', 'layer-rotation', 'layer-flip-h', 'layer-flip-v', 'font-family', 'rotate-left', 'rotate-right', 'crop-ratio', 'apply-crop', 'resize-width', 'resize-height', 'apply-resize'
@@ -73,7 +75,8 @@ const snapshot = () => ({
   layers: cloneLayers(layers),
   selected,
   bgColor,
-  bgImage
+  bgImage,
+  bgGradient
 });
 const snapshotBytes = item => (item?.pixels?.data?.byteLength || 0) + (item?.originalPixels?.data?.byteLength || 0);
 const totalHistoryBytes = () => [...history, ...future].reduce((sum, item) => sum + snapshotBytes(item), 0);
@@ -107,6 +110,7 @@ const restoreSnapshot = item => {
   selected = Math.min(item.selected ?? -1, layers.length - 1);
   bgColor = item.bgColor;
   bgImage = item.bgImage;
+  bgGradient = item.bgGradient || null;
   drawLayers();
   syncBackground();
   renderLayersList();
@@ -247,6 +251,12 @@ const hitTestLayer = point => {
 const drawBackground = () => {
   bctx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
   if (bgImage) bctx.drawImage(bgImage, 0, 0, bgCanvas.width, bgCanvas.height);
+  else if (bgGradient) {
+    const g=bctx.createLinearGradient(0,0,bgCanvas.width,bgCanvas.height);
+    bgGradient.colors.forEach((c,i)=>g.addColorStop(i/(bgGradient.colors.length-1),c));
+    bctx.fillStyle=g;bctx.fillRect(0,0,bgCanvas.width,bgCanvas.height);
+    if(bgGradient.pattern!=='plain'){bctx.save();bctx.globalAlpha=.15;bctx.fillStyle='#fff';const step=Math.max(20,bgCanvas.width/24);for(let y=0;y<bgCanvas.height;y+=step)for(let x=0;x<bgCanvas.width;x+=step){if(bgGradient.pattern==='dots'){bctx.beginPath();bctx.arc(x,y,2.5,0,Math.PI*2);bctx.fill();}else bctx.fillRect(x,y,1.5,bgCanvas.height);}bctx.restore();}
+  }
   else if (bgColor !== 'transparent') {
     bctx.fillStyle = bgColor;
     bctx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
@@ -260,6 +270,7 @@ const syncBackground = () => {
   });
   const customColor = $('background-color-input');
   if (customColor && /^#[0-9a-f]{6}$/i.test(bgColor)) customColor.value = bgColor;
+  document.querySelectorAll('[data-bg-frame]').forEach(b=>b.classList.toggle('active',b.dataset.bgFrame===(bgGradient?.id||'')));
   drawBackground();
 };
 
@@ -413,6 +424,7 @@ brush.addEventListener('input', () => {
 });
 $('brush-hardness').addEventListener('input',()=>{brushHardness=Number($('brush-hardness').value);$('brush-hardness-value').textContent=brushHardness+'%';});
 $('brush-opacity').addEventListener('input',()=>{brushOpacity=Number($('brush-opacity').value);$('brush-opacity-value').textContent=brushOpacity+'%';});
+$('paint-color').addEventListener('input',()=>{paintColor=$('paint-color').value;});
 
 const dab = point => {
   const radius=brushSize/2,left=Math.max(0,Math.floor(point.x-radius)),top=Math.max(0,Math.floor(point.y-radius)),right=Math.min(canvas.width,Math.ceil(point.x+radius)),bottom=Math.min(canvas.height,Math.ceil(point.y+radius));
@@ -421,8 +433,9 @@ const dab = point => {
     const gradient=ctx.createRadialGradient(point.x,point.y,radius*Math.min(.98,brushHardness/100),point.x,point.y,radius);
     gradient.addColorStop(0,'rgba(0,0,0,'+brushOpacity/100+')');gradient.addColorStop(1,'rgba(0,0,0,0)');
     ctx.save();ctx.globalCompositeOperation='destination-out';ctx.fillStyle=gradient;ctx.beginPath();ctx.arc(point.x,point.y,radius,0,Math.PI*2);ctx.fill();ctx.restore();
+  }else if(mode==='paint'){
+    const g=ctx.createRadialGradient(point.x,point.y,radius*Math.min(.98,brushHardness/100),point.x,point.y,radius);g.addColorStop(0,paintColor);g.addColorStop(1,paintColor+'00');ctx.save();ctx.globalAlpha=brushOpacity/100;ctx.fillStyle=g;ctx.beginPath();ctx.arc(point.x,point.y,radius,0,Math.PI*2);ctx.fill();ctx.restore();
   }else if(original){
-    const width=right-left,height=bottom-top,current=ctx.getImageData(left,top,width,height),source=original.getContext('2d').getImageData(left,top,width,height);
     for(let y=0;y<height;y++)for(let x=0;x<width;x++){const distance=Math.hypot(left+x+.5-point.x,top+y+.5-point.y);if(distance>radius)continue;const edge=Math.max(0,Math.min(1,(radius-distance)/Math.max(1,radius*(1-brushHardness/100)))),strength=(brushHardness>=100?1:edge*edge*(3-2*edge))*brushOpacity/100,i=(y*width+x)*4;for(let channel=0;channel<4;channel++)current.data[i+channel]=Math.round(current.data[i+channel]*(1-strength)+source.data[i+channel]*strength);}
     ctx.putImageData(current,left,top);
   }
@@ -476,7 +489,7 @@ overlay.addEventListener('pointerdown', event => {
     });
     return;
   }
-  if (mode === 'erase' || mode === 'restore') {
+  if (mode === 'erase' || mode === 'restore' || mode === 'paint') {
     remember();
     gesture = { kind: 'brush', pointerId: event.pointerId, last: point };
     brushCursor = point; drawLayers(); dab(point);
@@ -498,7 +511,7 @@ overlay.addEventListener('pointerdown', event => {
 
 overlay.addEventListener('pointermove', event => {
   if (pinchBase) return;
-  if (!gesture) { if (mode === 'erase' || mode === 'restore') { const point=canvasPoint(event,true); if(point){brushCursor=point;drawLayers();} } return; }
+  if (!gesture) { if (mode === 'erase' || mode === 'restore' || mode === 'paint') { const point=canvasPoint(event,true); if(point){brushCursor=point;drawLayers();} } return; }
   if (gesture.pointerId !== event.pointerId) return;
   event.preventDefault();
   if (gesture.kind === 'brush') {
@@ -569,11 +582,14 @@ $('background-color-input').addEventListener('input', event => {
   if (!original) return;
   remember();
   bgColor = event.target.value;
-  bgImage = null;
+  bgImage = null; bgGradient=null;
   syncBackground();
   say('Custom background color applied.');
 });
 
+// 120 local gradient backgrounds with optional dot/grid texture.
+const bgColors=[['#101c3a','#2563eb','#67e8f9'],['#3b0764','#db2777','#fb7185'],['#052e16','#16a34a','#a3e635'],['#431407','#ea580c','#facc15'],['#172554','#4f46e5','#c4b5fd'],['#4c0519','#be123c','#fda4af'],['#164e63','#0891b2','#99f6e4'],['#27272a','#71717a','#e4e4e7'],['#713f12','#ca8a04','#fef08a'],['#312e81','#7c3aed','#f0abfc'],['#134e4a','#0d9488','#99f6e4'],['#7f1d1d','#dc2626','#fed7aa']];
+for(let i=0;i<120;i++){const colors=bgColors[i%bgColors.length];const id='bgframe'+String(i+1).padStart(3,'0');const b=document.createElement('button');b.type='button';b.className='background-frame-swatch';b.dataset.bgFrame=id;b.style.background='linear-gradient('+(i*29%360)+'deg,'+colors.join(',')+')';b.title='Background frame '+(i+1);b.setAttribute('aria-label',b.title);b.addEventListener('click',()=>{if(!original)return;remember();bgImage=null;bgColor='transparent';bgGradient={id,colors,pattern:i%3===0?'dots':i%3===1?'grid':'plain'};syncBackground();say('Background frame '+(i+1)+' applied.');});$('background-frame-gallery').append(b);}
 $('background-input').addEventListener('change', event => {
   const file = event.target.files?.[0];
   event.target.value = '';
@@ -1389,6 +1405,9 @@ const filterNames = {
   lowkey: 'brightness(.82) contrast(1.22) saturate(.92)',
   vividwarm: 'sepia(.12) saturate(1.55) contrast(1.12)'
 };
+// Add 120 extra named color treatments; every preset maps to an actual filter string.
+const extraFilterNames=["Amber Glow","Apricot Film","Aqua Dream","Autumn Leaf","Berry Pop","Blue Hour","Blush Light","Bronze","Candy","Cedar","Cherry","Citrus","Cloud","Cobalt","Copper","Coral","Cosmic","Cream","Crimson","Dawn","Deep Ocean","Desert","Dew","Digital","Dusk","Electric","Evergreen","Faded Rose","Flamingo","Forest","Frost","Grape","Graphite","Honey","Ice","Indigo","Iris","Jade","Lagoon","Lavender","Lemon","Lilac","Lime","Mango","Marigold","Merlot","Midnight","Mocha","Moss","Mulberry","Neon","Ocean","Olive","Orchid","Papaya","Peacock","Pearl","Periwinkle","Pine","Plum","Poolside","Powder Blue","Prism","Pumpkin","Rain","Raspberry","Retro","Ruby","Sage","Sakura","Sapphire","Scarlet","Sea Glass","Shadow","Silver","Sky","Slate","Smoke","Solar","Spring","Steel","Strawberry","Summer","Tangerine","Tropical","Twilight","Ultraviolet","Vanilla","Velvet","Vintage","Watermelon","Wheat","Wildflower","Winter","Yellow Pop","Zenith","Soft Cyan","Soft Magenta","Soft Gold","Soft Mint","Rose Gold","Blue Steel","Warm Paper","Cool Paper","Golden Hour","Pink Haze","Green Tea","Red Velvet","Violet Sky","Turquoise","Muted Earth","Bright Studio","Clean Portrait","Classic Print","Editorial Warm","Editorial Cool","Mono Contrast","Pastel Peach","Pastel Lilac","Pastel Mint"];
+extraFilterNames.forEach((name,i)=>{const key='mix'+String(i+1).padStart(3,'0');const hue=(i*37+13)%360;const sat=.72+(i%9)*.14;const contrast=.88+(i%7)*.06;const bright=.94+(i%5)*.035;filterNames[key]='hue-rotate('+hue+'deg) saturate('+sat.toFixed(2)+') contrast('+contrast.toFixed(2)+') brightness('+bright.toFixed(2)+')';const b=document.createElement('button');b.type='button';b.dataset.filter=key;b.textContent=name;$('filter-presets').append(b);});
 const renderFilterThumbnails = () => {
   document.querySelectorAll('[data-filter]').forEach(button => {
     let preview = button.querySelector('canvas');

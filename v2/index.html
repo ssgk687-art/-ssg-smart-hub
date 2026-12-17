@@ -125,7 +125,7 @@
     <div data-editor-panel="cutout" class="tool-content">
       <div class="mode-tabs" role="group" aria-label="Brush mode">
         <button class="mode-tab" type="button" data-mode="erase" aria-pressed="false">Erase</button>
-        <button class="mode-tab" type="button" data-mode="restore" aria-pressed="false">Restore</button>
+        <button class="mode-tab" type="button" data-mode="restore" aria-pressed="false">Restore</button><button class="mode-tab" type="button" data-mode="paint" aria-pressed="false">Paint</button>
         <button class="mode-tab selected" type="button" data-mode="select" aria-pressed="true">Select / Move</button>
         <button class="mode-tab" type="button" data-mode="sample" aria-pressed="false">Sample BG</button>
       </div>
@@ -134,7 +134,7 @@
       <label class="range-control" for="brush-hardness"><span>Edge hardness</span><output id="brush-hardness-value">70%</output></label>
       <input id="brush-hardness" type="range" min="0" max="100" value="70" disabled>
       <label class="range-control" for="brush-opacity"><span>Brush strength</span><output id="brush-opacity-value">100%</output></label>
-      <input id="brush-opacity" type="range" min="5" max="100" value="100" disabled>
+      <input id="brush-opacity" type="range" min="5" max="100" value="100" disabled><label class="background-color-control" for="paint-color"><span>Paint color</span><input id="paint-color" type="color" value="#ff3b81" disabled></label>
       <div class="button-row">
         <button class="secondary-btn" id="free-crop-mode" type="button" disabled>▣ Free crop</button>
         <button class="secondary-btn" id="apply-free-crop" type="button" disabled>Apply selection</button>
@@ -160,7 +160,7 @@
         <button class="swatch" style="--swatch:#e9b9a7" type="button" data-bg="#e9b9a7" aria-label="Peach background" aria-pressed="false"></button>
         <button class="swatch" style="--swatch:#b8d9cc" type="button" data-bg="#b8d9cc" aria-label="Mint background" aria-pressed="false"></button>
       </div>
-      <label class="background-color-control" for="background-color-input"><span>Choose any background color</span><input id="background-color-input" type="color" value="#ffffff" disabled></label>
+      <label class="background-color-control" for="background-color-input"><span>Choose any background color</span><input id="background-color-input" type="color" value="#ffffff" disabled></label><h4 class="palette-heading">120+ Background Frames</h4><div id="background-frame-gallery" class="background-frame-gallery" aria-label="Background frame presets"></div>
       <div class="button-row">
         <label class="secondary-btn file-label" for="background-input">＋ Add photo background</label>
         <input id="background-input" type="file" accept="image/png,image/jpeg,image/webp" hidden>
@@ -170,7 +170,7 @@
 
     <div data-editor-panel="filters" class="tool-content" hidden>
       <h3>Filters & looks</h3>
-      <div class="filter-presets">
+      <p class="helper">120+ color looks with live previews.</p><div class="filter-presets" id="filter-presets">
         <button type="button" data-filter="original" class="active">Original</button>
         <button type="button" data-filter="grayscale">B&amp;W</button>
         <button type="button" data-filter="sepia">Sepia</button>
