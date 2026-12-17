@@ -639,3 +639,55 @@ test('gradient background survives editable project save and reopen',async({page
   },href);
   expect(pixel[3]).toBe(255);
 });
+
+
+test('manual paint brush applies a chosen color and supports undo and redo',async({page})=>{
+ await loadFixture(page);
+ await page.getByRole('button',{name:'Paint'}).click();
+ await page.locator('#paint-color').fill('#00cc88');
+ await page.locator('#brush-size').fill('24');
+ await page.locator('#brush-hardness').fill('100');
+ await page.locator('#brush-opacity').fill('100');
+ const overlay=page.locator('#design-overlay');await overlay.scrollIntoViewIfNeeded();
+ const box=await overlay.boundingBox();await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+ let pixel=await page.locator('#editor-canvas').evaluate(c=>Array.from(c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data));
+ expect(pixel.slice(0,3)).toEqual([0,204,136]);
+ await expect(page.locator('#status')).toContainText('Paint stroke applied');
+ await page.locator('#undo-btn').click();
+ pixel=await page.locator('#editor-canvas').evaluate(c=>Array.from(c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data));
+ expect(pixel.slice(0,3)).toEqual([255,255,255]);
+ await page.locator('#redo-btn').click();
+ pixel=await page.locator('#editor-canvas').evaluate(c=>Array.from(c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data));
+ expect(pixel.slice(0,3)).toEqual([0,204,136]);
+});
+
+test('six graphic scene backgrounds render and persist in editable projects',async({page})=>{
+ await loadFixture(page);await openPanel(page,'background');
+ await expect(page.locator('[data-bg-scene]')).toHaveCount(6);
+ await page.locator('[data-bg-scene="sunset"]').click();
+ let scene=await page.locator('#background-preview').evaluate(c=>({pixel:Array.from(c.getContext('2d').getImageData(2,2,1,1).data),unique:c.getContext('2d').getImageData(0,0,c.width,c.height).data.length}));
+ expect(scene.pixel[3]).toBe(255);
+ await openPanel(page,'export');
+ const downloadPromise=page.waitForEvent('download');await page.locator('#save-project-btn').click();
+ const download=await downloadPromise,stream=await download.createReadStream(),chunks=[];for await(const chunk of stream)chunks.push(chunk);
+ const buffer=Buffer.concat(chunks),project=JSON.parse(buffer.toString('utf8'));
+ expect(project.backgroundScene).toBe('sunset');
+ await page.locator('#project-input').setInputFiles({name:'scene.ssgproject',mimeType:'application/json',buffer});
+ await expect(page.locator('#status')).toContainText('Project opened');
+ await openPanel(page,'background');await expect(page.locator('[data-bg-scene="sunset"]')).toHaveClass(/active/);
+});
+
+test('second photo can be cropped into a round profile picture and restored',async({page})=>{
+ await loadFixture(page);
+ const data=await page.evaluate(()=>window.__fixture);
+ await openPanel(page,'photos');
+ await page.locator('#layer-image-input').setInputFiles({name:'profile.png',mimeType:'image/png',buffer:Buffer.from(data.split(',')[1],'base64')});
+ await expect(page.locator('#layer-count')).toContainText('1');
+ await expect(page.locator('#circle-photo-crop')).toBeEnabled();
+ await page.locator('#circle-photo-crop').click();
+ await expect(page.locator('#status')).toContainText('Round profile photo crop applied');
+ const pixels=await page.locator('#design-overlay').evaluate(c=>{const x=c.getContext('2d');return {corner:x.getImageData(0,0,1,1).data[3],center:x.getImageData(c.width/2,c.height/2,1,1).data[3]};});
+ expect(pixels.corner).toBe(0);expect(pixels.center).toBeGreaterThan(0);
+ await page.locator('#circle-photo-crop').click();
+ await expect(page.locator('#status')).toContainText('original crop');
+});
