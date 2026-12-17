@@ -57,6 +57,10 @@
       window.location.assign('./v2/index.html');
       return;
     }
+    if (activeToolKey === 'pdf') {
+      window.location.assign('./pdf-studio.html');
+      return;
+    }
     title.textContent = window.SSGI18N?.t(activeToolKey) || heading.textContent.trim();
     dashboard.hidden = true;
     stage.hidden = false;
