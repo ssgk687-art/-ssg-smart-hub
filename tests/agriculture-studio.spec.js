@@ -18,8 +18,8 @@ test('topic tabs change the learning content and selected state', async ({ page 
     ['seeds', 'Seeds & planting', 'certified seed'],
     ['nutrients', 'Plant nutrition', 'soil or plant analysis'],
     ['pests', 'Pests & diseases', 'field scouting'],
-    ['calendar', 'Crop planning', 'Crop calendars'],
-    ['harvest', 'Harvest & storage', 'post-harvest losses'],
+    ['calendar', 'Crop planning', 'sowing window'],
+    ['harvest', 'Harvest & storage', 'maturity'],
     ['notes', 'My field notes', 'download a text report']
   ];
   for (const [key, title, phrase] of topics) {
@@ -88,7 +88,7 @@ test('inputs are bounded and all core actions are accessible', async ({ page }) 
   await expect(page.locator('#crop')).toHaveAttribute('maxlength', '80');
   await expect(page.locator('#observations')).toHaveAttribute('maxlength', '1200');
   await expect(page.getByRole('button', { name: 'Print' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Dashboard' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Dashboard/ })).toBeVisible();
   await page.setViewportSize({ width: 320, height: 740 });
   const metrics = await page.locator('.app').evaluate(el => ({
     width: el.clientWidth,
