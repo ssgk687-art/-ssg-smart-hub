@@ -436,6 +436,9 @@ const dab = point => {
   }else if(mode==='paint'){
     const g=ctx.createRadialGradient(point.x,point.y,radius*Math.min(.98,brushHardness/100),point.x,point.y,radius);g.addColorStop(0,paintColor);g.addColorStop(1,paintColor+'00');ctx.save();ctx.globalAlpha=brushOpacity/100;ctx.fillStyle=g;ctx.beginPath();ctx.arc(point.x,point.y,radius,0,Math.PI*2);ctx.fill();ctx.restore();
   }else if(original){
+    const width=right-left,height=bottom-top;
+    const current=ctx.getImageData(left,top,width,height);
+    const source=original.getContext('2d').getImageData(left,top,width,height);
     for(let y=0;y<height;y++)for(let x=0;x<width;x++){const distance=Math.hypot(left+x+.5-point.x,top+y+.5-point.y);if(distance>radius)continue;const edge=Math.max(0,Math.min(1,(radius-distance)/Math.max(1,radius*(1-brushHardness/100)))),strength=(brushHardness>=100?1:edge*edge*(3-2*edge))*brushOpacity/100,i=(y*width+x)*4;for(let channel=0;channel<4;channel++)current.data[i+channel]=Math.round(current.data[i+channel]*(1-strength)+source.data[i+channel]*strength);}
     ctx.putImageData(current,left,top);
   }
