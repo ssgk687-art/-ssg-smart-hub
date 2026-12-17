@@ -3,7 +3,7 @@ async function onePagePdf(page,count=1){return await page.evaluate(async(n)=>{co
 async function attachPdf(page,inputId,name='sample.pdf',count=1){const bytes=await onePagePdf(page,count);await page.locator(inputId).setInputFiles({name,mimeType:'application/pdf',buffer:Buffer.from(bytes)});}
 test('Dashboard opens PDF Studio and converts two photos into a PDF',async({page})=>{
  await page.goto('/');await page.locator('[data-tool-card="pdf"]').click();await expect(page).toHaveURL(/pdf-studio\.html/);
- await expect(page.getByRole('heading',{name:'Images to PDF'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Images to PDF'})).toBeVisible();await page.waitForFunction(()=>document.body.dataset.pdfReady==='true');
  const imgs=await page.evaluate(()=>{const make=c=>{const x=document.createElement('canvas');x.width=40;x.height=30;x.getContext('2d').fillStyle=c;x.getContext('2d').fillRect(0,0,40,30);return x.toDataURL('image/png').split(',')[1]};return [make('#f00'),make('#00f')]});
  await page.locator('#imageFiles').setInputFiles(imgs.map((b,i)=>({name:'photo-'+i+'.png',mimeType:'image/png',buffer:Buffer.from(b,'base64')})));
  await expect(page.locator('#imageList .file-item')).toHaveCount(2);
