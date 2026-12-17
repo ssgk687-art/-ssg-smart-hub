@@ -46,3 +46,12 @@ test('Optimize produces a valid downloadable PDF',async({page})=>{
 test('Preview and PDF information show document metadata and page thumbnails',async({page})=>{
  await page.goto('/pdf-studio.html');await page.locator('[data-tab="preview"]').click();await attachPdf(page,'#infoFile','preview.pdf',2);await expect(page.locator('#infoResult')).toContainText('Pages: 2',{timeout:15000});await expect(page.locator('#infoPreview .preview-card')).toHaveCount(2,{timeout:15000});
 });
+
+
+test('DIAGNOSTIC PDF runtime and CDN availability',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push('PAGEERROR '+e.message));page.on('console',m=>{if(m.type()==='error')errors.push('CONSOLE '+m.text())});
+ const responses=[];page.on('response',r=>{if(r.url().includes('pdf-lib')||r.url().includes('pdf.min')||r.url().includes('jszip')||r.url().includes('pdf-studio.js'))responses.push(r.status()+' '+r.url())});
+ await page.goto('/pdf-studio.html');await page.waitForTimeout(1200);
+ console.log('PDF_RUNTIME',JSON.stringify({pdfLib:!!(await page.evaluate(()=>window.PDFLib)),pdfjs:!!(await page.evaluate(()=>window.pdfjsLib)),jszip:!!(await page.evaluate(()=>window.JSZip)),queueListener:await page.locator('#imageFiles').evaluate(el=>({type:el.type,disabled:el.disabled,html:el.outerHTML})),responses,errors}));
+ await expect(page.locator('#imageFiles')).toBeVisible({timeout:1000}).catch(()=>{});
+});
