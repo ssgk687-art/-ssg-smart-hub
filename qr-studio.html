@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1424">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>QR Code Studio · SSG SMART HUB</title>
+<link rel="stylesheet" href="./assets/qr-studio.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script defer src="./assets/qr-studio.js"></script>
+</head>
+<body>
+<main class="qr-app">
+<header class="topbar"><a class="home-link" href="./">‹ Home</a><div class="brand"><b>SSG SMART HUB</b><small>FREE QR CODE STUDIO</small></div><span class="privacy">🔒 On-device</span></header>
+<section class="hero"><p class="eyebrow">CREATE · CUSTOMIZE · SCAN</p><h1>Make your QR code.</h1><p>Create custom QR codes for links, Wi-Fi, contacts and more. Your data stays in this browser.</p><div class="trust"><span>✓ Free</span><span>✓ No account</span><span>✓ No upload</span></div></section>
+<div class="studio-grid">
+<section class="workspace" aria-label="QR code builder">
+<div class="section-title"><div><h2>QR content</h2><p>Choose what your QR code should open.</p></div><span class="step">01</span></div>
+<div class="type-tabs" role="group" aria-label="QR content type">
+<button type="button" class="type-tab active" data-type="text">Text / URL</button><button type="button" class="type-tab" data-type="wifi">Wi-Fi</button><button type="button" class="type-tab" data-type="contact">Contact</button><button type="button" class="type-tab" data-type="email">Email</button><button type="button" class="type-tab" data-type="phone">Phone</button><button type="button" class="type-tab" data-type="whatsapp">WhatsApp</button>
+</div>
+<form id="qr-form">
+<div class="fields active" data-fields="text"><label>Text or website URL<textarea id="qr-text" rows="4" maxlength="2500" placeholder="https://example.com or any text"></textarea></label></div>
+<div class="fields" data-fields="wifi" hidden><label>Wi-Fi network name (SSID)<input id="wifi-ssid" maxlength="100" placeholder="Your Wi-Fi name"></label><label>Password<input id="wifi-password" maxlength="100" placeholder="Wi-Fi password"></label><label>Security<select id="wifi-security"><option value="WPA">WPA / WPA2 / WPA3</option><option value="WEP">WEP</option><option value="nopass">No password</option></select></label><label class="checkline"><input id="wifi-hidden" type="checkbox"> Hidden network</label></div>
+<div class="fields" data-fields="contact" hidden><div class="field-row"><label>Full name<input id="contact-name" maxlength="100" placeholder="Full name"></label><label>Phone<input id="contact-phone" type="tel" maxlength="30" placeholder="+971..."></label></div><label>Email<input id="contact-email" type="email" maxlength="120" placeholder="name@example.com"></label><label>Organization<input id="contact-org" maxlength="100" placeholder="Company (optional)"></label><label>Website<input id="contact-url" type="url" maxlength="250" placeholder="https://..."></label></div>
+<div class="fields" data-fields="email" hidden><label>Email address<input id="email-to" type="email" maxlength="120" placeholder="name@example.com"></label><label>Subject<input id="email-subject" maxlength="150" placeholder="Subject"></label><label>Message<textarea id="email-body" rows="3" maxlength="700" placeholder="Message (optional)"></textarea></label></div>
+<div class="fields" data-fields="phone" hidden><label>Phone number<input id="phone-number" type="tel" maxlength="30" placeholder="+971..."></label></div>
+<div class="fields" data-fields="whatsapp" hidden><label>WhatsApp number<input id="whatsapp-number" type="tel" maxlength="30" placeholder="9715XXXXXXXX"></label><label>Message<input id="whatsapp-message" maxlength="500" placeholder="Hello! (optional)"></label><p class="hint">Enter country code and number, without spaces or the + sign.</p></div>
+<div class="section-title compact"><div><h2>Design</h2><p>Adjust the look of your QR code.</p></div><span class="step">02</span></div>
+<div class="design-grid">
+<label>QR color<input id="qr-color" type="color" value="#101828"></label><label>Background<input id="qr-bg" type="color" value="#ffffff"></label>
+<label>Size<select id="qr-size"><option value="192">Small · 192 px</option><option value="256" selected>Medium · 256 px</option><option value="384">Large · 384 px</option><option value="512">XL · 512 px</option></select></label>
+<label>Module style<select id="qr-style"><option value="square">Square</option><option value="rounded">Rounded</option><option value="dots">Dots</option></select></label>
+</div>
+<label class="logo-upload">Add center logo (optional)<input id="qr-logo" type="file" accept="image/png,image/jpeg,image/webp"><span id="logo-name">Choose a small PNG, JPG or WebP logo</span></label>
+<div class="actions"><button class="primary" id="generate-qr" type="submit">Generate QR code</button><button class="secondary" id="reset-qr" type="button">Reset</button></div>
+<p class="status" id="qr-status" role="status" aria-live="polite">Enter your content to create a QR code.</p>
+</section>
+<aside class="preview-panel">
+<div class="section-title"><div><h2>Your QR code</h2><p>Preview stays within this panel.</p></div><span class="step">03</span></div>
+<div class="qr-preview" id="qr-preview"><div class="empty-qr" id="qr-empty"><span>▦</span><b>Your QR appears here</b><small>Choose a content type and generate.</small></div><canvas id="qr-canvas" width="256" height="256" aria-label="Generated QR code" hidden></canvas></div>
+<div class="download-actions"><button type="button" class="download" data-format="png" disabled>Download PNG</button><button type="button" class="download" data-format="jpg" disabled>Download JPG</button><button type="button" class="download" data-format="svg" disabled>Download SVG</button></div>
+<button type="button" class="secondary full" id="copy-content" disabled>Copy QR content</button>
+<p class="hint center">For reliable scanning, keep strong contrast and avoid covering too much of the QR with a logo.</p>
+</aside>
+</div>
+<section class="scanner">
+<div class="section-title"><div><h2>QR Scanner</h2><p>Scan with your camera or choose an image.</p></div><span class="step">04</span></div>
+<div class="scanner-controls"><button type="button" class="primary" id="start-scan">Open camera</button><button type="button" class="secondary" id="stop-scan" disabled>Stop camera</button><label class="file-scan">Scan an image<input id="scan-image" type="file" accept="image/*"></label></div>
+<video id="scanner-video" playsinline muted hidden></video>
+<p class="status" id="scan-status" role="status" aria-live="polite">Camera access is requested only when you press Open camera.</p>
+<div class="scan-result" id="scan-result" hidden><b>Scanned content</b><p id="scan-text"></p><button type="button" class="secondary" id="copy-scan">Copy result</button></div>
+</section>
+<footer>SSG SMART HUB · QR processing happens locally in your browser.</footer>
+</main>
+</body>
+</html>
