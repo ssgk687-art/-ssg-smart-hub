@@ -351,6 +351,7 @@ const loadPhoto = file => {
     selected = -1;
     bgColor = 'transparent';
     bgImage = null;
+    bgGradient = null;
     history = [];
     future = [];
     zoom = 1;
@@ -1220,6 +1221,7 @@ const saveProjectFile = async () => {
       original: original.toDataURL('image/png'),
       backgroundColor: bgColor,
       backgroundImage: bgImage ? imageToProjectData(bgImage) : null,
+      backgroundGradient: bgGradient ? { id: bgGradient.id, colors: [...bgGradient.colors], pattern: bgGradient.pattern } : null,
       layers: projectLayers,
       selected
     };
@@ -1268,6 +1270,15 @@ const openProjectFile = async file => {
     selected = Math.max(-1, Math.min(Number(parsed.selected) || -1, layers.length - 1));
     bgColor = typeof parsed.backgroundColor === 'string' ? parsed.backgroundColor : 'transparent';
     bgImage = backgroundImage;
+    const savedGradient = parsed.backgroundGradient;
+    if (savedGradient != null) {
+      if (!Array.isArray(savedGradient.colors) || savedGradient.colors.length < 2 || savedGradient.colors.length > 5 || !savedGradient.colors.every(color => typeof color === 'string' && color.length <= 64 && CSS.supports('color', color)) || !['plain', 'dots', 'grid'].includes(savedGradient.pattern)) {
+        throw new Error('This project contains an invalid background gradient.');
+      }
+      bgGradient = { id: String(savedGradient.id || 'restored-gradient').slice(0, 40), colors: [...savedGradient.colors], pattern: savedGradient.pattern };
+      bgImage = null;
+      bgColor = 'transparent';
+    } else bgGradient = null;
     history = [];
     future = [];
     zoom = 1;

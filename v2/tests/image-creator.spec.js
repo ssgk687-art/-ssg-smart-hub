@@ -604,3 +604,38 @@ test('gradient background frames are included in exported PNG composition',async
   expect(pixel[3]).toBe(255);
   expect(pixel.slice(0,3)).not.toEqual([229,57,53]);
 });
+
+
+test('gradient background survives editable project save and reopen',async({page})=>{
+  await loadFixture(page);
+  await openPanel(page,'background');
+  const frame=page.locator('[data-bg-frame]').first();
+  await frame.click();
+  await expect(frame).toHaveClass(/active/);
+  await openPanel(page,'export');
+  const downloadPromise=page.waitForEvent('download');
+  await page.locator('#save-project-btn').click();
+  const download=await downloadPromise;
+  const stream=await download.createReadStream();
+  const chunks=[];
+  for await (const chunk of stream) chunks.push(chunk);
+  const buffer=Buffer.concat(chunks);
+  const project=JSON.parse(buffer.toString('utf8'));
+  expect(project.backgroundGradient.colors.length).toBeGreaterThanOrEqual(2);
+  expect(project.backgroundGradient.pattern).toMatch(/^(plain|dots|grid)$/);
+  await page.locator('#project-input').setInputFiles({name:'gradient-roundtrip.ssgproject',mimeType:'application/json',buffer});
+  await expect(page.locator('#status')).toContainText('Project opened');
+  await openPanel(page,'background');
+  await expect(page.locator('[data-bg-frame]').first()).toHaveClass(/active/);
+  await openPanel(page,'export');
+  await page.locator('#download-btn').click();
+  await expect(page.locator('#status')).toContainText('PNG is ready');
+  const href=await page.locator('#download-link').getAttribute('href');
+  const pixel=await page.evaluate(async url=>{
+    const img=new Image();img.src=url;await img.decode();
+    const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
+    const x=c.getContext('2d');x.drawImage(img,0,0);
+    return Array.from(x.getImageData(0,0,1,1).data);
+  },href);
+  expect(pixel[3]).toBe(255);
+});
