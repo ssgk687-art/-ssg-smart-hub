@@ -27,6 +27,7 @@ const MAX_IMAGE_EDGE = 1800;
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
 const MAX_HISTORY_BYTES = 48 * 1024 * 1024;
 const MAX_HISTORY_STEPS = 16;
+const BG_SCENE_IDS = ['studio','sunset','aurora','ocean','marble','geometric'];
 
 let original = null;
 let mode = 'select';
@@ -39,6 +40,7 @@ let brushCursor = null;
 let bgColor = 'transparent';
 let bgImage = null;
 let bgGradient = null;
+let bgScene = null;
 let paintColor = '#ff3b81';
 let history = [];
 let future = [];
@@ -57,7 +59,7 @@ const say = message => { status.textContent = message; };
 const cloneLayers = source => source.map(layer => ({ ...layer }));
 const setEnabled = enabled => {
   const ids = [
-    'undo-btn', 'redo-btn', 'reset-btn', 'save-btn', 'download-btn', 'save-project-btn', 'add-frame',
+    'undo-btn', 'redo-btn', 'reset-btn', 'save-btn', 'download-btn', 'save-project-btn', 'add-frame', 'circle-photo-crop',
     'brush-size', 'brush-hardness', 'brush-opacity', 'paint-color', 'free-crop-mode', 'apply-free-crop', 'cancel-free-crop', 'text-input', 'add-text', 'clear-text', 'clear-bg', 'add-photo-layer',
     'text-color', 'font-size', 'text-outline-color', 'text-outline-width', 'text-shadow', 'text-spacing', 'text-align', 'update-text', 'duplicate-layer', 'add-shape', 'add-sticker', 'sticker-choice',
     'export-format', 'delete-layer', 'layer-up', 'layer-down', 'clear-text', 'zoom-range', 'layer-image-input',
@@ -76,7 +78,8 @@ const snapshot = () => ({
   selected,
   bgColor,
   bgImage,
-  bgGradient
+  bgGradient,
+  bgScene
 });
 const snapshotBytes = item => (item?.pixels?.data?.byteLength || 0) + (item?.originalPixels?.data?.byteLength || 0);
 const totalHistoryBytes = () => [...history, ...future].reduce((sum, item) => sum + snapshotBytes(item), 0);
@@ -111,6 +114,7 @@ const restoreSnapshot = item => {
   bgColor = item.bgColor;
   bgImage = item.bgImage;
   bgGradient = item.bgGradient || null;
+  bgScene = item.bgScene || null;
   drawLayers();
   syncBackground();
   renderLayersList();
@@ -168,7 +172,8 @@ const drawLayers = () => {
     octx.scale((layer.flipX ? -1 : 1) * (Number(layer.scale) || 1), (layer.flipY ? -1 : 1) * (Number(layer.scale) || 1));
     octx.fillStyle = layer.color;
     if (layer.type === 'image' && layer.image) {
-      octx.drawImage(layer.image, -layer.width / 2, -layer.height / 2, layer.width, layer.height);
+      if (layer.cropShape === 'circle') { const d=Math.min(layer.width,layer.height),sw=layer.image.naturalWidth||layer.image.width,sh=layer.image.naturalHeight||layer.image.height,side=Math.min(sw,sh);octx.beginPath();octx.arc(0,0,d/2,0,Math.PI*2);octx.clip();octx.drawImage(layer.image,(sw-side)/2,(sh-side)/2,side,side,-d/2,-d/2,d,d); }
+      else octx.drawImage(layer.image, -layer.width / 2, -layer.height / 2, layer.width, layer.height);
     } else if (layer.type === 'text') {
       octx.font = layer.font;
       octx.textAlign = layer.align || 'center';
@@ -196,7 +201,7 @@ const drawLayers = () => {
     }
     octx.restore();
   });
-  if (brushCursor && (mode === 'erase' || mode === 'restore')) { octx.save(); octx.beginPath(); octx.arc(brushCursor.x,brushCursor.y,brushSize/2,0,Math.PI*2); octx.strokeStyle='#ffffff'; octx.lineWidth=Math.max(1,canvas.width/900); octx.setLineDash([5,4]); octx.stroke(); octx.restore(); }
+  if (brushCursor && (mode === 'erase' || mode === 'restore' || mode === 'paint')) { octx.save(); octx.beginPath(); octx.arc(brushCursor.x,brushCursor.y,brushSize/2,0,Math.PI*2); octx.strokeStyle='#ffffff'; octx.lineWidth=Math.max(1,canvas.width/900); octx.setLineDash([5,4]); octx.stroke(); octx.restore(); }
   if (cropSelection) { octx.save(); octx.strokeStyle = '#ffffff'; octx.lineWidth = Math.max(2, canvas.width / 500); octx.setLineDash([12,7]); octx.fillStyle = '#68e6d8'; octx.globalAlpha = .13; octx.fillRect(cropSelection.left,cropSelection.top,cropSelection.width,cropSelection.height); octx.globalAlpha = 1; octx.strokeRect(cropSelection.left,cropSelection.top,cropSelection.width,cropSelection.height); octx.restore(); }
 };
 
@@ -248,9 +253,21 @@ const hitTestLayer = point => {
   return -1;
 };
 
+const drawSceneBackground = scene => {
+ const w=bgCanvas.width,h=bgCanvas.height,g=bctx.createLinearGradient(0,0,0,h);
+ const stops=scene==='sunset'?['#38134f','#d34e75','#ffad70','#ffe0a4']:scene==='aurora'?['#06152d','#123b56','#123a45','#071426']:scene==='ocean'?['#092b52','#087e9c','#49c4c0','#e1f5d5']:scene==='marble'?['#f4eee7','#d9d0c7','#fffaf4']:scene==='geometric'?['#101a38','#32256d','#0f6b78']:['#08152d','#243b61','#0a1020'];
+ stops.forEach((v,i)=>g.addColorStop(i/(stops.length-1),v));bctx.fillStyle=g;bctx.fillRect(0,0,w,h);
+ if(scene==='studio'){const glow=bctx.createRadialGradient(w*.5,h*.34,2,w*.5,h*.34,w*.58);glow.addColorStop(0,'#ffffff66');glow.addColorStop(1,'#ffffff00');bctx.fillStyle=glow;bctx.fillRect(0,0,w,h);bctx.fillStyle='#070d18aa';bctx.fillRect(0,h*.78,w,h*.22);bctx.strokeStyle='#9bbcff66';bctx.lineWidth=w*.004;bctx.beginPath();bctx.ellipse(w*.5,h*.84,w*.42,h*.08,0,0,Math.PI*2);bctx.stroke();}
+ else if(scene==='sunset'){bctx.fillStyle='#ffe7a4';bctx.beginPath();bctx.arc(w*.72,h*.32,w*.13,0,Math.PI*2);bctx.fill();for(let i=0;i<2;i++){bctx.fillStyle=i?'#301e50':'#592c62';bctx.beginPath();bctx.moveTo(0,h*(.68+i*.13));bctx.lineTo(w*.28,h*(.4+i*.16));bctx.lineTo(w*.52,h*(.72+i*.13));bctx.lineTo(w*.78,h*(.46+i*.17));bctx.lineTo(w,h*(.7+i*.12));bctx.lineTo(w,h);bctx.lineTo(0,h);bctx.fill();}}
+ else if(scene==='aurora'){for(let i=0;i<5;i++){bctx.beginPath();bctx.moveTo(-w*.1,h*(.22+i*.1));bctx.bezierCurveTo(w*.2,h*(.02+i*.08),w*.55,h*(.48+i*.06),w*1.1,h*(.12+i*.1));bctx.strokeStyle=['#5ef2cf66','#7bdcff66','#a78bfa55','#57e7c666','#8af0ff44'][i];bctx.lineWidth=w*.075;bctx.stroke();}}
+ else if(scene==='ocean'){for(let i=0;i<7;i++){const y=h*(.48+i*.09);bctx.beginPath();bctx.moveTo(0,y);for(let x=0;x<=w;x+=w/8)bctx.lineTo(x,y+Math.sin(x/w*Math.PI*2+i)*h*.035);bctx.strokeStyle=i%2?'#d7fff899':'#ffffff66';bctx.lineWidth=w*.008;bctx.stroke();}}
+ else if(scene==='marble'){for(let i=0;i<10;i++){bctx.beginPath();bctx.moveTo(-w*.1,h*i/9);bctx.bezierCurveTo(w*.24,h*(i/9+.12),w*.62,h*(i/9-.12),w*1.1,h*(i/9+.08));bctx.strokeStyle=i%2?'#9b8e8a66':'#ffffffcc';bctx.lineWidth=w*.012;bctx.stroke();}}
+ else if(scene==='geometric'){const colors=['#62e6d5','#8b7cff','#ffb86b','#f472b6'];for(let i=0;i<12;i++){const x=(i*173%997)/997*w,y=(i*293%991)/991*h,r=w*(.06+(i%4)*.025);bctx.save();bctx.translate(x,y);bctx.rotate(i*.43);bctx.fillStyle=colors[i%4]+'66';bctx.fillRect(-r,-r,r*2,r*2);bctx.restore();}}
+};
 const drawBackground = () => {
   bctx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
   if (bgImage) bctx.drawImage(bgImage, 0, 0, bgCanvas.width, bgCanvas.height);
+  else if (bgScene) drawSceneBackground(bgScene);
   else if (bgGradient) {
     const g=bctx.createLinearGradient(0,0,bgCanvas.width,bgCanvas.height);
     bgGradient.colors.forEach((c,i)=>g.addColorStop(i/(bgGradient.colors.length-1),c));
@@ -271,6 +288,7 @@ const syncBackground = () => {
   const customColor = $('background-color-input');
   if (customColor && /^#[0-9a-f]{6}$/i.test(bgColor)) customColor.value = bgColor;
   document.querySelectorAll('[data-bg-frame]').forEach(b=>b.classList.toggle('active',b.dataset.bgFrame===(bgGradient?.id||'')));
+  document.querySelectorAll('[data-bg-scene]').forEach(b=>b.classList.toggle('active',b.dataset.bgScene===(bgScene||'')));
   drawBackground();
 };
 
@@ -298,6 +316,8 @@ const renderLayersList = () => {
   $('layer-down').disabled = selected <= 0;
   const layer = layers[selected];
   const controls = ['layer-scale','layer-opacity','layer-rotation','layer-flip-h','layer-flip-v'];
+  $('circle-photo-crop').disabled = !layer || layer.type !== 'image';
+  $('circle-photo-crop').textContent = layer?.type === 'image' && layer.cropShape === 'circle' ? 'Use square photo crop' : 'Make round profile photo';
   controls.forEach(id => { if ($(id)) $(id).disabled = !layer; });
   ['font-family','font-size','text-outline-color','text-outline-width','text-shadow','text-spacing','text-align','update-text'].forEach(id => { if ($(id)) $(id).disabled = !layer || layer.type !== 'text'; });
   ['text-color','duplicate-layer'].forEach(id => { if ($(id)) $(id).disabled = !layer; });
@@ -352,6 +372,7 @@ const loadPhoto = file => {
     bgColor = 'transparent';
     bgImage = null;
     bgGradient = null;
+    bgScene = null;
     history = [];
     future = [];
     zoom = 1;
@@ -458,7 +479,7 @@ const finishGesture = pointerId => {
   const completed = gesture;
   gesture = null;
   activePointerId = null;
-  if (completed.kind === 'brush') say(mode === 'erase' ? 'Soft-edge erase stroke applied.' : 'Original pixels restored with brush strength.');
+  if (completed.kind === 'brush') say(mode === 'erase' ? 'Soft-edge erase stroke applied.' : mode === 'paint' ? 'Paint stroke applied.' : 'Original pixels restored with brush strength.');
   if (completed.kind === 'crop') { cropSelection={left:Math.min(completed.start.x,completed.last.x),top:Math.min(completed.start.y,completed.last.y),width:Math.abs(completed.last.x-completed.start.x),height:Math.abs(completed.last.y-completed.start.y)};drawLayers();say('Crop area selected. Tap Apply selection.'); }
   if (completed.kind === 'layer') {
     renderLayersList();
@@ -565,7 +586,7 @@ resetBtn.addEventListener('click', () => {
   layers = [];
   selected = -1;
   bgColor = 'transparent';
-  bgImage = null; bgGradient = null;
+  bgImage = null; bgGradient = null; bgScene = null;
   drawLayers();
   syncBackground();
   renderLayersList();
@@ -577,7 +598,7 @@ document.querySelectorAll('[data-bg]').forEach(button => {
     if (!original) return;
     remember();
     bgColor = button.dataset.bg;
-    bgImage = null; bgGradient = null;
+    bgImage = null; bgGradient = null; bgScene = null;
     syncBackground();
     say('Background preview updated.');
   });
@@ -586,7 +607,7 @@ $('background-color-input').addEventListener('input', event => {
   if (!original) return;
   remember();
   bgColor = event.target.value;
-  bgImage = null; bgGradient=null;
+  bgImage = null; bgGradient=null; bgScene=null;
   syncBackground();
   say('Custom background color applied.');
 });
@@ -594,6 +615,7 @@ $('background-color-input').addEventListener('input', event => {
 // 120 local gradient backgrounds with optional dot/grid texture.
 const bgColors=[['#101c3a','#2563eb','#67e8f9'],['#3b0764','#db2777','#fb7185'],['#052e16','#16a34a','#a3e635'],['#431407','#ea580c','#facc15'],['#172554','#4f46e5','#c4b5fd'],['#4c0519','#be123c','#fda4af'],['#164e63','#0891b2','#99f6e4'],['#27272a','#71717a','#e4e4e7'],['#713f12','#ca8a04','#fef08a'],['#312e81','#7c3aed','#f0abfc'],['#134e4a','#0d9488','#99f6e4'],['#7f1d1d','#dc2626','#fed7aa']];
 for(let i=0;i<120;i++){const hue=(i*17)%360;const colors=['hsl('+hue+',72%,22%)','hsl('+((hue+42)%360)+',82%,48%)','hsl('+((hue+86)%360)+',92%,78%)'];const id='bgframe'+String(i+1).padStart(3,'0');const b=document.createElement('button');b.type='button';b.className='background-frame-swatch';b.dataset.bgFrame=id;b.style.background='linear-gradient('+(i*29%360)+'deg,'+colors.join(',')+')';b.title='Background frame '+(i+1);b.setAttribute('aria-label',b.title);b.addEventListener('click',()=>{if(!original)return;remember();bgImage=null;bgColor='transparent';bgGradient={id,colors,pattern:i%3===0?'dots':i%3===1?'grid':'plain'};syncBackground();say('Background frame '+(i+1)+' applied.');});$('background-frame-gallery').append(b);}
+const sceneGallery=$('background-scene-gallery');const sceneLabels={studio:'Studio light',sunset:'Sunset mountains',aurora:'Aurora sky',ocean:'Ocean waves',marble:'Soft marble',geometric:'Graphic shapes'};BG_SCENE_IDS.forEach(id=>{const b=document.createElement('button');b.type='button';b.className='background-scene-card';b.dataset.bgScene=id;b.textContent=sceneLabels[id];b.setAttribute('aria-label',sceneLabels[id]+' background scene');b.addEventListener('click',()=>{if(!original)return;remember();bgScene=id;bgImage=null;bgGradient=null;bgColor='transparent';syncBackground();say(sceneLabels[id]+' background applied.');});sceneGallery.append(b);});
 $('background-input').addEventListener('change', event => {
   const file = event.target.files?.[0];
   event.target.value = '';
@@ -608,7 +630,7 @@ $('background-input').addEventListener('change', event => {
     URL.revokeObjectURL(url);
     remember();
     bgImage = image;
-    bgColor = 'transparent';
+    bgColor = 'transparent'; bgGradient = null; bgScene = null;
     syncBackground();
     say('Photo background preview updated.');
   };
@@ -630,6 +652,7 @@ $('clear-bg').addEventListener('click', () => {
 
 const photoLayerInput = $('layer-image-input');
 $('add-photo-layer').addEventListener('click', () => photoLayerInput.click());
+$('circle-photo-crop').addEventListener('click',()=>{if(selected<0||layers[selected]?.type!=='image')return;remember();const layer=layers[selected];if(layer.cropShape==='circle'){layer.cropShape=null;layer.width=layer.cropOriginalWidth||layer.width;layer.height=layer.cropOriginalHeight||layer.height;delete layer.cropOriginalWidth;delete layer.cropOriginalHeight;say('Photo returned to its original crop.');}else{layer.cropOriginalWidth=layer.width;layer.cropOriginalHeight=layer.height;const d=Math.min(layer.width,layer.height);layer.width=d;layer.height=d;layer.cropShape='circle';say('Round profile photo crop applied.');}drawLayers();renderLayersList();});
 photoLayerInput.addEventListener('change', event => {
   const file = event.target.files?.[0];
   event.target.value = '';
@@ -1222,6 +1245,7 @@ const saveProjectFile = async () => {
       backgroundColor: bgColor,
       backgroundImage: bgImage ? imageToProjectData(bgImage) : null,
       backgroundGradient: bgGradient ? { id: bgGradient.id, colors: [...bgGradient.colors], pattern: bgGradient.pattern } : null,
+      backgroundScene: bgScene,
       layers: projectLayers,
       selected
     };
@@ -1279,6 +1303,10 @@ const openProjectFile = async file => {
       bgImage = null;
       bgColor = 'transparent';
     } else bgGradient = null;
+    const savedScene = parsed.backgroundScene;
+    if (savedScene != null && !BG_SCENE_IDS.includes(savedScene)) throw new Error('This project contains an unsupported background scene.');
+    bgScene = savedScene || null;
+    if (bgScene) { bgImage = null; bgGradient = null; bgColor = 'transparent'; }
     history = [];
     future = [];
     zoom = 1;
