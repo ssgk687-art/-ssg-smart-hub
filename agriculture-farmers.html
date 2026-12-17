@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10251b">
+<meta name="description" content="SSG SMART HUB Agriculture & Farmers — practical crop learning, field checklists and private field notes.">
+<title>Agriculture & Farmers | SSG SMART HUB</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1712;--panel:#12251c;--panel2:#193426;--line:#2c4b38;--text:#f2f8f2;--muted:#b1c4b4;--green:#75d69a;--yellow:#e8c875;--red:#f19b8d}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.app{width:min(100%,980px);margin:auto;padding:16px 14px 34px}.top{display:flex;align-items:center;gap:12px;padding:8px 2px 18px;border-bottom:1px solid var(--line)}.brand{flex:1;min-width:0}.brand h1{font-size:20px;margin:0}.brand p{font-size:12px;color:var(--muted);margin:4px 0 0}.back{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 12px;border-radius:11px;font-weight:700;cursor:pointer}.intro{padding:20px 2px 12px}.intro h2{font-size:23px;margin:0 0 7px}.intro p{font-size:13px;line-height:1.7;color:var(--muted);margin:0}.notice{margin:10px 0;padding:12px 14px;border:1px solid #6b5930;background:#2b2618;border-radius:12px;color:#f4e5b8;font-size:12px;line-height:1.6}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}.tab{min-height:52px;border:1px solid var(--line);border-radius:11px;background:var(--panel);color:var(--text);font:inherit;font-size:12px;font-weight:700;cursor:pointer;padding:8px 5px}.tab[aria-pressed=true]{border-color:var(--green);background:#1c3c2a;color:#c9f4d5}
+.panel{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:16px;margin:12px 0}.panel h3{font-size:17px;margin:0 0 8px}.panel p,.panel li{font-size:13px;line-height:1.7;color:var(--muted)}.panel ul{padding-inline-start:20px;margin:8px 0}.topic-kicker{font-size:10px;color:var(--green);font-weight:800;letter-spacing:.08em;text-transform:uppercase}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:grid;gap:6px;margin:10px 0}.field label{font-size:12px;color:var(--muted);font-weight:700}.field input,.field select,.field textarea{width:100%;min-width:0;border:1px solid var(--line);border-radius:10px;background:#0d1d15;color:var(--text);padding:11px;font:inherit;font-size:14px}.field textarea{min-height:86px;resize:vertical}.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}.check{display:flex;align-items:flex-start;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#0d1d15;font-size:12px;line-height:1.5;color:var(--text)}.check input{accent-color:var(--green);margin-top:2px}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}.primary,.secondary{border:0;border-radius:10px;padding:12px 15px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}.primary{background:var(--green);color:#082013}.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.output{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line);background:#09150f;border-radius:10px;padding:12px;font-size:12px;line-height:1.6;color:#e5f4e8;min-height:54px}.resources a{color:#9ee8b6;text-decoration:underline;text-underline-offset:3px}.small{font-size:11px!important;color:var(--muted)!important}.footer{padding:12px 2px;color:var(--muted);font-size:11px;line-height:1.6}
+[hidden]{display:none!important}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+@media(max-width:520px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}.checks{grid-template-columns:1fr}.app{padding-inline:12px}.intro h2{font-size:21px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header class="top"><div class="brand"><h1>🌱 SSG SMART HUB</h1><p>Agriculture & Farmers Studio</p></div><button class="back" id="back" type="button">← Dashboard</button></header>
+<section class="intro"><h2>Grow smarter. Protect your field.</h2><p>Practical learning, field checklists and private notes for farmers. Select your country to find official agricultural resources.</p></section>
+<div class="notice"><strong>Important:</strong> This tool provides general educational guidance, not a diagnosis or a guaranteed crop prescription. For pesticide choice, dosage, fertilizer rates and disease treatment, follow your local agricultural extension officer and the product label. Check local weather and crop conditions before acting.</div>
+<nav class="tabs" aria-label="Agriculture topics">
+<button class="tab" data-topic="soil" aria-pressed="true">Soil health</button><button class="tab" data-topic="water" aria-pressed="false">Water & irrigation</button><button class="tab" data-topic="seeds" aria-pressed="false">Seeds & planting</button><button class="tab" data-topic="nutrients" aria-pressed="false">Plant nutrition</button><button class="tab" data-topic="pests" aria-pressed="false">Pests & diseases</button><button class="tab" data-topic="calendar" aria-pressed="false">Crop planning</button><button class="tab" data-topic="harvest" aria-pressed="false">Harvest & storage</button><button class="tab" data-topic="notes" aria-pressed="false">My field notes</button>
+</nav>
+<section class="panel" id="lesson" aria-live="polite">
+<div class="topic-kicker">FARMING KNOWLEDGE</div><h3 id="lesson-title">Soil health</h3><p id="lesson-summary">Healthy soil supports strong roots, balanced water movement and resilient crops.</p><ul id="lesson-points"><li>Observe soil texture, drainage and compaction in several parts of the field.</li><li>Use a reliable soil test before making fertilizer or amendment decisions.</li><li>Protect soil cover and add suitable organic matter where locally recommended.</li></ul><p class="small" id="lesson-caution">Avoid applying lime, gypsum or fertilizer without a soil test and local advice.</p>
+</section>
+<section class="panel">
+<h3>Regional agricultural resources</h3><div class="field"><label for="country">Country / region</label><select id="country"><option>Pakistan</option><option>India</option><option>United Arab Emirates</option><option>Saudi Arabia</option><option>United Kingdom</option><option>United States</option><option>Canada</option><option>Australia</option></select></div><p id="resource-caption" class="small">Official resources for Pakistan</p><div class="resources" id="resource-list"><a href="https://parc.gov.pk/" target="_blank" rel="noopener noreferrer">Pakistan Agricultural Research Council (PARC)</a></div></section>
+<section class="panel" id="field-notes">
+<h3>Build a field checklist</h3><p class="small">Your entries stay in this browser page until you download the report. Nothing is uploaded to SSG SMART HUB.</p>
+<div class="grid">
+<div class="field"><label for="crop">Crop / activity</label><input id="crop" maxlength="80" placeholder="e.g. Wheat, rice, tomato"></div>
+<div class="field"><label for="stage">Crop stage</label><select id="stage"><option value="Land preparation">Land preparation</option><option value="Sowing / transplanting">Sowing / transplanting</option><option value="Vegetative growth">Vegetative growth</option><option value="Flowering">Flowering</option><option value="Fruit / grain filling">Fruit / grain filling</option><option value="Harvest">Harvest</option><option value="Storage">Storage</option></select></div>
+<div class="field"><label for="area">Field area</label><input id="area" maxlength="30" placeholder="e.g. 2 acres"></div>
+<div class="field"><label for="date">Observation date</label><input id="date" type="date"></div>
+</div>
+<div class="checks" id="checks">
+<label class="check"><input type="checkbox" value="Soil condition and drainage checked">Soil condition and drainage checked</label>
+<label class="check"><input type="checkbox" value="Irrigation source and water quality reviewed">Irrigation source and water quality reviewed</label>
+<label class="check"><input type="checkbox" value="Seed label and variety checked">Seed label and variety checked</label>
+<label class="check"><input type="checkbox" value="Crop field scouting completed">Crop field scouting completed</label>
+<label class="check"><input type="checkbox" value="Weeds and field borders inspected">Weeds and field borders inspected</label>
+<label class="check"><input type="checkbox" value="Harvest and storage area prepared">Harvest and storage area prepared</label>
+</div>
+<div class="field"><label for="observations">Field observations / questions</label><textarea id="observations" maxlength="1200" placeholder="Describe what you see: affected area, plant stage, recent irrigation or rainfall..."></textarea></div>
+<div class="actions"><button class="primary" id="build" type="button">Create field report</button><button class="secondary" id="download" type="button" disabled>Download .txt</button><button class="secondary" id="print" type="button">Print</button></div>
+<div class="field"><label for="report">Report preview</label><pre class="output" id="report" aria-live="polite">Your field report will appear here.</pre></div>
+</section>
+<footer class="footer">Free, browser-based tools. No account required. SSG SMART HUB does not diagnose crop diseases or prescribe chemical application rates. Verify recommendations with local agricultural authorities.</footer>
+</main>
+<script>
+(() => {
+'use strict';
+const lessons={
+soil:{title:'Soil health',summary:'Healthy soil supports strong roots, balanced water movement and resilient crops.',points:['Observe soil texture, drainage and compaction in several parts of the field.','Use a reliable soil test before making fertilizer or amendment decisions.','Protect soil cover and add suitable organic matter where locally recommended.'],caution:'Avoid applying lime, gypsum or fertilizer without a soil test and local advice.'},
+water:{title:'Water & irrigation',summary:'Manage water around crop needs, soil type, weather and the root zone.',points:['Check moisture below the dry surface layer before irrigating.','Inspect canals, pipes, emitters and field levelling for leaks or uneven delivery.','Avoid prolonged waterlogging; drainage is as important as irrigation.'],caution:'Irrigation timing varies by crop, soil and local weather. Do not rely on a fixed universal schedule.'},
+seeds:{title:'Seeds & planting',summary:'Good establishment begins with suitable, healthy and locally adapted seed.',points:['Choose a locally recommended variety for your season and region.','Check the certified seed label, lot number, expiry and germination information.','Follow locally recommended sowing depth, spacing and planting window.'],caution:'Do not treat seed with chemicals unless the product is approved for that crop and used exactly as labelled.'},
+nutrients:{title:'Plant nutrition',summary:'Balanced nutrition starts with soil or plant analysis and crop-stage awareness.',points:['Look for patterns across the field rather than diagnosing from one leaf.','Use soil or plant analysis to identify likely nutrient gaps.','Record product name, batch, application date and rate used under local guidance.'],caution:'Leaf colour alone cannot reliably identify a nutrient deficiency. Avoid guessed fertilizer rates.'},
+pests:{title:'Pests & diseases',summary:'Early detection and careful field scouting help prevent avoidable crop losses.',points:['Inspect both healthy and affected plants, including the underside of leaves.','Record affected area, symptoms, crop stage and recent weather.','Use integrated pest management: prevention, monitoring and approved controls.'],caution:'Do not apply pesticides based only on a photo or this general guide. Confirm the problem locally and follow label, protective equipment and re-entry instructions.'},
+calendar:{title:'Crop planning',summary:'A useful crop calendar is local: it depends on region, variety, water and season.',points:['Confirm the local sowing window with your agriculture department or extension service.','Plan irrigation, scouting, weeding and nutrient checks around crop growth stages.','Keep a record of rainfall, field work, input use and important observations.'],caution:'Dates from another country or district may be unsuitable for your farm.'},
+harvest:{title:'Harvest & storage',summary:'Careful harvest and clean, dry storage protect crop quality after the field.',points:['Harvest at the locally recommended maturity and moisture level.','Keep harvested produce clean and protect it from rain, pests and contamination.','Dry and store produce using safe local standards; inspect storage regularly.'],caution:'Food and feed storage safety standards differ by crop. Follow local guidance and moisture limits.'},
+notes:{title:'My field notes',summary:'Create a simple record of your crop, field checks and observations.',points:['Choose the crop and growth stage.','Mark the checks you completed.','Add observations and download a text report for your own records.'],caution:'Your notes are generated in your browser and are not sent to SSG SMART HUB.'}
+};
+const resources={
+'Pakistan':['Pakistan Agricultural Research Council (PARC)','https://parc.gov.pk/'],
+'India':['Indian Council of Agricultural Research (ICAR)','https://icar.gov.in/'],
+'United Arab Emirates':['Abu Dhabi Agriculture and Food Safety Authority (ADAFSA)','https://www.adafsa.gov.ae/'],
+'Saudi Arabia':['Ministry of Environment, Water and Agriculture','https://www.mewa.gov.sa/'],
+'United Kingdom':['Department for Environment, Food & Rural Affairs','https://www.gov.uk/government/organisations/department-for-environment-food-rural-affairs'],
+'United States':['US Department of Agriculture (USDA)','https://www.usda.gov/'],
+'Canada':['Agriculture and Agri-Food Canada','https://agriculture.canada.ca/'],
+'Australia':['Australian Department of Agriculture, Fisheries and Forestry','https://www.agriculture.gov.au/']
+};
+const $=id=>document.getElementById(id);
+document.querySelectorAll('[data-topic]').forEach(button=>button.addEventListener('click',()=>{
+ const key=button.dataset.topic, item=lessons[key];
+ document.querySelectorAll('[data-topic]').forEach(tab=>tab.setAttribute('aria-pressed',String(tab===button)));
+ $('lesson-title').textContent=item.title;$('lesson-summary').textContent=item.summary;
+ $('lesson-points').replaceChildren(...item.points.map(point=>{const li=document.createElement('li');li.textContent=point;return li;}));
+ $('lesson-caution').textContent=item.caution;
+ if(key==='notes') $('crop').focus();
+}));
+$('country').addEventListener('change',()=>{
+ const item=resources[$('country').value];$('resource-caption').textContent='Official resources for '+$('country').value;
+ const link=document.createElement('a');link.href=item[1];link.target='_blank';link.rel='noopener noreferrer';link.textContent=item[0];$('resource-list').replaceChildren(link);
+});
+let reportText='';
+$('build').addEventListener('click',()=>{
+ const crop=$('crop').value.trim();if(!crop){$('crop').focus();$('report').textContent='Please enter a crop or activity first.';$('download').disabled=true;return;}
+ const checks=[...document.querySelectorAll('#checks input:checked')].map(x=>x.value);
+ reportText=[
+ 'SSG SMART HUB — FARM FIELD REPORT',
+ 'Country / region: '+$('country').value,
+ 'Crop / activity: '+crop,
+ 'Crop stage: '+$('stage').value,
+ 'Field area: '+($('area').value.trim()||'Not provided'),
+ 'Observation date: '+($('date').value||new Date().toISOString().slice(0,10)),
+ '',
+ 'FIELD CHECKS:',
+ ...[...document.querySelectorAll('#checks input')].map(x=>(x.checked?'[x] ':'[ ] ')+x.value),
+ '',
+ 'OBSERVATIONS:',
+ $('observations').value.trim()||'None provided',
+ '',
+ 'Reminder: General educational notes only. Confirm local agronomic and chemical-use advice with an authorised extension professional.'
+ ].join('\n');
+ $('report').textContent=reportText;$('download').disabled=false;
+});
+$('download').addEventListener('click',()=>{
+ if(!reportText)return;const blob=new Blob([reportText],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');a.href=url;a.download='ssg-farmer-field-notes.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+$('print').addEventListener('click',()=>window.print());
+$('back').addEventListener('click',()=>{if(history.length>1)history.back();else location.href='./index.html';});
+const lang=(()=>{try{return localStorage.getItem('ssg-language')||'en'}catch(_){return'en'}})();
+if(lang==='ur'||lang==='ar'){document.documentElement.dir='rtl';document.documentElement.lang=lang;}
+})();
+</script>
+</body>
+</html>
