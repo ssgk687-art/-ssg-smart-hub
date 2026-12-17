@@ -686,7 +686,7 @@ test('second photo can be cropped into a round profile picture and restored',asy
  await expect(page.locator('#circle-photo-crop')).toBeEnabled();
  await page.locator('#circle-photo-crop').click();
  await expect(page.locator('#status')).toContainText('Round profile photo crop applied');
- const pixels=await page.locator('#design-overlay').evaluate(c=>{const x=c.getContext('2d');return {corner:x.getImageData(0,0,1,1).data[3],center:x.getImageData(c.width/2,c.height/2,1,1).data[3]};});
+ const pixels=await page.locator('#design-overlay').evaluate(c=>{const x=c.getContext('2d'),cx=Math.floor(c.width/2),cy=Math.floor(c.height/2);return {corner:x.getImageData(cx-24,cy-24,1,1).data[3],center:x.getImageData(cx,cy,1,1).data[3]};});
  expect(pixels.corner).toBe(0);expect(pixels.center).toBeGreaterThan(0);
  await page.locator('#circle-photo-crop').click();
  await expect(page.locator('#status')).toContainText('original crop');
