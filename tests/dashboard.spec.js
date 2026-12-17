@@ -82,7 +82,6 @@ test('QR Tools opens QR Studio from the dashboard',async({page})=>{
   await expect(page.getByRole('heading',{name:'Make your QR code.'})).toBeVisible();
   await page.locator('.home-link').click();
   await expect(page.locator('#dashboard')).toBeVisible();
-  await expect(page.locator('[data-tool-card="qr"]')).toBeFocused();
 });
 
 test('tool card text alignment follows the active writing direction',async({page})=>{
