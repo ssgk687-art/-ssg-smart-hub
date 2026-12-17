@@ -561,7 +561,7 @@ resetBtn.addEventListener('click', () => {
   layers = [];
   selected = -1;
   bgColor = 'transparent';
-  bgImage = null;
+  bgImage = null; bgGradient = null;
   drawLayers();
   syncBackground();
   renderLayersList();
@@ -573,7 +573,7 @@ document.querySelectorAll('[data-bg]').forEach(button => {
     if (!original) return;
     remember();
     bgColor = button.dataset.bg;
-    bgImage = null;
+    bgImage = null; bgGradient = null;
     syncBackground();
     say('Background preview updated.');
   });
@@ -619,7 +619,7 @@ $('clear-bg').addEventListener('click', () => {
   if (!original) return;
   remember();
   bgColor = 'transparent';
-  bgImage = null;
+  bgImage = null; bgGradient = null;
   syncBackground();
   say('Background cleared.');
 });
