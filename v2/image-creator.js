@@ -645,7 +645,7 @@ $('clear-bg').addEventListener('click', () => {
   if (!original) return;
   remember();
   bgColor = 'transparent';
-  bgImage = null; bgGradient = null;
+  bgImage = null; bgGradient = null; bgScene = null;
   syncBackground();
   say('Background cleared.');
 });
