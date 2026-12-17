@@ -12,7 +12,7 @@ test('PDF Studio validates empty image and merge selections',async({page})=>{
  await page.locator('[data-tab="merge"]').click(); await page.locator('#mergePdfs').click(); await expect(page.locator('#status')).toContainText('at least two');
 });
 test('PDF Studio creates text PDF and rejects invalid extraction ranges',async({page})=>{
- await page.goto('/pdf-studio.html'); await page.locator('#docText').fill('A small test document created locally.');
+ await page.goto('/pdf-studio.html'); await page.locator('[data-tab="text"]').click(); await page.locator('#docText').fill('A small test document created locally.');
  const dl=page.waitForEvent('download'); await page.locator('#makeTextPdf').click(); expect((await dl).suggestedFilename()).toBe('ssg-text-document.pdf');
  await page.locator('[data-tab="extract"]').click(); const bytes=await page.evaluate(async()=>Array.from(await (async()=>{const d=await PDFLib.PDFDocument.create();d.addPage();return d.save()})())); await page.locator('#extractFile').setInputFiles({name:'one.pdf',mimeType:'application/pdf',buffer:Buffer.from(bytes)}); await page.locator('#extractPages').fill('2'); await page.locator('#extractPdf').click(); await expect(page.locator('#status')).toContainText('between 1 and 1');
 });
