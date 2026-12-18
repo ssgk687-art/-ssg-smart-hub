@@ -31,7 +31,7 @@ const t=key=>(ui[currentLang]||ui.en)[key]||ui.en[key]||key;
 function applyLanguage(lang){currentLang=ui[lang]?lang:'en';document.documentElement.lang=currentLang;document.documentElement.dir=['ur','ar'].includes(currentLang)?'rtl':'ltr';document.querySelectorAll('[data-ui]').forEach(node=>{const key=node.dataset.ui;if(key==='placeholder')return;node.textContent=t(key)});$('planner-topic').placeholder=t('placeholder');if(!contentTouched)$('planner-language').value=currentLang;if(planText)$('planner-result').textContent=planText;}
 function parseBrief(raw){
 const fields={};
-raw.split(/\\r?\\n/).forEach(line=>{const m=line.match(/^\\s*(business\\s*name|business\\s*type|platform|target\\s*audience|main\\s*goal|goal|campaign\\s*duration|content\\s*language)\\s*:\\s*(.*?)\\s*$/i);if(m)fields[m[1].toLowerCase().replace(/\\s+/g,' ')]=m[2];});
+raw.split(/\r?\n/).forEach(line=>{const m=line.match(/^\s*(business\s*name|business\s*type|platform|target\s*audience|main\s*goal|goal|campaign\s*duration|content\s*language)\s*:\s*(.*?)\s*$/i);if(m)fields[m[1].toLowerCase().replace(/\s+/g,' ')]=m[2];});
 return fields;
 }
 function makeCampaignPlan(fields,lang){
@@ -50,7 +50,7 @@ const items=[
 {title:'Invite the community',hook:'We want to build around what people really need.',caption:'Ask '+audience+' which everyday digital task takes them the most time. Use their answers to understand what content and tools would be most useful.',cta:'Share one task you want help with in the comments.',hashtags:'#'+tag+' #YourFeedback #Community',format:'Engagement question post or simple poll',task:'Reply to comments and note recurring requests for future improvements.'},
 {title:'Weekly recap and next step',hook:'Seven days of useful ideas — here is where to start.',caption:'Recap the most useful information shared this week about '+name+'. Invite people to explore the available experience and explain the next step without promising features that have not been verified.',cta:'Visit '+name+', explore what is available, and follow the page for more updates.',hashtags:'#'+tag+' #WeeklyRecap #ExploreMore',format:'Weekly recap carousel or short video',task:'Review engagement and choose the strongest topic for next week.'}
 ];
-return items.map((item,i)=>'DAY '+(i+1)+' — '+item.title+'\\nPlatform: '+platform+'\\nBusiness: '+name+'\\nTarget audience: '+audience+'\\nCampaign goal: '+goal+'\\nHook: '+item.hook+'\\nCaption: '+item.caption+'\\nCall to action: '+item.cta+'\\nHashtags: '+item.hashtags+'\\nFormat: '+item.format+'\\nDaily task: '+item.task).join('\\n\\n');
+return items.map((item,i)=>'DAY '+(i+1)+' — '+item.title+'\nPlatform: '+platform+'\nBusiness: '+name+'\nTarget audience: '+audience+'\nCampaign goal: '+goal+'\nHook: '+item.hook+'\nCaption: '+item.caption+'\nCall to action: '+item.cta+'\nHashtags: '+item.hashtags+'\nFormat: '+item.format+'\nDaily task: '+item.task).join('\n\n');
 }
 function makePlan(){
 const raw=$('planner-topic').value.trim();
@@ -58,7 +58,7 @@ if(!raw){planText='';$('planner-result').textContent=t('empty');$('planner-statu
 const fields=parseBrief(raw);
 const hasBrief=Boolean(fields['business name']||fields['business type']||fields.platform||fields['target audience']||fields['main goal']||fields.goal);
 if(hasBrief){planText=makeCampaignPlan(fields,$('planner-language').value);}
-else{const lang=$('planner-language').value;const rows=days[lang]||days.en;planText=rows.map(([day,title,format])=>day+' — '+title+'\\nTopic: '+raw+'\\nFormat: '+format).join('\\n\\n');}
+else{const lang=$('planner-language').value;const rows=days[lang]||days.en;planText=rows.map(([day,title,format])=>day+' — '+title+'\nTopic: '+raw+'\nFormat: '+format).join('\n\n');}
 $('planner-result').textContent=planText;$('planner-status').textContent='';$('copy-plan').disabled=false;$('download-plan').disabled=false;
 }
 async function copyPlan(){try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(planText);else{const area=document.createElement('textarea');area.value=planText;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();const ok=document.execCommand('copy');area.remove();if(!ok)throw new Error('copy failed');}$('planner-status').textContent=t('copied')}catch(_){$('planner-status').textContent=t('copyFailed')}}
