@@ -716,3 +716,35 @@ test('photo layer can be moved directly with a finger drag',async({page})=>{
  expect(after).not.toEqual(before);
  await expect(page.locator('#status')).toContainText('Layer position updated');
 });
+
+
+test('real on-device AI background removal completes for a long-hair portrait',async({page})=>{
+ test.setTimeout(180000);
+ await page.goto('/v2/index.html');
+ const encoded=fs.readFileSync(path.join(__dirname,'fixtures','cc0-long-hair-portrait.jpg.b64'),'utf8').trim();
+ await page.locator('#image-input').setInputFiles({name:'cc0-long-hair-portrait.jpg',mimeType:'image/jpeg',buffer:Buffer.from(encoded,'base64')});
+ await expect(page.locator('#editor-canvas')).toBeVisible();
+ const before=await page.locator('#editor-canvas').evaluate(c=>({width:c.width,height:c.height}));
+ await page.locator('[data-panel-open="background"]').click();
+ await page.locator('#ai-remove-bg').click();
+ await expect(page.locator('#status')).toContainText('AI background removed on your device.',{timeout:160000});
+ const result=await page.locator('#editor-canvas').evaluate(c=>{
+  const data=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+  let transparent=0,semiTransparent=0,opaque=0;
+  for(let i=3;i<data.length;i+=4){const a=data[i];if(a===0)transparent++;else if(a<255)semiTransparent++;else opaque++;}
+  return{width:c.width,height:c.height,transparent,semiTransparent,opaque,total:data.length/4};
+ });
+ expect(result.width).toBe(before.width);
+ expect(result.height).toBe(before.height);
+ expect(result.transparent+result.semiTransparent).toBeGreaterThan(0);
+ expect(result.opaque).toBeGreaterThan(0);
+ expect(result.transparent+result.semiTransparent+result.opaque).toBe(result.total);
+ await openPanel(page,'export');
+ await page.locator('#download-btn').click();
+ await expect(page.locator('#status')).toContainText('is ready');
+ const href=await page.locator('#download-link').getAttribute('href');
+ const exported=await page.evaluate(async url=>{const img=new Image();img.src=url;await img.decode();const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const x=c.getContext('2d');x.drawImage(img,0,0);const d=x.getImageData(0,0,c.width,c.height).data;let transparent=0;for(let i=3;i<d.length;i+=4)if(d[i]===0)transparent++;return{width:img.naturalWidth,height:img.naturalHeight,transparent}},href);
+ expect(exported.width).toBe(before.width);
+ expect(exported.height).toBe(before.height);
+ expect(exported.transparent).toBeGreaterThan(0);
+});
