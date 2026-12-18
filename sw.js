@@ -3,11 +3,11 @@
 /*
  * SSG SMART HUB
  * Production Service Worker
- * Cache version: v45
+ * Cache version: v46
  */
 
 const CACHE_PREFIX = 'ssg-smart-hub-';
-const CACHE_NAME = `${CACHE_PREFIX}shell-v45`;
+const CACHE_NAME = `${CACHE_PREFIX}shell-v46`;
 const MAX_CACHE_ENTRIES = 60;
 const MAX_CACHEABLE_BYTES = 5 * 1024 * 1024;
 
@@ -29,6 +29,9 @@ const APP_SHELL = [
   'resume-builder.html',
   'assets/resume-builder.css',
   'assets/resume-builder.js',
+  'idea-generator.html',
+  'assets/idea-generator.css',
+  'assets/idea-generator.js',
   'assets/news-studio.css',
   'assets/news-studio.js',
   'assets/qr-studio.css',
