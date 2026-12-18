@@ -9,7 +9,39 @@ let imageQueue=[],mergeQueue=[];
 function download(data,name,type='application/pdf'){const blob=new Blob([data],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
 function pageIndices(input,max){if(!input.trim())return Array.from({length:max},(_,i)=>i);const set=new Set();for(const raw of input.split(',')){const p=raw.trim();if(!p)throw Error('Please enter page numbers like 1,3,5-7.');const m=p.match(/^(\d+)(?:\s*-\s*(\d+))?$/);if(!m)throw Error('Invalid page range. Use 1,3,5-7.');const a=+m[1],b=+(m[2]||m[1]);if(a<1||b<a||b>max)throw Error('Page numbers must be between 1 and '+max+'.');for(let n=a;n<=b;n++)set.add(n-1)}return [...set].sort((a,b)=>a-b)}
 function isPdf(f){return f&&(f.type==='application/pdf'||/\.pdf$/i.test(f.name))}
-function renderQueue(target,queue,kind){target.replaceChildren();if(!queue.length){const s=document.createElement('span');s.className='muted';s.textContent=kind==='image'?'No photos selected yet.':'No PDFs selected.';target.append(s);return}queue.forEach((f,i)=>{const row=document.createElement('div');row.className='file-item';const label=document.createElement('span');label.textContent=(i+1)+'. '+f.name+' · '+Math.max(1,Math.ceil(f.size/1024))+' KB';const actions=document.createElement('div');actions.className='file-actions';[['↑',-1,'Move up'],['↓',1,'Move down'],['×',0,'Remove']].forEach(([symbol,delta,title])=>{const b=document.createElement('button');b.type='button';b.textContent=symbol;b.title=title;b.setAttribute('aria-label',title+' '+f.name);b.disabled=(delta===-1&&i===0)||(delta===1&&i===queue.length-1);b.addEventListener('click',()=>{if(delta===0)queue.splice(i,1);else{const j=i+delta;[queue[i],queue[j]]=[queue[j],queue[i]]}renderQueue(target,queue,kind)});actions.append(b)});row.append(label,actions);target.append(row)})}
+const imagePreviewUrls=new Map();
+function renderQueue(target,queue,kind){
+ target.replaceChildren();
+ if(!queue.length){
+  const s=document.createElement('span');s.className='muted';s.textContent=kind==='image'?'No photos selected yet.':'No PDFs selected.';target.append(s);
+ }
+ queue.forEach((f,i)=>{
+  const row=document.createElement('div');row.className=kind==='image'?'file-item image-file-item':'file-item';
+  if(kind==='image'){
+   let src=imagePreviewUrls.get(f);
+   if(!src){src=URL.createObjectURL(f);imagePreviewUrls.set(f,src)}
+   const thumb=document.createElement('div');thumb.className='image-thumb';
+   const img=document.createElement('img');img.src=src;img.alt='Full image preview: '+f.name;img.loading='lazy';thumb.append(img);
+   const details=document.createElement('div');details.className='image-file-details';
+   const name=document.createElement('strong');name.textContent=(i+1)+'. '+f.name;
+   const meta=document.createElement('small');meta.textContent=Math.max(1,Math.ceil(f.size/1024))+' KB · Full image preview';
+   details.append(name,meta);row.append(thumb,details);
+  }else{
+   const label=document.createElement('span');label.textContent=(i+1)+'. '+f.name+' · '+Math.max(1,Math.ceil(f.size/1024))+' KB';row.append(label);
+  }
+  const actions=document.createElement('div');actions.className='file-actions';
+  [['↑',-1,'Move up'],['↓',1,'Move down'],['×',0,'Remove']].forEach(([symbol,delta,title])=>{
+   const b=document.createElement('button');b.type='button';b.textContent=symbol;b.title=title;b.setAttribute('aria-label',title+' '+f.name);
+   b.disabled=(delta===-1&&i===0)||(delta===1&&i===queue.length-1);
+   b.addEventListener('click',()=>{if(delta===0)queue.splice(i,1);else{const j=i+delta;[queue[i],queue[j]]=[queue[j],queue[i]]}renderQueue(target,queue,kind)});
+   actions.append(b)
+  });
+  row.append(actions);target.append(row)
+ });
+ if(kind==='image'){
+  for(const [file,url] of imagePreviewUrls){if(!queue.includes(file)){URL.revokeObjectURL(url);imagePreviewUrls.delete(file)}}
+ }
+}
 function appendFiles(input,queue,target,kind){const incoming=[...input.files];if(kind==='pdf'&&incoming.some(f=>!isPdf(f))){say('Only PDF files are supported.');input.value='';return}queue.push(...incoming);renderQueue(target,queue,kind);input.value=''}
 async function convertWebp(data){const bitmap=await createImageBitmap(new Blob([data],{type:'image/webp'})),canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;canvas.getContext('2d').drawImage(bitmap,0,0);const blob=await new Promise(r=>canvas.toBlob(r,'image/jpeg',.95));bitmap.close?.();return new Uint8Array(await blob.arrayBuffer())}
 async function loadPdf(file){if(!isPdf(file))throw Error('Choose a valid PDF file.');return lib().PDFDocument.load(await bytes(file))}

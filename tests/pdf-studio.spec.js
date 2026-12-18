@@ -64,3 +64,20 @@ test('Smart PDF Assistant summarizes locally and finds relevant passages',async(
  await page.locator('#assistantSummarize').click();await expect(page.locator('#assistantOutput')).toContainText('Payment terms');
  await page.locator('#assistantQuestion').fill('What are the payment terms?');await page.locator('#assistantAsk').click();await expect(page.locator('#assistantOutput')).toContainText('thirty days');
 });
+
+test('Images to PDF queue shows compact full-fit previews for portrait and landscape photos',async({page})=>{
+ await page.goto('/pdf-studio.html');
+ const images=await page.evaluate(()=>[
+  {name:'portrait.png',w:24,h:48,color:'#e33'},
+  {name:'landscape.png',w:48,h:24,color:'#36c'}
+ ].map(item=>{const c=document.createElement('canvas');c.width=item.w;c.height=item.h;const x=c.getContext('2d');x.fillStyle=item.color;x.fillRect(0,0,c.width,c.height);return{name:item.name,data:c.toDataURL('image/png').split(',')[1]}}));
+ await page.locator('#imageFiles').setInputFiles(images.map(item=>({name:item.name,mimeType:'image/png',buffer:Buffer.from(item.data,'base64')})));
+ await expect(page.locator('#imageList .image-file-item')).toHaveCount(2);
+ const previews=await page.locator('#imageList .image-thumb').evaluateAll(boxes=>boxes.map(box=>{const img=box.querySelector('img');return{fit:getComputedStyle(img).objectFit,loaded:img.complete&&img.naturalWidth>0,naturalWidth:img.naturalWidth,naturalHeight:img.naturalHeight,box:box.getBoundingClientRect().toJSON(),imageBox:img.getBoundingClientRect().toJSON()}}));
+ expect(previews).toHaveLength(2);
+ for(const preview of previews){expect(preview.fit).toBe('contain');expect(preview.loaded).toBe(true);expect(preview.box.width).toBeLessThanOrEqual(64);expect(preview.box.height).toBeLessThanOrEqual(64);expect(preview.imageBox.width).toBeLessThanOrEqual(64);expect(preview.imageBox.height).toBeLessThanOrEqual(64)}
+ expect(previews[0].naturalHeight).toBeGreaterThan(previews[0].naturalWidth);
+ expect(previews[1].naturalWidth).toBeGreaterThan(previews[1].naturalHeight);
+ await page.locator('#imageList').getByRole('button',{name:/Move down/}).first().click();
+ await expect(page.locator('#imageList .image-file-details').first()).toContainText('landscape.png');
+});
