@@ -53,7 +53,11 @@
     const heading = card.querySelector('.tool-name');
     if (!heading) return;
     activeToolKey = card.getAttribute('data-tool-card');
-    if (activeToolKey === 'creator') {\n      window.location.assign('./creator-studio.html');\n      return;\n    }\n    if (activeToolKey === 'image') {
+    if (activeToolKey === 'creator') {
+      window.location.assign('./creator-studio.html');
+      return;
+    }
+    if (activeToolKey === 'image') {
       window.location.assign('./v2/index.html');
       return;
     }
