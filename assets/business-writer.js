@@ -94,7 +94,7 @@ function makeDraft(){
  }
  };
  if(type==='delay'){draft=(templates[lang]||templates.en).delay();}
- else if(type==='thanks'&&!product){draft='';$('business-status').textContent=t('emptyProduct');$('business-product').focus();return;}
+ else if(type==='thanks'&&!product){draft='';$('business-result').textContent=t('empty');$('business-status').textContent=t('emptyProduct');$('copy-business').disabled=true;$('download-business').disabled=true;$('business-product').focus();return;}
  else if(!product||!benefit){draft='';$('business-status').textContent=t('emptyFields');$('business-product').focus();$('business-result').textContent=t('empty');$('copy-business').disabled=true;$('download-business').disabled=true;return;}
  else {draft=(templates[lang]||templates.en)[type]();}
  $('business-result').textContent=draft;$('business-status').textContent='';$('copy-business').disabled=false;$('download-business').disabled=false;
