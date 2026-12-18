@@ -29,7 +29,38 @@ let currentLang='en',planText='',contentTouched=false;
 const getLang=()=>{try{return window.SSGI18N?.current?.()||localStorage.getItem('ssg-language')||'ur'}catch(_){return'ur'}};
 const t=key=>(ui[currentLang]||ui.en)[key]||ui.en[key]||key;
 function applyLanguage(lang){currentLang=ui[lang]?lang:'en';document.documentElement.lang=currentLang;document.documentElement.dir=['ur','ar'].includes(currentLang)?'rtl':'ltr';document.querySelectorAll('[data-ui]').forEach(node=>{const key=node.dataset.ui;if(key==='placeholder')return;node.textContent=t(key)});$('planner-topic').placeholder=t('placeholder');if(!contentTouched)$('planner-language').value=currentLang;if(planText)$('planner-result').textContent=planText;}
-function makePlan(){const topic=$('planner-topic').value.trim();if(!topic){planText='';$('planner-result').textContent=t('empty');$('planner-status').textContent=t('emptyTopic');$('copy-plan').disabled=true;$('download-plan').disabled=true;$('planner-topic').focus();return;}const lang=$('planner-language').value;const rows=days[lang]||days.en;planText=rows.map(([day,title,format])=>day+' — '+title+'\nTopic: '+topic+'\nFormat: '+format).join('\n\n');$('planner-result').textContent=planText;$('planner-status').textContent='';$('copy-plan').disabled=false;$('download-plan').disabled=false;}
+function parseBrief(raw){
+const fields={};
+raw.split(/\\r?\\n/).forEach(line=>{const m=line.match(/^\\s*(business\\s*name|business\\s*type|platform|target\\s*audience|main\\s*goal|goal|campaign\\s*duration|content\\s*language)\\s*:\\s*(.*?)\\s*$/i);if(m)fields[m[1].toLowerCase().replace(/\\s+/g,' ')]=m[2];});
+return fields;
+}
+function makeCampaignPlan(fields,lang){
+const name=fields['business name']||'Your business';
+const type=fields['business type']||'Business';
+const platform=fields.platform||'Facebook';
+const audience=fields['target audience']||'your audience';
+const goal=fields['main goal']||fields.goal||'brand awareness and engagement';
+const tag=name.replace(/[^a-z0-9]/gi,'').slice(0,24)||'Brand';
+const items=[
+{title:'Introduce your brand',hook:'Looking for a simpler way to handle everyday digital tasks?',caption:name+' is a '+type.toLowerCase()+'. Introduce what it offers, who it is designed to help, and why people should explore it. Speak directly to '+audience+'.',cta:'Visit '+name+' and explore the available tools.',hashtags:'#'+tag+' #BrandIntroduction #DigitalTools',format:'Welcome post with a clear brand graphic',task:'Publish the introduction and reply to every genuine comment.'},
+{title:'Show one useful problem-solver',hook:'One small tool can make an everyday task easier.',caption:'Highlight one currently available feature of '+name+'. Explain the problem it helps with and show a simple, truthful example for '+audience+'.',cta:'Comment with the task you would like to make easier.',hashtags:'#'+tag+' #UsefulTools #EverydayProductivity',format:'Step-by-step carousel or screenshot walkthrough',task:'Create a simple walkthrough using a feature that is confirmed to work.'},
+{title:'Teach a quick tip',hook:'Here is a practical tip you can use today.',caption:'Share one useful tip related to '+type.toLowerCase()+'. Keep it actionable, easy to understand, and relevant to '+audience+'. Connect it naturally to '+name+' only where a real feature is relevant.',cta:'Save this tip and share it with someone who may need it.',hashtags:'#'+tag+' #QuickTip #LearnSomething',format:'Educational image or short text post',task:'Publish one practical tip and invite readers to add their own.'},
+{title:'Answer a common question',hook:'Got a question? Let us make it simple.',caption:'Answer one real question that a new visitor might ask about '+name+'. Explain how to get started and be honest about what is currently available.',cta:'Leave your question in the comments.',hashtags:'#'+tag+' #FAQ #CommunityHelp',format:'FAQ graphic or question-and-answer post',task:'Collect real audience questions and answer them accurately.'},
+{title:'Behind the scenes',hook:'A quick look at how we make useful digital tools easier to access.',caption:'Show a behind-the-scenes view of the '+name+' experience. Demonstrate the actual mobile interface and explain the thinking behind keeping useful tools accessible to '+audience+'.',cta:'Tell us which part of the experience you want to see next.',hashtags:'#'+tag+' #BehindTheScenes #MobileFirst',format:'Short screen-recording or photo sequence',task:'Capture a short real walkthrough on a mobile device.'},
+{title:'Invite the community',hook:'We want to build around what people really need.',caption:'Ask '+audience+' which everyday digital task takes them the most time. Use their answers to understand what content and tools would be most useful.',cta:'Share one task you want help with in the comments.',hashtags:'#'+tag+' #YourFeedback #Community',format:'Engagement question post or simple poll',task:'Reply to comments and note recurring requests for future improvements.'},
+{title:'Weekly recap and next step',hook:'Seven days of useful ideas — here is where to start.',caption:'Recap the most useful information shared this week about '+name+'. Invite people to explore the available experience and explain the next step without promising features that have not been verified.',cta:'Visit '+name+', explore what is available, and follow the page for more updates.',hashtags:'#'+tag+' #WeeklyRecap #ExploreMore',format:'Weekly recap carousel or short video',task:'Review engagement and choose the strongest topic for next week.'}
+];
+return items.map((item,i)=>'DAY '+(i+1)+' — '+item.title+'\\nPlatform: '+platform+'\\nBusiness: '+name+'\\nTarget audience: '+audience+'\\nCampaign goal: '+goal+'\\nHook: '+item.hook+'\\nCaption: '+item.caption+'\\nCall to action: '+item.cta+'\\nHashtags: '+item.hashtags+'\\nFormat: '+item.format+'\\nDaily task: '+item.task).join('\\n\\n');
+}
+function makePlan(){
+const raw=$('planner-topic').value.trim();
+if(!raw){planText='';$('planner-result').textContent=t('empty');$('planner-status').textContent=t('emptyTopic');$('copy-plan').disabled=true;$('download-plan').disabled=true;$('planner-topic').focus();return;}
+const fields=parseBrief(raw);
+const hasBrief=Boolean(fields['business name']||fields['business type']||fields.platform||fields['target audience']||fields['main goal']||fields.goal);
+if(hasBrief){planText=makeCampaignPlan(fields,$('planner-language').value);}
+else{const lang=$('planner-language').value;const rows=days[lang]||days.en;planText=rows.map(([day,title,format])=>day+' — '+title+'\\nTopic: '+raw+'\\nFormat: '+format).join('\\n\\n');}
+$('planner-result').textContent=planText;$('planner-status').textContent='';$('copy-plan').disabled=false;$('download-plan').disabled=false;
+}
 async function copyPlan(){try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(planText);else{const area=document.createElement('textarea');area.value=planText;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();const ok=document.execCommand('copy');area.remove();if(!ok)throw new Error('copy failed');}$('planner-status').textContent=t('copied')}catch(_){$('planner-status').textContent=t('copyFailed')}}
 function downloadPlan(){if(!planText)return;const blob=new Blob([planText],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='7-day-content-plan.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);$('planner-status').textContent=t('downloaded')}
 $('generate-plan').addEventListener('click',makePlan);
