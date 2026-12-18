@@ -53,6 +53,10 @@
     const heading = card.querySelector('.tool-name');
     if (!heading) return;
     activeToolKey = card.getAttribute('data-tool-card');
+    if (activeToolKey === 'resume') {
+      window.location.assign('./resume-builder.html');
+      return;
+    }
     if (activeToolKey === 'business') {
       window.location.assign('./business-writer.html');
       return;
