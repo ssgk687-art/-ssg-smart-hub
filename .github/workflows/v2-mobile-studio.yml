@@ -1,7 +1,7 @@
 name: V2 Mobile Studio Tests
 on:
   push:
-    branches: [rebuild/mobile-studio-v2, fix/image-creator-core-mobile-2026-12-15]
+    branches: [main, rebuild/mobile-studio-v2, fix/image-creator-core-mobile-2026-12-15, audit/image-creator-current-main]
     paths:
       - 'v2/**'
       - '.github/workflows/v2-mobile-studio.yml'
