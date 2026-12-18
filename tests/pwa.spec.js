@@ -103,6 +103,8 @@ test('offline navigation opens cached Creator Studio and 7-Day Planner',async({p
 
   await page.goto('/planner-studio.html');
   await expect(page.locator('#planner-topic')).toBeVisible();
+  await page.evaluate(() => window.SSGI18N.setLanguage('en'));
+  await page.locator('#planner-language').selectOption('en');
   await page.locator('#planner-topic').fill('offline gardening');
   await page.locator('#generate-plan').click();
   await expect(page.locator('#planner-result')).toContainText('offline gardening');
