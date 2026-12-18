@@ -73,9 +73,9 @@ test('Images to PDF queue shows compact full-fit previews for portrait and lands
  ].map(item=>{const c=document.createElement('canvas');c.width=item.w;c.height=item.h;const x=c.getContext('2d');x.fillStyle=item.color;x.fillRect(0,0,c.width,c.height);return{name:item.name,data:c.toDataURL('image/png').split(',')[1]}}));
  await page.locator('#imageFiles').setInputFiles(images.map(item=>({name:item.name,mimeType:'image/png',buffer:Buffer.from(item.data,'base64')})));
  await expect(page.locator('#imageList .image-file-item')).toHaveCount(2);
- const previews=await page.locator('#imageList .image-thumb img').evaluateAll(imgs=>imgs.map(img=>({fit:getComputedStyle(img).objectFit,loaded:img.complete&&img.naturalWidth>0,naturalWidth:img.naturalWidth,naturalHeight:img.naturalHeight,box:img.getBoundingClientRect().toJSON()})));
+ const previews=await page.locator('#imageList .image-thumb').evaluateAll(boxes=>boxes.map(box=>{const img=box.querySelector('img');return{fit:getComputedStyle(img).objectFit,loaded:img.complete&&img.naturalWidth>0,naturalWidth:img.naturalWidth,naturalHeight:img.naturalHeight,box:box.getBoundingClientRect().toJSON(),imageBox:img.getBoundingClientRect().toJSON()}}));
  expect(previews).toHaveLength(2);
- for(const preview of previews){expect(preview.fit).toBe('contain');expect(preview.loaded).toBe(true);expect(preview.box.width).toBeLessThanOrEqual(64);expect(preview.box.height).toBeLessThanOrEqual(64)}
+ for(const preview of previews){expect(preview.fit).toBe('contain');expect(preview.loaded).toBe(true);expect(preview.box.width).toBeLessThanOrEqual(64);expect(preview.box.height).toBeLessThanOrEqual(64);expect(preview.imageBox.width).toBeLessThanOrEqual(64);expect(preview.imageBox.height).toBeLessThanOrEqual(64)}
  expect(previews[0].naturalHeight).toBeGreaterThan(previews[0].naturalWidth);
  expect(previews[1].naturalWidth).toBeGreaterThan(previews[1].naturalHeight);
  await page.locator('#imageList').getByRole('button',{name:/Move down/}).first().click();
