@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="Create a clear resume draft using only the information you provide, privately in your browser.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Resume Builder · SSG SMART HUB</title>
+<link rel="stylesheet" href="./assets/resume-builder.css">
+<script defer src="./assets/i18n.js"></script>
+<script defer src="./assets/resume-builder.js"></script>
+</head>
+<body>
+<main class="resume-app">
+<header class="topbar">
+  <a class="back-link" href="./" aria-label="Back to dashboard">‹ <span data-ui="back">Back</span></a>
+  <div class="brand"><small>SSG SMART HUB</small><h1 data-ui="title">Resume Builder</h1></div>
+  <span class="privacy-chip" data-ui="private">Free · Private</span>
+</header>
+<section class="intro">
+  <p class="eyebrow" data-ui="eyebrow">YOUR EXPERIENCE • YOUR WORDS</p>
+  <h2 data-ui="heading">Build a clear first resume draft.</h2>
+  <p data-ui="subheading">Enter your real details and create a structured resume draft. This tool does not invent qualifications, employers or years of experience. Everything stays in your browser.</p>
+</section>
+<section class="workspace">
+  <div class="field-grid">
+    <label class="field"><span data-ui="name">Full name</span><input id="resume-name" maxlength="100" autocomplete="name" placeholder="Example: Ayesha Khan"></label>
+    <label class="field"><span data-ui="role">Target role</span><input id="resume-role" maxlength="120" placeholder="Example: Customer service assistant"></label>
+    <label class="field wide"><span data-ui="skills">Skills</span><textarea id="resume-skills" maxlength="500" rows="3" placeholder="Example: Communication, teamwork, customer support"></textarea></label>
+    <label class="field wide"><span data-ui="experience">Experience or education</span><textarea id="resume-experience" maxlength="2000" rows="5" placeholder="Add only your real work, training or education."></textarea></label>
+    <label class="field wide"><span data-ui="language">Resume language</span>
+      <select id="resume-language">
+        <option value="en">English</option><option value="zh">中文</option><option value="hi">हिन्दी</option><option value="es">Español</option><option value="ar">العربية</option><option value="fr">Français</option><option value="bn">বাংলা</option><option value="pt">Português</option><option value="id">Bahasa Indonesia</option><option value="ur">اردو</option>
+      </select>
+    </label>
+  </div>
+  <p class="hint" data-ui="hint">Review every detail before using the draft. Add dates, certificates and achievements only when they are accurate.</p>
+  <button id="generate-resume" class="primary-btn" type="button" data-ui="generate">Build resume draft</button>
+  <section class="result-card" aria-labelledby="resume-result-heading">
+    <div class="result-head"><h3 id="resume-result-heading" data-ui="resultTitle">Your resume draft</h3><span class="local-tag" data-ui="local">On this device</span></div>
+    <pre id="resume-result" class="result-output" aria-live="polite" data-ui="empty">Your resume draft will appear here.</pre>
+    <div class="result-actions">
+      <button id="copy-resume" class="secondary-btn" type="button" disabled data-ui="copy">Copy text</button>
+      <button id="download-resume" class="secondary-btn" type="button" disabled data-ui="download">Download TXT</button>
+      <button id="clear-resume" class="quiet-btn" type="button" data-ui="clear">Clear</button>
+    </div>
+    <p id="resume-status" class="status" role="status" aria-live="polite"></p>
+  </section>
+</section>
+<footer><strong>SSG SMART HUB</strong><span data-ui="footer">Free local resume template · No account or upload · No invented qualifications</span></footer>
+</main>
+</body>
+</html>
