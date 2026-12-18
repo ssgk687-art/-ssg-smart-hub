@@ -104,3 +104,21 @@ test('Planner fits a narrow mobile screen without horizontal overflow', async ({
   const dimensions = await page.evaluate(() => ({viewport:document.documentElement.clientWidth,page:document.documentElement.scrollWidth}));
   expect(dimensions.page).toBeLessThanOrEqual(dimensions.viewport + 1);
 });
+
+
+test('Planner copies the exact plan and Clear resets the workspace', async ({ page, context }) => {
+  await openPlanner(page);
+  await page.locator('#planner-topic').fill('local flower shop');
+  await page.locator('#generate-plan').click();
+  const expected = await page.locator('#planner-result').innerText();
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.locator('#copy-plan').click();
+  await expect(page.locator('#planner-status')).toHaveText('Plan copied.');
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(expected);
+
+  await page.locator('#clear-plan').click();
+  await expect(page.locator('#planner-result')).toHaveText('Your seven-day plan will appear here.');
+  await expect(page.locator('#copy-plan')).toBeDisabled();
+  await expect(page.locator('#download-plan')).toBeDisabled();
+  await expect(page.locator('#planner-status')).toHaveText('Plan cleared.');
+});
