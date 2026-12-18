@@ -10,3 +10,14 @@ test('PNG, JPG and SVG downloads use the correct file formats',async({page})=>{a
 test('style, color and size changes redraw an existing QR code',async({page})=>{await page.locator('#qr-text').fill('style test');await page.locator('#generate-qr').click();await page.locator('#qr-size').selectOption('512');await expect(page.locator('#qr-canvas')).toHaveAttribute('width','512');await page.locator('#qr-style').selectOption('dots');await page.locator('#qr-color').fill('#2455aa');await expect(page.locator('#qr-status')).toContainText('Design updated')});
 test('camera scan control reports unsupported capability without crashing',async({page})=>{await page.addInitScript(()=>{delete window.BarcodeDetector});await page.reload();await page.locator('#start-scan').click();await expect(page.locator('#scan-status')).toContainText(/not supported|secure HTTPS/);await expect(page.locator('#stop-scan')).toBeDisabled()});
 test('scanner can detect a QR from an uploaded image when BarcodeDetector exists',async({page})=>{await page.addInitScript(()=>{window.BarcodeDetector=class{static async getSupportedFormats(){return ['qr_code']}constructor(){}async detect(){return [{rawValue:'https://example.com/from-image'}]}};window.createImageBitmap=async()=>({close(){}})});await page.reload();const pixel=Buffer.from([137,80,78,71,13,10,26,10]);await page.locator('#scan-image').setInputFiles({name:'qr.png',mimeType:'image/png',buffer:pixel});await expect(page.locator('#scan-result')).toBeVisible();await expect(page.locator('#scan-text')).toHaveText('https://example.com/from-image')});
+
+test('scanned QR content can be copied from the scanner result panel',async({page})=>{
+ await page.evaluate(()=>{
+  Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>{window.__copiedQr=value}}});
+  document.querySelector('#scan-text').textContent='https://example.com/scanned-link';
+  document.querySelector('#scan-result').hidden=false;
+ });
+ await page.locator('#copy-scan').click();
+ await expect(page.locator('#scan-status')).toContainText('Scanned content copied');
+ expect(await page.evaluate(()=>window.__copiedQr)).toBe('https://example.com/scanned-link');
+});
