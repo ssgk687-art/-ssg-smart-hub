@@ -61,7 +61,7 @@ test('Planner turns a structured business brief into seven distinct campaign pos
     'Platform: Facebook',
     'Target Audience: Students, freelancers, farmers, small business owners',
     'Main Goal: Brand awareness and new users'
-  ].join('\\n');
+  ].join('\n');
   await page.locator('#planner-topic').fill(brief);
   await page.locator('#planner-language').selectOption('en');
   await page.locator('#generate-plan').click();
@@ -81,7 +81,7 @@ test('Planner turns a structured business brief into seven distinct campaign pos
 });
 test('Planner accepts campaign briefs longer than the previous 180-character limit', async ({ page }) => {
   await openPlanner(page);
-  const brief = 'Business Name: SSG SMART HUB\\nBusiness Type: Free All-in-One Web Application\\nPlatform: Facebook\\nTarget Audience: Students, freelancers, farmers, small business owners, job seekers and content creators worldwide\\nMain Goal: Brand awareness, engagement and new users';
+  const brief = 'Business Name: SSG SMART HUB\nBusiness Type: Free All-in-One Web Application\nPlatform: Facebook\nTarget Audience: Students, freelancers, farmers, small business owners, job seekers and content creators worldwide\nMain Goal: Brand awareness, engagement and new users';
   await page.locator('#planner-topic').fill(brief);
   await page.locator('#generate-plan').click();
   await expect(page.locator('#planner-result')).toContainText('DAY 7');
