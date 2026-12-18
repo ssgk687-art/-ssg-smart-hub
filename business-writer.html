@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="Write clear business descriptions, promotional posts, customer thank-you notes and polite delay responses locally.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Business Writer · SSG SMART HUB</title>
+<link rel="stylesheet" href="./assets/business-writer.css">
+<script defer src="./assets/i18n.js"></script>
+<script defer src="./assets/business-writer.js"></script>
+</head>
+<body>
+<main class="business-app">
+<header class="topbar">
+  <a class="back-link" href="./" aria-label="Back to dashboard">‹ <span data-ui="back">Back</span></a>
+  <div class="brand"><small>SSG SMART HUB</small><h1 data-ui="title">Business Writer</h1></div>
+  <span class="privacy-chip" data-ui="private">Free · Local</span>
+</header>
+<section class="intro">
+  <p class="eyebrow" data-ui="eyebrow">WRITE • CONNECT • GROW</p>
+  <h2 data-ui="heading">Clear words for everyday business.</h2>
+  <p data-ui="subheading">Create a product description, promotional post, customer thank-you or polite delay response. Your draft is created in your browser and stays on your device.</p>
+</section>
+<section class="workspace">
+  <label class="field"><span data-ui="draftType">What do you want to write?</span>
+    <select id="business-type">
+      <option value="product">Product description</option>
+      <option value="promotion">Promotional post</option>
+      <option value="thanks">Customer thank-you</option>
+      <option value="delay">Polite delay response</option>
+    </select>
+  </label>
+  <div class="field-grid">
+    <label class="field"><span data-ui="product">Product or service</span><input id="business-product" maxlength="180" placeholder="Example: handmade soap"></label>
+    <label class="field"><span data-ui="benefit">Main customer benefit</span><input id="business-benefit" maxlength="240" placeholder="Example: gentle everyday cleansing"></label>
+  </div>
+  <label class="field"><span data-ui="language">Draft language</span>
+    <select id="business-language">
+      <option value="en">English</option><option value="zh">中文</option><option value="hi">हिन्दी</option><option value="es">Español</option><option value="ar">العربية</option><option value="fr">Français</option><option value="bn">বাংলা</option><option value="pt">Português</option><option value="id">Bahasa Indonesia</option><option value="ur">اردو</option>
+    </select>
+  </label>
+  <p class="hint" data-ui="hint">Use honest details. Do not add prices, guarantees or claims you cannot verify.</p>
+  <button id="generate-business" class="primary-btn" type="button" data-ui="generate">Create business draft</button>
+  <section class="result-card" aria-labelledby="business-result-heading">
+    <div class="result-head"><h3 id="business-result-heading" data-ui="resultTitle">Your business draft</h3><span class="local-tag" data-ui="local">On this device</span></div>
+    <pre id="business-result" class="result-output" aria-live="polite" data-ui="empty">Your draft will appear here.</pre>
+    <div class="result-actions">
+      <button id="copy-business" class="secondary-btn" type="button" disabled data-ui="copy">Copy text</button>
+      <button id="download-business" class="secondary-btn" type="button" disabled data-ui="download">Download TXT</button>
+      <button id="clear-business" class="quiet-btn" type="button" data-ui="clear">Clear</button>
+    </div>
+    <p id="business-status" class="status" role="status" aria-live="polite"></p>
+  </section>
+</section>
+<footer><strong>SSG SMART HUB</strong><span data-ui="footer">Free local writing templates · No account, upload or paid AI</span></footer>
+</main>
+</body>
+</html>
