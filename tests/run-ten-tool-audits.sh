@@ -2,4 +2,4 @@
 set -euo pipefail
 
 echo "SSG SMART HUB — Mobile A-to-Z tool audit"
-npx playwright test tests/dashboard.spec.js tests/pwa.spec.js tests/pdf-studio.spec.js tests/qr-studio.spec.js --workers=1
+npx playwright test tests/dashboard.spec.js tests/pwa.spec.js tests/pdf-studio.spec.js tests/qr-studio.spec.js tests/agriculture-studio.spec.js --workers=1

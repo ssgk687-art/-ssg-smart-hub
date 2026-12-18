@@ -3,11 +3,11 @@
 /*
  * SSG SMART HUB
  * Production Service Worker
- * Cache version: v39
+ * Cache version: v40
  */
 
 const CACHE_PREFIX = 'ssg-smart-hub-';
-const CACHE_NAME = `${CACHE_PREFIX}shell-v39`;
+const CACHE_NAME = `${CACHE_PREFIX}shell-v40`;
 const MAX_CACHE_ENTRIES = 60;
 const MAX_CACHEABLE_BYTES = 5 * 1024 * 1024;
 
@@ -15,6 +15,7 @@ const APP_SHELL = [
   '',
   'index.html',
   'qr-studio.html',
+  'agriculture-farmers.html',
   'assets/qr-studio.css',
   'assets/qr-studio.js',
   'site.webmanifest',
