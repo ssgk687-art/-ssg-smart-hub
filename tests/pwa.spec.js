@@ -127,5 +127,13 @@ test('offline navigation opens cached Creator Studio and 7-Day Planner',async({p
   await page.locator('#generate-resume').click();
   await expect(page.locator('#resume-result')).toContainText('Offline User');
 
+  await page.goto('/idea-generator.html');
+  await expect(page.locator('#idea-topic')).toBeVisible();
+  await page.evaluate(() => window.SSGI18N.setLanguage('en'));
+  await page.locator('#idea-language').selectOption('en');
+  await page.locator('#idea-topic').fill('offline healthy cooking');
+  await page.locator('#generate-ideas').click();
+  await expect(page.locator('#ideas-result')).toContainText('Answer a frequently asked question about offline healthy cooking');
+
   await context.setOffline(false);
 });
