@@ -22,6 +22,10 @@ test('registers the app service worker and caches the complete app shell',async(
   expect(state.urls.some(url=>url.endsWith('/v2/index.html'))).toBeTruthy();
   expect(state.urls.some(url=>url.endsWith('/v2/studio.css'))).toBeTruthy();
   expect(state.urls.some(url=>url.endsWith('/v2/image-creator.js'))).toBeTruthy();
+  expect(state.urls.some(url=>url.endsWith('/creator-studio.html'))).toBeTruthy();
+  expect(state.urls.some(url=>url.endsWith('/assets/creator-studio.js'))).toBeTruthy();
+  expect(state.urls.some(url=>url.endsWith('/planner-studio.html'))).toBeTruthy();
+  expect(state.urls.some(url=>url.endsWith('/assets/planner-studio.js'))).toBeTruthy();
 });
 
 test('offline navigation opens the cached Image Creator page instead of falling back to the dashboard',async({page,context})=>{
@@ -83,4 +87,26 @@ test('all ten language choices apply locale, direction and complete shared copy'
 
 test('update action remains hidden until a new worker is available',async({page})=>{
   await expect(page.locator('#update-app')).toBeHidden();
+});
+
+
+test('offline navigation opens cached Creator Studio and 7-Day Planner',async({page,context})=>{
+  await page.evaluate(()=>navigator.serviceWorker.ready);
+  await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+  await context.setOffline(true);
+
+  await page.goto('/creator-studio.html');
+  await expect(page.locator('#creator-topic')).toBeVisible();
+  await page.locator('#creator-topic').fill('offline local bakery');
+  await page.locator('#generate-post').click();
+  await expect(page.locator('#creator-result')).toContainText('offline local bakery');
+
+  await page.goto('/planner-studio.html');
+  await expect(page.locator('#planner-topic')).toBeVisible();
+  await page.locator('#planner-topic').fill('offline gardening');
+  await page.locator('#generate-plan').click();
+  await expect(page.locator('#planner-result')).toContainText('offline gardening');
+  await expect(page.locator('#planner-result')).toContainText('Sunday');
+
+  await context.setOffline(false);
 });
