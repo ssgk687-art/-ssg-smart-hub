@@ -3,11 +3,11 @@
 /*
  * SSG SMART HUB
  * Production Service Worker
- * Cache version: v43
+ * Cache version: v44
  */
 
 const CACHE_PREFIX = 'ssg-smart-hub-';
-const CACHE_NAME = `${CACHE_PREFIX}shell-v43`;
+const CACHE_NAME = `${CACHE_PREFIX}shell-v44`;
 const MAX_CACHE_ENTRIES = 60;
 const MAX_CACHEABLE_BYTES = 5 * 1024 * 1024;
 
@@ -23,6 +23,9 @@ const APP_SHELL = [
   'planner-studio.html',
   'assets/planner-studio.css',
   'assets/planner-studio.js',
+  'business-writer.html',
+  'assets/business-writer.css',
+  'assets/business-writer.js',
   'assets/news-studio.css',
   'assets/news-studio.js',
   'assets/qr-studio.css',

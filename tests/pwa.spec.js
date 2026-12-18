@@ -110,5 +110,12 @@ test('offline navigation opens cached Creator Studio and 7-Day Planner',async({p
   await expect(page.locator('#planner-result')).toContainText('offline gardening');
   await expect(page.locator('#planner-result')).toContainText('Sunday');
 
+  await page.goto('/business-writer.html');
+  await expect(page.locator('#business-product')).toBeVisible();
+  await page.evaluate(() => window.SSGI18N.setLanguage('en'));
+  await page.locator('#business-type').selectOption('delay');
+  await page.locator('#generate-business').click();
+  await expect(page.locator('#business-result')).toContainText('Thank you for your patience.');
+
   await context.setOffline(false);
 });
