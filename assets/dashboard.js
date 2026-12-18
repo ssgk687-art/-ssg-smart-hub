@@ -65,6 +65,14 @@
       window.location.assign('./qr-studio.html');
       return;
     }
+    if (activeToolKey === 'agriculture') {
+      window.location.assign('./agriculture-farmers.html');
+      return;
+    }
+    if (activeToolKey === 'news') {
+      window.location.assign('./news-studio.html');
+      return;
+    }
     title.textContent = window.SSGI18N?.t(activeToolKey) || heading.textContent.trim();
     dashboard.hidden = true;
     stage.hidden = false;
