@@ -78,7 +78,7 @@ function buildBio(){
  fr:[name+' | Des idées utiles autour de '+niche+'. Suivez-nous pour des conseils et de l’inspiration.',name+' ✨ | Votre espace dédié à '+niche+'. Des idées utiles et des nouveautés.'],
  bn:[name+' | '+niche+' নিয়ে দরকারি ধারণা ও সহজ পরামর্শ। নতুন পোস্টের জন্য অনুসরণ করুন।',name+' ✨ | '+niche+' নিয়ে উপকারী তথ্য ও নতুন অনুপ্রেরণা।'],
  pt:[name+' | Ideias úteis sobre '+niche+'. Siga para dicas e inspiração.',name+' ✨ | Seu espaço para '+niche+'. Compartilhamos ideias úteis e novidades.'],
- id:[name+' | Ide praktis tentang '+niche+'. Ikuti untuk tips dan inspirasi.',name+' ✨ | Tempat Anda menemukan '+niche+, '']
+ id:[name+' | Ide praktis tentang '+niche+'. Ikuti untuk tips dan inspirasi.',name+' ✨ | Tempat Anda menemukan '+niche+'. Berbagi ide yang bermanfaat.']
  };
  const pair=templates[lang]||templates.en;
  bioDraft=tFor(lang,'bioOne')+':\n'+pair[0]+'\n\n'+tFor(lang,'bioTwo')+':\n'+pair[1];
