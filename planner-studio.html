@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="Create a practical seven-day content plan privately in your browser.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>7-Day Planner · SSG SMART HUB</title>
+<link rel="stylesheet" href="./assets/planner-studio.css">
+<script defer src="./assets/i18n.js"></script>
+<script defer src="./assets/planner-studio.js"></script>
+</head>
+<body>
+<main class="planner-app">
+<header class="topbar">
+  <a class="back-link" href="./" aria-label="Back to dashboard">‹ <span data-ui="back">Back</span></a>
+  <div class="brand"><small>SSG SMART HUB</small><h1 data-ui="title">7-Day Planner</h1></div>
+  <span class="privacy-chip" data-ui="private">Free · Local</span>
+</header>
+<section class="intro">
+  <p class="eyebrow" data-ui="eyebrow">PLAN • CREATE • STAY CONSISTENT</p>
+  <h2 data-ui="heading">A simple plan for the next seven days.</h2>
+  <p data-ui="subheading">Turn one topic into seven practical daily post ideas. Choose the content language, generate your plan, then copy or download it. Nothing is uploaded.</p>
+</section>
+<section class="workspace">
+  <label class="field" for="planner-topic"><span data-ui="topic">What is your page, product or topic?</span>
+    <textarea id="planner-topic" rows="3" maxlength="180" placeholder="Example: coffee shop, home bakery, gardening tips"></textarea>
+  </label>
+  <div class="field">
+    <label for="planner-language" data-ui="language">Content language</label>
+    <select id="planner-language">
+      <option value="en">English</option><option value="zh">中文</option><option value="hi">हिन्दी</option><option value="es">Español</option><option value="ar">العربية</option><option value="fr">Français</option><option value="bn">বাংলা</option><option value="pt">Português</option><option value="id">Bahasa Indonesia</option><option value="ur">اردو</option>
+    </select>
+  </div>
+  <p class="hint" data-ui="hint">Choose a clear topic. The planner creates one idea and format for each day.</p>
+  <button id="generate-plan" class="primary-btn" type="button" data-ui="generate">Create my 7-day plan</button>
+  <section class="result-card" aria-labelledby="plan-heading">
+    <div class="result-head"><h3 id="plan-heading" data-ui="resultTitle">Your weekly plan</h3><span class="local-tag" data-ui="local">On this device</span></div>
+    <pre id="planner-result" class="result-output" aria-live="polite" data-ui="empty">Your seven-day plan will appear here.</pre>
+    <div class="result-actions">
+      <button id="copy-plan" class="secondary-btn" type="button" disabled data-ui="copy">Copy plan</button>
+      <button id="download-plan" class="secondary-btn" type="button" disabled data-ui="download">Download TXT</button>
+      <button id="clear-plan" class="quiet-btn" type="button" data-ui="clear">Clear</button>
+    </div>
+    <p id="planner-status" class="status" role="status" aria-live="polite"></p>
+  </section>
+</section>
+<footer><strong>SSG SMART HUB</strong><span data-ui="footer">Free local planning templates · Your topic stays on your device</span></footer>
+</main>
+</body>
+</html>
