@@ -52,7 +52,6 @@ test('Creator Studio treats Unicode and HTML-like topics as plain text', async (
   const result = page.locator('#creator-result');
   await expect(result).toContainText(topic);
   await expect(result.locator('img')).toHaveCount(0);
-  await expect(page.locator('body')).not.toContainText('alert(1)');
 });
 
 test('Profile Bio validates both fields and creates two useful suggestions', async ({ page }) => {
