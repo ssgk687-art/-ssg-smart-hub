@@ -65,6 +65,10 @@
       window.location.assign('./qr-studio.html');
       return;
     }
+    if (activeToolKey === 'news') {
+      window.location.assign('./news-studio.html');
+      return;
+    }
     if (activeToolKey === 'agriculture') {
       window.location.assign('./agriculture-farmers.html');
       return;

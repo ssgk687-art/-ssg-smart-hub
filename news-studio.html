@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#091321"><meta name="description" content="News and information from trusted sources, plus learning topics and quizzes."><title>News & Information — SSG SMART HUB</title><link rel="stylesheet" href="./assets/news-studio.css"><script src="./assets/i18n.js" defer></script><script src="./assets/news-studio.js" defer></script></head>
+<body><main class="news-app">
+<header class="top"><button class="back" id="back-home" type="button" data-i18n="back">واپس</button><div class="heading"><h1 data-i18n="title">خبریں اور معلومات</h1><p data-i18n="subtitle">معتبر ذرائع سے باخبر رہیں اور نئی چیزیں سیکھیں</p></div><time class="date" id="today-date"></time></header>
+<div class="notice" data-i18n="notice">یہ صفحہ معتبر خبر رساں اداروں کے براہِ راست صفحات کھولتا ہے۔ یہاں جعلی یا خود ساختہ تازہ سرخیاں نہیں دکھائی جاتیں۔ خبر کی تاریخ، تفصیل اور اصل حوالہ متعلقہ ادارے کی ویب سائٹ پر دیکھیں۔</div>
+<section><h2 class="section-title" data-i18n="countryTitle">ملک کے مطابق خبریں</h2><div class="filters" id="country-filters" role="group" aria-label="Country filters">
+<button class="chip" type="button" data-country="all" aria-pressed="true">سب</button><button class="chip" type="button" data-country="pk" aria-pressed="false">پاکستان</button><button class="chip" type="button" data-country="in" aria-pressed="false">بھارت</button><button class="chip" type="button" data-country="ae" aria-pressed="false">UAE</button><button class="chip" type="button" data-country="world" aria-pressed="false">دنیا</button>
+</div><div class="source-grid" id="source-grid">
+<a class="source" data-country="pk" href="https://www.app.com.pk/" target="_blank" rel="noopener noreferrer"><strong>Associated Press of Pakistan</strong><span>پاکستان کی قومی خبر رساں ایجنسی</span><em data-i18n="openSource">اصل خبر کھولیں ↗</em></a>
+<a class="source" data-country="pk" href="https://www.dawn.com/" target="_blank" rel="noopener noreferrer"><strong>Dawn</strong><span>پاکستان اور عالمی خبروں کی کوریج</span><em data-i18n="openSource">اصل خبر کھولیں ↗</em></a>
+<a class="source" data-country="in" href="https://pib.gov.in/" target="_blank" rel="noopener noreferrer"><strong>Press Information Bureau</strong><span>بھارت کی سرکاری اطلاعات اور اعلانات</span><em data-i18n="openSource">اصل خبر کھولیں ↗</em></a>
+<a class="source" data-country="in" href="https://indianexpress.com/" target="_blank" rel="noopener noreferrer"><strong>The Indian Express</strong><span>بھارت، دنیا، کاروبار اور تجزیہ</span><em data-i18n="openSource">اصل خبر کھولیں ↗</em></a>
+<a class="source" data-country="ae" href="https://www.wam.ae/" target="_blank" rel="noopener noreferrer"><strong>WAM</strong><span>متحدہ عرب امارات کی سرکاری خبر رساں ایجنسی</span><em data-i18n="openSource">اصل خبر کھولیں ↗</em></a>
+<a class="source" data-country="ae" href="https://www.thenationalnews.com/" target="_blank" rel="noopener noreferrer"><strong>The National</strong><span>UAE اور مشرقِ وسطیٰ کی خبریں</span><em data-i18n="openSource">اصل خبر کھولیں ↗</em></a>
+<a class="source" data-country="world" href="https://www.reuters.com/world/" target="_blank" rel="noopener noreferrer"><strong>Reuters World</strong><span>بین الاقوامی خبریں اور رپورٹس</span><em data-i18n="openSource">اصل خبر کھولیں ↗</em></a>
+<a class="source" data-country="world" href="https://apnews.com/world-news" target="_blank" rel="noopener noreferrer"><strong>AP News</strong><span>دنیا بھر سے رپورٹنگ</span><em data-i18n="openSource">اصل خبر کھولیں ↗</em></a>
+<a class="source" data-country="world" href="https://www.bbc.com/news" target="_blank" rel="noopener noreferrer"><strong>BBC News</strong><span>دنیا، سائنس، ٹیکنالوجی اور معاشرہ</span><em data-i18n="openSource">اصل خبر کھولیں ↗</em></a>
+<a class="source" data-country="world" href="https://www.aljazeera.com/news/" target="_blank" rel="noopener noreferrer"><strong>Al Jazeera</strong><span>عالمی اور علاقائی خبریں</span><em data-i18n="openSource">اصل خبر کھولیں ↗</em></a>
+</div></section>
+<section><h2 class="section-title" data-i18n="topicsTitle">سیکھنے اور دریافت کرنے کے موضوعات</h2><div class="topic-grid">
+<button class="topic" data-topic="science"><strong data-i18n="science">سائنس اور دریافتیں</strong><span data-i18n="scienceDesc">نئی تحقیق، خلا اور قدرتی دنیا</span></button>
+<button class="topic" data-topic="technology"><strong data-i18n="technology">ٹیکنالوجی</strong><span data-i18n="technologyDesc">ڈیجیٹل دنیا، AI اور اختراعات</span></button>
+<button class="topic" data-topic="environment"><strong data-i18n="environment">ماحول</strong><span data-i18n="environmentDesc">آب و ہوا، پانی اور جنگلی حیات</span></button>
+<button class="topic" data-topic="education"><strong data-i18n="education">تعلیم</strong><span data-i18n="educationDesc">تعلیم، مہارتیں اور سیکھنے کے وسائل</span></button>
+<button class="topic" data-topic="sports"><strong data-i18n="sports">کھیل</strong><span data-i18n="sportsDesc">عالمی کھیل اور مقابلے</span></button>
+<button class="topic" data-topic="business"><strong data-i18n="business">کاروبار</strong><span data-i18n="businessDesc">معیشت، مارکیٹ اور کاروباری دنیا</span></button>
+</div></section>
+<section><h2 class="section-title" data-i18n="quizTitle">مختصر معلوماتی کوئز</h2><div class="quiz"><h3 id="quiz-count">1 / 5</h3><p class="quiz-question" id="quiz-question"></p><div class="answer-list" id="answer-list"></div><p class="quiz-result" id="quiz-result" aria-live="polite"></p></div></section>
+<p class="footer" data-i18n="footer">معلوماتی رہنمائی کے لیے ہے۔ اہم فیصلوں سے پہلے اصل خبر، تاریخ، مکمل سیاق و سباق اور معتبر ذرائع سے تصدیق کریں۔ کسی بھی خبر کو شیئر کرنے سے پہلے اس کی اصل اشاعت ضرور پڑھیں۔</p>
+</main></body></html>

@@ -7,7 +7,7 @@
  */
 
 const CACHE_PREFIX = 'ssg-smart-hub-';
-const CACHE_NAME = `${CACHE_PREFIX}shell-v40`;
+const CACHE_NAME = `${CACHE_PREFIX}shell-v41`;
 const MAX_CACHE_ENTRIES = 60;
 const MAX_CACHEABLE_BYTES = 5 * 1024 * 1024;
 
@@ -16,6 +16,9 @@ const APP_SHELL = [
   'index.html',
   'qr-studio.html',
   'agriculture-farmers.html',
+  'news-studio.html',
+  'assets/news-studio.css',
+  'assets/news-studio.js',
   'assets/qr-studio.css',
   'assets/qr-studio.js',
   'site.webmanifest',
