@@ -117,5 +117,15 @@ test('offline navigation opens cached Creator Studio and 7-Day Planner',async({p
   await page.locator('#generate-business').click();
   await expect(page.locator('#business-result')).toContainText('Thank you for your patience.');
 
+  await page.goto('/resume-builder.html');
+  await expect(page.locator('#resume-name')).toBeVisible();
+  await page.evaluate(() => window.SSGI18N.setLanguage('en'));
+  await page.locator('#resume-name').fill('Offline User');
+  await page.locator('#resume-role').fill('Support assistant');
+  await page.locator('#resume-skills').fill('Customer care');
+  await page.locator('#resume-experience').fill('Retail assistant, 2025.');
+  await page.locator('#generate-resume').click();
+  await expect(page.locator('#resume-result')).toContainText('Offline User');
+
   await context.setOffline(false);
 });
