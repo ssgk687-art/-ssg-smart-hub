@@ -53,6 +53,40 @@ test('Planner creates seven ordered days with a topic and practical format for e
   expect(await page.locator('#planner-result').innerText()).toBe(expected);
 });
 
+test('Planner turns a structured business brief into seven distinct campaign posts', async ({ page }) => {
+  await openPlanner(page);
+  const brief = [
+    'Business Name: SSG SMART HUB',
+    'Business Type: Free All-in-One Web Application',
+    'Platform: Facebook',
+    'Target Audience: Students, freelancers, farmers, small business owners',
+    'Main Goal: Brand awareness and new users'
+  ].join('\\n');
+  await page.locator('#planner-topic').fill(brief);
+  await page.locator('#planner-language').selectOption('en');
+  await page.locator('#generate-plan').click();
+  const output = await page.locator('#planner-result').innerText();
+  for (let day = 1; day <= 7; day++) expect(output).toContain('DAY ' + day + ' —');
+  expect(output).toContain('Business: SSG SMART HUB');
+  expect(output).toContain('Platform: Facebook');
+  expect(output).toContain('Target audience: Students, freelancers, farmers, small business owners');
+  expect(output).toContain('Campaign goal: Brand awareness and new users');
+  expect(output).toContain('Hook:');
+  expect(output).toContain('Caption:');
+  expect(output).toContain('Call to action:');
+  expect(output).toContain('Hashtags:');
+  expect(output).toContain('Daily task:');
+  expect(output.match(/Call to action:/g)).toHaveLength(7);
+  expect(output.match(/Caption:/g)).toHaveLength(7);
+});
+test('Planner accepts campaign briefs longer than the previous 180-character limit', async ({ page }) => {
+  await openPlanner(page);
+  const brief = 'Business Name: SSG SMART HUB\\nBusiness Type: Free All-in-One Web Application\\nPlatform: Facebook\\nTarget Audience: Students, freelancers, farmers, small business owners, job seekers and content creators worldwide\\nMain Goal: Brand awareness, engagement and new users';
+  await page.locator('#planner-topic').fill(brief);
+  await page.locator('#generate-plan').click();
+  await expect(page.locator('#planner-result')).toContainText('DAY 7');
+  await expect(page.locator('#planner-result')).toContainText('job seekers and content creators worldwide');
+});
 test('Planner safely displays Urdu, Unicode and HTML-like input as plain text', async ({ page }) => {
   await openPlanner(page);
   const topic = 'پاکستانی کافی ☕ <img src=x onerror=alert(1)>';
