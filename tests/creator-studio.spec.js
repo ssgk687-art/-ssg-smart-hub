@@ -6,6 +6,7 @@ async function openCreator(page) {
   await page.locator('[data-tool-card="creator"]').click();
   await expect(page).toHaveURL(/creator-studio\.html$/);
   await expect(page.locator('#creator-topic')).toBeVisible();
+  await page.evaluate(() => window.SSGI18N.setLanguage('en'));
 }
 
 test('dashboard Creator Studio card opens its real standalone workspace', async ({ page }) => {
