@@ -134,3 +134,28 @@ test('Creator Studio fits narrow mobile screens without horizontal overflow', as
   }));
   expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport + 2);
 });
+
+
+test('Creator Studio preserves post and bio drafts when UI language changes', async ({ page }) => {
+  await openCreator(page);
+  await page.locator('#content-language').selectOption('en');
+  await page.locator('#creator-topic').fill('handmade home bakery');
+  await page.locator('#generate-post').click();
+  const postDraft = await page.locator('#creator-result').textContent();
+
+  await page.evaluate(() => window.SSGI18N.setLanguage('ur'));
+  await expect(page.locator('#creator-result')).toHaveText(postDraft);
+  await expect(page.locator('#creator-tone option[value="Friendly"]')).toHaveText('دوستانہ');
+  await expect(page.locator('#profile-name')).toHaveAttribute('placeholder', 'مثال: فیضان اسٹوڈیو');
+
+  await page.locator('#tab-bio').click();
+  await page.locator('#profile-name').fill('Faizan Studio');
+  await page.locator('#profile-niche').fill('handmade gifts');
+  await page.locator('#bio-language').selectOption('en');
+  await page.locator('#generate-bio').click();
+  const bioDraft = await page.locator('#bio-result').textContent();
+
+  await page.evaluate(() => window.SSGI18N.setLanguage('ar'));
+  await expect(page.locator('#bio-result')).toHaveText(bioDraft);
+  await expect(page.locator('#profile-niche')).toHaveAttribute('placeholder', 'مثال: هدايا يدوية');
+});

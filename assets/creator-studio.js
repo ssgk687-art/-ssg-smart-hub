@@ -39,6 +39,30 @@ id:'Simpan ide ini, bagikan kepada teman, dan beri tahu pendapat Anda.'
 };
 let currentLang='en',postDraft='',bioDraft='',contentTouched=false;
 const langNames={en:'English',zh:'中文',hi:'हिन्दी',es:'Español',ar:'العربية',fr:'Français',bn:'বাংলা',pt:'Português',id:'Bahasa Indonesia',ur:'اردو'};
+const fieldPlaceholders={
+en:{name:'Example: Faizan Studio',niche:'Example: handmade gifts'},
+ur:{name:'مثال: فیضان اسٹوڈیو',niche:'مثال: ہاتھ سے بنے تحائف'},
+hi:{name:'उदाहरण: फ़ैज़ान स्टूडियो',niche:'उदाहरण: हाथ से बने उपहार'},
+zh:{name:'例如：Faizan Studio',niche:'例如：手工礼品'},
+es:{name:'Ejemplo: Faizan Studio',niche:'Ejemplo: regalos hechos a mano'},
+ar:{name:'مثال: استوديو فيزان',niche:'مثال: هدايا يدوية'},
+fr:{name:'Exemple : Faizan Studio',niche:'Exemple : cadeaux faits main'},
+bn:{name:'উদাহরণ: Faizan Studio',niche:'উদাহরণ: হাতে তৈরি উপহার'},
+pt:{name:'Exemplo: Faizan Studio',niche:'Exemplo: presentes artesanais'},
+id:{name:'Contoh: Faizan Studio',niche:'Contoh: hadiah buatan tangan'}
+};
+const toneLabels={
+en:{Friendly:'Friendly',Professional:'Professional',Funny:'Funny',Inspirational:'Inspirational',Promotional:'Promotional'},
+ur:{Friendly:'دوستانہ',Professional:'پیشہ ورانہ',Funny:'مزاحیہ',Inspirational:'حوصلہ افزا',Promotional:'تشہیری'},
+hi:{Friendly:'मित्रवत',Professional:'पेशेवर',Funny:'मज़ेदार',Inspirational:'प्रेरणादायक',Promotional:'प्रचारात्मक'},
+zh:{Friendly:'友好',Professional:'专业',Funny:'幽默',Inspirational:'励志',Promotional:'推广'},
+es:{Friendly:'Cercano',Professional:'Profesional',Funny:'Divertido',Inspirational:'Inspirador',Promotional:'Promocional'},
+ar:{Friendly:'ودّي',Professional:'احترافي',Funny:'مرح',Inspirational:'ملهم',Promotional:'ترويجي'},
+fr:{Friendly:'Amical',Professional:'Professionnel',Funny:'Drôle',Inspirational:'Inspirant',Promotional:'Promotionnel'},
+bn:{Friendly:'বন্ধুত্বপূর্ণ',Professional:'পেশাদার',Funny:'মজার',Inspirational:'অনুপ্রেরণামূলক',Promotional:'প্রচারমূলক'},
+pt:{Friendly:'Amigável',Professional:'Profissional',Funny:'Divertido',Inspirational:'Inspirador',Promotional:'Promocional'},
+id:{Friendly:'Ramah',Professional:'Profesional',Funny:'Lucu',Inspirational:'Inspiratif',Promotional:'Promosi'}
+};
 const getLang=()=>{try{return window.SSGI18N?.current?.()||localStorage.getItem('ssg-language')||'ur'}catch(_){return'ur'}};
 const t=key=>(dictionaries[currentLang]||dictionaries.en)[key]||dictionaries.en[key]||key;
 function applyLanguage(lang){
@@ -46,8 +70,15 @@ function applyLanguage(lang){
  document.documentElement.lang=currentLang;document.documentElement.dir=['ur','ar'].includes(currentLang)?'rtl':'ltr';
  document.querySelectorAll('[data-ui]').forEach(node=>{const key=node.dataset.ui;if(key==='topicPlaceholder')return;const value=t(key);if(value)node.textContent=value;});
  $('creator-topic').placeholder=t('topicPlaceholder');
+ const placeholders=fieldPlaceholders[currentLang]||fieldPlaceholders.en;
+ $('profile-name').placeholder=placeholders.name;
+ $('profile-niche').placeholder=placeholders.niche;
+ const labels=toneLabels[currentLang]||toneLabels.en;
+ for(const option of $('creator-tone').options)option.textContent=labels[option.value]||option.value;
  if(!contentTouched)$('content-language').value=currentLang;
  $('bio-language').value=currentLang;
+ if(postDraft)$('creator-result').textContent=postDraft;
+ if(bioDraft)$('bio-result').textContent=bioDraft;
 }
 function slug(value){return value.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'').slice(0,28)||'ssgcreator';}
 function buildPost(){
