@@ -13,8 +13,6 @@ SSG SMART HUB is a static, browser-based tools and learning app. The public Main
 9. Resume Builder
 10. Idea Generator
 
-The current ten-tool Desktop + Mobile Chromium regression passed: [GitHub Actions run #213](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/48179330830). The tested commit is `332fc6039c9d54669977a8f6bf0ee2d0f999e915`. This is automated browser-emulation evidence, not physical-device certification.
-
 ## App architecture and privacy
 
 - No public user accounts, login/signup, user database, user wallet, paid API or SSG application-server file uploads.
@@ -32,18 +30,34 @@ The current ten-tool Desktop + Mobile Chromium regression passed: [GitHub Action
 - `_headers` — hosting-specific security header configuration (Cloudflare Pages syntax).
 - `robots.txt` — crawler instructions.
 - `tests/` — Playwright browser tests.
+- `docs/AUTOMATED-QUALITY-COMPATIBILITY-POLICY.md` — internal quality and compatibility policy.
 
-## Verified automated coverage
+## Automated quality and compatibility
 
-Run #213 passed all ten tool suites in sequence, followed by the ten-tool open/close and dashboard-search sweep, dashboard tests, integration tests and dashboard-preview tests. The workflow ran Desktop Chromium and Mobile Chromium. See [A-TO-Z-AUDIT-REPORT.md](./A-TO-Z-AUDIT-REPORT.md) and [TOOL-VERIFICATION-TRACKER.md](./TOOL-VERIFICATION-TRACKER.md) for the evidence and remaining gates.
+The complete Playwright suite is configured to run against eight browser/device profiles:
 
-The PDF dashboard search was corrected so natural phrases including `merge pdf` are recognized. GitHub Pages deployment for the tested commit also completed successfully: [deployment run #171](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/48179330026).
+- Chromium desktop
+- Chromium with Pixel 7 Android profile
+- Chromium with iPad tablet profile
+- Firefox desktop
+- Firefox narrow mobile viewport
+- WebKit desktop
+- WebKit with iPhone 13 profile
+- WebKit with iPad tablet profile
+
+The shared suites include dashboard layout and navigation, all ten languages, tool entry points, responsive narrow widths, and PWA/offline behavior. GitHub Actions runs the suite on every push to `main`, every pull request targeting `main`, and weekly. Failed runs retain Playwright reports, traces, screenshots and video, and update one tracking issue.
+
+The previous ten-tool Desktop + Mobile Chromium regression passed in [GitHub Actions run #213](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/48179330830), at commit `332fc6039c9d54669977a8f6bf0ee2d0f999e915`. The expanded cross-browser run is being validated separately; do not treat the configuration change itself as a passing test result.
+
+These browser/device profiles are automated emulations, not certification of every physical handset. Routine owner-by-owner phone testing should not be the normal QA process; reserve real-device checks for hardware-specific behavior that browser automation cannot represent.
+
+The current workflow provides automated compatibility tests, failure evidence and tracking. It does not yet run an autonomous AI code-repair agent. AI-generated fixes must be reviewed and pass the complete regression suite before being treated as verified. No paid AI/API dependency has been added.
 
 ## Hosting and launch limitations
 
 - `_headers` uses Cloudflare Pages syntax and is not applied by GitHub Pages. Verify response security headers on the final hosting provider; the HTML meta CSP is not a substitute for all HTTP response headers.
 - PDF-Lib and QRCode.js depend on pinned public CDN resources and require internet access; these libraries are not fully available offline.
-- Physical Android PWA installation, actual file picker/download behavior, Firefox, Safari and iOS still require separate real-device/browser checks.
+- Browser emulation cannot fully reproduce physical Android/iOS permission prompts, file picker/download behavior, vendor OS changes or hardware-specific limits.
 - Add the final HTTPS canonical URL, `og:url` and sitemap only after the final domain is selected.
 - Review the public support contact and Privacy, Terms, Disclaimer and Cookie Policy pages against the final hosting and service configuration before launch.
 - No premium subscription or Ads Off entitlement is implemented. Do not describe it as an available feature.
