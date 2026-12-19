@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: ssg-smart-hub-compat-\${{ github.ref }}
+  group: ssg-smart-hub-compat-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -26,7 +26,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
       - name: Install project dependencies
         run: npm install
       - name: Install Chromium, Firefox and WebKit
@@ -36,15 +35,15 @@ jobs:
       - name: Publish compatibility summary
         if: always()
         env:
-          JOB_STATUS: \${{ job.status }}
+          JOB_STATUS: ${{ job.status }}
         run: |
           {
             echo "## SSG SMART HUB compatibility run"
-            echo "- Result: **\${JOB_STATUS}**"
-            echo "- Commit: \${GITHUB_SHA}"
+            echo "- Result: **$JOB_STATUS**"
+            echo "- Commit: $GITHUB_SHA"
             echo "- Profiles: Chromium desktop, Pixel 7, iPad; Firefox desktop and mobile viewport; WebKit desktop, iPhone 13 and iPad"
-            echo "- Run: https://github.com/\${GITHUB_REPOSITORY}/actions/runs/\${GITHUB_RUN_ID}"
-            echo "- Trigger: \${GITHUB_EVENT_NAME}"
+            echo "- Run: https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "- Trigger: $GITHUB_EVENT_NAME"
             echo "- Note: browser/device profiles are automated emulations, not certification of every physical handset."
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Report failures in one tracking issue
@@ -53,17 +52,17 @@ jobs:
         with:
           script: |
             const title = '[AUTO-TEST] Cross-browser compatibility failure';
-            const runUrl = \`https://github.com/\${context.repo.owner}/\${context.repo.repo}/actions/runs/\${context.runId}\`;
+            const runUrl = 'https://github.com/' + context.repo.owner + '/' + context.repo.repo + '/actions/runs/' + context.runId;
             const body = [
               'The automated cross-browser/device-profile regression suite failed.',
               '',
-              \`- Run: \${runUrl}\`,
-              \`- Commit: \${context.sha}\`,
-              \`- Trigger: \${context.eventName}\`,
+              '- Run: ' + runUrl,
+              '- Commit: ' + context.sha,
+              '- Trigger: ' + context.eventName,
               '',
               'Download the Playwright report and trace artifacts to identify the failing profile and test.',
               'This workflow reports evidence. It does not claim that an AI repair was applied or that an unverified change was released.'
-            ].join('\\n');
+            ].join('\n');
             const { data: issues } = await github.rest.issues.listForRepo({
               ...context.repo, state: 'open', per_page: 100
             });
