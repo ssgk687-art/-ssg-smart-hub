@@ -71,7 +71,7 @@ test('Profile Bio validates both fields and creates two useful suggestions', asy
   await expect(page.locator('#bio-result')).toContainText('Sharing useful ideas');
 });
 
-test('Creator Studio copies and downloads the exact generated draft', async ({ page, context }) => {
+test('Creator Studio copies and downloads the exact generated draft', async ({ page, context, browserName }) => {
   await openCreator(page);
   await page.locator('#creator-platform').selectOption('Instagram');
   await page.locator('#creator-tone').selectOption('Professional');
@@ -79,10 +79,12 @@ test('Creator Studio copies and downloads the exact generated draft', async ({ p
   await page.locator('#creator-topic').fill('organic dates');
   await page.locator('#generate-post').click();
   const expected = await page.locator('#creator-result').textContent();
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.locator('#copy-post').click();
   await expect(page.locator('#creator-status')).toContainText('Copied.');
-  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(expected);
+  if (browserName === 'chromium') {
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(expected);
+  }
 
   const downloadPromise = page.waitForEvent('download');
   await page.locator('#download-post').click();
