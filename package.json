@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "test": "playwright test",
+    "test:compat": "playwright test --workers=2",
     "test:report": "playwright show-report"
   },
   "devDependencies": {
