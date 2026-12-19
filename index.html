@@ -33,12 +33,23 @@ body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 .search-clear{flex-shrink:0;border:1px solid var(--line);border-radius:11px;padding:0 12px;background:var(--surface2);color:var(--text);font:inherit;font-size:12px;cursor:pointer}
 .search-feedback{min-height:16px;margin:0;color:var(--muted);font-size:11px}
 .tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-.tool-card{appearance:none;width:100%;min-height:88px;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;padding:11px;text-align:start;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:13px;cursor:pointer;transition:border-color .15s,transform .15s}
-.tool-card:active{transform:scale(.985)}
-.tool-card:focus-visible,.back:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-.tool-card:hover{border-color:#4b8195}
-.tool-icon{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;border-radius:9px;background:#eceef1;color:#555c65;font-size:18px}
-.tool-name{font-size:12px;line-height:1.35;font-weight:750;direction:inherit;text-align:start;min-width:0;overflow-wrap:anywhere}
+.tool-card{--tile-a:#7040c8;--tile-b:#d84bd5;appearance:none;width:100%;min-height:112px;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;padding:13px;text-align:start;color:#fff;background:linear-gradient(135deg,var(--tile-a),var(--tile-b));border:1px solid #ffffff80;border-radius:17px;box-shadow:0 7px 16px color-mix(in srgb,var(--tile-a) 24%,transparent),inset 0 1px 0 #ffffff70;cursor:pointer;overflow:hidden;position:relative;isolation:isolate;transition:transform .2s ease,box-shadow .2s ease,filter .2s ease}
+.tool-card::after{content:"";position:absolute;inset:auto -22px -42px auto;width:112px;height:112px;border-radius:50%;background:#ffffff20;z-index:-1}
+.tool-card:active{transform:scale(.975)}
+.tool-card:focus-visible,.back:focus-visible{outline:3px solid #f5b942;outline-offset:3px}
+.tool-card:hover{filter:saturate(1.12);box-shadow:0 10px 22px color-mix(in srgb,var(--tile-a) 32%,transparent),inset 0 1px 0 #ffffff80}
+.tool-card[data-tool-card="image"]{--tile-a:#7442d5;--tile-b:#e45bc4}
+.tool-card[data-tool-card="pdf"]{--tile-a:#f04455;--tile-b:#ff7954}
+.tool-card[data-tool-card="qr"]{--tile-a:#087e8b;--tile-b:#23c8c0}
+.tool-card[data-tool-card="agriculture"]{--tile-a:#187b38;--tile-b:#72c943}
+.tool-card[data-tool-card="news"]{--tile-a:#12365e;--tile-b:#12a8c3}
+.tool-card[data-tool-card="creator"]{--tile-a:#7037c8;--tile-b:#2677e8}
+.tool-card[data-tool-card="planner"]{--tile-a:#087e83;--tile-b:#49c9a3}
+.tool-card[data-tool-card="business"]{--tile-a:#142d5b;--tile-b:#d59a30}
+.tool-card[data-tool-card="resume"]{--tile-a:#087c65;--tile-b:#39b8a1}
+.tool-card[data-tool-card="ideas"]{--tile-a:#f1a900;--tile-b:#ff6b21}
+.tool-icon{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:14px;background:#ffffff25;border:1px solid #ffffff55;color:#fff;font-size:27px;box-shadow:inset 0 1px 0 #ffffff60}
+.tool-name{font-size:13px;line-height:1.35;font-weight:800;direction:inherit;text-align:start;min-width:0;overflow-wrap:anywhere;text-shadow:0 1px 2px #0003}
 #tool-stage{padding-top:22px}
 .stage-card{background:var(--surface);border:1px solid var(--line);border-radius:17px;padding:20px}
 .stage-card h2{font-size:19px;margin:0 0 12px;direction:inherit;text-align:start}
@@ -49,7 +60,7 @@ body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 .app-notice{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface);color:var(--text);font:inherit;font-size:12px;text-align:center}
 .app-notice.action{background:#e1e4e8;color:#262a30;border-color:#cfd3d9;font-weight:800;cursor:pointer}
 @media(min-width:481px){body{background:#070e19}.app{box-shadow:0 0 50px #0005;border-left:1px solid #182943;border-right:1px solid #182943}}
-@media(max-width:350px){.app{padding-inline:12px}.tool-grid{gap:8px}.tool-card{min-height:80px;padding:9px;gap:8px}.tool-icon{width:29px;height:29px;flex-basis:29px}.tool-name{font-size:11px}}
+@media(max-width:350px){.app{padding-inline:12px}.tool-grid{gap:8px}.tool-card{min-height:88px;padding:9px;gap:8px}.tool-icon{width:36px;height:36px;flex-basis:36px;font-size:21px}.tool-name{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 
 @media(min-width:768px){
@@ -65,8 +76,8 @@ body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
   .search-box{max-width:620px;margin:24px 4px 22px}
   .search-row input{padding:14px 16px;font-size:15px}
   .tool-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-  .tool-card{min-height:150px;padding:20px;gap:18px;border-radius:18px}
-  .tool-icon{width:44px;height:44px;font-size:24px}
+  .tool-card{min-height:148px;padding:20px;gap:18px;border-radius:20px}
+  .tool-icon{width:56px;height:56px;flex-basis:56px;font-size:31px;border-radius:17px}
   .tool-name{font-size:15px}
   #tool-stage{max-width:760px;padding-top:32px}
   .stage-card{padding:30px}
@@ -113,16 +124,16 @@ body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
       <p id="search-feedback" class="search-feedback" aria-live="polite" data-i18n="searchHint">Search by tool name</p>
     </div>
     <div class="tool-grid">
-      <button class="tool-card" type="button" data-tool-card="image"><span class="tool-icon" aria-hidden="true">▧</span><span class="tool-name" data-i18n="image">امیج ٹولز</span></button>
-      <button class="tool-card" type="button" data-tool-card="pdf"><span class="tool-icon" aria-hidden="true">▤</span><span class="tool-name" data-i18n="pdf">پی ڈی ایف ٹولز</span></button>
-      <button class="tool-card" type="button" data-tool-card="qr"><span class="tool-icon" aria-hidden="true">▦</span><span class="tool-name" data-i18n="qr">کیو آر ٹولز</span></button>
-      <button class="tool-card" type="button" data-tool-card="agriculture"><span class="tool-icon" aria-hidden="true">♧</span><span class="tool-name" data-i18n="agriculture">زراعت اور کسان</span></button>
-      <button class="tool-card" type="button" data-tool-card="news"><span class="tool-icon" aria-hidden="true">▣</span><span class="tool-name" data-i18n="news">خبریں اور معلومات</span></button>
-      <button class="tool-card" type="button" data-tool-card="creator"><span class="tool-icon" aria-hidden="true">✎</span><span class="tool-name" data-i18n="creator">کریئیٹر اسٹوڈیو</span></button>
-      <button class="tool-card" type="button" data-tool-card="planner"><span class="tool-icon" aria-hidden="true">▦</span><span class="tool-name" data-i18n="planner">7 دن کا پلانر</span></button>
-      <button class="tool-card" type="button" data-tool-card="business"><span class="tool-icon" aria-hidden="true">▧</span><span class="tool-name" data-i18n="business">بزنس رائٹر</span></button>
-      <button class="tool-card" type="button" data-tool-card="resume"><span class="tool-icon" aria-hidden="true">▤</span><span class="tool-name" data-i18n="resume">ریزیومے بلڈر</span></button>
-      <button class="tool-card" type="button" data-tool-card="ideas"><span class="tool-icon" aria-hidden="true">✧</span><span class="tool-name" data-i18n="ideas">آئیڈیا جنریٹر</span></button>
+      <button class="tool-card" type="button" data-tool-card="image"><span class="tool-icon" aria-hidden="true">🎨</span><span class="tool-name" data-i18n="image">امیج ٹولز</span></button>
+      <button class="tool-card" type="button" data-tool-card="pdf"><span class="tool-icon" aria-hidden="true">📄</span><span class="tool-name" data-i18n="pdf">پی ڈی ایف ٹولز</span></button>
+      <button class="tool-card" type="button" data-tool-card="qr"><span class="tool-icon" aria-hidden="true">🔳</span><span class="tool-name" data-i18n="qr">کیو آر ٹولز</span></button>
+      <button class="tool-card" type="button" data-tool-card="agriculture"><span class="tool-icon" aria-hidden="true">🌱</span><span class="tool-name" data-i18n="agriculture">زراعت اور کسان</span></button>
+      <button class="tool-card" type="button" data-tool-card="news"><span class="tool-icon" aria-hidden="true">📰</span><span class="tool-name" data-i18n="news">خبریں اور معلومات</span></button>
+      <button class="tool-card" type="button" data-tool-card="creator"><span class="tool-icon" aria-hidden="true">🎬</span><span class="tool-name" data-i18n="creator">کریئیٹر اسٹوڈیو</span></button>
+      <button class="tool-card" type="button" data-tool-card="planner"><span class="tool-icon" aria-hidden="true">🗓️</span><span class="tool-name" data-i18n="planner">7 دن کا پلانر</span></button>
+      <button class="tool-card" type="button" data-tool-card="business"><span class="tool-icon" aria-hidden="true">✍️</span><span class="tool-name" data-i18n="business">بزنس رائٹر</span></button>
+      <button class="tool-card" type="button" data-tool-card="resume"><span class="tool-icon" aria-hidden="true">📋</span><span class="tool-name" data-i18n="resume">ریزیومے بلڈر</span></button>
+      <button class="tool-card" type="button" data-tool-card="ideas"><span class="tool-icon" aria-hidden="true">💡</span><span class="tool-name" data-i18n="ideas">آئیڈیا جنریٹر</span></button>
     </div>
   </section>
 
