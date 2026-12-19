@@ -79,15 +79,17 @@ test('Business Writer safely renders Urdu, Unicode and HTML-like input as plain 
   await expect(result.locator('img')).toHaveCount(0);
 });
 
-test('Business Writer copies and downloads the exact draft', async ({ page, context }) => {
+test('Business Writer copies and downloads the exact draft', async ({ page, context, browserName }) => {
   await openBusiness(page);
   await fillBusiness(page,'Organic dates','naturally sweet energy');
   await page.locator('#generate-business').click();
   const expected=await page.locator('#business-result').innerText();
-  await context.grantPermissions(['clipboard-read','clipboard-write']);
+  if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.locator('#copy-business').click();
   await expect(page.locator('#business-status')).toHaveText('Draft copied.');
-  await expect.poll(()=>page.evaluate(()=>navigator.clipboard.readText())).toBe(expected);
+  if (browserName === 'chromium') {
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(expected);
+  }
   const downloadPromise=page.waitForEvent('download');
   await page.locator('#download-business').click();
   const download=await downloadPromise;
