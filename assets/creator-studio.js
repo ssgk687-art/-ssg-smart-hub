@@ -37,7 +37,7 @@ bn:'আইডিয়াটি সংরক্ষণ করুন, অন্য
 pt:'Guarde esta ideia, partilhe-a e conte-nos o que acha.',
 id:'Simpan ide ini, bagikan kepada teman, dan beri tahu pendapat Anda.'
 };
-let currentLang='en',postDraft='',bioDraft='',contentTouched=false;
+let currentLang='en',postDraft='',bioDraft='',contentTouched=false,bioLanguageTouched=false;
 const langNames={en:'English',zh:'中文',hi:'हिन्दी',es:'Español',ar:'العربية',fr:'Français',bn:'বাংলা',pt:'Português',id:'Bahasa Indonesia',ur:'اردو'};
 const fieldPlaceholders={
 en:{name:'Example: Faizan Studio',niche:'Example: handmade gifts'},
@@ -76,7 +76,7 @@ function applyLanguage(lang){
  const labels=toneLabels[currentLang]||toneLabels.en;
  for(const option of $('creator-tone').options)option.textContent=labels[option.value]||option.value;
  if(!contentTouched)$('content-language').value=currentLang;
- $('bio-language').value=currentLang;
+ if(!bioLanguageTouched)$('bio-language').value=currentLang;
  if(postDraft)$('creator-result').textContent=postDraft;
  if(bioDraft)$('bio-result').textContent=bioDraft;
 }
@@ -142,6 +142,7 @@ $('download-post').addEventListener('click',()=>downloadText(postDraft,'social-c
 $('download-bio').addEventListener('click',()=>downloadText(bioDraft,'profile-bio-suggestions.txt',$('bio-status')));
 $('clear-post').addEventListener('click',()=>{$('creator-topic').value='';postDraft='';$('creator-result').textContent=t('emptyResult');$('creator-status').textContent=t('cleared');$('copy-post').disabled=true;$('download-post').disabled=true;});
 $('content-language').addEventListener('change',()=>{contentTouched=true;});
+$('bio-language').addEventListener('change',()=>{bioLanguageTouched=true;});
 document.addEventListener('ssg:languagechange',event=>applyLanguage(event.detail?.language||getLang()));
 applyLanguage(getLang());
 })();
