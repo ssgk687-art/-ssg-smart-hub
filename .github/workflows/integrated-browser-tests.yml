@@ -31,7 +31,7 @@ jobs:
       - name: Install Chromium, Firefox and WebKit
         run: npx playwright install --with-deps chromium firefox webkit
       - name: Run the complete suite on every configured profile
-        run: npm run test:compat
+        run: bash tests/run-ten-tool-audits.sh
       - name: Publish compatibility summary
         if: always()
         env:
@@ -62,7 +62,7 @@ jobs:
               '',
               'Download the Playwright report and trace artifacts to identify the failing profile and test.',
               'This workflow reports evidence. It does not claim that an AI repair was applied or that an unverified change was released.'
-            ].join('\n');
+            ].join('\\n');
             const { data: issues } = await github.rest.issues.listForRepo({
               ...context.repo, state: 'open', per_page: 100
             });
