@@ -18,8 +18,9 @@ const pages = [
   { name: 'Idea Generator', path: '/idea-generator.html' }
 ];
 
-test.skip(({ project }) => project.name !== 'chromium-desktop',
-  'The full viewport matrix runs once in Chromium; cross-browser functional coverage is provided by the shared suite.');
+// Built-in fixtures are used here; project is available through testInfo, not fixtures.
+test.skip(({ browserName, isMobile }) => browserName !== 'chromium' || isMobile,
+  'The full viewport matrix runs once in Chromium desktop; shared functional tests cover other profiles.');
 
 for (const item of pages) {
   test(`responsive layout: ${item.name} fits phone, tablet and desktop widths`, async ({ page }) => {
