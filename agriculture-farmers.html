@@ -97,7 +97,7 @@ $('build').addEventListener('click',()=>{
  'Crop / activity: '+crop,
  'Crop stage: '+$('stage').value,
  'Field area: '+($('area').value.trim()||'Not provided'),
- 'Observation date: '+($('date').value||new Date().toISOString().slice(0,10)),
+ 'Observation date: '+($('date').value||(()=>{const now=new Date();return now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');})()),
  '',
  'FIELD CHECKS:',
  ...[...document.querySelectorAll('#checks input')].map(x=>(x.checked?'[x] ':'[ ] ')+x.value),
@@ -113,8 +113,13 @@ $('download').addEventListener('click',()=>{
  if(!reportText)return;const blob=new Blob([reportText],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);
  const a=document.createElement('a');a.href=url;a.download='ssg-farmer-field-notes.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
+// Any edit after report generation invalidates the downloadable snapshot.
+const reportInputs=[$('country'),$('crop'),$('stage'),$('area'),$('date'),$('observations'),...document.querySelectorAll('#checks input')];
+reportInputs.forEach(input=>input.addEventListener('input',invalidateReport));
+reportInputs.forEach(input=>input.addEventListener('change',invalidateReport));
+function invalidateReport(){if(!reportText)return;reportText='';$('download').disabled=true;$('report').textContent='Changes detected. Create the field report again before downloading.';}
 $('print').addEventListener('click',()=>window.print());
-$('back').addEventListener('click',()=>{if(history.length>1)history.back();else location.href='./index.html';});
+$('back').addEventListener('click',()=>{const ref=document.referrer;let sameOrigin=false;try{sameOrigin=!!ref&&new URL(ref).origin===location.origin;}catch(_){}if(sameOrigin)history.back();else location.href='./index.html';});
 const lang=(()=>{try{return localStorage.getItem('ssg-language')||'en'}catch(_){return'en'}})();
 if(lang==='ur'||lang==='ar'){document.documentElement.dir='rtl';document.documentElement.lang=lang;}
 })();

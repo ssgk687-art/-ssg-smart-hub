@@ -84,6 +84,19 @@ test('field report validates required crop and downloads exact local notes', asy
   expect(text).not.toContain('[x] Irrigation source and water quality reviewed');
 });
 
+test('editing field data invalidates the old report and prevents stale downloads', async ({ page }) => {
+  await page.locator('#crop').fill('Wheat');
+  await page.locator('#observations').fill('First observation');
+  await page.locator('#build').click();
+  await expect(page.locator('#download')).toBeEnabled();
+  await page.locator('#observations').fill('Updated observation');
+  await expect(page.locator('#download')).toBeDisabled();
+  await expect(page.locator('#report')).toContainText('Changes detected.');
+  await page.locator('#build').click();
+  await expect(page.locator('#report')).toContainText('Updated observation');
+  await expect(page.locator('#download')).toBeEnabled();
+});
+
 test('inputs are bounded and all core actions are accessible', async ({ page }) => {
   await expect(page.locator('#crop')).toHaveAttribute('maxlength', '80');
   await expect(page.locator('#observations')).toHaveAttribute('maxlength', '1200');
