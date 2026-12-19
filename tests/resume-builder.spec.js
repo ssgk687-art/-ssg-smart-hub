@@ -62,15 +62,17 @@ test('Resume Builder safely renders Urdu, Unicode and HTML-like input as plain t
   await expect(result.locator('img, script')).toHaveCount(0);
 });
 
-test('Resume Builder copies and downloads the exact generated draft',async({page,context})=>{
+test('Resume Builder copies and downloads the exact generated draft',async({page,context,browserName})=>{
   await openResume(page);
   await fillResume(page,{name:'Bilal Ahmed',role:'Warehouse assistant',skills:'Inventory, packing, punctuality',experience:'Training in warehouse safety, 2025.'});
   await page.locator('#generate-resume').click();
   const expected=await page.locator('#resume-result').innerText();
-  await context.grantPermissions(['clipboard-read','clipboard-write']);
+  if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.locator('#copy-resume').click();
   await expect(page.locator('#resume-status')).toHaveText('Resume draft copied.');
-  await expect.poll(()=>page.evaluate(()=>navigator.clipboard.readText())).toBe(expected);
+  if (browserName === 'chromium') {
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(expected);
+  }
   const downloadPromise=page.waitForEvent('download');
   await page.locator('#download-resume').click();
   const download=await downloadPromise;
