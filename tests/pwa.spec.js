@@ -47,8 +47,17 @@ test('offline notice follows real network state and current language',async({pag
   await expect(page.locator('#offline-notice')).toBeHidden();
 });
 
-test('install button appears only after an install prompt and is consumed once',async({page})=>{
+test('install button uses the native prompt on supported browsers and guidance on iOS Safari',async({page})=>{
   const install=page.locator('#install-app');
+  const isIOS=await page.evaluate(()=>/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
+  if(isIOS){
+    await expect(install).toBeVisible();
+    await expect(install).toContainText('Home Screen');
+    await install.click();
+    await expect(page.locator('#ios-install-help')).toBeVisible();
+    await expect(page.locator('#ios-install-help')).toContainText('Safari');
+    return;
+  }
   await expect(install).toBeHidden();
   await page.evaluate(()=>{
     const prompt=new Event('beforeinstallprompt',{cancelable:true});
@@ -83,6 +92,19 @@ test('all ten language choices apply locale, direction and complete shared copy'
   await expect(page.locator('#offline-notice')).toHaveText('Estás sin conexión. Usa la aplicación guardada cuando esté disponible.');
   await page.locator('#language-picker').selectOption('pt');
   await expect(page.locator('#offline-notice')).toHaveText('Você está offline. Use o aplicativo salvo quando estiver disponível.');
+});
+
+test('iOS install instructions follow the selected app language',async({page})=>{
+  const isIOS=await page.evaluate(()=>/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
+  test.skip(!isIOS,'iOS-specific install instructions');
+  const labels={en:'Add to Home Screen',zh:'添加到主屏幕',hi:'होम स्क्रीन पर जोड़ें',es:'Añadir a pantalla de inicio',ar:'إضافة إلى الشاشة الرئيسية',fr:"Ajouter à l’écran d’accueil",bn:'হোম স্ক্রিনে যোগ করুন',pt:'Adicionar à Tela de Início',id:'Tambahkan ke Layar Utama',ur:'ہوم اسکرین پر شامل کریں'};
+  for(const language of Object.keys(labels)){
+    await page.locator('#language-picker').selectOption(language);
+    await expect(page.locator('#install-app')).toHaveText(labels[language]);
+  }
+  await page.locator('#install-app').click();
+  await expect(page.locator('#ios-install-help')).toBeVisible();
+  await expect(page.locator('#ios-install-help')).not.toBeEmpty();
 });
 
 test('update action remains hidden until a new worker is available',async({page})=>{
