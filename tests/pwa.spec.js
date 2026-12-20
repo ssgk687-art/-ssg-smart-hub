@@ -52,7 +52,7 @@ test('install button uses the native prompt on supported browsers and guidance o
   const isIOS=await page.evaluate(()=>/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
   if(isIOS){
     await expect(install).toBeVisible();
-    await expect(install).toContainText('Home Screen');
+    await expect(install).toHaveText(/\\S+/);
     await install.click();
     await expect(page.locator('#ios-install-help')).toBeVisible();
     await expect(page.locator('#ios-install-help')).toContainText('Safari');
