@@ -47,56 +47,38 @@
   if (languagePicker) languagePicker.addEventListener('change', () => window.SSGI18N?.setLanguage(languagePicker.value));
   if (!dashboard || !stage || !title || !back) return;
 
-  dashboard.addEventListener('click', (event) => {
-    const card = event.target.closest('[data-tool-card]');
-    if (!card) return;
-    const heading = card.querySelector('.tool-name');
-    if (!heading) return;
-    activeToolKey = card.getAttribute('data-tool-card');
-    if (activeToolKey === 'ideas') {
-      window.location.assign('./idea-generator.html');
-      return;
-    }
-    if (activeToolKey === 'resume') {
-      window.location.assign('./resume-builder.html');
-      return;
-    }
-    if (activeToolKey === 'business') {
-      window.location.assign('./business-writer.html');
-      return;
-    }
-    if (activeToolKey === 'planner') {
-      window.location.assign('./planner-studio.html');
-      return;
-    }
-    if (activeToolKey === 'creator') {
-      window.location.assign('./creator-studio.html');
-      return;
-    }
-    if (activeToolKey === 'image') {
-      window.location.assign('./v2/index.html');
-      return;
-    }
-    if (activeToolKey === 'pdf') {
-      window.location.assign('./pdf-studio.html');
-      return;
-    }
-    if (activeToolKey === 'qr') {
-      window.location.assign('./qr-studio.html');
-      return;
-    }
-    if (activeToolKey === 'news') {
-      window.location.assign('./news-studio.html');
-      return;
-    }
-    if (activeToolKey === 'agriculture') {
-      window.location.assign('./agriculture-farmers.html');
-      return;
-    }
-    title.textContent = window.SSGI18N?.t(activeToolKey) || heading.textContent.trim();
-    dashboard.hidden = true;
-    stage.hidden = false;
-    back.focus();
+  // Bind each native button directly. This avoids delegated-event target
+  // inconsistencies in WebKit touch/device emulation and keeps keyboard activation native.
+  const destinations = {
+    ideas: './idea-generator.html',
+    resume: './resume-builder.html',
+    business: './business-writer.html',
+    planner: './planner-studio.html',
+    creator: './creator-studio.html',
+    image: './v2/index.html',
+    pdf: './pdf-studio.html',
+    qr: './qr-studio.html',
+    news: './news-studio.html',
+    agriculture: './agriculture-farmers.html'
+  };
+
+  cards.forEach(card => {
+    card.addEventListener('click', () => {
+      const key = card.getAttribute('data-tool-card');
+      if (!key) return;
+      const destination = destinations[key];
+      if (destination) {
+        window.location.href = destination;
+        return;
+      }
+      const heading = card.querySelector('.tool-name');
+      if (!heading) return;
+      activeToolKey = key;
+      title.textContent = window.SSGI18N?.t(key) || heading.textContent.trim();
+      dashboard.hidden = true;
+      stage.hidden = false;
+      back.focus();
+    });
   });
 
   back.addEventListener('click', () => {
