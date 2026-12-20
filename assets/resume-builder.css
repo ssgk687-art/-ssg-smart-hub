@@ -1,6 +1,6 @@
 :root{color-scheme:dark;--bg:#0b1220;--panel:#131f31;--panel2:#1a2a40;--line:#2b3d55;--text:#f4f7fb;--muted:#a8b6c9;--accent:#8ed8c4;--accentText:#08251f}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}button,input,select,textarea{font:inherit}button,a,select{touch-action:manipulation}
-.resume-app{width:min(100%,760px);min-height:100dvh;margin:auto;padding:14px 14px 28px}
+.resume-app{width:min(100%,760px);min-height:100vh;min-height:100dvh;margin:auto;padding:14px 14px 28px}
 .topbar{display:flex;align-items:center;gap:11px;padding:7px 0 15px;border-bottom:1px solid var(--line)}
 .back-link{display:inline-flex;align-items:center;gap:5px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);font-size:12px;font-weight:750;text-decoration:none;white-space:nowrap}
 .brand{flex:1;min-width:0}.brand small{display:block;color:var(--accent);font-size:9px;font-weight:850;letter-spacing:.13em}.brand h1{margin:2px 0 0;font-size:19px;line-height:1.2}
