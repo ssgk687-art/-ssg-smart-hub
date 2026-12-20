@@ -84,10 +84,19 @@ test('Business Writer copies and downloads the exact draft', async ({ page, cont
   await fillBusiness(page,'Organic dates','naturally sweet energy');
   await page.locator('#generate-business').click();
   const expected=await page.locator('#business-result').innerText();
-  await context.grantPermissions(['clipboard-read','clipboard-write']);
+  await page.evaluate(() => {
+    window.__ssgClipboardText = '';
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async text => { window.__ssgClipboardText = text; },
+        readText: async () => window.__ssgClipboardText
+      }
+    });
+  });
   await page.locator('#copy-business').click();
   await expect(page.locator('#business-status')).toHaveText('Draft copied.');
-  await expect.poll(()=>page.evaluate(()=>navigator.clipboard.readText())).toBe(expected);
+  await expect.poll(()=>page.evaluate(()=>window.__ssgClipboardText)).toBe(expected);
   const downloadPromise=page.waitForEvent('download');
   await page.locator('#download-business').click();
   const download=await downloadPromise;
