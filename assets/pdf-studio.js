@@ -43,7 +43,27 @@ function renderQueue(target,queue,kind){
  }
 }
 function appendFiles(input,queue,target,kind){const incoming=[...input.files];if(kind==='pdf'&&incoming.some(f=>!isPdf(f))){say('Only PDF files are supported.');input.value='';return}queue.push(...incoming);renderQueue(target,queue,kind);input.value=''}
-async function convertWebp(data){const bitmap=await createImageBitmap(new Blob([data],{type:'image/webp'})),canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;canvas.getContext('2d').drawImage(bitmap,0,0);const blob=await new Promise(r=>canvas.toBlob(r,'image/jpeg',.95));bitmap.close?.();return new Uint8Array(await blob.arrayBuffer())}
+async function convertWebp(data){
+ const source=new Blob([data],{type:'image/webp'}),canvas=document.createElement('canvas');
+ let width=0,height=0,draw=null;
+ if(typeof createImageBitmap==='function'){
+  try{const bitmap=await createImageBitmap(source);width=bitmap.width;height=bitmap.height;draw=ctx=>ctx.drawImage(bitmap,0,0);canvas.width=width;canvas.height=height;draw(canvas.getContext('2d'));bitmap.close?.();}
+  catch(_){draw=null;}
+ }
+ if(!draw){
+  const url=URL.createObjectURL(source);
+  try{
+   const image=new Image();
+   await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(new Error('This browser could not decode the WebP image.'));image.src=url;});
+   width=image.naturalWidth;height=image.naturalHeight;canvas.width=width;canvas.height=height;
+   canvas.getContext('2d').drawImage(image,0,0);
+  }finally{URL.revokeObjectURL(url);}
+ }
+ if(!canvas.width||!canvas.height)throw new Error('The WebP image could not be converted.');
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.95));
+ if(!blob)throw new Error('This browser could not export the converted image.');
+ return new Uint8Array(await blob.arrayBuffer());
+}
 async function loadPdf(file){if(!isPdf(file))throw Error('Choose a valid PDF file.');return lib().PDFDocument.load(await bytes(file))}
 async function previewPdf(file,target,infoTarget){if(window.pdfjsLib)window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';target.replaceChildren();infoTarget.replaceChildren();if(!window.pdfjsLib){infoTarget.textContent='Preview engine is unavailable. You can still use PDF editing tools.';return}try{const raw=await bytes(file),task=window.pdfjsLib.getDocument({data:raw}),pdf=await task.promise;const meta=await pdf.getMetadata().catch(()=>({info:{}}));const info=meta.info||{};const lines=[['File',file.name],['File size',(file.size/1024).toFixed(1)+' KB'],['Pages',pdf.numPages],['Title',info.Title||'—'],['Author',info.Author||'—']];lines.forEach(([k,v])=>{const p=document.createElement('p');p.textContent=k+': '+v;infoTarget.append(p)});for(let n=1;n<=Math.min(pdf.numPages,20);n++){const page=await pdf.getPage(n),vp=page.getViewport({scale:.42}),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');canvas.width=vp.width;canvas.height=vp.height;await page.render({canvasContext:ctx,viewport:vp}).promise;const card=document.createElement('div');card.className='preview-card';const caption=document.createElement('span');caption.textContent='Page '+n;card.append(canvas,caption);target.append(card)}if(pdf.numPages>20){const p=document.createElement('p');p.className='muted';p.textContent='Showing first 20 of '+pdf.numPages+' pages.';target.append(p)}}catch(e){infoTarget.textContent='Preview unavailable: '+e.message}}
 document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b===btn));document.querySelectorAll('[data-panel]').forEach(p=>{p.hidden=p.dataset.panel!==btn.dataset.tab;p.classList.toggle('active',!p.hidden)});say('')}));
