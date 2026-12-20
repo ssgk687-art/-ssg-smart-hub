@@ -111,7 +111,7 @@ test('Planner copies the exact plan and Clear resets the workspace', async ({ pa
   await page.locator('#planner-topic').fill('local flower shop');
   await page.locator('#generate-plan').click();
   const expected = await page.locator('#planner-result').innerText();
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.evaluate(() => { let copied = ''; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async value => { copied = value; }, readText: async () => copied } }); });
   await page.locator('#copy-plan').click();
   await expect(page.locator('#planner-status')).toHaveText('Plan copied.');
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(expected);
