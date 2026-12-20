@@ -10,6 +10,8 @@ on:
       - 'assets/pdf-studio.*'
       - 'assets/dashboard.js'
       - 'tests/pdf-studio.spec.js'
+      - 'assets/responsive-system.css'
+      - 'tests/responsive-system.spec.js'
       - '.github/workflows/pdf-studio.yml'
 jobs:
   pdf-studio:
@@ -21,4 +23,4 @@ jobs:
           node-version: 22
       - run: npm install --no-save @playwright/test http-server
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test tests/pdf-studio.spec.js --project=mobile-chromium
+      - run: npx playwright test tests/pdf-studio.spec.js --project=chromium-android-pixel
