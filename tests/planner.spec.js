@@ -111,10 +111,19 @@ test('Planner copies the exact plan and Clear resets the workspace', async ({ pa
   await page.locator('#planner-topic').fill('local flower shop');
   await page.locator('#generate-plan').click();
   const expected = await page.locator('#planner-result').innerText();
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.evaluate(() => {
+    window.__ssgClipboardText = '';
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async text => { window.__ssgClipboardText = text; },
+        readText: async () => window.__ssgClipboardText
+      }
+    });
+  });
   await page.locator('#copy-plan').click();
   await expect(page.locator('#planner-status')).toHaveText('Plan copied.');
-  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(expected);
+  await expect.poll(() => page.evaluate(() => window.__ssgClipboardText)).toBe(expected);
 
   await page.locator('#clear-plan').click();
   await expect(page.locator('#planner-result')).toHaveText('Your seven-day plan will appear here.');
