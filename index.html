@@ -17,7 +17,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
 body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-.app{width:min(100%,480px);min-height:100dvh;margin:0 auto;padding:18px 16px 24px}
+.app{width:min(100%,480px);min-height:100vh;min-height:100dvh;margin:0 auto;padding:18px 16px 24px}
 .header{display:flex;align-items:center;gap:12px;padding:8px 2px 20px;border-bottom:1px solid var(--line)}
 .logo{width:46px;height:46px;object-fit:contain;border-radius:13px;background:#e7e9ed;padding:5px}
 .brand{min-width:0;flex:1}
@@ -36,7 +36,7 @@ body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 .search-clear{flex-shrink:0;border:1px solid var(--line);border-radius:11px;padding:0 12px;background:var(--surface2);color:var(--text);font:inherit;font-size:12px;cursor:pointer}
 .search-feedback{min-height:16px;margin:0;color:var(--muted);font-size:11px}
 .tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-.tool-card{text-decoration:none;-webkit-tap-highlight-color:transparent}.tool-card{--tile-a:#7040c8;--tile-b:#d84bd5;appearance:none;width:100%;min-height:112px;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;padding:13px;text-align:start;color:#fff;background:linear-gradient(135deg,var(--tile-a),var(--tile-b));border:1px solid #ffffff80;border-radius:17px;box-shadow:0 7px 16px color-mix(in srgb,var(--tile-a) 24%,transparent),inset 0 1px 0 #ffffff70;cursor:pointer;overflow:hidden;position:relative;isolation:isolate;transition:transform .2s ease,box-shadow .2s ease,filter .2s ease}
+.tool-card{text-decoration:none;-webkit-tap-highlight-color:transparent}.tool-card{box-shadow:0 7px 16px #0002,inset 0 1px 0 #ffffff70;--tile-a:#7040c8;--tile-b:#d84bd5;appearance:none;width:100%;min-height:112px;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;padding:13px;text-align:start;color:#fff;background:linear-gradient(135deg,var(--tile-a),var(--tile-b));border:1px solid #ffffff80;border-radius:17px;box-shadow:0 7px 16px color-mix(in srgb,var(--tile-a) 24%,transparent),inset 0 1px 0 #ffffff70;cursor:pointer;overflow:hidden;position:relative;isolation:isolate;transition:transform .2s ease,box-shadow .2s ease,filter .2s ease}
 .tool-card::after{content:"";position:absolute;inset:auto -22px -42px auto;width:112px;height:112px;border-radius:50%;background:#ffffff20;z-index:-1}
 .tool-card:active{transform:scale(.975)}
 .tool-card:focus-visible,.back:focus-visible{outline:3px solid #f5b942;outline-offset:3px}
@@ -111,6 +111,7 @@ body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
     <p id="offline-notice" class="app-notice" data-i18n="offline" hidden>آپ آف لائن ہیں۔ محفوظ شدہ ایپ دستیاب ہونے پر استعمال کریں۔</p>
     <button id="update-app" class="app-notice action" type="button" data-i18n="update" hidden>نئی اپڈیٹ دستیاب ہے — اپڈیٹ کریں</button>
     <button id="install-app" class="app-notice action" type="button" data-i18n="install" hidden>ایپ انسٹال کریں</button>
+    <p id="ios-install-help" class="app-notice" role="status" aria-live="polite" hidden></p>
   </section>
 
   <section id="dashboard" aria-labelledby="tools-heading">
