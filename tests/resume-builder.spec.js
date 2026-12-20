@@ -67,10 +67,19 @@ test('Resume Builder copies and downloads the exact generated draft',async({page
   await fillResume(page,{name:'Bilal Ahmed',role:'Warehouse assistant',skills:'Inventory, packing, punctuality',experience:'Training in warehouse safety, 2025.'});
   await page.locator('#generate-resume').click();
   const expected=await page.locator('#resume-result').innerText();
-  await context.grantPermissions(['clipboard-read','clipboard-write']);
+  await page.evaluate(() => {
+    window.__ssgClipboardText = '';
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async text => { window.__ssgClipboardText = text; },
+        readText: async () => window.__ssgClipboardText
+      }
+    });
+  });
   await page.locator('#copy-resume').click();
   await expect(page.locator('#resume-status')).toHaveText('Resume draft copied.');
-  await expect.poll(()=>page.evaluate(()=>navigator.clipboard.readText())).toBe(expected);
+  await expect.poll(()=>page.evaluate(()=>window.__ssgClipboardText)).toBe(expected);
   const downloadPromise=page.waitForEvent('download');
   await page.locator('#download-resume').click();
   const download=await downloadPromise;
