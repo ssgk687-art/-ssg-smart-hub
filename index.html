@@ -33,7 +33,7 @@ body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 .search-clear{flex-shrink:0;border:1px solid var(--line);border-radius:11px;padding:0 12px;background:var(--surface2);color:var(--text);font:inherit;font-size:12px;cursor:pointer}
 .search-feedback{min-height:16px;margin:0;color:var(--muted);font-size:11px}
 .tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-.tool-card{--tile-a:#7040c8;--tile-b:#d84bd5;appearance:none;width:100%;min-height:112px;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;padding:13px;text-align:start;color:#fff;background:linear-gradient(135deg,var(--tile-a),var(--tile-b));border:1px solid #ffffff80;border-radius:17px;box-shadow:0 7px 16px color-mix(in srgb,var(--tile-a) 24%,transparent),inset 0 1px 0 #ffffff70;cursor:pointer;overflow:hidden;position:relative;isolation:isolate;transition:transform .2s ease,box-shadow .2s ease,filter .2s ease}
+.tool-card{text-decoration:none;-webkit-tap-highlight-color:transparent}.tool-card{--tile-a:#7040c8;--tile-b:#d84bd5;appearance:none;width:100%;min-height:112px;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;padding:13px;text-align:start;color:#fff;background:linear-gradient(135deg,var(--tile-a),var(--tile-b));border:1px solid #ffffff80;border-radius:17px;box-shadow:0 7px 16px color-mix(in srgb,var(--tile-a) 24%,transparent),inset 0 1px 0 #ffffff70;cursor:pointer;overflow:hidden;position:relative;isolation:isolate;transition:transform .2s ease,box-shadow .2s ease,filter .2s ease}
 .tool-card::after{content:"";position:absolute;inset:auto -22px -42px auto;width:112px;height:112px;border-radius:50%;background:#ffffff20;z-index:-1}
 .tool-card:active{transform:scale(.975)}
 .tool-card:focus-visible,.back:focus-visible{outline:3px solid #f5b942;outline-offset:3px}
@@ -124,16 +124,16 @@ body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
       <p id="search-feedback" class="search-feedback" aria-live="polite" data-i18n="searchHint">Search by tool name</p>
     </div>
     <div class="tool-grid">
-      <button class="tool-card" type="button" data-tool-card="image"><span class="tool-icon" aria-hidden="true">🎨</span><span class="tool-name" data-i18n="image">امیج ٹولز</span></button>
-      <button class="tool-card" type="button" data-tool-card="pdf"><span class="tool-icon" aria-hidden="true">📄</span><span class="tool-name" data-i18n="pdf">پی ڈی ایف ٹولز</span></button>
-      <button class="tool-card" type="button" data-tool-card="qr"><span class="tool-icon" aria-hidden="true">🔳</span><span class="tool-name" data-i18n="qr">کیو آر ٹولز</span></button>
-      <button class="tool-card" type="button" data-tool-card="agriculture"><span class="tool-icon" aria-hidden="true">🌱</span><span class="tool-name" data-i18n="agriculture">زراعت اور کسان</span></button>
-      <button class="tool-card" type="button" data-tool-card="news"><span class="tool-icon" aria-hidden="true">📰</span><span class="tool-name" data-i18n="news">خبریں اور معلومات</span></button>
-      <button class="tool-card" type="button" data-tool-card="creator"><span class="tool-icon" aria-hidden="true">🎬</span><span class="tool-name" data-i18n="creator">کریئیٹر اسٹوڈیو</span></button>
-      <button class="tool-card" type="button" data-tool-card="planner"><span class="tool-icon" aria-hidden="true">🗓️</span><span class="tool-name" data-i18n="planner">7 دن کا پلانر</span></button>
-      <button class="tool-card" type="button" data-tool-card="business"><span class="tool-icon" aria-hidden="true">✍️</span><span class="tool-name" data-i18n="business">بزنس رائٹر</span></button>
-      <button class="tool-card" type="button" data-tool-card="resume"><span class="tool-icon" aria-hidden="true">📋</span><span class="tool-name" data-i18n="resume">ریزیومے بلڈر</span></button>
-      <button class="tool-card" type="button" data-tool-card="ideas"><span class="tool-icon" aria-hidden="true">💡</span><span class="tool-name" data-i18n="ideas">آئیڈیا جنریٹر</span></button>
+      <a class="tool-card" href="./v2/index.html" data-tool-card="image"><span class="tool-icon" aria-hidden="true">🎨</span><span class="tool-name" data-i18n="image">امیج ٹولز</span></a>
+      <a class="tool-card" href="./pdf-studio.html" data-tool-card="pdf"><span class="tool-icon" aria-hidden="true">📄</span><span class="tool-name" data-i18n="pdf">پی ڈی ایف ٹولز</span></a>
+      <a class="tool-card" href="./qr-studio.html" data-tool-card="qr"><span class="tool-icon" aria-hidden="true">🔳</span><span class="tool-name" data-i18n="qr">کیو آر ٹولز</span></a>
+      <a class="tool-card" href="./agriculture-farmers.html" data-tool-card="agriculture"><span class="tool-icon" aria-hidden="true">🌱</span><span class="tool-name" data-i18n="agriculture">زراعت اور کسان</span></a>
+      <a class="tool-card" href="./news-studio.html" data-tool-card="news"><span class="tool-icon" aria-hidden="true">📰</span><span class="tool-name" data-i18n="news">خبریں اور معلومات</span></a>
+      <a class="tool-card" href="./creator-studio.html" data-tool-card="creator"><span class="tool-icon" aria-hidden="true">🎬</span><span class="tool-name" data-i18n="creator">کریئیٹر اسٹوڈیو</span></a>
+      <a class="tool-card" href="./planner-studio.html" data-tool-card="planner"><span class="tool-icon" aria-hidden="true">🗓️</span><span class="tool-name" data-i18n="planner">7 دن کا پلانر</span></a>
+      <a class="tool-card" href="./business-writer.html" data-tool-card="business"><span class="tool-icon" aria-hidden="true">✍️</span><span class="tool-name" data-i18n="business">بزنس رائٹر</span></a>
+      <a class="tool-card" href="./resume-builder.html" data-tool-card="resume"><span class="tool-icon" aria-hidden="true">📋</span><span class="tool-name" data-i18n="resume">ریزیومے بلڈر</span></a>
+      <a class="tool-card" href="./idea-generator.html" data-tool-card="ideas"><span class="tool-icon" aria-hidden="true">💡</span><span class="tool-name" data-i18n="ideas">آئیڈیا جنریٹر</span></a>
     </div>
   </section>
 
