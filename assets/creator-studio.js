@@ -117,8 +117,10 @@ function buildBio(){
  $('copy-bio').disabled=false;$('download-bio').disabled=false;
 }
 async function copyText(value,status){
- try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(value);else{const area=document.createElement('textarea');area.value=value;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();const ok=document.execCommand('copy');area.remove();if(!ok)throw new Error('copy failed');}status.textContent=t('copied');}
- catch(_){status.textContent=t('copyFailed');}
+ let copied=false;
+ try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(value);copied=true;}}catch(_){}
+ if(!copied){const area=document.createElement('textarea');area.value=value;area.setAttribute('readonly','');area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();try{copied=document.execCommand('copy');}finally{area.remove();}}
+ status.textContent=copied?t('copied'):t('copyFailed');
 }
 function downloadText(value,name,status){
  if(!value)return;
