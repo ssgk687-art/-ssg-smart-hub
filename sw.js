@@ -39,6 +39,7 @@ const APP_SHELL = [
   'assets/news-studio.js',
   'assets/qr-studio.css',
   'assets/qr-studio.js',
+  'assets/vendor/jsQR-1.4.0.js',
   'site.webmanifest',
   'assets/dashboard.js',
   'assets/i18n.js',
