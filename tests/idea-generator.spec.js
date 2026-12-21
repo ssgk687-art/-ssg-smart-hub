@@ -66,7 +66,7 @@ test('Idea Generator copies and downloads the exact generated text',async({page,
   await page.locator('#idea-topic').fill('learning English');
   await page.locator('#generate-ideas').click();
   const expected=await page.locator('#ideas-result').innerText();
-  await page.addInitScript(() => {
+  await page.evaluate(() => {
     let copiedText = '';
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
       writeText: async (value) => { copiedText = String(value); },
