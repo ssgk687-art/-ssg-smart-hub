@@ -16,6 +16,73 @@ let scanStream = null;
 let scanFrame = 0;
 let scanDetector = null;
 let scanBusy = false;
+const scanCanvas = document.createElement('canvas');
+const scanContext = scanCanvas.getContext('2d', {willReadFrequently:true});
+
+function decodeWithJsQR(source) {
+  if (typeof window.jsQR !== 'function') return null;
+  const width = source.videoWidth || source.naturalWidth || source.width;
+  const height = source.videoHeight || source.naturalHeight || source.height;
+  if (!width || !height || !scanContext) return null;
+  const scale = Math.min(1, 1200 / Math.max(width, height));
+  scanCanvas.width = Math.max(1, Math.round(width * scale));
+  scanCanvas.height = Math.max(1, Math.round(height * scale));
+  scanContext.drawImage(source, 0, 0, scanCanvas.width, scanCanvas.height);
+  const pixels = scanContext.getImageData(0, 0, scanCanvas.width, scanCanvas.height);
+  return window.jsQR(pixels.data, pixels.width, pixels.height, {inversionAttempts:'attemptBoth'})?.data || null;
+}
+
+function loadImageFile(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => { URL.revokeObjectURL(url); resolve(image); };
+    image.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not open this image.')); };
+    image.src = url;
+  });
+}
+
+async function decodeQrFile(file) {
+  if ('BarcodeDetector' in window) {
+    try {
+      const detector = new window.BarcodeDetector({formats:['qr_code']});
+      if (typeof createImageBitmap === 'function') {
+        const bitmap = await createImageBitmap(file);
+        try {
+          const codes = await detector.detect(bitmap);
+          if (codes.length) return codes[0].rawValue;
+        } finally { bitmap.close?.(); }
+      } else {
+        const image = await loadImageFile(file);
+        const codes = await detector.detect(image);
+        if (codes.length) return codes[0].rawValue;
+      }
+    } catch (_) {}
+  }
+  const image = await loadImageFile(file);
+  return decodeWithJsQR(image);
+}
+
+async function copyTextCompat(text) {
+  if (navigator.clipboard?.writeText) {
+    try { await navigator.clipboard.writeText(text); return; } catch (_) {}
+  }
+  const field = document.createElement('textarea');
+  field.value = text;
+  field.setAttribute('readonly', '');
+  field.style.position = 'fixed';
+  field.style.top = '0';
+  field.style.left = '0';
+  field.style.opacity = '0.01';
+  field.style.fontSize = '16px';
+  document.body.appendChild(field);
+  field.focus();
+  field.select();
+  field.setSelectionRange(0, field.value.length);
+  const copied = document.execCommand('copy');
+  field.remove();
+  if (!copied) throw new Error('Clipboard access is unavailable in this browser.');
+}
 const escapeWifi = value => String(value).replace(/([\\;,:"])/g, '\\$1');
 const value = id => $(id).value.trim();
 const setStatus = message => { status.textContent = message; };
@@ -160,7 +227,7 @@ $('qr-logo').addEventListener('change',()=>{
   const reader=new FileReader();reader.onload=()=>{logoData=String(reader.result);$('logo-name').textContent=file.name;if(currentPayload)generateFromPayload();};reader.readAsDataURL(file);
 });
 document.querySelectorAll('[data-format]').forEach(button=>button.addEventListener('click',()=>download(button.dataset.format)));
-$('copy-content').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(currentPayload);setStatus('QR content copied.');}catch(_){setStatus('Clipboard access is unavailable in this browser.');}});
+$('copy-content').addEventListener('click',async()=>{try{await copyTextCompat(currentPayload);setStatus('QR content copied.');}catch(error){setStatus(error.message||'Clipboard access is unavailable in this browser.');}});
 $('reset-qr').addEventListener('click',()=>{
   form.reset();activeType='text';currentPayload='';logoData='';$('logo-name').textContent='Choose a small PNG, JPG or WebP logo';
   document.querySelectorAll('[data-type]').forEach(button=>button.classList.toggle('active',button.dataset.type==='text'));
@@ -171,12 +238,18 @@ function showScanResult(text){
   if(!text)return;
   $('scan-text').textContent=text;$('scan-result').hidden=false;setScanStatus('QR code detected successfully.');
 }
-$('copy-scan').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('scan-text').textContent);setScanStatus('Scanned content copied.');}catch(_){setScanStatus('Clipboard access is unavailable.');}});
+$('copy-scan').addEventListener('click',async()=>{try{await copyTextCompat($('scan-text').textContent);setScanStatus('Scanned content copied.');}catch(error){setScanStatus(error.message||'Clipboard access is unavailable.');}});
 async function detectVideoFrame(){
-  if(!scanStream||!scanDetector||scanBusy)return;
+  if(!scanStream||scanBusy)return;
   scanBusy=true;
-  try{const codes=await scanDetector.detect($('scanner-video'));if(codes.length){showScanResult(codes[0].rawValue);stopCamera();}}
-  catch(_){}
+  try{
+    let result='';
+    if(scanDetector){
+      try{const codes=await scanDetector.detect($('scanner-video'));if(codes.length)result=codes[0].rawValue;}catch(_){}
+    }
+    if(!result) result=decodeWithJsQR($('scanner-video'))||'';
+    if(result){showScanResult(result);stopCamera();}
+  }catch(_){}
   scanBusy=false;
   if(scanStream)scanFrame=requestAnimationFrame(detectVideoFrame);
 }
@@ -187,23 +260,32 @@ function stopCamera(){
   $('start-scan').disabled=false;$('stop-scan').disabled=true;
 }
 $('start-scan').addEventListener('click',async()=>{
-  if(!('BarcodeDetector' in window)){setScanStatus('Live camera scanning is not supported by this browser. Try Scan an image, or use a browser with BarcodeDetector support.');return;}
   if(!navigator.mediaDevices?.getUserMedia){setScanStatus('Camera access requires a secure HTTPS connection and browser permission.');return;}
   try{
-    const supported=await window.BarcodeDetector.getSupportedFormats();
-    if(!supported.includes('qr_code'))throw new Error('QR scanning is not supported by this camera browser.');
-    scanDetector=new window.BarcodeDetector({formats:['qr_code']});
+    scanDetector=null;
+    if('BarcodeDetector' in window){
+      try{
+        const supported=await window.BarcodeDetector.getSupportedFormats();
+        if(supported.includes('qr_code'))scanDetector=new window.BarcodeDetector({formats:['qr_code']});
+      }catch(_){}
+    }
+    if(!scanDetector&&typeof window.jsQR!=='function')throw new Error('QR scanning engine could not load. Check your internet connection and try again.');
     scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
-    $('scanner-video').srcObject=scanStream;$('scanner-video').hidden=false;await $('scanner-video').play();
-    $('start-scan').disabled=true;$('stop-scan').disabled=false;setScanStatus('Camera is active. Point it at a QR code.');detectVideoFrame();
+    $('scanner-video').srcObject=scanStream;$('scanner-video').hidden=false;
+    $('scanner-video').playsInline=true;$('scanner-video').muted=true;
+    await $('scanner-video').play();
+    $('start-scan').disabled=true;$('stop-scan').disabled=false;
+    setScanStatus('Camera is active. Point it at a QR code.');detectVideoFrame();
   }catch(error){stopCamera();setScanStatus(error.name==='NotAllowedError'?'Camera permission was denied. Allow camera access in browser settings and try again.':error.message||'Could not start the camera.');}
 });
 $('stop-scan').addEventListener('click',()=>{stopCamera();setScanStatus('Camera stopped.');});
 $('scan-image').addEventListener('change',async()=>{
   const file=$('scan-image').files[0];if(!file)return;
-  if(!('BarcodeDetector' in window)){setScanStatus('Image QR scanning is not supported in this browser.');return;}
-  try{const detector=new window.BarcodeDetector({formats:['qr_code']});const bitmap=await createImageBitmap(file);const codes=await detector.detect(bitmap);bitmap.close?.();if(codes.length)showScanResult(codes[0].rawValue);else setScanStatus('No QR code was found in this image.');}
-  catch(_){setScanStatus('Could not scan this image in the current browser.');}
+  try{
+    const result=await decodeQrFile(file);
+    if(result)showScanResult(result);
+    else setScanStatus('No QR code was found in this image.');
+  }catch(error){setScanStatus(error.message||'Could not scan this image in the current browser.');}
 });
 window.addEventListener('pagehide',stopCamera);
 })();

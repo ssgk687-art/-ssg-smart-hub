@@ -10,7 +10,7 @@ module.exports = defineConfig({
     baseURL: 'http://127.0.0.1:4173',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
-    video: 'retain-on-failure'
+    video: 'off'
   },
   // Shared regression suites run against each browser/device profile.
   // Profiles are emulations, not physical-device certification.

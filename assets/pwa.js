@@ -9,6 +9,24 @@
   let reloading = false;
   // The first controllerchange is the initial takeover, not an app update.
   let hasController = Boolean(navigator.serviceWorker && navigator.serviceWorker.controller);
+  const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isStandalone = navigator.standalone === true
+    || Boolean(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  const iosHelp = document.getElementById('ios-install-help');
+
+  const showIOSInstall = () => {
+    if (!isIOS || isStandalone || !installButton) return;
+    installButton.hidden = false;
+    installButton.textContent = window.SSGI18N?.iosInstallLabel?.() || 'Add to Home Screen';
+    if (iosHelp && !iosHelp.hidden) {
+      iosHelp.textContent = window.SSGI18N?.iosInstallHelp?.()
+        || 'In Safari, tap Share, then choose Add to Home Screen.';
+    }
+  };
+
+  showIOSInstall();
+  document.addEventListener('ssg:languagechange', showIOSInstall);
 
   const setOfflineState = () => {
     if (offlineNotice) offlineNotice.hidden = navigator.onLine;
@@ -31,6 +49,14 @@
 
   if (installButton) {
     installButton.addEventListener('click', async () => {
+      if (isIOS && !isStandalone) {
+        if (iosHelp) {
+          iosHelp.textContent = window.SSGI18N?.iosInstallHelp?.()
+            || 'In Safari, tap Share, then choose Add to Home Screen.';
+          iosHelp.hidden = false;
+        }
+        return;
+      }
       if (!installPrompt) return;
       const promptEvent = installPrompt;
       installPrompt = null;

@@ -50,6 +50,8 @@
   dashboard.addEventListener('click', (event) => {
     const card = event.target.closest('[data-tool-card]');
     if (!card) return;
+    // Tool cards are native links so navigation works consistently in WebKit and installed PWAs.
+    if (card.tagName === 'A') return;
     const heading = card.querySelector('.tool-name');
     if (!heading) return;
     activeToolKey = card.getAttribute('data-tool-card');

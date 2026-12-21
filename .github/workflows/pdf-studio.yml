@@ -21,4 +21,4 @@ jobs:
           node-version: 22
       - run: npm install --no-save @playwright/test http-server
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test tests/pdf-studio.spec.js --project=mobile-chromium
+      - run: npx playwright test tests/pdf-studio.spec.js --project=chromium-android-pixel
