@@ -80,7 +80,13 @@ test('Business Writer safely renders Urdu, Unicode and HTML-like input as plain 
 });
 
 test('Business Writer copies and downloads the exact draft', async ({ page }) => {
-  await page.addInitScript(() => {\n    let copiedText = '';\n    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {\n      writeText: async (value) => { copiedText = String(value); },\n      readText: async () => copiedText\n    }});\n  });\n  await openBusiness(page);
+  await page.addInitScript(() => {
+    let copiedText = '';
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+      writeText: async (value) => { copiedText = String(value); },
+      readText: async () => copiedText
+    }});
+  });\n  await openBusiness(page);
   await fillBusiness(page,'Organic dates','naturally sweet energy');
   await page.locator('#generate-business').click();
   const expected=await page.locator('#business-result').innerText();
