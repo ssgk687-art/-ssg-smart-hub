@@ -84,7 +84,7 @@ test('Business Writer copies and downloads the exact draft', async ({ page, cont
   await fillBusiness(page,'Organic dates','naturally sweet energy');
   await page.locator('#generate-business').click();
   const expected=await page.locator('#business-result').innerText();
-  await page.addInitScript(() => {
+  await page.evaluate(() => {
     let copiedText = '';
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
       writeText: async (value) => { copiedText = String(value); },
