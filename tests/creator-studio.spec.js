@@ -72,7 +72,13 @@ test('Profile Bio validates both fields and creates two useful suggestions', asy
 });
 
 test('Creator Studio copies and downloads the exact generated draft', async ({ page }) => {
-  await page.addInitScript(() => {\n    let copiedText = '';\n    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {\n      writeText: async (value) => { copiedText = String(value); },\n      readText: async () => copiedText\n    }});\n  });\n  await openCreator(page);
+  await page.addInitScript(() => {
+    let copiedText = '';
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+      writeText: async (value) => { copiedText = String(value); },
+      readText: async () => copiedText
+    }});
+  });\n  await openCreator(page);
   await page.locator('#creator-platform').selectOption('Instagram');
   await page.locator('#creator-tone').selectOption('Professional');
   await page.locator('#content-language').selectOption('en');
