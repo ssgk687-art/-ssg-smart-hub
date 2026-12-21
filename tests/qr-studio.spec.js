@@ -40,3 +40,15 @@ test('JavaScript fallback decodes an uploaded QR image without BarcodeDetector',
  await expect(page.locator('#scan-result')).toBeVisible();
  await expect(page.locator('#scan-text')).toHaveText('https://example.com/safari-fallback');
 });
+
+test('QR generator works from the local app shell when the CDN is blocked',async({page})=>{
+ await page.route('https://cdnjs.cloudflare.com/**',route=>route.abort());
+ await page.reload();
+ await expect.poll(()=>page.evaluate(()=>typeof window.qrcode)).toBe('function');
+ const localScripts=await page.locator('script[src]').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('src')));
+ expect(localScripts).toContain('./assets/vendor/qrcode-generator-2.0.4.js');
+ await page.locator('#qr-text').fill('https://example.com/local-generator');
+ await page.locator('#generate-qr').click();
+ await expect(page.locator('#qr-canvas')).toBeVisible();
+ await expect(page.locator('#qr-status')).toContainText('generated successfully');
+});
