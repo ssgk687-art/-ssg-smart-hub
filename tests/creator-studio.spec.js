@@ -138,6 +138,7 @@ test('Creator Studio fits narrow mobile screens without horizontal overflow', as
 
 test('Creator Studio preserves explicitly selected bio language when UI language changes', async ({ page }) => {
   await openCreator(page);
+  await page.locator('#tab-bio').click();
   await page.locator('#bio-language').selectOption('ur');
   await page.evaluate(() => window.SSGI18N.setLanguage('ar'));
   await expect(page.locator('#bio-language')).toHaveValue('ur');
