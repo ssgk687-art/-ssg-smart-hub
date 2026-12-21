@@ -1,60 +1,69 @@
-name: Mobile Browser Tests
+name: SSG SMART HUB — Cross-browser & Device Compatibility
 on:
   push:
-    branches: [main, 'feature/**']
+    branches: [main, 'fix/**', 'feature/**']
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
   schedule:
-    - cron: '0 * * * *'
+    - cron: '0 2 * * 1'
   workflow_dispatch:
+
 concurrency:
-  group: integrated-browser-tests-${{ github.ref }}
+  group: ssg-smart-hub-compat-${{ github.ref }}
   cancel-in-progress: true
+
 permissions:
   contents: read
   issues: write
+
 jobs:
-  browser-tests:
+  compatibility:
+    name: Browser and device-profile regression
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install
-      - run: npx playwright install chromium firefox
-      - name: Run mobile dashboard acceptance tests
+      - name: Install project dependencies
+        run: npm install
+      - name: Install Chromium, Firefox and WebKit
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Run the complete suite on every configured profile
         run: bash tests/run-ten-tool-audits.sh
-      - name: Publish hourly audit summary
+      - name: Publish compatibility summary
         if: always()
         env:
           JOB_STATUS: ${{ job.status }}
         run: |
           {
-            echo "## SSG SMART HUB hourly audit"
-            echo "- Result: **${JOB_STATUS}**"
-            echo "- Commit: ${GITHUB_SHA}"
-            echo "- Run: https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-            echo "- Trigger: ${GITHUB_EVENT_NAME}"
+            echo "## SSG SMART HUB compatibility run"
+            echo "- Result: **$JOB_STATUS**"
+            echo "- Commit: $GITHUB_SHA"
+            echo "- Profiles: Chromium desktop, Pixel 7, iPad; Firefox desktop and mobile viewport; WebKit desktop, iPhone 13 and iPad"
+            echo "- Run: https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "- Trigger: $GITHUB_EVENT_NAME"
+            echo "- Note: browser/device profiles are automated emulations, not certification of every physical handset."
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Report failures in one tracking issue
         if: failure()
         uses: actions/github-script@v7
         with:
           script: |
-            const title = '[AUTO-TEST] Hourly audit failures';
-            const runUrl = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const title = '[AUTO-TEST] Cross-browser compatibility failure';
+            const runUrl = 'https://github.com/' + context.repo.owner + '/' + context.repo.repo + '/actions/runs/' + context.runId;
             const body = [
-              'The scheduled browser audit failed.',
+              'The automated cross-browser/device-profile regression suite failed.',
               '',
-              `- Run: ${runUrl}`,
-              `- Commit: ${context.sha}`,
-              `- Trigger: ${context.eventName}`,
+              '- Run: ' + runUrl,
+              '- Commit: ' + context.sha,
+              '- Trigger: ' + context.eventName,
               '',
-              'Open the run and download the integrated Playwright report artifact for failure details.',
-              'This issue is a tracking/reporting mechanism; it does not claim that code was automatically repaired.'
-            ].join('\n');
+              'Download the Playwright report and trace artifacts to identify the failing profile and test.',
+              'This workflow reports evidence. It does not claim that an AI repair was applied or that an unverified change was released.'
+            ].join('\\n');
             const { data: issues } = await github.rest.issues.listForRepo({
               ...context.repo, state: 'open', per_page: 100
             });
@@ -71,8 +80,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: integrated-playwright-report
+          name: ssg-smart-hub-compatibility-report
           path: |
             playwright-report/
+            test-results/
             dashboard-previews/
           retention-days: 14
