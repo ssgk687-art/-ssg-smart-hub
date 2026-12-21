@@ -79,7 +79,13 @@ test('Creator Studio copies and downloads the exact generated draft', async ({ p
   await page.locator('#creator-topic').fill('organic dates');
   await page.locator('#generate-post').click();
   const expected = await page.locator('#creator-result').textContent();
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.addInitScript(() => {
+    let copiedText = '';
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+      writeText: async (value) => { copiedText = String(value); },
+      readText: async () => copiedText
+    }});
+  });
   await page.locator('#copy-post').click();
   await expect(page.locator('#creator-status')).toContainText('Copied.');
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(expected);
