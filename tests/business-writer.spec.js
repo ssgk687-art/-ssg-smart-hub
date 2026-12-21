@@ -86,7 +86,8 @@ test('Business Writer copies and downloads the exact draft', async ({ page }) =>
       writeText: async (value) => { copiedText = String(value); },
       readText: async () => copiedText
     }});
-  });\n  await openBusiness(page);
+  });
+  await openBusiness(page);
   await fillBusiness(page,'Organic dates','naturally sweet energy');
   await page.locator('#generate-business').click();
   const expected=await page.locator('#business-result').innerText();
