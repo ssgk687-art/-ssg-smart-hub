@@ -69,7 +69,8 @@ test('Resume Builder copies and downloads the exact generated draft',async({page
       writeText: async (value) => { copiedText = String(value); },
       readText: async () => copiedText
     }});
-  });\n  await openResume(page);
+  });
+  await openResume(page);
   await fillResume(page,{name:'Bilal Ahmed',role:'Warehouse assistant',skills:'Inventory, packing, punctuality',experience:'Training in warehouse safety, 2025.'});
   await page.locator('#generate-resume').click();
   const expected=await page.locator('#resume-result').innerText();
