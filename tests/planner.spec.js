@@ -124,7 +124,7 @@ test('Planner copies the exact plan and Clear resets the workspace', async ({ pa
   await page.locator('#planner-topic').fill('local flower shop');
   await page.locator('#generate-plan').click();
   const expected = await page.locator('#planner-result').innerText();
-  await page.addInitScript(() => {
+  await page.evaluate(() => {
     let copiedText = '';
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
       writeText: async (value) => { copiedText = String(value); },
