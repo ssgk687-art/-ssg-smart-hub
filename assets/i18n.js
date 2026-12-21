@@ -25,5 +25,22 @@ document.querySelectorAll('[data-tool-card]').forEach(card=>{const label=card.qu
 const picker=document.getElementById('language-picker');if(picker)picker.value=current;
 document.dispatchEvent(new CustomEvent('ssg:languagechange',{detail:{language:current}}));return current;
 }};
-window.SSGI18N=api;document.addEventListener('DOMContentLoaded',()=>api.setLanguage(current));
+window.SSGI18N=api;
+api.iosInstallLabel=()=>({
+en:'Add to Home Screen',zh:'添加到主屏幕',hi:'होम स्क्रीन पर जोड़ें',es:'Añadir a pantalla de inicio',
+ar:'إضافة إلى الشاشة الرئيسية',fr:"Ajouter à l’écran d’accueil",bn:'হোম স্ক্রিনে যোগ করুন',
+pt:'Adicionar à Tela de Início',id:'Tambahkan ke Layar Utama',ur:'ہوم اسکرین پر شامل کریں'
+}[current]||'Add to Home Screen');
+api.iosInstallHelp=()=>({
+en:'On your iPhone or iPad: tap Share in Safari, then choose “Add to Home Screen”.',
+zh:'在 iPhone 或 iPad 上：在 Safari 中轻点“分享”，然后选择“添加到主屏幕”。',
+hi:'iPhone या iPad पर Safari में Share दबाएँ, फिर “Add to Home Screen” चुनें。',
+es:'En iPhone o iPad: toca Compartir en Safari y elige “Añadir a pantalla de inicio”.',
+ar:'على iPhone أو iPad: اضغط على «مشاركة» في Safari، ثم اختر «إضافة إلى الشاشة الرئيسية».',
+fr:'Sur iPhone ou iPad : touchez Partager dans Safari, puis « Ajouter à l’écran d’accueil ».',
+bn:'iPhone বা iPad-এ Safari-তে Share চাপুন, তারপর “Add to Home Screen” নির্বাচন করুন।',
+pt:'No iPhone ou iPad: toque em Compartilhar no Safari e escolha “Adicionar à Tela de Início”.',
+id:'Di iPhone atau iPad: ketuk Bagikan di Safari, lalu pilih “Tambahkan ke Layar Utama”.',
+ur:'iPhone یا iPad پر Safari میں Share دبائیں، پھر “Add to Home Screen” منتخب کریں۔'
+}[current]||'On your iPhone or iPad: tap Share in Safari, then choose “Add to Home Screen”.');document.addEventListener('DOMContentLoaded',()=>api.setLanguage(current));
 })();

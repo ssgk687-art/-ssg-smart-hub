@@ -8,7 +8,14 @@ test('Wi-Fi mode creates a standards-based payload including escaped special cha
 test('contact, email, phone and WhatsApp modes validate and generate',async({page})=>{await page.locator('[data-type="contact"]').click();await page.locator('#contact-name').fill('A User');await page.locator('#contact-phone').fill('+971501234567');await page.locator('#generate-qr').click();await expect(page.locator('#qr-canvas')).toBeVisible();await page.locator('[data-type="email"]').click();await page.locator('#email-to').fill('hello@example.com');await page.locator('#generate-qr').click();await expect(page.locator('#qr-status')).toContainText('generated successfully');await page.locator('[data-type="phone"]').click();await page.locator('#phone-number').fill('+971501234567');await page.locator('#generate-qr').click();await expect(page.locator('#qr-status')).toContainText('generated successfully');await page.locator('[data-type="whatsapp"]').click();await page.locator('#whatsapp-number').fill('971501234567');await page.locator('#whatsapp-message').fill('Hello');await page.locator('#generate-qr').click();await expect(page.locator('#qr-status')).toContainText('generated successfully')});
 test('PNG, JPG and SVG downloads use the correct file formats',async({page})=>{await page.locator('#qr-text').fill('download test');await page.locator('#generate-qr').click();for(const format of ['png','jpg','svg']){const download=page.waitForEvent('download');await page.locator('[data-format="'+format+'"]').click();const file=await download;expect(file.suggestedFilename()).toBe('ssg-qr-code.'+format)}});
 test('style, color and size changes redraw an existing QR code',async({page})=>{await page.locator('#qr-text').fill('style test');await page.locator('#generate-qr').click();await page.locator('#qr-size').selectOption('512');await expect(page.locator('#qr-canvas')).toHaveAttribute('width','512');await page.locator('#qr-style').selectOption('dots');await page.locator('#qr-color').fill('#2455aa');await expect(page.locator('#qr-status')).toContainText('Design updated')});
-test('camera scan control reports unsupported capability without crashing',async({page})=>{await page.addInitScript(()=>{delete window.BarcodeDetector});await page.reload();await page.locator('#start-scan').click();await expect(page.locator('#scan-status')).toContainText(/not supported|secure HTTPS/);await expect(page.locator('#stop-scan')).toBeDisabled()});
+test('camera scanner uses the JavaScript fallback when BarcodeDetector is unavailable',async({page})=>{
+ await page.addInitScript(()=>{Object.defineProperty(window,'BarcodeDetector',{configurable:true,value:undefined})});
+ await page.reload();
+ await expect.poll(()=>page.evaluate(()=>typeof window.jsQR)).toBe('function');
+ await page.locator('#start-scan').click();
+ await expect(page.locator('#scan-status')).not.toContainText('not supported by this browser');
+ await expect(page.locator('#stop-scan')).toBeDisabled();
+});
 test('scanner can detect a QR from an uploaded image when BarcodeDetector exists',async({page})=>{await page.addInitScript(()=>{window.BarcodeDetector=class{static async getSupportedFormats(){return ['qr_code']}constructor(){}async detect(){return [{rawValue:'https://example.com/from-image'}]}};window.createImageBitmap=async()=>({close(){}})});await page.reload();const pixel=Buffer.from([137,80,78,71,13,10,26,10]);await page.locator('#scan-image').setInputFiles({name:'qr.png',mimeType:'image/png',buffer:pixel});await expect(page.locator('#scan-result')).toBeVisible();await expect(page.locator('#scan-text')).toHaveText('https://example.com/from-image')});
 
 test('scanned QR content can be copied from the scanner result panel',async({page})=>{
@@ -20,4 +27,28 @@ test('scanned QR content can be copied from the scanner result panel',async({pag
  await page.locator('#copy-scan').click();
  await expect(page.locator('#scan-status')).toContainText('Scanned content copied');
  expect(await page.evaluate(()=>window.__copiedQr)).toBe('https://example.com/scanned-link');
+});
+
+test('JavaScript fallback decodes an uploaded QR image without BarcodeDetector',async({page})=>{
+ await page.addInitScript(()=>{Object.defineProperty(window,'BarcodeDetector',{configurable:true,value:undefined})});
+ await page.reload();
+ await page.locator('#qr-text').fill('https://example.com/safari-fallback');
+ await page.locator('#generate-qr').click();
+ const dataUrl=await page.locator('#qr-canvas').evaluate(canvas=>canvas.toDataURL('image/png'));
+ const buffer=Buffer.from(dataUrl.split(',')[1],'base64');
+ await page.locator('#scan-image').setInputFiles({name:'safari-fallback.png',mimeType:'image/png',buffer});
+ await expect(page.locator('#scan-result')).toBeVisible();
+ await expect(page.locator('#scan-text')).toHaveText('https://example.com/safari-fallback');
+});
+
+test('QR generator works from the local app shell when the CDN is blocked',async({page})=>{
+ await page.route('https://cdnjs.cloudflare.com/**',route=>route.abort());
+ await page.reload();
+ await expect.poll(()=>page.evaluate(()=>typeof window.qrcode)).toBe('function');
+ const localScripts=await page.locator('script[src]').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('src')));
+ expect(localScripts).toContain('./assets/vendor/qrcode-generator-2.0.4.js');
+ await page.locator('#qr-text').fill('https://example.com/local-generator');
+ await page.locator('#generate-qr').click();
+ await expect(page.locator('#qr-canvas')).toBeVisible();
+ await expect(page.locator('#qr-status')).toContainText('generated successfully');
 });

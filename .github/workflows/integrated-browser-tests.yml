@@ -77,11 +77,10 @@ jobs:
               });
             }
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: failure()
         with:
           name: ssg-smart-hub-compatibility-report
           path: |
             playwright-report/
             test-results/
-            dashboard-previews/
-          retention-days: 14
+          retention-days: 3
