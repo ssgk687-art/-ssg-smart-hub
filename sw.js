@@ -3,11 +3,11 @@
 /*
  * SSG SMART HUB
  * Production Service Worker
- * Cache version: v47
+ * Cache version: v48
  */
 
 const CACHE_PREFIX = 'ssg-smart-hub-';
-const CACHE_NAME = `${CACHE_PREFIX}shell-v47`;
+const CACHE_NAME = `${CACHE_PREFIX}shell-v48`;
 const MAX_CACHE_ENTRIES = 60;
 const MAX_CACHEABLE_BYTES = 5 * 1024 * 1024;
 
@@ -40,6 +40,7 @@ const APP_SHELL = [
   'assets/qr-studio.css',
   'assets/qr-studio.js',
   'assets/vendor/jsQR-1.4.0.js',
+  'assets/vendor/qrcode-generator-2.0.4.js',
   'site.webmanifest',
   'assets/dashboard.js',
   'assets/i18n.js',
