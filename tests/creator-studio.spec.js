@@ -78,7 +78,8 @@ test('Creator Studio copies and downloads the exact generated draft', async ({ p
       writeText: async (value) => { copiedText = String(value); },
       readText: async () => copiedText
     }});
-  });\n  await openCreator(page);
+  });
+  await openCreator(page);
   await page.locator('#creator-platform').selectOption('Instagram');
   await page.locator('#creator-tone').selectOption('Professional');
   await page.locator('#content-language').selectOption('en');
