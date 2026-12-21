@@ -68,7 +68,8 @@ test('Idea Generator copies and downloads the exact generated text',async({page}
       writeText: async (value) => { copiedText = String(value); },
       readText: async () => copiedText
     }});
-  });\n  await openIdeas(page);
+  });
+  await openIdeas(page);
   await page.locator('#idea-topic').fill('learning English');
   await page.locator('#generate-ideas').click();
   const expected=await page.locator('#ideas-result').innerText();
