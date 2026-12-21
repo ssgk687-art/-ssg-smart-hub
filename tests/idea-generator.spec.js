@@ -66,7 +66,13 @@ test('Idea Generator copies and downloads the exact generated text',async({page,
   await page.locator('#idea-topic').fill('learning English');
   await page.locator('#generate-ideas').click();
   const expected=await page.locator('#ideas-result').innerText();
-  await context.grantPermissions(['clipboard-read','clipboard-write']);
+  await page.addInitScript(() => {
+    let copiedText = '';
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+      writeText: async (value) => { copiedText = String(value); },
+      readText: async () => copiedText
+    }});
+  });
   await page.locator('#copy-ideas').click();
   await expect(page.locator('#ideas-status')).toHaveText('Ideas copied.');
   await expect.poll(()=>page.evaluate(()=>navigator.clipboard.readText())).toBe(expected);
