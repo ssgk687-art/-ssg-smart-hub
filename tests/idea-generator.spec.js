@@ -62,7 +62,13 @@ test('Idea Generator safely displays Urdu, Unicode and HTML-like input as plain 
   await expect(result).toContainText('پاکستانی دستکاری');
 });
 test('Idea Generator copies and downloads the exact generated text',async({page})=>{
-  await page.addInitScript(() => {\n    let copiedText = '';\n    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {\n      writeText: async (value) => { copiedText = String(value); },\n      readText: async () => copiedText\n    }});\n  });\n  await openIdeas(page);
+  await page.addInitScript(() => {
+    let copiedText = '';
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+      writeText: async (value) => { copiedText = String(value); },
+      readText: async () => copiedText
+    }});
+  });\n  await openIdeas(page);
   await page.locator('#idea-topic').fill('learning English');
   await page.locator('#generate-ideas').click();
   const expected=await page.locator('#ideas-result').innerText();
