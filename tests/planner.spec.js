@@ -113,7 +113,8 @@ test('Planner copies the exact plan and Clear resets the workspace', async ({ pa
       writeText: async (value) => { copiedText = String(value); },
       readText: async () => copiedText
     }});
-  });\n  await openPlanner(page);
+  });
+  await openPlanner(page);
   await page.locator('#planner-topic').fill('local flower shop');
   await page.locator('#generate-plan').click();
   const expected = await page.locator('#planner-result').innerText();
