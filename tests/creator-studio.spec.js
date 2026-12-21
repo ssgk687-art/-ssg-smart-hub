@@ -79,7 +79,7 @@ test('Creator Studio copies and downloads the exact generated draft', async ({ p
   await page.locator('#creator-topic').fill('organic dates');
   await page.locator('#generate-post').click();
   const expected = await page.locator('#creator-result').textContent();
-  await page.addInitScript(() => {
+  await page.evaluate(() => {
     let copiedText = '';
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
       writeText: async (value) => { copiedText = String(value); },
