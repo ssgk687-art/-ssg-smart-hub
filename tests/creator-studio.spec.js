@@ -71,15 +71,14 @@ test('Profile Bio validates both fields and creates two useful suggestions', asy
   await expect(page.locator('#bio-result')).toContainText('Sharing useful ideas');
 });
 
-test('Creator Studio copies and downloads the exact generated draft', async ({ page, context }) => {
-  await openCreator(page);
+test('Creator Studio copies and downloads the exact generated draft', async ({ page }) => {
+  await page.addInitScript(() => {\n    let copiedText = '';\n    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {\n      writeText: async (value) => { copiedText = String(value); },\n      readText: async () => copiedText\n    }});\n  });\n  await openCreator(page);
   await page.locator('#creator-platform').selectOption('Instagram');
   await page.locator('#creator-tone').selectOption('Professional');
   await page.locator('#content-language').selectOption('en');
   await page.locator('#creator-topic').fill('organic dates');
   await page.locator('#generate-post').click();
   const expected = await page.locator('#creator-result').textContent();
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.locator('#copy-post').click();
   await expect(page.locator('#creator-status')).toContainText('Copied.');
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(expected);
