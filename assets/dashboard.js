@@ -48,8 +48,11 @@
   if (!dashboard || !stage || !title || !back) return;
 
   dashboard.addEventListener('click', (event) => {
-    const card = event.target.closest('[data-tool-card]');
+    const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+    const card = target?.closest('[data-tool-card]');
     if (!card) return;
+    // Native anchors provide reliable Safari/WebKit navigation.
+    if (card instanceof HTMLAnchorElement) return;
     const heading = card.querySelector('.tool-name');
     if (!heading) return;
     activeToolKey = card.getAttribute('data-tool-card');
