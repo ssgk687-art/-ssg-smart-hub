@@ -21,7 +21,7 @@ function renderQueue(target,queue,kind){
    let src=imagePreviewUrls.get(f);
    if(!src){src=URL.createObjectURL(f);imagePreviewUrls.set(f,src)}
    const thumb=document.createElement('div');thumb.className='image-thumb';
-   const img=document.createElement('img');img.src=src;img.alt='Full image preview: '+f.name;img.loading='lazy';thumb.append(img);
+   const img=document.createElement('img');img.src=src;img.alt='Full image preview: '+f.name;img.loading='eager';img.decoding='async';thumb.append(img);
    const details=document.createElement('div');details.className='image-file-details';
    const name=document.createElement('strong');name.textContent=(i+1)+'. '+f.name;
    const meta=document.createElement('small');meta.textContent=Math.max(1,Math.ceil(f.size/1024))+' KB · Full image preview';
