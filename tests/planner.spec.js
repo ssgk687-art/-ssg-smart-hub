@@ -106,12 +106,11 @@ test('Planner fits a narrow mobile screen without horizontal overflow', async ({
 });
 
 
-test('Planner copies the exact plan and Clear resets the workspace', async ({ page, context }) => {
-  await openPlanner(page);
+test('Planner copies the exact plan and Clear resets the workspace', async ({ page }) => {
+  await page.addInitScript(() => {\n    let copiedText = '';\n    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {\n      writeText: async (value) => { copiedText = String(value); },\n      readText: async () => copiedText\n    }});\n  });\n  await openPlanner(page);
   await page.locator('#planner-topic').fill('local flower shop');
   await page.locator('#generate-plan').click();
   const expected = await page.locator('#planner-result').innerText();
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.locator('#copy-plan').click();
   await expect(page.locator('#planner-status')).toHaveText('Plan copied.');
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(expected);
