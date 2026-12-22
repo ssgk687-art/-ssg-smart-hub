@@ -39,3 +39,12 @@ footer strong{color:var(--text)}
 @media(max-width:380px){.creator-app{padding-inline:11px}.topbar{gap:7px}.back-link{padding:8px}.brand h1{font-size:17px}.privacy-chip{font-size:9px;padding:5px 7px}.field-grid{grid-template-columns:1fr}.topic-field{grid-column:auto}.result-actions button{flex:1 1 42%}}
 @media(min-width:600px){.creator-app{padding:24px 26px 38px}.topbar{padding-bottom:20px}.intro{padding-top:30px}.workspace{gap:15px}.result-card{padding:18px}.result-output{min-height:190px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+/* Creator Studio: publishing studio with format tabs and campaign composition area. */
+.creator-app .intro{margin:18px 0 14px;padding:22px 18px;border:1px solid #2b6653;border-radius:18px;background:radial-gradient(circle at 90% 10%,#2b6653 0,transparent 32%),linear-gradient(135deg,#194236,#0d251f)}
+.creator-app .tabs{display:flex;gap:8px;overflow-x:auto;padding:5px 0 10px}
+.creator-app .tab{flex:0 0 auto;min-height:42px;padding:9px 14px;border:1px solid #2b6653;border-radius:999px;background:#102d27;color:var(--text)}
+.creator-app .tab.active{background:var(--accent);color:var(--accentText);border-color:var(--accent)}
+.creator-app .workspace{padding:15px;border:1px solid #2b6653;border-radius:16px;background:linear-gradient(145deg,#102d27,#0b211c)}
+.creator-app .result-card{border-top:3px solid var(--accent);background:#14372f}
+.creator-app .result-output{background:#071a15;border-color:#2b6653}
