@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#0b1424">
 <meta name="description" content="SSG SMART HUB — دس ضروری مفت ٹولز، دس عالمی زبانوں میں ایک ہی جگہ۔">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
-<link rel="icon" type="image/svg+xml" href="./icons/ssg-mark.svg">
+<link rel="icon" type="image/svg+xml" href="./icons/ssg-app-icon-v2.svg">
 <link rel="manifest" href="./site.webmanifest">
-<link rel="apple-touch-icon" href="./icons/ssg-mark.svg">
+<link rel="apple-touch-icon" href="./icons/ssg-app-icon-v2.svg">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>SSG SMART HUB</title>
@@ -99,26 +99,20 @@ body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 <body>
 <main class="app">
   <header class="header">
-    <img class="logo" src="./icons/ssg-mark.svg" alt="SSG logo" width="46" height="46">
+    <img class="logo" src="./icons/ssg-app-icon-v2.svg" alt="SSG logo" width="46" height="46">
     <div class="brand">
       <h1>SSG SMART HUB</h1>
       <p data-i18n="tagline">آپ کے دس ضروری ٹولز، ایک جگہ</p>
     </div>
     <label class="language-control"><span data-i18n="language">زبان</span><select id="language-picker" aria-label="Language" data-i18n-aria="language"><option value="en">English</option><option value="zh">中文</option><option value="hi">हिन्दी</option><option value="es">Español</option><option value="ar">العربية</option><option value="fr">Français</option><option value="bn">বাংলা</option><option value="pt">Português</option><option value="id">Bahasa Indonesia</option><option value="ur">اردو</option></select></label>
   </header>
-  <nav class="hub-nav" aria-label="App information"><a href="#about-panel">About</a><a href="#settings-panel">Settings</a><a href="#app-info-panel">App Information</a></nav>
   <style>
-    .hub-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 4px}
-    .hub-nav a{display:flex;align-items:center;justify-content:center;min-height:40px;padding:8px 5px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--text);text-decoration:none;font-size:12px;font-weight:750;text-align:center}
-    .hub-info{margin-top:12px;border:1px solid var(--line);border-radius:13px;background:var(--surface);overflow:hidden}
-    .hub-info summary{padding:13px 14px;font-size:13px;font-weight:800;cursor:pointer}
-    .hub-info p{margin:0;padding:0 14px 14px;color:var(--muted);font-size:13px;line-height:1.7}
+    .hub-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:22px 0 0}
+    .hub-nav a{display:flex;align-items:center;justify-content:center;min-height:34px;padding:6px 8px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--muted);text-decoration:none;font-size:11px;font-weight:700;text-align:center}
+    .hub-info{margin-top:8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden}
+    .hub-info summary{padding:9px 12px;font-size:12px;font-weight:750;cursor:pointer}
+    .hub-info p{margin:0;padding:0 12px 12px;color:var(--muted);font-size:12px;line-height:1.7}
   </style>
-  <section aria-label="About and settings">
-    <details class="hub-info" id="about-panel"><summary>About</summary><p>SSG SMART HUB ایک مفت، موبائل فرسٹ پلیٹ فارم ہے جس میں روزمرہ کے دس مفید ٹولز ایک جگہ دستیاب ہیں۔</p></details>
-    <details class="hub-info" id="settings-panel"><summary>Settings</summary><p>زبان تبدیل کرنے کے لیے اوپر موجود زبان کے انتخاب کو استعمال کریں۔ دیگر ترتیبات ایپ کی تکمیل کے ساتھ شامل ہوں گی۔</p></details>
-    <details class="hub-info" id="app-info-panel"><summary>App Information</summary><p>App: SSG SMART HUB<br>Version: 2.0<br>Support email: ایپ مکمل ہونے کے بعد شامل کیا جائے گا۔</p></details>
-  </section>
 
   <section class="app-notices" aria-live="polite" aria-atomic="true">
     <p id="offline-notice" class="app-notice" data-i18n="offline" hidden>آپ آف لائن ہیں۔ محفوظ شدہ ایپ دستیاب ہونے پر استعمال کریں۔</p>
@@ -152,6 +146,13 @@ body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
       <a class="tool-card" href="./resume-builder.html" data-tool-card="resume"><span class="tool-icon" aria-hidden="true"><img src="./icons/tools/resume.svg" alt=""></span><span class="tool-name" data-i18n="resume">ریزیومے بلڈر</span></a>
       <a class="tool-card" href="./idea-generator.html" data-tool-card="ideas"><span class="tool-icon" aria-hidden="true"><img src="./icons/tools/ideas.svg" alt=""></span><span class="tool-name" data-i18n="ideas">آئیڈیا جنریٹر</span></a>
     </div>
+  </section>
+
+  <section aria-label="About and settings">
+    <nav class="hub-nav" aria-label="App information"><a href="#about-panel">About</a><a href="#settings-panel">Settings</a><a href="#app-info-panel">App Information</a></nav>
+    <details class="hub-info" id="about-panel"><summary>About</summary><p>SSG SMART HUB ایک مفت، موبائل فرسٹ پلیٹ فارم ہے جس میں روزمرہ کے دس مفید ٹولز ایک جگہ دستیاب ہیں۔</p></details>
+    <details class="hub-info" id="settings-panel"><summary>Settings</summary><p>زبان تبدیل کرنے کے لیے اوپر موجود زبان کے انتخاب کو استعمال کریں۔ دیگر ترتیبات ایپ کی تکمیل کے ساتھ شامل ہوں گی۔</p></details>
+    <details class="hub-info" id="app-info-panel"><summary>App Information</summary><p>App: SSG SMART HUB<br>Version: 2.1<br>Support email: ایپ مکمل ہونے کے بعد شامل کیا جائے گا۔</p></details>
   </section>
 
   <section id="tool-stage" hidden aria-live="polite">
