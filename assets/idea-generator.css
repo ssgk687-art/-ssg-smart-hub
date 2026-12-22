@@ -1,4 +1,4 @@
-:root{color-scheme:dark;--bg:#0b1220;--panel:#131f31;--panel2:#1a2a40;--line:#2b3d55;--text:#f4f7fb;--muted:#a8b6c9;--accent:#8ed8c4;--accentText:#08251f}
+:root{color-scheme:dark;--bg:#180d26;--panel:#2b1740;--panel2:#3b2058;--line:#63388a;--text:#f4f7fb;--muted:#a8b6c9;--accent:#c084fc;--accentText:#260b3a}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}button,select,textarea{font:inherit}button,a,select{touch-action:manipulation}
 .ideas-app{width:min(100%,720px);min-height:100dvh;margin:auto;padding:14px 14px 28px}
 .topbar{display:flex;align-items:center;gap:11px;padding:7px 0 15px;border-bottom:1px solid var(--line)}
