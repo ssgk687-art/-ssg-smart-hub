@@ -99,19 +99,39 @@ body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 <body>
 <main class="app">
   <header class="header">
-    <img class="logo" src="./icons/ssg-app-icon-v2.svg" alt="SSG logo" width="46" height="46">
-    <div class="brand">
-      <h1>SSG SMART HUB</h1>
-      <p data-i18n="tagline">آپ کے دس ضروری ٹولز، ایک جگہ</p>
-    </div>
+    <img class="logo" src="./icons/ssg-app-icon-v2.svg" alt="SSG logo" width="40" height="40">
+    <div class="brand"><h1>SSG SMART HUB</h1><p data-i18n="tagline">آپ کے دس ضروری ٹولز، ایک جگہ</p></div>
     <label class="language-control"><span data-i18n="language">زبان</span><select id="language-picker" aria-label="Language" data-i18n-aria="language"><option value="en">English</option><option value="zh">中文</option><option value="hi">हिन्दी</option><option value="es">Español</option><option value="ar">العربية</option><option value="fr">Français</option><option value="bn">বাংলা</option><option value="pt">Português</option><option value="id">Bahasa Indonesia</option><option value="ur">اردو</option></select></label>
+    <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open menu" aria-controls="side-menu" aria-expanded="false"><span></span><span></span><span></span></button>
   </header>
+  <div class="menu-backdrop" id="menu-backdrop" hidden></div>
+  <aside class="side-menu" id="side-menu" aria-label="App menu" aria-hidden="true" inert>
+    <div class="side-menu-head"><strong>SSG SMART HUB</strong><button type="button" id="menu-close" aria-label="Close menu">×</button></div>
+    <details class="menu-section"><summary>Settings</summary><div class="menu-content"><label for="language-picker">Language</label><p>Change the app language using the selector at the top of the dashboard.</p></div></details>
+    <details class="menu-section"><summary>About</summary><div class="menu-content"><p>SSG SMART HUB — ten useful tools in one free, mobile-first place.</p></div></details>
+    <details class="menu-section"><summary>App Information</summary><div class="menu-content"><p>App: SSG SMART HUB</p><p>Version: 2.1</p></div></details>
+  </aside>
   <style>
-    .hub-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:22px 0 0}
-    .hub-nav a{display:flex;align-items:center;justify-content:center;min-height:34px;padding:6px 8px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--muted);text-decoration:none;font-size:11px;font-weight:700;text-align:center}
-    .hub-info{margin-top:8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden}
-    .hub-info summary{padding:9px 12px;font-size:12px;font-weight:750;cursor:pointer}
-    .hub-info p{margin:0;padding:0 12px 12px;color:var(--muted);font-size:12px;line-height:1.7}
+    .header{gap:9px;padding:5px 0 11px;min-height:58px}
+    .logo{width:38px;height:38px;padding:3px}
+    .brand h1{font-size:16px}.brand p{font-size:10px;margin-top:2px}
+    .language-control{font-size:9px}.language-control select{max-width:82px;padding:6px 5px;font-size:11px}
+    .menu-toggle{width:38px;height:38px;flex:0 0 38px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer}
+    .menu-toggle span{display:block;width:18px;height:2px;border-radius:2px;background:var(--text)}
+    .menu-toggle:focus-visible,.side-menu button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+    .menu-backdrop{position:fixed;inset:0;z-index:30;background:#08111dcc}
+    .side-menu{position:fixed;z-index:31;top:0;bottom:0;inset-inline-end:0;width:min(84vw,330px);padding:calc(16px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));background:var(--surface);color:var(--text);box-shadow:0 0 35px #0003;overflow-y:auto;transform:translateX(105%);transition:transform .22s ease;direction:inherit}
+    [dir="rtl"] .side-menu{transform:translateX(-105%)}
+    .side-menu.open{transform:translateX(0)}
+    .side-menu-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:16px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+    .side-menu-head strong{font-size:16px}
+    .side-menu-head button{width:34px;height:34px;border:1px solid var(--line);border-radius:9px;background:var(--surface2);font-size:24px;color:var(--text)}
+    .menu-section{border:1px solid var(--line);border-radius:11px;margin:9px 0;overflow:hidden}
+    .menu-section summary{padding:13px;font-size:14px;font-weight:750;cursor:pointer}
+    .menu-content{padding:0 13px 13px;color:var(--muted);font-size:12px;line-height:1.65}
+    .menu-content p{margin:5px 0}
+    body.menu-open{overflow:hidden}
+    @media(prefers-reduced-motion:reduce){.side-menu{transition:none}}
   </style>
 
   <section class="app-notices" aria-live="polite" aria-atomic="true">
@@ -148,12 +168,7 @@ body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
     </div>
   </section>
 
-  <section aria-label="About and settings">
-    <nav class="hub-nav" aria-label="App information"><a href="#about-panel">About</a><a href="#settings-panel">Settings</a><a href="#app-info-panel">App Information</a></nav>
-    <details class="hub-info" id="about-panel"><summary>About</summary><p>SSG SMART HUB ایک مفت، موبائل فرسٹ پلیٹ فارم ہے جس میں روزمرہ کے دس مفید ٹولز ایک جگہ دستیاب ہیں۔</p></details>
-    <details class="hub-info" id="settings-panel"><summary>Settings</summary><p>زبان تبدیل کرنے کے لیے اوپر موجود زبان کے انتخاب کو استعمال کریں۔ دیگر ترتیبات ایپ کی تکمیل کے ساتھ شامل ہوں گی۔</p></details>
-    <details class="hub-info" id="app-info-panel"><summary>App Information</summary><p>App: SSG SMART HUB<br>Version: 2.1<br>Support email: ایپ مکمل ہونے کے بعد شامل کیا جائے گا۔</p></details>
-  </section>
+
 
   <section id="tool-stage" hidden aria-live="polite">
     <div class="stage-card">
