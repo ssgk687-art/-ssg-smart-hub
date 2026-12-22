@@ -69,3 +69,20 @@
 .qr-app #scanner-video{width:100%;max-width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;}
 .qr-app .qr-preview{height:auto;}
 .qr-app .qr-preview canvas{display:block;width:100%;height:100%;aspect-ratio:1;}
+
+/* Final mobile hardening: prevent intrinsic form/file controls from widening the page. */
+@media(max-width:719px){
+ .qr-app{width:100%;max-width:100%;padding-inline:12px}
+ .qr-app .studio-grid{grid-template-columns:minmax(0,1fr)!important;width:100%;min-width:0}
+ .qr-app .workspace,.qr-app .preview-panel,.qr-app .scanner{width:100%;min-width:0;max-width:100%}
+ .qr-app .workspace form,.qr-app .workspace .fields,.qr-app .workspace label,
+ .qr-app .preview-panel,.qr-app .section-title,.qr-app .actions,
+ .qr-app .scanner-controls,.qr-app .file-scan{min-width:0;max-width:100%}
+ .qr-app .logo-upload input,.qr-app .file-scan input{display:block;width:100%;min-width:0;max-width:100%}
+ .qr-app .logo-upload span,.qr-app .hint,.qr-app .status{overflow-wrap:anywhere}
+ .qr-app .qr-preview{width:min(100%,190px);max-width:100%;height:auto;aspect-ratio:1;overflow:hidden}
+ .qr-app .qr-preview canvas{width:100%;height:auto;max-width:100%;max-height:none;aspect-ratio:1;object-fit:contain}
+ .qr-app .topbar{min-width:0;max-width:100%;flex-wrap:wrap}
+ .qr-app .brand{min-width:0}
+}
+.qr-app [hidden]{display:none!important}
