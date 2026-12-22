@@ -12,16 +12,21 @@ const langs=[
 {c:'id',d:'ltr',h:'Semua Alat',tag:'Sepuluh alat penting dalam satu tempat',count:'10 ALAT',back:'Kembali ke dasbor',stage:'Bagian ini akan diselesaikan setelah fitur utama aplikasi siap.',aria:'Bahasa',t:['Alat Gambar','Alat PDF','Alat QR','Pertanian & Petani','Berita & Informasi','Studio Kreator','Perencana 7 Hari','Penulis Bisnis','Pembuat Resume','Generator Ide']}
 ];
 test.beforeEach(async({page})=>{await page.setViewportSize({width:393,height:852});await page.goto('/')});
+async function chooseLanguage(page,code){
+  await page.locator('#menu-toggle').click();
+  await page.locator('#language-picker').selectOption(code);
+  await page.locator('#menu-close').click();
+}
 test('dashboard CSP does not upgrade local WebKit navigation away from the HTTP test origin',async({page})=>{const csp=await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');expect(csp).not.toContain('upgrade-insecure-requests');await expect(page.locator('[data-tool-card="business"]')).toHaveAttribute('href','./business-writer.html')});
 test('renders exactly ten approved tools and ten language choices',async({page})=>{await expect(page.locator('[data-tool-card]')).toHaveCount(10);await expect(page.locator('#language-picker option')).toHaveCount(10);await expect(page.locator('body')).not.toContainText(/NEXORA|Text Tools|Owner Wallet/i)});
 test('mobile layout fits narrow phones without horizontal overflow',async({page})=>{for(const width of [320,360,393,430]){await page.setViewportSize({width,height:852});const m=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth,c:[...document.querySelectorAll('[data-tool-card]')].slice(0,2).map(x=>x.getBoundingClientRect().toJSON())}));expect(m.scroll).toBeLessThanOrEqual(m.client+1);expect(Math.abs(m.c[0].top-m.c[1].top)).toBeLessThan(3)}});
 test('all dashboard cards open their actual destination',async({page})=>{for(let i=0;i<10;i++){const card=page.locator('[data-tool-card]').nth(i);const key=await card.getAttribute('data-tool-card');const name=(await card.locator('.tool-name').textContent()).trim();await card.click();if(key==='image'){await expect(page).toHaveURL(/\/v2\/index\.html$/);await expect(page.locator('#canvas-wrap')).toBeVisible();await page.goto('/');}else if(key==='pdf'){await expect(page).toHaveURL(/\/pdf-studio\.html$/);await expect(page.getByRole('heading',{name:'Everything you need for PDF.'})).toBeVisible();await page.locator('a.back').click();await expect(page.locator('#dashboard')).toBeVisible();}else if(key==='qr'){await expect(page).toHaveURL(/\/qr-studio\.html$/);await expect(page.getByRole('heading',{name:'QR Code Studio'})).toBeVisible();await page.locator('.home-link').click();await expect(page.locator('#dashboard')).toBeVisible();}else if(key==='agriculture'){await expect(page).toHaveURL(/\/agriculture-farmers\.html$/);await expect(page.getByRole('heading',{name:'Grow smarter. Protect your field.'})).toBeVisible();await page.locator('#back').click();await expect(page.locator('#dashboard')).toBeVisible();}else if(key==='news'){await expect(page).toHaveURL(/news-studio\.html$/);await expect(page.getByRole('heading',{name:'خبریں اور معلومات'})).toBeVisible();await page.locator('#back-home').click();await expect(page.locator('#dashboard')).toBeVisible();}else if(key==='creator'){await expect(page).toHaveURL(/creator-studio\.html$/);await expect(page.locator('#creator-topic')).toBeVisible();await page.locator('.back-link').click();await expect(page.locator('#dashboard')).toBeVisible()}else if(key==='planner'){await expect(page).toHaveURL(/planner-studio\.html$/);await expect(page.locator('#planner-topic')).toBeVisible();await page.locator('.back-link').click();await expect(page.locator('#dashboard')).toBeVisible()}else if(key==='business'){await expect(page).toHaveURL(/business-writer\.html$/);await expect(page.locator('#business-product')).toBeVisible();await page.locator('.back-link').click();await expect(page.locator('#dashboard')).toBeVisible()}else if(key==='resume'){await expect(page).toHaveURL(/resume-builder\.html$/);await expect(page.locator('#resume-name')).toBeVisible();await page.locator('.back-link').click();await expect(page.locator('#dashboard')).toBeVisible()}else if(key==='ideas'){await expect(page).toHaveURL(/idea-generator\.html$/);await expect(page.locator('#idea-topic')).toBeVisible();await page.locator('.back-link').click();await expect(page.locator('#dashboard')).toBeVisible()}else{await expect(page.locator('#tool-stage-title')).toHaveText(name);await page.locator('#back-to-dashboard').click();await expect(page.locator('#tool-stage')).toBeHidden()}}});
-test('only the approved language selector and shared tool search are present',async({page})=>{await expect(page.locator('select')).toHaveCount(1);await expect(page.locator('#language-picker')).toBeVisible();await expect(page.locator('#tool-search')).toBeVisible();await expect(page.locator('input,textarea')).toHaveCount(1);await expect(page.locator('.tool-card[href]')).toHaveCount(10);await expect(page.locator('footer,.hero,.social,.all-tools')).toHaveCount(0)});
-test('all ten languages translate all dashboard text and all ten cards',async({page})=>{for(const x of langs){await page.locator('#language-picker').selectOption(x.c);await expect(page.locator('html')).toHaveAttribute('lang',x.c);await expect(page.locator('html')).toHaveAttribute('dir',x.d);await expect(page.locator('[data-i18n="language"]')).toHaveText(x.aria);await expect(page.locator('#language-picker')).toHaveAttribute('aria-label',x.aria);await expect(page.locator('[data-i18n="tagline"]')).toHaveText(x.tag);await expect(page.locator('#tools-heading')).toHaveText(x.h);await expect(page.locator('.count')).toHaveText(x.count);for(let i=0;i<10;i++)await expect(page.locator('[data-tool-card]').nth(i).locator('.tool-name')).toHaveText(x.t[i]);await page.locator('[data-tool-card="pdf"]').click();await expect(page).toHaveURL(/\/pdf-studio\.html$/);await expect(page.getByRole('heading',{name:'Everything you need for PDF.'})).toBeVisible();await page.locator('a.back').click();await expect(page.locator('#dashboard')).toBeVisible()}});
-test('language selection persists after reload',async({page})=>{for(const c of ['zh','ar','ur','id']){await page.locator('#language-picker').selectOption(c);await page.reload();await expect(page.locator('#language-picker')).toHaveValue(c);await expect(page.locator('html')).toHaveAttribute('lang',c);await expect(page.locator('html')).toHaveAttribute('dir',['ar','ur'].includes(c)?'rtl':'ltr')}});
+test('only the approved language selector and shared tool search are present',async({page})=>{await page.locator('#menu-toggle').click();await expect(page.locator('select')).toHaveCount(1);await expect(page.locator('#language-picker')).toBeVisible();await expect(page.locator('#tool-search')).toBeVisible();await expect(page.locator('input,textarea')).toHaveCount(1);await expect(page.locator('.tool-card[href]')).toHaveCount(10);await expect(page.locator('footer,.hero,.social,.all-tools')).toHaveCount(0)});
+test('all ten languages translate all dashboard text and all ten cards',async({page})=>{for(const x of langs){await chooseLanguage(page,x.c);await expect(page.locator('html')).toHaveAttribute('lang',x.c);await expect(page.locator('html')).toHaveAttribute('dir',x.d);await expect(page.locator('[data-i18n="language"]')).toHaveText(x.aria);await expect(page.locator('#language-picker')).toHaveAttribute('aria-label',x.aria);await expect(page.locator('[data-i18n="tagline"]')).toHaveText(x.tag);await expect(page.locator('#tools-heading')).toHaveText(x.h);await expect(page.locator('.count')).toHaveText(x.count);for(let i=0;i<10;i++)await expect(page.locator('[data-tool-card]').nth(i).locator('.tool-name')).toHaveText(x.t[i]);await page.locator('[data-tool-card="pdf"]').click();await expect(page).toHaveURL(/\/pdf-studio\.html$/);await expect(page.getByRole('heading',{name:'Everything you need for PDF.'})).toBeVisible();await page.locator('a.back').click();await expect(page.locator('#dashboard')).toBeVisible()}});
+test('language selection persists after reload',async({page})=>{for(const c of ['zh','ar','ur','id']){await chooseLanguage(page,c);await page.reload();await expect(page.locator('#language-picker')).toHaveValue(c);await expect(page.locator('html')).toHaveAttribute('lang',c);await expect(page.locator('html')).toHaveAttribute('dir',['ar','ur'].includes(c)?'rtl':'ltr')}});
 
 test('shared dashboard search filters the ten tools, clears, and handles no matches',async({page})=>{
-  await page.locator('#language-picker').selectOption('en');
+  await chooseLanguage(page,'en');
   const search=page.locator('#tool-search');
   const cards=page.locator('[data-tool-card]');
   await search.fill('pdf');
@@ -51,7 +56,7 @@ test('dashboard search label, placeholder and no-results feedback translate in a
     ur:['ٹول تلاش کریں','دس ٹولز میں تلاش کریں','کوئی متعلقہ ٹول نہیں ملا']
   };
   for(const [language,copy] of Object.entries(expected)){
-    await page.locator('#language-picker').selectOption(language);
+    await chooseLanguage(page,language);
     await expect(page.locator('#tool-search')).toHaveAttribute('aria-label',copy[0]);
     await expect(page.locator('#tool-search')).toHaveAttribute('placeholder',copy[1]);
     await page.locator('#tool-search').fill('no-such-tool');
@@ -62,10 +67,10 @@ test('dashboard search label, placeholder and no-results feedback translate in a
 
 test('active search re-filters translated tool names and refreshes feedback after language changes',async({page})=>{
   const search=page.locator('#tool-search');
-  await page.locator('#language-picker').selectOption('en');
+  await chooseLanguage(page,'en');
   await search.fill('Image Tools');
   await expect(page.locator('[data-tool-card]:visible')).toHaveCount(1);
-  await page.locator('#language-picker').selectOption('ur');
+  await chooseLanguage(page,'ur');
   await expect(page.locator('[data-tool-card]:visible')).toHaveCount(0);
   await expect(page.locator('#search-feedback')).toHaveText('کوئی متعلقہ ٹول نہیں ملا');
   await search.fill('امیج');
@@ -77,7 +82,7 @@ test('active search re-filters translated tool names and refreshes feedback afte
 
 
 test('QR Tools opens QR Studio from the dashboard',async({page})=>{
-  await page.locator('#language-picker').selectOption('en');
+  await chooseLanguage(page,'en');
   await page.locator('[data-tool-card="qr"]').click();
   await expect(page).toHaveURL(/\/qr-studio\.html$/);
   await expect(page.getByRole('heading',{name:'QR Code Studio'})).toBeVisible();
@@ -87,9 +92,9 @@ test('QR Tools opens QR Studio from the dashboard',async({page})=>{
 
 test('tool card text alignment follows the active writing direction',async({page})=>{
   const card=page.locator('[data-tool-card="image"]');
-  await page.locator('#language-picker').selectOption('en');
+  await chooseLanguage(page,'en');
   await expect.poll(()=>card.evaluate(node=>getComputedStyle(node).textAlign)).toBe('start');
-  await page.locator('#language-picker').selectOption('ur');
+  await chooseLanguage(page,'ur');
   await expect(page.locator('html')).toHaveAttribute('dir','rtl');
   await expect.poll(()=>card.evaluate(node=>getComputedStyle(node).textAlign)).toBe('start');
 });
@@ -101,7 +106,8 @@ test('desktop dashboard uses a distinct wide layout while preserving mobile layo
     appWidth:document.querySelector('.app').getBoundingClientRect().width,
     columns:getComputedStyle(document.querySelector('.tool-grid')).gridTemplateColumns.split(' ').length
   }));
-  expect(desktop.appWidth).toBeGreaterThan(1000);
+  expect(desktop.appWidth).toBeGreaterThan(800);
+  expect(desktop.appWidth).toBeLessThanOrEqual(1000);
   expect(desktop.columns).toBe(5);
   await page.setViewportSize({width:393,height:852});
   const mobile=await page.evaluate(()=>({
@@ -113,7 +119,7 @@ test('desktop dashboard uses a distinct wide layout while preserving mobile layo
 });
 
 test('Image Tools opens the certified Image Creator editor and returns to the dashboard',async({page})=>{
-  await page.locator('#language-picker').selectOption('en');
+  await chooseLanguage(page,'en');
   await page.locator('[data-tool-card="image"]').click();
   await expect(page).toHaveURL(/\/v2\/index\.html$/);
   await expect(page.locator('#canvas-wrap')).toBeVisible();

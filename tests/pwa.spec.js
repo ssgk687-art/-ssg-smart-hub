@@ -4,6 +4,11 @@ test.beforeEach(async({page})=>{
   await page.setViewportSize({width:393,height:852});
   await page.goto('/');
 });
+async function chooseLanguage(page,code){
+  await page.locator('#menu-toggle').click();
+  await page.locator('#language-picker').selectOption(code);
+  await page.locator('#menu-close').click();
+}
 
 test('registers the app service worker and caches the complete app shell',async({page})=>{
   await page.evaluate(()=>navigator.serviceWorker.ready);
@@ -39,7 +44,7 @@ test('offline navigation opens the cached Image Creator page instead of falling 
 });
 
 test('offline notice follows real network state and current language',async({page,context})=>{
-  await page.locator('#language-picker').selectOption('en');
+  await chooseLanguage(page,'en');
   await context.setOffline(true);
   await expect(page.locator('#offline-notice')).toBeVisible();
   await expect(page.locator('#offline-notice')).toHaveText('You are offline. Use the saved app shell when available.');
@@ -77,7 +82,7 @@ test('all ten language choices apply locale, direction and complete shared copy'
   const supported=await page.evaluate(()=>window.SSGI18N.supported());
   expect(supported).toEqual(languages);
   for(const language of languages){
-    await page.locator('#language-picker').selectOption(language);
+    await chooseLanguage(page,language);
     const state=await page.evaluate(keys=>({
       lang:document.documentElement.lang,
       dir:document.documentElement.dir,
@@ -88,9 +93,9 @@ test('all ten language choices apply locale, direction and complete shared copy'
     expect(state.values).toHaveLength(keys.length);
     for(const value of state.values) expect(value.trim().length).toBeGreaterThan(0);
   }
-  await page.locator('#language-picker').selectOption('es');
+  await chooseLanguage(page,'es');
   await expect(page.locator('#offline-notice')).toHaveText('Estás sin conexión. Usa la aplicación guardada cuando esté disponible.');
-  await page.locator('#language-picker').selectOption('pt');
+  await chooseLanguage(page,'pt');
   await expect(page.locator('#offline-notice')).toHaveText('Você está offline. Use o aplicativo salvo quando estiver disponível.');
 });
 
@@ -103,7 +108,7 @@ test('iOS install instructions follow the selected app language',async({page})=>
   }
   const labels={en:'Add to Home Screen',zh:'添加到主屏幕',hi:'होम स्क्रीन पर जोड़ें',es:'Añadir a pantalla de inicio',ar:'إضافة إلى الشاشة الرئيسية',fr:"Ajouter à l’écran d’accueil",bn:'হোম স্ক্রিনে যোগ করুন',pt:'Adicionar à Tela de Início',id:'Tambahkan ke Layar Utama',ur:'ہوم اسکرین پر شامل کریں'};
   for(const language of Object.keys(labels)){
-    await page.locator('#language-picker').selectOption(language);
+    await chooseLanguage(page,language);
     await expect(page.locator('#install-app')).toHaveText(labels[language]);
   }
   await page.locator('#install-app').click();
