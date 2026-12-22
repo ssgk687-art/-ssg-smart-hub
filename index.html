@@ -106,9 +106,10 @@ body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
   #tool-stage{width:100%;min-width:0}
 }
 @media(max-width:340px){
-  .tool-grid{grid-template-columns:minmax(0,1fr)}
-  .tool-card{min-height:76px}
-  .tool-name{font-size:14px}
+  /* Keep paired dashboard cards aligned even on 320px phones. */
+  .tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tool-card{min-height:88px}
+  .tool-name{font-size:clamp(10px,3.2vw,12px)}
 }
 @media(min-width:481px) and (max-width:767px){
   .app{padding-inline:clamp(18px,4vw,30px)}
