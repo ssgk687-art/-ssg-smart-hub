@@ -45,6 +45,25 @@
 <button type="button" class="secondary full" id="copy-content" disabled>Copy QR content</button>
 <p class="hint center">For reliable scanning, keep strong contrast and avoid covering too much of the QR with a logo.</p>
 </aside>
+<section class="scanner" id="scanner-panel" aria-label="QR code scanner" hidden>
+  <div class="scanner-heading">
+    <h2>Scan a QR code</h2>
+    <button type="button" class="secondary" id="close-scanner">← Back to generator</button>
+  </div>
+  <p class="hint">Use your camera or choose an image containing a QR code. Scanning happens on this device.</p>
+  <div class="scanner-controls">
+    <button type="button" class="primary" id="start-scan">Start camera</button>
+    <button type="button" class="secondary" id="stop-scan" disabled hidden>Stop camera</button>
+    <label class="file-scan">Scan from image<input id="scan-image" type="file" accept="image/*"></label>
+  </div>
+  <video id="scanner-video" playsinline muted hidden aria-label="Camera preview"></video>
+  <p class="status" id="scan-status" role="status" aria-live="polite">Choose camera or upload an image to scan.</p>
+  <div class="scan-result" id="scan-result" hidden>
+    <b>Scanned content</b>
+    <p id="scan-text"></p>
+    <button type="button" class="secondary" id="copy-scan">Copy scanned content</button>
+  </div>
+</section>
 </div>
 
 <footer>SSG SMART HUB · QR processing happens locally in your browser.</footer>
