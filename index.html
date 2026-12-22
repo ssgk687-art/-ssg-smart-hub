@@ -105,7 +105,11 @@ body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
   .section-head{flex:0 0 30px;margin:5px 2px 6px}
   .section-head h2{font-size:13px}
   .count{font-size:9px;padding:3px 7px}
-  .search-box{display:none!important}
+  .search-box{display:grid;flex:0 0 auto;gap:3px;margin:3px 0 0}
+  .search-box label{font-size:9px}
+  .search-row input{padding:7px 9px;font-size:12px}
+  .search-clear{padding:0 9px;font-size:10px}
+  .search-feedback{min-height:12px;font-size:9px}
   .tool-grid{flex:1;min-height:0;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:7px}
   .tool-card{min-height:0;height:100%;padding:7px 9px;gap:8px;border-radius:13px}
   .tool-icon{width:clamp(30px,9vw,43px);height:clamp(30px,9vw,43px);flex:0 0 clamp(30px,9vw,43px);border-radius:10px}
@@ -175,7 +179,7 @@ body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
       <h2 id="tools-heading" data-i18n="toolsHeading">تمام ٹولز</h2>
       <span class="count" data-i18n="count">10 ٹولز</span>
     </div>
-    <div class="search-box" role="search" hidden>
+    <div class="search-box" role="search">
       <label for="tool-search" data-i18n="searchLabel">Find a tool</label>
       <div class="search-row">
         <input id="tool-search" type="search" autocomplete="off" data-i18n-placeholder="searchPlaceholder" data-i18n-aria="searchLabel" placeholder="Search the ten tools" aria-label="Find a tool">
