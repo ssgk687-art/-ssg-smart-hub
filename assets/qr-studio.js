@@ -234,6 +234,25 @@ $('reset-qr').addEventListener('click',()=>{
   document.querySelectorAll('[data-fields]').forEach(panel=>{panel.hidden=panel.dataset.fields!=='text';panel.classList.toggle('active',panel.dataset.fields==='text');});
   canvas.hidden=true;$('qr-empty').hidden=false;document.querySelectorAll('[data-format]').forEach(button=>button.disabled=true);$('copy-content').disabled=true;setStatus('Enter your content to create a QR code.');
 });
+function showScannerPanel(){
+  $('scanner-panel').hidden=false;
+  document.querySelector('.workspace').hidden=true;
+  document.querySelector('.preview-panel').hidden=true;
+  $('toggle-scanner').setAttribute('aria-expanded','true');
+  $('toggle-scanner').textContent='← Generator';
+}
+function hideScannerPanel(){
+  stopCamera();
+  $('scanner-panel').hidden=true;
+  document.querySelector('.workspace').hidden=false;
+  document.querySelector('.preview-panel').hidden=false;
+  $('toggle-scanner').setAttribute('aria-expanded','false');
+  $('toggle-scanner').textContent='▣ Scan QR';
+}
+$('toggle-scanner').addEventListener('click',()=>{
+  if($('scanner-panel').hidden)showScannerPanel();else hideScannerPanel();
+});
+$('close-scanner').addEventListener('click',hideScannerPanel);
 function showScanResult(text){
   if(!text)return;
   $('scan-text').textContent=text;$('scan-result').hidden=false;setScanStatus('QR code detected successfully.');
@@ -257,9 +276,10 @@ function stopCamera(){
   if(scanFrame)cancelAnimationFrame(scanFrame);scanFrame=0;
   if(scanStream)scanStream.getTracks().forEach(track=>track.stop());scanStream=null;
   $('scanner-video').srcObject=null;$('scanner-video').hidden=true;
-  $('start-scan').disabled=false;$('stop-scan').disabled=true;
+  $('start-scan').disabled=false;$('stop-scan').disabled=true;$('stop-scan').hidden=true;
 }
 $('start-scan').addEventListener('click',async()=>{
+  showScannerPanel();
   if(!navigator.mediaDevices?.getUserMedia){setScanStatus('Camera access requires a secure HTTPS connection and browser permission.');return;}
   try{
     scanDetector=null;
@@ -274,13 +294,14 @@ $('start-scan').addEventListener('click',async()=>{
     $('scanner-video').srcObject=scanStream;$('scanner-video').hidden=false;
     $('scanner-video').playsInline=true;$('scanner-video').muted=true;
     await $('scanner-video').play();
-    $('start-scan').disabled=true;$('stop-scan').disabled=false;
+    $('start-scan').disabled=true;$('stop-scan').disabled=false;$('stop-scan').hidden=false;
     setScanStatus('Camera is active. Point it at a QR code.');detectVideoFrame();
   }catch(error){stopCamera();setScanStatus(error.name==='NotAllowedError'?'Camera permission was denied. Allow camera access in browser settings and try again.':error.message||'Could not start the camera.');}
 });
 $('stop-scan').addEventListener('click',()=>{stopCamera();setScanStatus('Camera stopped.');});
 $('scan-image').addEventListener('change',async()=>{
   const file=$('scan-image').files[0];if(!file)return;
+  showScannerPanel();
   try{
     const result=await decodeQrFile(file);
     if(result)showScanResult(result);
