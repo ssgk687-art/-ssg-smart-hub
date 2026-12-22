@@ -1,4 +1,4 @@
-:root{color-scheme:dark;--bg:#0b1220;--panel:#131f31;--panel2:#1a2a40;--line:#2b3d55;--text:#f4f7fb;--muted:#a8b6c9;--accent:#8ed8c4;--accentText:#08251f}
+:root{color-scheme:dark;--bg:#1b1309;--panel:#30200e;--panel2:#432d12;--line:#705024;--text:#f4f7fb;--muted:#a8b6c9;--accent:#f59e0b;--accentText:#2b1700}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}button,input,select{font:inherit}button,a,select{touch-action:manipulation}
 .business-app{width:min(100%,720px);min-height:100dvh;margin:auto;padding:14px 14px 28px}
 .topbar{display:flex;align-items:center;gap:11px;padding:7px 0 15px;border-bottom:1px solid var(--line)}
@@ -16,3 +16,13 @@ footer{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;margin-
 @media(max-width:380px){.business-app{padding-inline:11px}.topbar{gap:7px}.back-link{padding:8px}.brand h1{font-size:17px}.privacy-chip{font-size:9px;padding:5px 7px}.field-grid{grid-template-columns:1fr}.result-actions button{flex:1 1 42%}}
 @media(min-width:600px){.business-app{padding:24px 26px 38px}.topbar{padding-bottom:20px}.intro{padding-top:30px}.workspace{gap:15px}.result-card{padding:18px}.result-output{min-height:220px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+
+/* Business Writer identity: warm editorial brief and campaign composer. */
+.business-app .intro{margin:18px 0 14px;padding:21px 18px;border-left:4px solid var(--accent);border-radius:0 16px 16px 0;background:linear-gradient(110deg,#432d12,#24180c)}
+.business-app .privacy-chip,.business-app .local-tag{border-color:#705024;background:#2a1b0b;color:#fcd34d}
+.business-app .workspace{padding:15px;border:1px solid #705024;border-radius:16px;background:linear-gradient(145deg,#30200e,#211609)}
+.business-app .workspace>.field:first-child{padding:12px;border:1px solid #705024;border-radius:12px;background:#24180c}
+.business-app .field input,.business-app .field select{background:#1c140b;border-color:#705024}
+.business-app .result-card{background:#38250f;border-top:3px solid var(--accent)}
+.business-app .result-output{background:#1d150b;border-color:#705024}
+@media(min-width:700px){.business-app .workspace{grid-template-columns:minmax(0,1fr) minmax(280px,.9fr);align-items:start}.business-app .workspace>.result-card{grid-column:2;grid-row:1 / span 5;position:sticky;top:14px}.business-app .workspace>.primary-btn{max-width:360px}}

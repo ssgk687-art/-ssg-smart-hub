@@ -1,4 +1,4 @@
-:root{color-scheme:dark;--bg:#0b1220;--panel:#131f31;--panel2:#1a2a40;--line:#2b3d55;--text:#f4f7fb;--muted:#a8b6c9;--accent:#8ed8c4;--accentText:#08251f}
+:root{color-scheme:dark;--bg:#180d26;--panel:#2b1740;--panel2:#3b2058;--line:#63388a;--text:#f4f7fb;--muted:#a8b6c9;--accent:#c084fc;--accentText:#260b3a}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}button,select,textarea{font:inherit}button,a,select{touch-action:manipulation}
 .ideas-app{width:min(100%,720px);min-height:100dvh;margin:auto;padding:14px 14px 28px}
 .topbar{display:flex;align-items:center;gap:11px;padding:7px 0 15px;border-bottom:1px solid var(--line)}
@@ -14,3 +14,13 @@ footer{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;margin-
 @media(max-width:380px){.ideas-app{padding-inline:11px}.topbar{gap:7px}.back-link{padding:8px}.brand h1{font-size:17px}.privacy-chip{font-size:9px;padding:5px 7px}.result-actions button{flex:1 1 42%}}
 @media(min-width:600px){.ideas-app{padding:24px 26px 38px}.topbar{padding-bottom:20px}.intro{padding-top:30px}.workspace{gap:15px}.result-card{padding:18px}.result-output{min-height:250px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+
+/* Idea Generator identity: creative prompt lab and idea-board result surface. */
+.ideas-app .intro{position:relative;margin:18px 0 14px;padding:22px 18px;border:1px solid #63388a;border-radius:18px;background:radial-gradient(circle at 90% 12%,#63388a 0,transparent 32%),linear-gradient(135deg,#3b2058,#1b102b)}
+.ideas-app .intro:after{content:"✦  PROMPT LAB  ✦  CREATE SOMETHING NEW";display:block;margin-top:14px;color:#e9d5ff;font-size:10px;font-weight:900;letter-spacing:.12em}
+.ideas-app .privacy-chip,.ideas-app .local-tag{border-color:#63388a;background:#2b1740;color:#e9d5ff}
+.ideas-app .workspace>.field:first-child{padding:15px;border:1px solid #63388a;border-radius:15px;background:linear-gradient(145deg,#2b1740,#1d102d)}
+.ideas-app .field textarea,.ideas-app .field select{background:#170d24;border-color:#63388a}
+.ideas-app .result-card{border-top:3px solid var(--accent);background:linear-gradient(180deg,#2b1740,#1b1029)}
+.ideas-app .result-output{background:#170d24;border-color:#63388a;min-height:250px;line-height:2}
+@media(min-width:700px){.ideas-app .workspace{grid-template-columns:minmax(0,1fr) minmax(280px,.9fr);align-items:start}.ideas-app .workspace>.result-card{grid-column:2;grid-row:1 / span 4;position:sticky;top:14px}.ideas-app .workspace>.primary-btn{max-width:360px}}

@@ -1,4 +1,4 @@
-:root{color-scheme:dark;--bg:#0b1220;--panel:#131f31;--panel2:#1a2a40;--line:#2b3d55;--text:#f4f7fb;--muted:#a8b6c9;--accent:#8ed8c4;--accentText:#08251f}
+:root{color-scheme:dark;--bg:#0d1226;--panel:#171f3d;--panel2:#202d55;--line:#3b4d82;--text:#f4f7fb;--muted:#a8b6c9;--accent:#818cf8;--accentText:#11143a}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}button,input,select,textarea{font:inherit}button,a,select{touch-action:manipulation}
 .resume-app{width:min(100%,760px);min-height:100dvh;margin:auto;padding:14px 14px 28px}
 .topbar{display:flex;align-items:center;gap:11px;padding:7px 0 15px;border-bottom:1px solid var(--line)}
@@ -16,3 +16,14 @@ footer{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;margin-
 @media(max-width:380px){.resume-app{padding-inline:11px}.topbar{gap:7px}.back-link{padding:8px}.brand h1{font-size:17px}.privacy-chip{font-size:9px;padding:5px 7px}.field-grid{grid-template-columns:1fr}.field.wide{grid-column:auto}.result-actions button{flex:1 1 42%}}
 @media(min-width:600px){.resume-app{padding:24px 26px 38px}.topbar{padding-bottom:20px}.intro{padding-top:30px}.workspace{gap:15px}.result-card{padding:18px}.result-output{min-height:320px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+
+/* Resume Builder identity: structured CV form and paper-like document preview. */
+.resume-app .intro{margin:18px 0 14px;padding:20px 18px;border:1px solid #3b4d82;border-radius:16px;background:linear-gradient(135deg,#202d55,#121a35)}
+.resume-app .privacy-chip,.resume-app .local-tag{border-color:#3b4d82;background:#171f3d;color:#c7d2fe}
+.resume-app .workspace>.field-grid{padding:15px;border:1px solid #3b4d82;border-radius:16px;background:linear-gradient(145deg,#171f3d,#11182f)}
+.resume-app .field input,.resume-app .field textarea,.resume-app .field select{background:#0d142b;border-color:#3b4d82}
+.resume-app .result-card{background:#171f3d;border-top:3px solid var(--accent)}
+.resume-app .result-output{background:#f8fafc;color:#18233b;border:1px solid #cbd5e1;min-height:320px;font-family:Georgia,"Times New Roman",serif;font-size:14px;line-height:1.8;box-shadow:0 8px 25px #050a1c55}
+.resume-app .result-head .local-tag{background:#202d55}
+.resume-app .result-actions .secondary-btn{border-color:#5364a3;background:#202d55}
+@media(min-width:760px){.resume-app .workspace{grid-template-columns:minmax(0,.9fr) minmax(300px,1.1fr);align-items:start}.resume-app .workspace>.field-grid{grid-column:1}.resume-app .workspace>.hint,.resume-app .workspace>.primary-btn{grid-column:1}.resume-app .workspace>.result-card{grid-column:2;grid-row:1 / span 3;position:sticky;top:14px}}
