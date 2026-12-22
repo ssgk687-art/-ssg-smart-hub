@@ -52,3 +52,18 @@ test('QR generator works from the local app shell when the CDN is blocked',async
  await expect(page.locator('#qr-canvas')).toBeVisible();
  await expect(page.locator('#qr-status')).toContainText('generated successfully');
 });
+
+test('QR generator and scanner share one compact screen with a single scanner toggle',async({page})=>{
+ await expect(page.locator('#scanner-panel')).toBeHidden();
+ await expect(page.locator('#toggle-scanner')).toBeVisible();
+ await page.locator('#toggle-scanner').click();
+ await expect(page.locator('#scanner-panel')).toBeVisible();
+ await expect(page.locator('.workspace')).toBeHidden();
+ await expect(page.locator('.preview-panel')).toBeHidden();
+ await expect(page.locator('#start-scan')).toBeVisible();
+ await expect(page.locator('#stop-scan')).toBeHidden();
+ await page.locator('#close-scanner').click();
+ await expect(page.locator('#scanner-panel')).toBeHidden();
+ await expect(page.locator('.workspace')).toBeVisible();
+ await expect(page.locator('.preview-panel')).toBeVisible();
+});
