@@ -12,6 +12,8 @@ test('camera scanner uses the JavaScript fallback when BarcodeDetector is unavai
  await page.addInitScript(()=>{Object.defineProperty(window,'BarcodeDetector',{configurable:true,value:undefined})});
  await page.reload();
  await expect.poll(()=>page.evaluate(()=>typeof window.jsQR)).toBe('function');
+ await page.locator('#toggle-scanner').click();
+ await expect(page.locator('#start-scan')).toBeVisible();
  await page.locator('#start-scan').click();
  await expect(page.locator('#scan-status')).not.toContainText('not supported by this browser');
  await expect(page.locator('#stop-scan')).toBeDisabled();
@@ -19,6 +21,7 @@ test('camera scanner uses the JavaScript fallback when BarcodeDetector is unavai
 test('scanner can detect a QR from an uploaded image when BarcodeDetector exists',async({page})=>{await page.addInitScript(()=>{window.BarcodeDetector=class{static async getSupportedFormats(){return ['qr_code']}constructor(){}async detect(){return [{rawValue:'https://example.com/from-image'}]}};window.createImageBitmap=async()=>({close(){}})});await page.reload();const pixel=Buffer.from([137,80,78,71,13,10,26,10]);await page.locator('#scan-image').setInputFiles({name:'qr.png',mimeType:'image/png',buffer:pixel});await expect(page.locator('#scan-result')).toBeVisible();await expect(page.locator('#scan-text')).toHaveText('https://example.com/from-image')});
 
 test('scanned QR content can be copied from the scanner result panel',async({page})=>{
+ await page.locator('#toggle-scanner').click();
  await page.evaluate(()=>{
   Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>{window.__copiedQr=value}}});
   document.querySelector('#scan-text').textContent='https://example.com/scanned-link';
