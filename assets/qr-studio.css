@@ -13,3 +13,52 @@
 .qr-app .qr-preview{width:min(100%,260px);aspect-ratio:1;margin:12px auto;padding:12px;border:1px solid #7660a7;border-radius:16px;background:#fff;display:grid;place-items:center;overflow:hidden}
 .qr-app .qr-preview canvas,.qr-app .qr-preview img,.qr-app .qr-preview svg{max-width:100%;max-height:100%;object-fit:contain}
 @media(min-width:720px){.qr-app .studio-grid{grid-template-columns:minmax(0,1fr) minmax(250px,.8fr);align-items:start}.qr-app .preview-panel{position:sticky;top:12px}}
+
+/* Compact single-screen QR workspace with scanner opened from one top action. */
+.qr-app .topbar{gap:9px}
+.qr-app .scan-toggle{flex:0 0 auto;min-height:36px;padding:7px 11px;border:1px solid var(--accent);border-radius:10px;background:#302253;color:#fff;font-size:11px;font-weight:800}
+.qr-app .hero{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;margin:10px 0}
+.qr-app .hero h1{font-size:22px;margin:4px 0}
+.qr-app .hero>div>p:not(.eyebrow){font-size:11px;margin:3px 0 0;line-height:1.4}
+.qr-app .hero .privacy{font-size:9px}
+.qr-app .trust{display:none}
+.qr-app .studio-grid{grid-template-columns:minmax(0,1fr);gap:9px}
+.qr-app .workspace,.qr-app .preview-panel{padding:11px;border-radius:13px}
+.qr-app .section-title{margin-bottom:8px}
+.qr-app .section-title h2{font-size:13px}
+.qr-app .section-title p{display:none}
+.qr-app .type-tabs{margin-bottom:7px;padding:1px 0 5px}
+.qr-app .type-tab{min-height:31px;padding:6px 9px;font-size:10px}
+.qr-app label{gap:4px;margin-bottom:7px;font-size:10px}
+.qr-app textarea{min-height:48px;padding:8px 9px}
+.qr-app input:not([type=checkbox]):not([type=color]):not([type=file]),.qr-app select{padding:8px 9px;font-size:11px}
+.qr-app .compact{margin-top:10px}
+.qr-app .design-grid{gap:0 7px}
+.qr-app .logo-upload{padding:7px}
+.qr-app .actions{gap:6px}
+.qr-app .primary,.qr-app .secondary{min-height:35px;padding:7px 9px;font-size:10px}
+.qr-app .status{margin:6px 0 0;font-size:10px;min-height:14px}
+.qr-app .qr-preview{width:min(100%,190px);margin:4px auto 7px;padding:7px;border-radius:11px}
+.qr-app .download-actions{gap:5px}
+.qr-app .download{min-height:32px;font-size:9px}
+.qr-app .preview-panel .hint{display:none}
+.qr-app .scanner[hidden]{display:none}
+.qr-app .scanner{margin:0;padding:14px}
+.qr-app .scanner-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.qr-app .scanner-heading h2{font-size:16px;margin:0}
+.qr-app .scanner-controls{gap:7px}
+.qr-app .scanner-controls .file-scan{min-height:35px;padding:7px 9px;font-size:10px}
+.qr-app .scanner video{max-height:220px;margin-top:8px}
+.qr-app .scan-result{margin-top:8px;padding:9px}
+.qr-app footer{padding:10px 4px 2px}
+@media(min-width:370px) and (max-width:719px){
+ .qr-app .studio-grid{grid-template-columns:minmax(0,1.12fr) minmax(125px,.88fr);align-items:start}
+ .qr-app .preview-panel{position:sticky;top:8px}
+ .qr-app .qr-preview{width:min(100%,170px)}
+ .qr-app .field-row{grid-template-columns:1fr}
+}
+@media(min-width:720px){
+ .qr-app .studio-grid{grid-template-columns:minmax(0,1.1fr) minmax(250px,.8fr)}
+ .qr-app .workspace,.qr-app .preview-panel{padding:16px}
+ .qr-app .qr-preview{width:min(100%,230px)}
+}
