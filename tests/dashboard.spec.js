@@ -14,7 +14,7 @@ const langs=[
 test.beforeEach(async({page})=>{await page.setViewportSize({width:393,height:852});await page.goto('/')});
 async function chooseLanguage(page,code){
   await page.locator('#menu-toggle').click();
-  await chooseLanguage(page,code);
+  await page.locator('#language-picker').selectOption(code);
   await page.locator('#menu-close').click();
 }
 test('dashboard CSP does not upgrade local WebKit navigation away from the HTTP test origin',async({page})=>{const csp=await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');expect(csp).not.toContain('upgrade-insecure-requests');await expect(page.locator('[data-tool-card="business"]')).toHaveAttribute('href','./business-writer.html')});
@@ -106,7 +106,8 @@ test('desktop dashboard uses a distinct wide layout while preserving mobile layo
     appWidth:document.querySelector('.app').getBoundingClientRect().width,
     columns:getComputedStyle(document.querySelector('.tool-grid')).gridTemplateColumns.split(' ').length
   }));
-  expect(desktop.appWidth).toBeGreaterThan(1000);
+  expect(desktop.appWidth).toBeGreaterThan(800);
+  expect(desktop.appWidth).toBeLessThanOrEqual(1000);
   expect(desktop.columns).toBe(5);
   await page.setViewportSize({width:393,height:852});
   const mobile=await page.evaluate(()=>({
