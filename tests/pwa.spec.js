@@ -96,7 +96,11 @@ test('all ten language choices apply locale, direction and complete shared copy'
 
 test('iOS install instructions follow the selected app language',async({page})=>{
   const isIOS=await page.evaluate(()=>/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
-  test.skip(!isIOS,'iOS-specific install instructions');
+  if(!isIOS){
+    await expect(page.locator('#install-app')).toBeHidden();
+    await expect(page.locator('#ios-install-help')).toBeHidden();
+    return;
+  }
   const labels={en:'Add to Home Screen',zh:'添加到主屏幕',hi:'होम स्क्रीन पर जोड़ें',es:'Añadir a pantalla de inicio',ar:'إضافة إلى الشاشة الرئيسية',fr:"Ajouter à l’écran d’accueil",bn:'হোম স্ক্রিনে যোগ করুন',pt:'Adicionar à Tela de Início',id:'Tambahkan ke Layar Utama',ur:'ہوم اسکرین پر شامل کریں'};
   for(const language of Object.keys(labels)){
     await page.locator('#language-picker').selectOption(language);
