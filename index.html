@@ -91,7 +91,36 @@ body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 @media(min-width:1200px){
   .tool-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
 }
-</style>
+
+  /* Mobile home: keep all ten tools inside one viewport. */
+  html,body{height:100%;overflow:hidden}
+  .app{width:min(100%,520px);height:100vh;height:100dvh;min-height:0;overflow:hidden;padding:calc(5px + env(safe-area-inset-top)) 12px calc(6px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+  .header{flex:0 0 48px;min-height:48px;padding:3px 0 7px;gap:9px}
+  .logo{width:36px;height:36px;padding:2px}
+  .brand h1{font-size:15px;line-height:1.1}
+  .brand p{display:none}
+  .menu-toggle{width:38px;height:38px;flex:0 0 38px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer}
+  .menu-toggle span{display:block;width:18px;height:2px;border-radius:2px;background:var(--text)}
+  #dashboard{flex:1;min-height:0;display:flex;flex-direction:column}
+  .section-head{flex:0 0 30px;margin:5px 2px 6px}
+  .section-head h2{font-size:13px}
+  .count{font-size:9px;padding:3px 7px}
+  .search-box{display:none!important}
+  .tool-grid{flex:1;min-height:0;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:7px}
+  .tool-card{min-height:0;height:100%;padding:7px 9px;gap:8px;border-radius:13px}
+  .tool-icon{width:clamp(30px,9vw,43px);height:clamp(30px,9vw,43px);flex:0 0 clamp(30px,9vw,43px);border-radius:10px}
+  .tool-name{font-size:clamp(10px,3.1vw,12px);line-height:1.2}
+  .app-notices{margin:4px 0 0;gap:4px}
+  .app-notice{padding:5px 7px;font-size:10px}
+  .side-menu{padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))}
+  .menu-content select{width:100%;max-width:100%;border:1px solid var(--line);border-radius:9px;background:var(--surface2);color:var(--text);padding:10px;font:inherit}
+  .drawer-language{display:block;margin:0 0 6px;font-weight:700}
+  @media(max-height:620px){.header{flex-basis:42px;min-height:42px}.logo{width:32px;height:32px}.menu-toggle{width:34px;height:34px;flex-basis:34px}.section-head{flex-basis:25px;margin:3px 2px 4px}.tool-grid{gap:5px}.tool-card{padding:5px 7px;gap:6px}.tool-icon{width:30px;height:30px;flex-basis:30px}.tool-name{font-size:10px}}
+  @media(max-width:350px){.app{padding-inline:8px}.tool-grid{gap:5px}.tool-card{padding:5px 6px;gap:5px}.tool-icon{width:29px;height:29px;flex-basis:29px}.tool-name{font-size:10px}}
+  @media(min-width:768px){.app{width:min(100%,900px);padding:calc(12px + env(safe-area-inset-top)) 24px calc(12px + env(safe-area-inset-bottom))}.header{flex-basis:58px;min-height:58px}.logo{width:44px;height:44px}.brand h1{font-size:19px}.section-head{flex-basis:34px;margin:8px 2px}.tool-grid{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:12px}.tool-card{padding:12px;gap:9px}.tool-icon{width:48px;height:48px;flex-basis:48px}.tool-name{font-size:13px}}
+  @media(orientation:landscape) and (max-height:500px){.app{overflow-y:auto}.tool-grid{grid-template-rows:repeat(5,minmax(52px,1fr))}}
+
+  </style>
 <script src="./assets/i18n.js" defer></script>
 <script src="./assets/dashboard.js" defer></script>
 <script src="./assets/pwa.js" defer></script>
@@ -101,13 +130,13 @@ body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
   <header class="header">
     <img class="logo" src="./icons/ssg-app-icon-v2.svg" alt="SSG logo" width="40" height="40">
     <div class="brand"><h1>SSG SMART HUB</h1><p data-i18n="tagline">آپ کے دس ضروری ٹولز، ایک جگہ</p></div>
-    <label class="language-control"><span data-i18n="language">زبان</span><select id="language-picker" aria-label="Language" data-i18n-aria="language"><option value="en">English</option><option value="zh">中文</option><option value="hi">हिन्दी</option><option value="es">Español</option><option value="ar">العربية</option><option value="fr">Français</option><option value="bn">বাংলা</option><option value="pt">Português</option><option value="id">Bahasa Indonesia</option><option value="ur">اردو</option></select></label>
     <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open menu" aria-controls="side-menu" aria-expanded="false"><span></span><span></span><span></span></button>
   </header>
   <div class="menu-backdrop" id="menu-backdrop" hidden></div>
   <aside class="side-menu" id="side-menu" aria-label="App menu" aria-hidden="true" inert>
     <div class="side-menu-head"><strong>SSG SMART HUB</strong><button type="button" id="menu-close" aria-label="Close menu">×</button></div>
-    <details class="menu-section"><summary>Settings</summary><div class="menu-content"><label for="language-picker">Language</label><p>Change the app language using the selector at the top of the dashboard.</p></div></details>
+    <details class="menu-section" open><summary>Settings</summary><div class="menu-content"><label class="drawer-language" for="language-picker">Language</label><select id="language-picker" aria-label="Language"><option value="en">English</option><option value="zh">中文</option><option value="hi">हिन्दी</option><option value="es">Español</option><option value="ar">العربية</option><option value="fr">Français</option><option value="bn">বাংলা</option><option value="pt">Português</option><option value="id">Bahasa Indonesia</option><option value="ur">اردو</option></select></div></details>
+    <details class="menu-section"><summary>Our Links</summary><div class="menu-content"><p>Official website and social channels will appear here.</p></div></details>
     <details class="menu-section"><summary>About</summary><div class="menu-content"><p>SSG SMART HUB — ten useful tools in one free, mobile-first place.</p></div></details>
     <details class="menu-section"><summary>App Information</summary><div class="menu-content"><p>App: SSG SMART HUB</p><p>Version: 2.1</p></div></details>
   </aside>
@@ -146,7 +175,7 @@ body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
       <h2 id="tools-heading" data-i18n="toolsHeading">تمام ٹولز</h2>
       <span class="count" data-i18n="count">10 ٹولز</span>
     </div>
-    <div class="search-box" role="search">
+    <div class="search-box" role="search" hidden>
       <label for="tool-search" data-i18n="searchLabel">Find a tool</label>
       <div class="search-row">
         <input id="tool-search" type="search" autocomplete="off" data-i18n-placeholder="searchPlaceholder" data-i18n-aria="searchLabel" placeholder="Search the ten tools" aria-label="Find a tool">
