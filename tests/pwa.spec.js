@@ -6,7 +6,7 @@ test.beforeEach(async({page})=>{
 });
 async function chooseLanguage(page,code){
   await page.locator('#menu-toggle').click();
-  await chooseLanguage(page,code);
+  await page.locator('#language-picker').selectOption(code);
   await page.locator('#menu-close').click();
 }
 
