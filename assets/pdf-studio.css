@@ -16,3 +16,14 @@
 .image-file-item .image-thumb img{width:auto;height:auto;max-width:100%;max-height:100%;min-width:0;min-height:0;object-fit:contain;object-position:center}
 .image-file-item .image-file-details{min-width:0;max-width:100%;overflow:hidden}
 @media(max-width:390px){.image-file-item .image-thumb{width:56px;min-width:56px;max-width:56px;height:56px;min-height:56px;max-height:56px;flex-basis:56px}}
+
+/* PDF Studio: document-processing workbench with task rail and preview surface. */
+.pdf-app .hero{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:14px;background:linear-gradient(120deg,#15345a,#0c1d34);padding:18px}
+.pdf-app .tabs{display:flex;gap:7px;overflow-x:auto;padding:4px 0 9px;scrollbar-width:thin}
+.pdf-app .tabs>*{flex:0 0 auto;min-height:40px}
+.pdf-app .workspace{display:grid;gap:12px}
+.pdf-app .upload{min-height:150px;border:2px dashed #4b78a6;border-radius:15px;background:linear-gradient(145deg,#15345a,#0c1d34);display:grid;place-content:center;text-align:center}
+.pdf-app .result,.pdf-app .preview-card{border-radius:12px;background:#102747;border-top:3px solid var(--accent)}
+.pdf-app .preview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
+.pdf-app .progress{accent-color:var(--accent)}
+@media(min-width:760px){.pdf-app .workspace{grid-template-columns:minmax(0,1fr) minmax(260px,.85fr);align-items:start}.pdf-app .result{grid-column:2;grid-row:1 / span 4;position:sticky;top:12px}}
