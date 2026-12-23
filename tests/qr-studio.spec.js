@@ -87,3 +87,9 @@ test('QR generator and scanner share one compact screen with a single scanner to
  await expect(page.locator('.workspace')).toBeVisible();
  await expect(page.locator('.preview-panel')).toBeVisible();
 });
+
+test('scanner image picker is clearly labeled + Upload',async({page})=>{
+ await page.locator('#toggle-scanner').click();
+ await expect(page.locator('.file-scan')).toContainText('Upload');
+ await expect(page.locator('#scan-image')).toHaveAttribute('accept','image/*');
+});
