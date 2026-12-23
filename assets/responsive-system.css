@@ -1,0 +1,117 @@
+/* SSG SMART HUB — shared responsive foundation.
+   Loaded after each page's local styles so every tool inherits the same
+   viewport, sizing, overflow, touch and safe-area rules. */
+:root {
+  --ssg-content-max: 76rem;
+  --ssg-page-gutter: clamp(0.75rem, 3.5vw, 2rem);
+  --ssg-control-min: 2.75rem;
+  --ssg-radius: clamp(0.625rem, 1.8vw, 1rem);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  min-width: 0;
+  width: 100%;
+  min-height: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-block: 1rem;
+}
+body {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: clip;
+  padding-bottom: max(env(safe-area-inset-bottom), 0px);
+}
+:where(main, header, footer, section, article, aside, nav, form, fieldset,
+       .app, .container, .page, .shell, .workspace, .editor, .content,
+       .main-content, .studio-container) {
+  min-width: 0;
+  max-width: 100%;
+}
+:where(.app, .container, .page, .shell, .studio-container) {
+  width: min(calc(100% - (2 * var(--ssg-page-gutter))), var(--ssg-content-max));
+  margin-inline: auto;
+}
+:where(img, video, canvas, svg, iframe) {
+  max-width: 100%;
+}
+:where(img, video, canvas) { height: auto; }
+:where(input, select, textarea, button) {
+  max-width: 100%;
+  font: inherit;
+}
+:where(input:not([type="checkbox"]):not([type="radio"]),
+       select, textarea) {
+  min-width: 0;
+  width: 100%;
+}
+:where(button, [role="button"], input[type="button"], input[type="submit"],
+       input[type="reset"], select) {
+  min-height: var(--ssg-control-min);
+  touch-action: manipulation;
+}
+:where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  scroll-margin-block: 1rem;
+}
+:where(.grid, .form-grid, .tool-grid, .tabs, .panel-grid, .content-grid,
+       .workspace-grid, .editor-layout, .layout-grid) {
+  min-width: 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+:where(.actions, .toolbar, .controls, .button-row, .action-row) {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+:where(.panel, .card, .tool-card, .output, pre, code, .result, .preview,
+       .workspace, .editor-panel) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+:where(table) {
+  max-width: 100%;
+  border-collapse: collapse;
+}
+:where(.table-wrap, .table-container) {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+:where(textarea) { resize: vertical; }
+@media (max-width: 480px) {
+  :root { --ssg-page-gutter: 0.75rem; }
+  :where(.app, .container, .page, .shell, .studio-container) {
+    padding-inline: 0;
+  }
+  :where(.actions, .toolbar, .controls, .button-row, .action-row) {
+    gap: 0.5rem;
+  }
+  :where(.actions > button, .button-row > button) {
+    flex: 1 1 9rem;
+  }
+  :where(h1) { font-size: clamp(1.2rem, 5vw, 1.7rem); }
+  :where(h2) { font-size: clamp(1.05rem, 4.4vw, 1.45rem); }
+}
+@media (max-width: 350px) {
+  :where(.tabs, .tool-grid, .grid, .form-grid, .panel-grid, .content-grid,
+         .workspace-grid, .editor-layout, .layout-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :where(.actions > button, .button-row > button) { flex-basis: 100%; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  :where(.app, .container, .page, .shell, .studio-container) {
+    padding-block: 0.75rem;
+  }
+  :where(.top, .header) { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
