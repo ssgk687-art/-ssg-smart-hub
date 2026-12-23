@@ -326,6 +326,14 @@ async function startCamera(){
   $('start-scan').disabled=true;
   setScanStatus('Requesting camera permission…');
   try{
+    if(!('BarcodeDetector' in window)&&typeof window.jsQR!=='function')throw new Error('QR scanning engine could not load. Check your internet connection and reload.');
+    const video=$('scanner-video');
+    // Start getUserMedia synchronously inside the real button gesture, before any await.
+    const cameraRequest=navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false}).catch(cameraError=>{
+      // Some phones expose a camera but reject ideal facing/size constraints.
+      if(!['OverconstrainedError','ConstraintNotSatisfiedError'].includes(cameraError.name))throw cameraError;
+      return navigator.mediaDevices.getUserMedia({video:true,audio:false});
+    });
     scanDetector=null;
     if('BarcodeDetector' in window){
       try{
@@ -333,15 +341,7 @@ async function startCamera(){
         if(supported.includes('qr_code'))scanDetector=new window.BarcodeDetector({formats:['qr_code']});
       }catch(_){}
     }
-    if(!scanDetector&&typeof window.jsQR!=='function')throw new Error('QR scanning engine could not load. Check your internet connection and reload.');
-    const video=$('scanner-video');
-    try{
-      scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
-    }catch(cameraError){
-      // Some phones expose a camera but reject ideal facing/size constraints.
-      if(!['OverconstrainedError','ConstraintNotSatisfiedError'].includes(cameraError.name))throw cameraError;
-      scanStream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});
-    }
+    scanStream=await cameraRequest;
     video.srcObject=scanStream;video.hidden=false;video.playsInline=true;video.muted=true;video.autoplay=true;
     await video.play();
     await waitForVideoFrame(video);
