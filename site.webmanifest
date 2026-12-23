@@ -2,7 +2,7 @@
   "id": "./",
   "name": "SSG SMART HUB",
   "short_name": "SSG SMART HUB",
-  "version": "3.0",
+  "version": "4.0",
   "description": "Free browser-based tools for everyday digital tasks.",
   "start_url": "./",
   "scope": "./",
@@ -11,13 +11,13 @@
   "theme_color": "#081225",
   "icons": [
     {
-      "src": "./icons/ssg-app-icon-v3.svg",
+      "src": "./icons/ssg-app-icon-v4.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
-    }
-    ,{
-      "src": "./icons/ssg-app-icon-v3.svg",
+    },
+    {
+      "src": "./icons/ssg-app-icon-v4.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "maskable"
