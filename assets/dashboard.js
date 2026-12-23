@@ -111,7 +111,7 @@
       return;
     }
     if (activeToolKey === 'image') {
-      window.location.assign('./v2/index.html');
+      window.location.assign('./image-creator/');
       return;
     }
     if (activeToolKey === 'pdf') {
