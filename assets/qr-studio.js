@@ -101,6 +101,14 @@ const escapeWifi = value => String(value).replace(/([\\;,:"])/g, '\\$1');
 const value = id => $(id).value.trim();
 const setStatus = message => { status.textContent = message; };
 const setScanStatus = message => { $('scan-status').textContent = message; };
+function invalidateGeneratedQR(message='Content changed. Generate a new QR code before downloading or copying.') {
+  if(!currentPayload)return;
+  currentPayload='';
+  canvas.hidden=true;$('qr-empty').hidden=false;
+  document.querySelectorAll('[data-format]').forEach(button=>button.disabled=true);
+  $('copy-content').disabled=true;
+  setStatus(message);
+}
 const phoneDigits = input => input.replace(/[^+\d]/g, '');
 function payloadFor(type) {
   if (type === 'text') {
@@ -219,12 +227,17 @@ function download(format) {
   canvas.toBlob(blob=>{if(blob)downloadBlob(blob,'ssg-qr-code.'+format);},mime,.94);
 }
 document.querySelectorAll('[data-type]').forEach(button=>button.addEventListener('click',()=>{
+  invalidateGeneratedQR('Content type changed. Enter details and generate a new QR code.');
   activeType=button.dataset.type;
   document.querySelectorAll('[data-type]').forEach(item=>item.classList.toggle('active',item===button));
   document.querySelectorAll('[data-fields]').forEach(panel=>{const show=panel.dataset.fields===activeType;panel.hidden=!show;panel.classList.toggle('active',show);});
   setStatus('Enter the details, then generate your QR code.');
 }));
 form.addEventListener('submit',async event=>{event.preventDefault();await generate();});
+form.addEventListener('input',event=>{
+  if(event.target.matches('#qr-size,#qr-color,#qr-bg,#qr-style'))return;
+  invalidateGeneratedQR();
+});
 ['qr-size','qr-color','qr-bg','qr-style'].forEach(id=>$(id).addEventListener('change',()=>{if(currentPayload)generateFromPayload();}));
 async function generateFromPayload(){
   try{
@@ -243,7 +256,7 @@ $('qr-logo').addEventListener('change',()=>{
 document.querySelectorAll('[data-format]').forEach(button=>button.addEventListener('click',()=>download(button.dataset.format)));
 $('copy-content').addEventListener('click',async()=>{try{await copyTextCompat(currentPayload);setStatus('QR content copied.');}catch(error){setStatus(error.message||'Clipboard access is unavailable in this browser.');}});
 $('reset-qr').addEventListener('click',()=>{
-  form.reset();activeType='text';currentPayload='';logoData='';$('logo-name').textContent='Choose a small PNG, JPG or WebP logo';
+  form.reset();activeType='text';currentPayload='';logoData='';$('qr-logo').value='';$('logo-name').textContent='Choose a small PNG, JPG or WebP logo';
   document.querySelectorAll('[data-type]').forEach(button=>button.classList.toggle('active',button.dataset.type==='text'));
   document.querySelectorAll('[data-fields]').forEach(panel=>{panel.hidden=panel.dataset.fields!=='text';panel.classList.toggle('active',panel.dataset.fields==='text');});
   canvas.hidden=true;$('qr-empty').hidden=false;document.querySelectorAll('[data-format]').forEach(button=>button.disabled=true);$('copy-content').disabled=true;setStatus('Enter your content to create a QR code.');
@@ -321,6 +334,7 @@ async function waitForVideoFrame(video){
 async function startCamera(){
   showScannerPanel();
   if(scanStream||cameraStarting)return;
+  $('scan-result').hidden=true;$('scan-text').textContent='';
   if(!navigator.mediaDevices?.getUserMedia){setScanStatus('Camera access requires HTTPS and browser camera permission. Open this page securely and allow camera access.');return;}
   cameraStarting=true;
   $('start-scan').disabled=true;
@@ -366,7 +380,10 @@ $('start-scan').addEventListener('click',startCamera);
 $('stop-scan').addEventListener('click',()=>{stopCamera();setScanStatus('Camera stopped.');});
 $('scan-image').addEventListener('change',async()=>{
   const file=$('scan-image').files[0];if(!file)return;
+  stopCamera();
+  $('scan-result').hidden=true;$('scan-text').textContent='';
   showScannerPanel();
+  setScanStatus('Reading the selected image…');
   try{
     const result=await decodeQrFile(file);
     if(result)showScanResult(result);
