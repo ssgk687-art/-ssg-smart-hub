@@ -35,22 +35,19 @@ body {
   width: min(calc(100% - (2 * var(--ssg-page-gutter))), var(--ssg-content-max));
   margin-inline: auto;
 }
-:where(img, video, canvas, svg, iframe) {
-  max-width: 100%;
-}
+:where(img, video, canvas, svg, iframe) { max-width: 100%; }
 :where(img, video, canvas) { height: auto; }
 :where(input, select, textarea, button) {
   max-width: 100%;
   font: inherit;
 }
-:where(input:not([type="checkbox"]):not([type="radio"]),
-       select, textarea) {
+:where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
   min-width: 0;
   width: 100%;
 }
 :where(button, [role="button"], input[type="button"], input[type="submit"],
-       input[type="reset"], select) {
-  min-height: var(--ssg-control-min);
+       input[type="reset"], select, .tool-card) {
+  min-height: 44px !important;
   touch-action: manipulation;
 }
 :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
@@ -70,10 +67,7 @@ body {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-:where(table) {
-  max-width: 100%;
-  border-collapse: collapse;
-}
+:where(table) { max-width: 100%; border-collapse: collapse; }
 :where(.table-wrap, .table-container) {
   max-width: 100%;
   overflow-x: auto;
@@ -82,15 +76,9 @@ body {
 :where(textarea) { resize: vertical; }
 @media (max-width: 480px) {
   :root { --ssg-page-gutter: 0.75rem; }
-  :where(.app, .container, .page, .shell, .studio-container) {
-    padding-inline: 0;
-  }
-  :where(.actions, .toolbar, .controls, .button-row, .action-row) {
-    gap: 0.5rem;
-  }
-  :where(.actions > button, .button-row > button) {
-    flex: 1 1 9rem;
-  }
+  :where(.app, .container, .page, .shell, .studio-container) { padding-inline: 0; }
+  :where(.actions, .toolbar, .controls, .button-row, .action-row) { gap: 0.5rem; }
+  :where(.actions > button, .button-row > button) { flex: 1 1 9rem; }
   :where(h1) { font-size: clamp(1.2rem, 5vw, 1.7rem); }
   :where(h2) { font-size: clamp(1.05rem, 4.4vw, 1.45rem); }
 }
@@ -102,9 +90,7 @@ body {
   :where(.actions > button, .button-row > button) { flex-basis: 100%; }
 }
 @media (orientation: landscape) and (max-height: 520px) {
-  :where(.app, .container, .page, .shell, .studio-container) {
-    padding-block: 0.75rem;
-  }
+  :where(.app, .container, .page, .shell, .studio-container) { padding-block: 0.75rem; }
   :where(.top, .header) { flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) {
