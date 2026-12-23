@@ -11,6 +11,41 @@
   const cards = [...(dashboard?.querySelectorAll('[data-tool-card]') || [])];
   let activeToolKey = null;
 
+  const menuToggle = document.getElementById('menu-toggle');
+  const sideMenu = document.getElementById('side-menu');
+  const menuBackdrop = document.getElementById('menu-backdrop');
+  const menuClose = document.getElementById('menu-close');
+  const closeMenu = () => {
+    if (!sideMenu || !menuToggle || !menuBackdrop) return;
+    sideMenu.classList.remove('open');
+    sideMenu.setAttribute('aria-hidden', 'true');
+    sideMenu.inert = true;
+    menuToggle.setAttribute('aria-expanded', 'false');
+    menuBackdrop.hidden = true;
+    document.body.classList.remove('menu-open');
+    menuToggle.focus();
+  };
+  const openMenu = () => {
+    if (!sideMenu || !menuToggle || !menuBackdrop) return;
+    sideMenu.inert = false;
+    sideMenu.setAttribute('aria-hidden', 'false');
+    sideMenu.classList.add('open');
+    menuToggle.setAttribute('aria-expanded', 'true');
+    menuBackdrop.hidden = false;
+    document.body.classList.add('menu-open');
+    menuClose?.focus();
+  };
+  menuToggle?.addEventListener('click', () => {
+    if (menuToggle.getAttribute('aria-expanded') === 'true') closeMenu();
+    else openMenu();
+  });
+  menuClose?.addEventListener('click', closeMenu);
+  menuBackdrop?.addEventListener('click', closeMenu);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menuToggle?.getAttribute('aria-expanded') === 'true') closeMenu();
+  });
+
+
   const applySearch = () => {
     if (!searchInput || !dashboard) return;
     const query = searchInput.value.trim().toLocaleLowerCase();
@@ -48,11 +83,10 @@
   if (!dashboard || !stage || !title || !back) return;
 
   dashboard.addEventListener('click', (event) => {
-    const target = event.target instanceof Element ? event.target : event.target?.parentElement;
-    const card = target?.closest('[data-tool-card]');
+    const card = event.target.closest('[data-tool-card]');
     if (!card) return;
-    // Native anchors provide reliable Safari/WebKit navigation.
-    if (card instanceof HTMLAnchorElement) return;
+    // Tool cards are native links so navigation works consistently in WebKit and installed PWAs.
+    if (card.tagName === 'A') return;
     const heading = card.querySelector('.tool-name');
     if (!heading) return;
     activeToolKey = card.getAttribute('data-tool-card');
