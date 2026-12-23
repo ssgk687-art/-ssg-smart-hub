@@ -105,8 +105,8 @@ test('live camera loop decodes a real QR frame through the jsQR fallback',async(
   HTMLMediaElement.prototype.play=async function(){return;};
   Object.defineProperty(HTMLMediaElement.prototype,'srcObject',{configurable:true,get(){return this.__mockSrcObject||null;},set(value){this.__mockSrcObject=value;}});
   Object.defineProperty(HTMLVideoElement.prototype,'readyState',{configurable:true,get(){return 2;}});
-  Object.defineProperty(HTMLVideoElement.prototype,'videoWidth',{configurable:true,get(){return 512;}});
-  Object.defineProperty(HTMLVideoElement.prototype,'videoHeight',{configurable:true,get(){return 512;}});
+  Object.defineProperty(HTMLVideoElement.prototype,'videoWidth',{configurable:true,get(){return 256;}});
+  Object.defineProperty(HTMLVideoElement.prototype,'videoHeight',{configurable:true,get(){return 256;}});
   const originalDrawImage=CanvasRenderingContext2D.prototype.drawImage;
   CanvasRenderingContext2D.prototype.drawImage=function(source,...args){
    if(source && source.tagName==='VIDEO' && window.__qrCameraFixture) source=window.__qrCameraFixture;
