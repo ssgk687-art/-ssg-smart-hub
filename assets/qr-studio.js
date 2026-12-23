@@ -297,12 +297,34 @@ async function detectVideoFrame(){
 function stopCamera(){
   if(scanFrame)cancelAnimationFrame(scanFrame);scanFrame=0;
   if(scanStream)scanStream.getTracks().forEach(track=>track.stop());scanStream=null;
-  $('scanner-video').srcObject=null;$('scanner-video').hidden=true;
-  $('start-scan').disabled=false;$('stop-scan').disabled=true;$('stop-scan').hidden=true;
+  const video=$('scanner-video');video.pause?.();video.srcObject=null;video.hidden=true;
+  $('start-scan').hidden=false;$('start-scan').disabled=false;
+  $('stop-scan').disabled=true;$('stop-scan').hidden=true;
+}
+let cameraStarting=false;
+async function waitForVideoFrame(video){
+  if(video.readyState>=2 && video.videoWidth>0 && video.videoHeight>0)return;
+  await new Promise((resolve,reject)=>{
+    let settled=false;
+    const finish=(error)=>{
+      if(settled)return;settled=true;clearTimeout(timer);
+      ['loadedmetadata','loadeddata','canplay'].forEach(name=>video.removeEventListener(name,onReady));
+      error?reject(error):resolve();
+    };
+    const onReady=()=>{if(video.readyState>=2&&video.videoWidth>0&&video.videoHeight>0)finish();};
+    const timer=setTimeout(()=>finish(new Error('Camera opened but no video frame arrived. Check camera permission and try again.')),8000);
+    ['loadedmetadata','loadeddata','canplay'].forEach(name=>video.addEventListener(name,onReady));
+    // Recheck after listeners are attached to avoid missing a fast loadeddata event.
+    onReady();
+  });
 }
 async function startCamera(){
   showScannerPanel();
-  if(!navigator.mediaDevices?.getUserMedia){setScanStatus('Camera access requires a secure HTTPS connection and browser permission.');return;}
+  if(scanStream||cameraStarting)return;
+  if(!navigator.mediaDevices?.getUserMedia){setScanStatus('Camera access requires HTTPS and browser camera permission. Open this page securely and allow camera access.');return;}
+  cameraStarting=true;
+  $('start-scan').disabled=true;
+  setScanStatus('Requesting camera permission…');
   try{
     scanDetector=null;
     if('BarcodeDetector' in window){
@@ -311,24 +333,34 @@ async function startCamera(){
         if(supported.includes('qr_code'))scanDetector=new window.BarcodeDetector({formats:['qr_code']});
       }catch(_){}
     }
-    if(!scanDetector&&typeof window.jsQR!=='function')throw new Error('QR scanning engine could not load. Check your internet connection and try again.');
-    scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
-    $('scanner-video').srcObject=scanStream;$('scanner-video').hidden=false;
-    $('scanner-video').playsInline=true;$('scanner-video').muted=true;
+    if(!scanDetector&&typeof window.jsQR!=='function')throw new Error('QR scanning engine could not load. Check your internet connection and reload.');
     const video=$('scanner-video');
-    await video.play();
-    // Some Android browsers resolve play() before the first decoded frame.
-    if(video.readyState<2 || !video.videoWidth){
-      await new Promise((resolve,reject)=>{
-        const timer=setTimeout(()=>reject(new Error('Camera opened but no video frame arrived. Check camera permission and try again.')),6000);
-        video.addEventListener('loadeddata',()=>{clearTimeout(timer);resolve();},{once:true});
-      });
+    try{
+      scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+    }catch(cameraError){
+      // Some phones expose a camera but reject ideal facing/size constraints.
+      if(!['OverconstrainedError','ConstraintNotSatisfiedError'].includes(cameraError.name))throw cameraError;
+      scanStream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});
     }
-    if(!video.videoWidth || !video.videoHeight) throw new Error('Camera opened, but its video stream is not ready. Please retry.');
-    $('start-scan').disabled=true;$('stop-scan').disabled=false;$('stop-scan').hidden=false;
+    video.srcObject=scanStream;video.hidden=false;video.playsInline=true;video.muted=true;video.autoplay=true;
+    await video.play();
+    await waitForVideoFrame(video);
+    $('start-scan').hidden=true;
+    $('stop-scan').disabled=false;$('stop-scan').hidden=false;
     lastScanAt=0;
-    setScanStatus('Camera is active. Keep the QR code inside the camera view and hold steady.');detectVideoFrame();
-  }catch(error){stopCamera();setScanStatus(error.name==='NotAllowedError'?'Camera permission was denied. Allow camera access in browser settings and try again.':error.message||'Could not start the camera.');}
+    setScanStatus('Camera is active. Hold the QR code steady inside the camera view; it will scan automatically.');
+    detectVideoFrame();
+  }catch(error){
+    stopCamera();
+    $('start-scan').hidden=false;
+    $('start-scan').disabled=false;
+    const message=error.name==='NotAllowedError'
+      ?'Camera permission was denied. Allow camera access for this site in your browser settings, then try again.'
+      :error.name==='NotFoundError'
+        ?'No camera was found on this device.'
+        :error.message||'Could not start the camera. Please try again.';
+    setScanStatus(message);
+  }finally{cameraStarting=false;}
 }
 $('start-scan').addEventListener('click',startCamera);
 $('stop-scan').addEventListener('click',()=>{stopCamera();setScanStatus('Camera stopped.');});
