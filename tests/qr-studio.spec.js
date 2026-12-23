@@ -120,3 +120,23 @@ test('live camera loop sends video frames to jsQR and displays the decoded resul
  expect(await page.evaluate(()=>window.__decodedFrame.width)).toBeGreaterThan(0);
  await expect(page.locator('#scan-status')).toContainText('detected successfully');
 });
+
+test('editing QR content invalidates old preview and disables stale exports',async({page})=>{
+ await page.locator('#qr-text').fill('https://example.com/first');
+ await page.locator('#generate-qr').click();
+ await expect(page.locator('#qr-canvas')).toBeVisible();
+ await expect(page.locator('[data-format="png"]')).toBeEnabled();
+ await page.locator('#qr-text').fill('https://example.com/second');
+ await expect(page.locator('#qr-canvas')).toBeHidden();
+ await expect(page.locator('#copy-content')).toBeDisabled();
+ await expect(page.locator('[data-format="png"]')).toBeDisabled();
+ await expect(page.locator('#qr-status')).toContainText('Content changed');
+});
+test('switching QR content type clears the previous generated code',async({page})=>{
+ await page.locator('#qr-text').fill('first code');
+ await page.locator('#generate-qr').click();
+ await page.locator('[data-type="wifi"]').click();
+ await expect(page.locator('#qr-canvas')).toBeHidden();
+ await expect(page.locator('#copy-content')).toBeDisabled();
+ await expect(page.locator('#qr-status')).toContainText('Content type changed');
+});
