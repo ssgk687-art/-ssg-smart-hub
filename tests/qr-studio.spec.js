@@ -26,6 +26,9 @@ test('primary Scan QR button requests camera access immediately',async({page})=>
    return {getTracks:()=>[{stop(){}}]};
   }}});
   HTMLMediaElement.prototype.play=async function(){return;};
+  // getUserMedia returns a lightweight mock in Playwright; accept it as the
+  // video source so this test reaches the post-permission active-camera state.
+  Object.defineProperty(HTMLMediaElement.prototype,'srcObject',{configurable:true,get(){return this.__mockSrcObject||null;},set(value){this.__mockSrcObject=value;}});
   Object.defineProperty(window,'BarcodeDetector',{configurable:true,value:undefined});
  });
  await page.reload();
