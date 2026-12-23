@@ -308,6 +308,7 @@ async function detectVideoFrame(){
   if(scanStream)scanFrame=requestAnimationFrame(detectVideoFrame);
 }
 function stopCamera(){
+  cameraRequestId++;
   if(scanFrame)cancelAnimationFrame(scanFrame);scanFrame=0;
   if(scanStream)scanStream.getTracks().forEach(track=>track.stop());scanStream=null;
   const video=$('scanner-video');video.pause?.();video.srcObject=null;video.hidden=true;
@@ -315,6 +316,7 @@ function stopCamera(){
   $('stop-scan').disabled=true;$('stop-scan').hidden=true;
 }
 let cameraStarting=false;
+let cameraRequestId=0;
 async function waitForVideoFrame(video){
   if(video.readyState>=2 && video.videoWidth>0 && video.videoHeight>0)return;
   await new Promise((resolve,reject)=>{
@@ -337,6 +339,7 @@ async function startCamera(){
   $('scan-result').hidden=true;$('scan-text').textContent='';
   if(!navigator.mediaDevices?.getUserMedia){setScanStatus('Camera access requires HTTPS and browser camera permission. Open this page securely and allow camera access.');return;}
   cameraStarting=true;
+  const requestId=++cameraRequestId;
   $('start-scan').disabled=true;
   setScanStatus('Requesting camera permission…');
   try{
@@ -356,6 +359,7 @@ async function startCamera(){
       }catch(_){}
     }
     scanStream=await cameraRequest;
+    if(requestId!==cameraRequestId){scanStream.getTracks().forEach(track=>track.stop());scanStream=null;return;}
     video.srcObject=scanStream;video.hidden=false;video.playsInline=true;video.muted=true;video.autoplay=true;
     await video.play();
     await waitForVideoFrame(video);
@@ -380,6 +384,7 @@ $('start-scan').addEventListener('click',startCamera);
 $('stop-scan').addEventListener('click',()=>{stopCamera();setScanStatus('Camera stopped.');});
 $('scan-image').addEventListener('change',async()=>{
   const file=$('scan-image').files[0];if(!file)return;
+  if(file.size>12*1024*1024){setScanStatus('Please choose an image smaller than 12 MB.');$('scan-image').value='';return;}
   stopCamera();
   $('scan-result').hidden=true;$('scan-text').textContent='';
   showScannerPanel();
