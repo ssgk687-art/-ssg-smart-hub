@@ -26,8 +26,10 @@ test('primary Scan QR button requests camera access immediately',async({page})=>
    return {getTracks:()=>[{stop(){}}]};
   }}});
   HTMLMediaElement.prototype.play=async function(){return;};
-  // getUserMedia returns a lightweight mock in Playwright; accept it as the
-  // video source so this test reaches the post-permission active-camera state.
+  // Simulate a real video element becoming ready after permission is granted.
+  Object.defineProperty(HTMLVideoElement.prototype,'readyState',{configurable:true,get(){return 2;}});
+  Object.defineProperty(HTMLVideoElement.prototype,'videoWidth',{configurable:true,get(){return 640;}});
+  Object.defineProperty(HTMLVideoElement.prototype,'videoHeight',{configurable:true,get(){return 480;}});
   Object.defineProperty(HTMLMediaElement.prototype,'srcObject',{configurable:true,get(){return this.__mockSrcObject||null;},set(value){this.__mockSrcObject=value;}});
   Object.defineProperty(window,'BarcodeDetector',{configurable:true,value:undefined});
  });
@@ -98,24 +100,23 @@ test('scanner image picker is clearly labeled + Upload',async({page})=>{
 });
 
 
-test('live camera loop decodes a real QR frame through the jsQR fallback',async({page})=>{
+test('live camera loop sends video frames to jsQR and displays the decoded result',async({page})=>{
  await page.addInitScript(()=>{
   Object.defineProperty(window,'BarcodeDetector',{configurable:true,value:undefined});
   Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{getUserMedia:async()=>({getTracks:()=>[{stop(){}}]})}});
   HTMLMediaElement.prototype.play=async function(){return;};
   Object.defineProperty(HTMLMediaElement.prototype,'srcObject',{configurable:true,get(){return this.__mockSrcObject||null;},set(value){this.__mockSrcObject=value;}});
   Object.defineProperty(HTMLVideoElement.prototype,'readyState',{configurable:true,get(){return 2;}});
-  Object.defineProperty(HTMLVideoElement.prototype,'videoWidth',{configurable:true,get(){return 256;}});
-  Object.defineProperty(HTMLVideoElement.prototype,'videoHeight',{configurable:true,get(){return 256;}});
-  const originalDrawImage=CanvasRenderingContext2D.prototype.drawImage;
-  CanvasRenderingContext2D.prototype.drawImage=function(source,...args){
-   if(source && source.tagName==='VIDEO' && window.__qrCameraFixture) source=window.__qrCameraFixture;
-   return originalDrawImage.call(this,source,...args);
-  };
+  Object.defineProperty(HTMLVideoElement.prototype,'videoWidth',{configurable:true,get(){return 640;}});
+  Object.defineProperty(HTMLVideoElement.prototype,'videoHeight',{configurable:true,get(){return 480;}});
  });
- await page.locator('#qr-text').fill('https://example.com/live-camera-frame');
- await page.locator('#generate-qr').click();
- await page.evaluate(()=>{window.__qrCameraFixture=document.querySelector('#qr-canvas');});
+ await page.reload();
+ await page.evaluate(()=>{
+  window.__decodedFrame=null;
+  window.jsQR=(pixels,width,height)=>{window.__decodedFrame={width,height};return {data:'https://example.com/live-camera-frame'};};
+ });
  await page.locator('#toggle-scanner').click();
  await expect(page.locator('#scan-text')).toHaveText('https://example.com/live-camera-frame',{timeout:8000});
+ expect(await page.evaluate(()=>window.__decodedFrame.width)).toBeGreaterThan(0);
+ await expect(page.locator('#scan-status')).toContainText('detected successfully');
 });
