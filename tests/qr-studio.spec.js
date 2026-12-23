@@ -140,3 +140,18 @@ test('switching QR content type clears the previous generated code',async({page}
  await expect(page.locator('#copy-content')).toBeDisabled();
  await expect(page.locator('#qr-status')).toContainText('Content type changed');
 });
+
+test('closing scanner while camera permission is pending releases the late camera stream',async({page})=>{
+ await page.addInitScript(()=>{
+  Object.defineProperty(window,'BarcodeDetector',{configurable:true,value:undefined});
+  window.__cameraRequested=false;window.__cameraStopped=false;window.__resolveCamera=null;
+  Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{getUserMedia:()=>{window.__cameraRequested=true;return new Promise(resolve=>{window.__resolveCamera=resolve;});}}});
+ });
+ await page.reload();
+ await page.locator('#toggle-scanner').click();
+ await expect.poll(()=>page.evaluate(()=>window.__cameraRequested)).toBe(true);
+ await page.locator('#close-scanner').click();
+ await page.evaluate(()=>window.__resolveCamera({getTracks:()=>[{stop(){window.__cameraStopped=true;}}]}));
+ await expect.poll(()=>page.evaluate(()=>window.__cameraStopped)).toBe(true);
+ await expect(page.locator('#scanner-panel')).toBeHidden();
+});
