@@ -250,7 +250,12 @@ function hideScannerPanel(){
   $('toggle-scanner').textContent='▣ Scan QR';
 }
 $('toggle-scanner').addEventListener('click',()=>{
-  if($('scanner-panel').hidden)showScannerPanel();else hideScannerPanel();
+  if($('scanner-panel').hidden){
+    // Start the camera directly from the primary Scan QR action.
+    // The nested click runs synchronously within the user's gesture so
+    // browsers can present the camera permission prompt normally.
+    $('start-scan').click();
+  }else hideScannerPanel();
 });
 $('close-scanner').addEventListener('click',hideScannerPanel);
 function showScanResult(text){
