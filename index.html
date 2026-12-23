@@ -156,6 +156,41 @@ body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
     .app{height:auto;min-height:100dvh;overflow:visible}
     .tool-grid{height:auto;max-height:none;min-height:0}
   }
+  /* Compact tool cards with readable, complete labels on phones. */
+  @media(max-width:767px){
+    .tool-grid{
+      height:min(55dvh,560px);
+      min-height:270px;
+      gap:clamp(5px,1vh,8px);
+    }
+    .tool-card{
+      min-width:0;
+      padding:clamp(5px,1vw,9px);
+      gap:clamp(5px,1.2vw,8px);
+    }
+    .tool-icon{
+      width:clamp(29px,7vw,38px);
+      height:clamp(29px,7vw,38px);
+      flex:0 0 clamp(29px,7vw,38px);
+    }
+    .tool-name{
+      display:block;
+      flex:1 1 0;
+      min-width:0;
+      font-size:clamp(11px,3.05vw,13px);
+      line-height:1.25;
+      font-weight:700;
+      white-space:normal;
+      overflow-wrap:anywhere;
+      word-break:normal;
+    }
+  }
+  @media(max-width:360px){
+    .tool-grid{height:min(57dvh,520px);min-height:255px}
+    .tool-card{padding:5px;gap:5px}
+    .tool-icon{width:28px;height:28px;flex-basis:28px}
+    .tool-name{font-size:11px;line-height:1.2}
+  }
   </style>
 <script src="./assets/i18n.js" defer></script>
 <script src="./assets/dashboard.js" defer></script>
