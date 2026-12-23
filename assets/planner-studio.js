@@ -25,6 +25,11 @@ bn:[['সোমবার','উপকারী পরামর্শ','ক্য�
 pt:[['Segunda-feira','Dica útil','Carrossel ou publicação de texto'],['Terça-feira','Bastidores','Foto ou clipe curto'],['Quarta-feira','Responder a uma pergunta comum','Publicação de FAQ'],['Quinta-feira','Destaque de produto ou serviço','Foto ou demonstração'],['Sexta-feira','Demonstração em vídeo curto','Vídeo curto'],['Sábado','Pergunta à comunidade','Pergunta ou depoimento autorizado'],['Domingo','Resumo semanal','Story ou resumo']],
 id:[['Senin','Tips bermanfaat','Carousel atau posting teks'],['Selasa','Di balik layar','Foto atau klip singkat'],['Rabu','Jawab pertanyaan umum','Posting FAQ'],['Kamis','Sorotan produk atau layanan','Foto produk atau demo'],['Jumat','Demonstrasi video singkat','Video pendek'],['Sabtu','Pertanyaan komunitas','Pertanyaan atau testimoni dengan izin'],['Minggu','Rangkuman mingguan','Story atau rangkuman']]
 };
+const outputLabels={
+ en:{topic:'Topic',format:'Format'},ur:{topic:'موضوع',format:'فارمیٹ'},hi:{topic:'विषय',format:'प्रारूप'},
+ zh:{topic:'主题',format:'格式'},es:{topic:'Tema',format:'Formato'},ar:{topic:'الموضوع',format:'التنسيق'},
+ fr:{topic:'Sujet',format:'Format'},bn:{topic:'বিষয়',format:'ফরম্যাট'},pt:{topic:'Tema',format:'Formato'},id:{topic:'Topik',format:'Format'}
+};
 let currentLang='en',planText='',contentTouched=false;
 const getLang=()=>{try{return window.SSGI18N?.current?.()||localStorage.getItem('ssg-language')||'ur'}catch(_){return'ur'}};
 const t=key=>(ui[currentLang]||ui.en)[key]||ui.en[key]||key;
@@ -58,10 +63,10 @@ if(!raw){planText='';$('planner-result').textContent=t('empty');$('planner-statu
 const fields=parseBrief(raw);
 const hasBrief=Boolean(fields['business name']||fields['business type']||fields.platform||fields['target audience']||fields['main goal']||fields.goal);
 if(hasBrief){planText=makeCampaignPlan(fields,$('planner-language').value);}
-else{const lang=$('planner-language').value;const rows=days[lang]||days.en;planText=rows.map(([day,title,format])=>day+' — '+title+'\nTopic: '+raw+'\nFormat: '+format).join('\n\n');}
+else{const lang=$('planner-language').value;const rows=days[lang]||days.en;const labels=outputLabels[lang]||outputLabels.en;planText=rows.map(([day,title,format])=>day+' — '+title+'\n'+labels.topic+': '+raw+'\n'+labels.format+': '+format).join('\n\n');}
 $('planner-result').textContent=planText;$('planner-status').textContent='';$('copy-plan').disabled=false;$('download-plan').disabled=false;
 }
-async function copyPlan(){try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(planText);else{const area=document.createElement('textarea');area.value=planText;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();const ok=document.execCommand('copy');area.remove();if(!ok)throw new Error('copy failed');}$('planner-status').textContent=t('copied')}catch(_){$('planner-status').textContent=t('copyFailed')}}
+async function copyPlan(){let copied=false;try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(planText);copied=true;}}catch(_){}if(!copied){const area=document.createElement('textarea');area.value=planText;area.setAttribute('readonly','');area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();try{copied=document.execCommand('copy');}finally{area.remove();}}$('planner-status').textContent=copied?t('copied'):t('copyFailed')}
 function downloadPlan(){if(!planText)return;const blob=new Blob([planText],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='7-day-content-plan.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);$('planner-status').textContent=t('downloaded')}
 $('generate-plan').addEventListener('click',makePlan);
 $('copy-plan').addEventListener('click',copyPlan);

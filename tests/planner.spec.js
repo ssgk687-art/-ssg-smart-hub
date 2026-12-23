@@ -87,6 +87,19 @@ test('Planner accepts campaign briefs longer than the previous 180-character lim
   await expect(page.locator('#planner-result')).toContainText('DAY 7');
   await expect(page.locator('#planner-result')).toContainText('job seekers and content creators worldwide');
 });
+test('Planner localizes topic and format labels in all ten content languages', async ({ page }) => {
+  await openPlanner(page);
+  const labels = {en:['Topic','Format'],ur:['موضوع','فارمیٹ'],hi:['विषय','प्रारूप'],zh:['主题','格式'],es:['Tema','Formato'],ar:['الموضوع','التنسيق'],fr:['Sujet','Format'],bn:['বিষয়','ফরম্যাট'],pt:['Tema','Formato'],id:['Topik','Format']};
+  for (const [language, expected] of Object.entries(labels)) {
+    await page.locator('#planner-language').selectOption(language);
+    await page.locator('#planner-topic').fill('local shop');
+    await page.locator('#generate-plan').click();
+    const output = await page.locator('#planner-result').innerText();
+    expect(output).toContain(expected[0] + ': local shop');
+    expect(output).toContain(expected[1] + ':');
+  }
+});
+
 test('Planner safely displays Urdu, Unicode and HTML-like input as plain text', async ({ page }) => {
   await openPlanner(page);
   const topic = 'پاکستانی کافی ☕ <img src=x onerror=alert(1)>';
