@@ -16,20 +16,34 @@ let scanStream = null;
 let scanFrame = 0;
 let scanDetector = null;
 let scanBusy = false;
+let lastScanAt = 0;
 const scanCanvas = document.createElement('canvas');
 const scanContext = scanCanvas.getContext('2d', {willReadFrequently:true});
 
 function decodeWithJsQR(source) {
   if (typeof window.jsQR !== 'function') return null;
+  if (source.tagName === 'VIDEO' && source.readyState < 2) return null;
   const width = source.videoWidth || source.naturalWidth || source.width;
   const height = source.videoHeight || source.naturalHeight || source.height;
   if (!width || !height || !scanContext) return null;
-  const scale = Math.min(1, 1200 / Math.max(width, height));
-  scanCanvas.width = Math.max(1, Math.round(width * scale));
-  scanCanvas.height = Math.max(1, Math.round(height * scale));
-  scanContext.drawImage(source, 0, 0, scanCanvas.width, scanCanvas.height);
-  const pixels = scanContext.getImageData(0, 0, scanCanvas.width, scanCanvas.height);
-  return window.jsQR(pixels.data, pixels.width, pixels.height, {inversionAttempts:'attemptBoth'})?.data || null;
+
+  // Try the complete camera frame first, preserving detail for small QR codes.
+  // If it fails, retry progressively tighter centre crops (common phone framing).
+  const regions = [
+    {x:0,y:0,w:width,h:height,max:1920},
+    {x:width*.10,y:height*.10,w:width*.80,h:height*.80,max:1600},
+    {x:width*.20,y:height*.20,w:width*.60,h:height*.60,max:1200}
+  ];
+  for (const region of regions) {
+    const scale = Math.min(1, region.max / Math.max(region.w, region.h));
+    scanCanvas.width = Math.max(1, Math.round(region.w * scale));
+    scanCanvas.height = Math.max(1, Math.round(region.h * scale));
+    scanContext.drawImage(source, region.x, region.y, region.w, region.h, 0, 0, scanCanvas.width, scanCanvas.height);
+    const pixels = scanContext.getImageData(0, 0, scanCanvas.width, scanCanvas.height);
+    const result = window.jsQR(pixels.data, pixels.width, pixels.height, {inversionAttempts:'attemptBoth'});
+    if (result?.data) return result.data;
+  }
+  return null;
 }
 
 function loadImageFile(file) {
@@ -261,14 +275,21 @@ function showScanResult(text){
 $('copy-scan').addEventListener('click',async()=>{try{await copyTextCompat($('scan-text').textContent);setScanStatus('Scanned content copied.');}catch(error){setScanStatus(error.message||'Clipboard access is unavailable.');}});
 async function detectVideoFrame(){
   if(!scanStream||scanBusy)return;
+  // Avoid hammering the camera/decoder at display refresh rate on mobile.
+  const now=performance.now();
+  if(now-lastScanAt<160){scanFrame=requestAnimationFrame(detectVideoFrame);return;}
+  lastScanAt=now;
   scanBusy=true;
   try{
-    let result='';
-    if(scanDetector){
-      try{const codes=await scanDetector.detect($('scanner-video'));if(codes.length)result=codes[0].rawValue;}catch(_){}
+    const video=$('scanner-video');
+    if(video.readyState>=2 && video.videoWidth>0 && video.videoHeight>0){
+      let result='';
+      if(scanDetector){
+        try{const codes=await scanDetector.detect(video);if(codes.length)result=codes[0].rawValue;}catch(_){}
+      }
+      if(!result) result=decodeWithJsQR(video)||'';
+      if(result){showScanResult(result);stopCamera();}
     }
-    if(!result) result=decodeWithJsQR($('scanner-video'))||'';
-    if(result){showScanResult(result);stopCamera();}
   }catch(_){}
   scanBusy=false;
   if(scanStream)scanFrame=requestAnimationFrame(detectVideoFrame);
@@ -294,9 +315,19 @@ async function startCamera(){
     scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
     $('scanner-video').srcObject=scanStream;$('scanner-video').hidden=false;
     $('scanner-video').playsInline=true;$('scanner-video').muted=true;
-    await $('scanner-video').play();
+    const video=$('scanner-video');
+    await video.play();
+    // Some Android browsers resolve play() before the first decoded frame.
+    if(video.readyState<2 || !video.videoWidth){
+      await new Promise((resolve,reject)=>{
+        const timer=setTimeout(()=>reject(new Error('Camera opened but no video frame arrived. Check camera permission and try again.')),6000);
+        video.addEventListener('loadeddata',()=>{clearTimeout(timer);resolve();},{once:true});
+      });
+    }
+    if(!video.videoWidth || !video.videoHeight) throw new Error('Camera opened, but its video stream is not ready. Please retry.');
     $('start-scan').disabled=true;$('stop-scan').disabled=false;$('stop-scan').hidden=false;
-    setScanStatus('Camera is active. Point it at a QR code.');detectVideoFrame();
+    lastScanAt=0;
+    setScanStatus('Camera is active. Keep the QR code inside the camera view and hold steady.');detectVideoFrame();
   }catch(error){stopCamera();setScanStatus(error.name==='NotAllowedError'?'Camera permission was denied. Allow camera access in browser settings and try again.':error.message||'Could not start the camera.');}
 }
 $('start-scan').addEventListener('click',startCamera);
