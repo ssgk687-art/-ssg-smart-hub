@@ -24,6 +24,7 @@ test('registers the app service worker and caches the complete app shell',async(
   expect(state.activeShell).toMatch(/^ssg-smart-hub-shell-v\d+$/);
   expect(state.urls.some(url=>url.endsWith('/index.html'))).toBeTruthy();
   expect(state.urls.some(url=>url.endsWith('/assets/pwa.js'))).toBeTruthy();
+  expect(state.urls.some(url=>url.endsWith('/icons/ssg-app-icon-v5.svg'))).toBeTruthy();
   expect(state.urls.some(url=>url.endsWith('/v2/index.html'))).toBeTruthy();
   expect(state.urls.some(url=>url.endsWith('/v2/studio.css'))).toBeTruthy();
   expect(state.urls.some(url=>url.endsWith('/v2/image-creator.js'))).toBeTruthy();

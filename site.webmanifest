@@ -11,13 +11,13 @@
   "theme_color": "#081225",
   "icons": [
     {
-      "src": "./icons/ssg-app-icon-v4.svg",
+      "src": "./icons/ssg-app-icon-v5.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "./icons/ssg-app-icon-v4.svg",
+      "src": "./icons/ssg-app-icon-v5.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "maskable"

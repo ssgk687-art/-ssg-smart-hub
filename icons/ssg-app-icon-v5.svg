@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">SSG SMART HUB</title><desc id="desc">Blue and cyan smart technology hub emblem with SSG lettering.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#07152f"/><stop offset=".55" stop-color="#123c7c"/><stop offset="1" stop-color="#061126"/></linearGradient>
+ <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#67f2ff"/><stop offset=".5" stop-color="#00a9e8"/><stop offset="1" stop-color="#1764d4"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a0"/><stop offset=".45" stop-color="#ffbf24"/><stop offset="1" stop-color="#e87800"/></linearGradient>
+ <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#a9c9ee"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter>
+</defs>
+<circle cx="256" cy="256" r="239" fill="#00102b" opacity=".5" filter="url(#shadow)"/>
+<circle cx="256" cy="256" r="235" fill="url(#bg)" stroke="url(#cyan)" stroke-width="13"/>
+<circle cx="256" cy="256" r="211" fill="none" stroke="url(#gold)" stroke-width="10"/>
+<circle cx="256" cy="256" r="185" fill="none" stroke="#4ddfff" stroke-opacity=".28" stroke-width="2" stroke-dasharray="5 12"/>
+<g fill="url(#cyan)" stroke="#b8f8ff" stroke-width="3">
+ <circle cx="256" cy="47" r="18"/><circle cx="465" cy="256" r="18"/><circle cx="256" cy="465" r="18"/><circle cx="47" cy="256" r="18"/>
+</g>
+<g fill="none" stroke="url(#gold)" stroke-width="9" stroke-linecap="round"><path d="M256 65v43M447 256h-43M256 447v-43M65 256h43"/></g>
+<path d="M96 192Q256 112 416 192L416 320Q256 400 96 320Z" fill="#0b2450" stroke="#2abde9" stroke-opacity=".55" stroke-width="3"/>
+<text x="256" y="280" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="126" font-weight="900" letter-spacing="-8" fill="url(#silver)" stroke="#06224b" stroke-width="5" paint-order="stroke">SSG</text>
+<path d="M110 315H402L378 370H134Z" fill="url(#gold)" stroke="#ffe89b" stroke-width="4"/>
+<text x="256" y="353" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="37" font-weight="900" letter-spacing="2" fill="#09234b">SMART HUB</text>
+<g fill="#dffaff" opacity=".95"><path d="M256 118l9 20 22 2-17 14 5 22-19-12-19 12 5-22-17-14 22-2z"/><circle cx="130" cy="130" r="5"/><circle cx="382" cy="130" r="5"/><circle cx="130" cy="382" r="5"/><circle cx="382" cy="382" r="5"/></g>
+</svg>
