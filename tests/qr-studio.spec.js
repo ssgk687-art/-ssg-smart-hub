@@ -96,3 +96,26 @@ test('scanner image picker is clearly labeled + Upload',async({page})=>{
  await expect(page.locator('.file-scan')).toContainText('Upload');
  await expect(page.locator('#scan-image')).toHaveAttribute('accept','image/*');
 });
+
+
+test('live camera loop decodes a real QR frame through the jsQR fallback',async({page})=>{
+ await page.addInitScript(()=>{
+  Object.defineProperty(window,'BarcodeDetector',{configurable:true,value:undefined});
+  Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{getUserMedia:async()=>({getTracks:()=>[{stop(){}}]})}});
+  HTMLMediaElement.prototype.play=async function(){return;};
+  Object.defineProperty(HTMLMediaElement.prototype,'srcObject',{configurable:true,get(){return this.__mockSrcObject||null;},set(value){this.__mockSrcObject=value;}});
+  Object.defineProperty(HTMLVideoElement.prototype,'readyState',{configurable:true,get(){return 2;}});
+  Object.defineProperty(HTMLVideoElement.prototype,'videoWidth',{configurable:true,get(){return 512;}});
+  Object.defineProperty(HTMLVideoElement.prototype,'videoHeight',{configurable:true,get(){return 512;}});
+  const originalDrawImage=CanvasRenderingContext2D.prototype.drawImage;
+  CanvasRenderingContext2D.prototype.drawImage=function(source,...args){
+   if(source && source.tagName==='VIDEO' && window.__qrCameraFixture) source=window.__qrCameraFixture;
+   return originalDrawImage.call(this,source,...args);
+  };
+ });
+ await page.locator('#qr-text').fill('https://example.com/live-camera-frame');
+ await page.locator('#generate-qr').click();
+ await page.evaluate(()=>{window.__qrCameraFixture=document.querySelector('#qr-canvas');});
+ await page.locator('#toggle-scanner').click();
+ await expect(page.locator('#scan-text')).toHaveText('https://example.com/live-camera-frame',{timeout:8000});
+});
