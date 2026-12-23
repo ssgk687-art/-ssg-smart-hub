@@ -250,12 +250,8 @@ function hideScannerPanel(){
   $('toggle-scanner').textContent='▣ Scan QR';
 }
 $('toggle-scanner').addEventListener('click',()=>{
-  if($('scanner-panel').hidden){
-    // Start the camera directly from the primary Scan QR action.
-    // The nested click runs synchronously within the user's gesture so
-    // browsers can present the camera permission prompt normally.
-    $('start-scan').click();
-  }else hideScannerPanel();
+  if($('scanner-panel').hidden) startCamera();
+  else hideScannerPanel();
 });
 $('close-scanner').addEventListener('click',hideScannerPanel);
 function showScanResult(text){
@@ -283,7 +279,7 @@ function stopCamera(){
   $('scanner-video').srcObject=null;$('scanner-video').hidden=true;
   $('start-scan').disabled=false;$('stop-scan').disabled=true;$('stop-scan').hidden=true;
 }
-$('start-scan').addEventListener('click',async()=>{
+async function startCamera(){
   showScannerPanel();
   if(!navigator.mediaDevices?.getUserMedia){setScanStatus('Camera access requires a secure HTTPS connection and browser permission.');return;}
   try{
@@ -302,7 +298,8 @@ $('start-scan').addEventListener('click',async()=>{
     $('start-scan').disabled=true;$('stop-scan').disabled=false;$('stop-scan').hidden=false;
     setScanStatus('Camera is active. Point it at a QR code.');detectVideoFrame();
   }catch(error){stopCamera();setScanStatus(error.name==='NotAllowedError'?'Camera permission was denied. Allow camera access in browser settings and try again.':error.message||'Could not start the camera.');}
-});
+}
+$('start-scan').addEventListener('click',startCamera);
 $('stop-scan').addEventListener('click',()=>{stopCamera();setScanStatus('Camera stopped.');});
 $('scan-image').addEventListener('change',async()=>{
   const file=$('scan-image').files[0];if(!file)return;
