@@ -1,4 +1,5 @@
 const {test,expect}=require('@playwright/test');
+test.use({ serviceWorkers: 'block' });
 const langs=[
 {c:'ur',d:'rtl',h:'تمام ٹولز',tag:'دس ضروری ٹولز، ایک ہی جگہ',count:'10 ٹولز',back:'ڈیش بورڈ پر واپس جائیں',stage:'ایپ کے بنیادی فیچرز مکمل ہونے کے بعد یہ حصہ تیار کیا جائے گا۔',aria:'زبان',t:['امیج ٹولز','پی ڈی ایف ٹولز','کیو آر ٹولز','زراعت اور کسان','خبریں اور معلومات','کریئیٹر اسٹوڈیو','7 دن کا پلانر','بزنس رائٹر','ریزیومے بلڈر','آئیڈیا جنریٹر']},
 {c:'en',d:'ltr',h:'All Tools',tag:'Ten essential tools, one place',count:'10 TOOLS',back:'Back to dashboard',stage:'This section will be completed after the core app features are ready.',aria:'Language',t:['Image Tools','PDF Tools','QR Tools','Agriculture & Farmers','News & Information','Creator Studio','7-Day Planner','Business Writer','Resume Builder','Idea Generator']},
@@ -11,7 +12,7 @@ const langs=[
 {c:'pt',d:'ltr',h:'Todas as ferramentas',tag:'Dez ferramentas essenciais num só lugar',count:'10 FERRAMENTAS',back:'Voltar ao painel',stage:'Esta seção será concluída depois dos recursos principais do aplicativo.',aria:'Idioma',t:['Ferramentas de imagem','Ferramentas PDF','Ferramentas QR','Agricultura e agricultores','Notícias e informações','Estúdio criativo','Planejador de 7 dias','Redator empresarial','Criador de currículos','Gerador de ideias']},
 {c:'id',d:'ltr',h:'Semua Alat',tag:'Sepuluh alat penting dalam satu tempat',count:'10 ALAT',back:'Kembali ke dasbor',stage:'Bagian ini akan diselesaikan setelah fitur utama aplikasi siap.',aria:'Bahasa',t:['Alat Gambar','Alat PDF','Alat QR','Pertanian & Petani','Berita & Informasi','Studio Kreator','Perencana 7 Hari','Penulis Bisnis','Pembuat Resume','Generator Ide']}
 ];
-test.beforeEach(async({page})=>{await page.setViewportSize({width:393,height:852});await page.goto('/')});
+test.beforeEach(async({page})=>{await page.setViewportSize({width:393,height:852});await page.route('**/-ssg-smart-hub/**',route=>route.continue({url:route.request().url().replace('/-ssg-smart-hub/','/')}));await page.goto('/')});
 async function chooseLanguage(page,code){
   await page.locator('#menu-toggle').click();
   await page.locator('#language-picker').selectOption(code);
