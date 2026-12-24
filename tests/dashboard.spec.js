@@ -1,4 +1,5 @@
 const {test,expect}=require('@playwright/test');
+test.use({ serviceWorkers: 'block' });
 const langs=[
 {c:'ur',d:'rtl',h:'تمام ٹولز',tag:'دس ضروری ٹولز، ایک ہی جگہ',count:'10 ٹولز',back:'ڈیش بورڈ پر واپس جائیں',stage:'ایپ کے بنیادی فیچرز مکمل ہونے کے بعد یہ حصہ تیار کیا جائے گا۔',aria:'زبان',t:['امیج ٹولز','پی ڈی ایف ٹولز','کیو آر ٹولز','زراعت اور کسان','خبریں اور معلومات','کریئیٹر اسٹوڈیو','7 دن کا پلانر','بزنس رائٹر','ریزیومے بلڈر','آئیڈیا جنریٹر']},
 {c:'en',d:'ltr',h:'All Tools',tag:'Ten essential tools, one place',count:'10 TOOLS',back:'Back to dashboard',stage:'This section will be completed after the core app features are ready.',aria:'Language',t:['Image Tools','PDF Tools','QR Tools','Agriculture & Farmers','News & Information','Creator Studio','7-Day Planner','Business Writer','Resume Builder','Idea Generator']},
