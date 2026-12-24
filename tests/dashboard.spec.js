@@ -11,7 +11,7 @@ const langs=[
 {c:'pt',d:'ltr',h:'Todas as ferramentas',tag:'Dez ferramentas essenciais num só lugar',count:'10 FERRAMENTAS',back:'Voltar ao painel',stage:'Esta seção será concluída depois dos recursos principais do aplicativo.',aria:'Idioma',t:['Ferramentas de imagem','Ferramentas PDF','Ferramentas QR','Agricultura e agricultores','Notícias e informações','Estúdio criativo','Planejador de 7 dias','Redator empresarial','Criador de currículos','Gerador de ideias']},
 {c:'id',d:'ltr',h:'Semua Alat',tag:'Sepuluh alat penting dalam satu tempat',count:'10 ALAT',back:'Kembali ke dasbor',stage:'Bagian ini akan diselesaikan setelah fitur utama aplikasi siap.',aria:'Bahasa',t:['Alat Gambar','Alat PDF','Alat QR','Pertanian & Petani','Berita & Informasi','Studio Kreator','Perencana 7 Hari','Penulis Bisnis','Pembuat Resume','Generator Ide']}
 ];
-test.beforeEach(async({page})=>{await page.setViewportSize({width:393,height:852});await page.goto('/')});
+test.beforeEach(async({page})=>{await page.setViewportSize({width:393,height:852});await page.route('**/-ssg-smart-hub/**',route=>route.continue({url:route.request().url().replace('/-ssg-smart-hub/','/')}));await page.goto('/')});
 async function chooseLanguage(page,code){
   await page.locator('#menu-toggle').click();
   await page.locator('#language-picker').selectOption(code);
