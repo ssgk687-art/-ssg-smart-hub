@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+test.use({ serviceWorkers: 'block' });
 const fs = require('fs');
 
 async function openPlanner(page) {
@@ -6,6 +7,7 @@ async function openPlanner(page) {
   await page.locator('[data-tool-card="planner"]').click();
   await expect(page).toHaveURL(/planner-studio\.html$/);
   await expect(page.locator('#planner-topic')).toBeVisible();
+  await page.waitForFunction(() => typeof window.SSGI18N?.setLanguage === 'function');
   await page.evaluate(() => window.SSGI18N.setLanguage('en'));
 }
 
