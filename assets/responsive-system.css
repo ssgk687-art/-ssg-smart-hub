@@ -115,3 +115,70 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Shared compact workspace rhythm for the individual tool screens. */
+:where(.pdf-app,.news-app,.creator-app,.planner-app,.business-app,.resume-app,.ideas-app) {
+  width:min(100% - 24px, 980px);
+  margin-inline:auto;
+  padding:12px 0 24px;
+}
+:where(.pdf-app,.news-app,.creator-app,.planner-app,.business-app,.resume-app,.ideas-app) :where(.topbar,.top,.heading) {
+  gap:10px;
+  padding-block:7px 12px;
+}
+:where(.pdf-app,.news-app,.creator-app,.planner-app,.business-app,.resume-app,.ideas-app) :where(.intro,.hero) {
+  margin-block:10px 12px;
+  padding:14px;
+  border-radius:15px;
+}
+:where(.pdf-app,.creator-app,.planner-app,.business-app,.resume-app,.ideas-app) :where(.workspace,.result-card,.panel) {
+  min-width:0;
+  padding:14px;
+  border-radius:14px;
+}
+:where(.pdf-app,.creator-app,.planner-app,.business-app,.resume-app,.ideas-app) :where(.field-grid,.preview-grid,.tabs,.actions,.result-actions) {
+  gap:8px;
+}
+:where(.creator-app,.planner-app,.business-app,.resume-app,.ideas-app) :where(.field input,.field select,.field textarea,input,select,textarea) {
+  min-height:42px;
+}
+:where(.creator-app,.planner-app,.business-app,.resume-app,.ideas-app) textarea {
+  min-height:88px;
+}
+:where(.creator-app,.planner-app,.business-app,.resume-app,.ideas-app) :where(.primary-btn,.secondary-btn,.quiet-btn) {
+  min-height:44px;
+  padding:10px 14px;
+  font-size:13px;
+}
+:where(.pdf-app,.creator-app,.planner-app,.business-app,.resume-app,.ideas-app) :where(h1,h2,h3) {
+  line-height:1.25;
+  overflow-wrap:anywhere;
+}
+@media (max-width:600px) {
+  :where(.pdf-app,.news-app,.creator-app,.planner-app,.business-app,.resume-app,.ideas-app) {
+    width:calc(100% - 20px);
+    padding-top:8px;
+    padding-bottom:max(18px,env(safe-area-inset-bottom));
+  }
+  :where(.pdf-app,.creator-app,.planner-app,.business-app,.resume-app,.ideas-app) :where(.workspace,.result-card,.panel) {
+    padding:11px;
+    margin-block:8px;
+  }
+  :where(.pdf-app,.creator-app,.planner-app,.business-app,.resume-app,.ideas-app) :where(.field-grid,.preview-grid) {
+    grid-template-columns:minmax(0,1fr);
+  }
+  :where(.pdf-app,.creator-app,.planner-app,.business-app,.resume-app,.ideas-app) :where(.actions,.result-actions) {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  :where(.pdf-app,.creator-app,.planner-app,.business-app,.resume-app,.ideas-app) :where(.actions button,.result-actions button) {
+    min-width:0;
+    min-height:44px;
+  }
+}
+@media (max-width:360px) {
+  :where(.pdf-app,.creator-app,.planner-app,.business-app,.resume-app,.ideas-app) :where(.actions,.result-actions) {
+    grid-template-columns:minmax(0,1fr);
+  }
+}
