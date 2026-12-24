@@ -112,3 +112,21 @@
  .qr-app #reset-qr { padding-inline:8px; }
  .qr-app .qr-preview { width:min(100%,220px); }
 }
+
+
+/* QR Studio: show the generator first, keep scan as a separate clear action. */
+.qr-app { width:min(calc(100% - 16px),900px); margin:0 auto; padding:8px 0 20px; }
+.qr-app .hero { margin:8px 0 10px; padding:12px 14px; }
+.qr-app .hero h1 { font-size:clamp(19px,5vw,24px); margin:3px 0; }
+.qr-app .hero p { font-size:12px; line-height:1.4; margin:4px 0 0; }
+.qr-app .workspace { padding:12px; margin:8px 0; }
+.qr-app .section-title { margin-bottom:8px; }
+.qr-app .section-title h2 { font-size:16px; }
+.qr-app .field-grid { gap:8px; }
+.qr-app .actions { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; }
+.qr-app #generate-qr { min-height:48px; font-size:14px; }
+.qr-app .scan-toggle { min-height:44px; }
+.qr-app .preview-panel { padding:11px; }
+@media(max-width:380px) {
+ .qr-app .actions { grid-template-columns:minmax(0,1fr); }
+}
