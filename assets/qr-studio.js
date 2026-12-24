@@ -227,11 +227,13 @@ function download(format) {
   canvas.toBlob(blob=>{if(blob)downloadBlob(blob,'ssg-qr-code.'+format);},mime,.94);
 }
 document.querySelectorAll('[data-type]').forEach(button=>button.addEventListener('click',()=>{
+  const hadGeneratedQR=Boolean(currentPayload);
   invalidateGeneratedQR('Content type changed. Enter details and generate a new QR code.');
   activeType=button.dataset.type;
   document.querySelectorAll('[data-type]').forEach(item=>item.classList.toggle('active',item===button));
   document.querySelectorAll('[data-fields]').forEach(panel=>{const show=panel.dataset.fields===activeType;panel.hidden=!show;panel.classList.toggle('active',show);});
-  setStatus('Enter the details, then generate your QR code.');
+  // Preserve the invalidation warning when switching away from a generated code.
+  if(!hadGeneratedQR)setStatus('Enter the details, then generate your QR code.');
 }));
 form.addEventListener('submit',async event=>{event.preventDefault();await generate();});
 form.addEventListener('input',event=>{
