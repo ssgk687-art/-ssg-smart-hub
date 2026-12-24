@@ -205,10 +205,6 @@ body {
 
 
 /* Clean single-purpose tool screens: reduce repeated marketing chrome, keep the task first. */
-:where(.pdf-app,.app,.creator-app,.planner-app,.business-app,.resume-app,.ideas-app) > footer,
-:where(.creator-app,.planner-app,.business-app,.resume-app,.ideas-app) .privacy-chip {
-  display:none !important;
-}
 :where(.pdf-app,.creator-app,.planner-app,.business-app,.resume-app,.ideas-app) .intro {
   margin:8px 0 10px !important;
   padding:10px 12px !important;
@@ -346,4 +342,71 @@ body {
     min-height:42px;
     font-size:13px;
   }
+}
+
+
+
+/* Unified compact tool workspaces: reduce dead space without removing features. */
+:where(.pdf-app,.qr-app,.news-app,.planner-app,.creator-app,.business-app,.resume-app,.ideas-app,.app) {
+  padding-block:8px 18px !important;
+}
+:where(.pdf-app,.qr-app,.news-app,.planner-app,.creator-app,.business-app,.resume-app,.ideas-app,.app) > header,
+:where(.pdf-app,.qr-app,.news-app,.planner-app,.creator-app,.business-app,.resume-app,.ideas-app,.app) > .topbar,
+:where(.pdf-app,.qr-app,.news-app,.planner-app,.creator-app,.business-app,.resume-app,.ideas-app,.app) > .top {
+  margin-bottom:8px !important;
+  padding-block:5px 8px !important;
+}
+:where(.pdf-app,.qr-app,.news-app,.planner-app,.creator-app,.business-app,.resume-app,.ideas-app,.app) :where(.hero,.intro,.notice) {
+  margin-block:7px 9px !important;
+  padding:10px 12px !important;
+  border-radius:12px !important;
+}
+:where(.pdf-app,.qr-app,.news-app,.planner-app,.creator-app,.business-app,.resume-app,.ideas-app,.app) :where(.workspace,.panel,.result-card,.preview-panel) {
+  padding:11px !important;
+  margin-block:7px !important;
+  border-radius:12px !important;
+}
+:where(.pdf-app,.qr-app,.news-app,.planner-app,.creator-app,.business-app,.resume-app,.ideas-app,.app) :where(h1,h2,h3) {
+  line-height:1.25 !important;
+  margin-block:0 6px;
+}
+:where(.pdf-app,.qr-app,.news-app,.planner-app,.creator-app,.business-app,.resume-app,.ideas-app,.app) :where(.hero p,.intro p,.notice,.hint,.privacy) {
+  font-size:12px !important;
+  line-height:1.4 !important;
+}
+:where(.pdf-app,.qr-app,.news-app,.planner-app,.creator-app,.business-app,.resume-app,.ideas-app,.app) :where(.tabs,.type-tabs,.filters,.actions,.scanner-controls,.download-actions) {
+  gap:7px !important;
+}
+:where(.pdf-app,.qr-app,.news-app,.planner-app,.creator-app,.business-app,.resume-app,.ideas-app,.app) :where(button,.back,.back-link,.home-link) {
+  min-height:42px;
+  padding:9px 12px;
+  font-size:13px;
+}
+:where(.pdf-app,.qr-app,.news-app,.planner-app,.creator-app,.business-app,.resume-app,.ideas-app,.app) :where(.primary,[type="submit"],.generate,.generate-btn) {
+  min-height:46px !important;
+  padding:10px 14px !important;
+  font-size:14px !important;
+  font-weight:750;
+}
+:where(.pdf-app,.qr-app,.news-app,.planner-app,.creator-app,.business-app,.resume-app,.ideas-app,.app) :where(input:not([type=checkbox]):not([type=radio]),select,textarea) {
+  min-height:40px;
+  padding:9px 10px;
+  font-size:13px;
+}
+@media(max-width:600px) {
+ :where(.pdf-app,.qr-app,.news-app,.planner-app,.creator-app,.business-app,.resume-app,.ideas-app,.app) {
+   width:calc(100% - 16px) !important;
+   padding-top:5px !important;
+ }
+ :where(.pdf-app,.qr-app,.news-app,.planner-app,.creator-app,.business-app,.resume-app,.ideas-app,.app) :where(.tabs,.type-tabs,.filters) {
+   overflow-x:auto;
+   flex-wrap:nowrap;
+   scrollbar-width:thin;
+ }
+ :where(.pdf-app,.qr-app,.news-app,.planner-app,.creator-app,.business-app,.resume-app,.ideas-app,.app) :where(.tabs button,.type-tabs button,.filters button) {
+   flex:0 0 auto;
+   min-height:38px;
+   padding:8px 10px;
+   font-size:11px;
+ }
 }
