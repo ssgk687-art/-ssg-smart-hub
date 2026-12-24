@@ -219,6 +219,24 @@ body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
   .tool-card[data-tool-card="image"], .tool-card[data-tool-card="pdf"] { grid-column:span 2; min-height:110px !important; }
 }
 
+
+/* Final phone-size pass: cards and primary actions must not look tiny. */
+@media (max-width:767px) {
+  .tool-grid { gap:10px !important; }
+  .tool-card { min-height:74px !important; padding:10px 11px !important; gap:9px !important; }
+  .tool-card[data-tool-card="image"], .tool-card[data-tool-card="pdf"] {
+    min-height:86px !important; padding:12px 14px !important;
+  }
+  .tool-card[data-tool-card="image"] .tool-icon,
+  .tool-card[data-tool-card="pdf"] .tool-icon {
+    width:46px !important; height:46px !important; flex-basis:46px !important;
+  }
+  .tool-card:not([data-tool-card="image"]):not([data-tool-card="pdf"]) .tool-icon {
+    width:36px !important; height:36px !important; flex-basis:36px !important;
+  }
+  .tool-name { font-size:clamp(12px,3.35vw,14px) !important; line-height:1.25 !important; }
+}
+
 </style>
 <script src="./assets/i18n.js" defer></script>
 <script src="./assets/dashboard.js" defer></script>
