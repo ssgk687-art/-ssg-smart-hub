@@ -182,3 +182,23 @@ body {
     grid-template-columns:minmax(0,1fr);
   }
 }
+
+
+/* Primary actions across tool pages: clear, thumb-friendly start/generate buttons. */
+:where(.pdf-app,.creator-app,.planner-app,.business-app,.resume-app,.ideas-app,.app) :where(.primary,.primary-btn,.primary-button,[type="submit"]) {
+  min-height:48px;
+  padding:11px 16px;
+  font-size:14px;
+  font-weight:750;
+}
+:where(.pdf-app,.creator-app,.planner-app,.business-app,.resume-app,.ideas-app,.app) :where(.secondary,.secondary-btn,.quiet-btn) {
+  min-height:44px;
+  padding:10px 13px;
+  font-size:13px;
+}
+@media (max-width:600px) {
+  :where(.pdf-app,.creator-app,.planner-app,.business-app,.resume-app,.ideas-app,.app) :where(.primary,.primary-btn,.primary-button,[type="submit"]) {
+    min-height:48px;
+    font-size:14px;
+  }
+}
