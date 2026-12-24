@@ -86,3 +86,6 @@
  .qr-app .brand{min-width:0}
 }
 .qr-app [hidden]{display:none!important}
+
+/* Keep the full camera frame visible so users can align QR codes accurately. */
+.scanner video[hidden]{display:none!important}.scanner video:not([hidden]){object-fit:contain;aspect-ratio:4/3;max-height:min(65vh,420px)}

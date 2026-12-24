@@ -1,1 +1,1 @@
-if('serviceWorker' in navigator) {window.addEventListener('load', () => {navigator.serviceWorker.register('/image-creator/sw.js', { scope: '/image-creator/' })})}
+if('serviceWorker' in navigator) {window.addEventListener('load', () => {navigator.serviceWorker.register('/-ssg-smart-hub/image-creator/sw.js', { scope: '/-ssg-smart-hub/image-creator/' })})}

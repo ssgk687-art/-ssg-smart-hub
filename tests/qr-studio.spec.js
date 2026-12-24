@@ -26,8 +26,10 @@ test('primary Scan QR button requests camera access immediately',async({page})=>
    return {getTracks:()=>[{stop(){}}]};
   }}});
   HTMLMediaElement.prototype.play=async function(){return;};
-  // getUserMedia returns a lightweight mock in Playwright; accept it as the
-  // video source so this test reaches the post-permission active-camera state.
+  // Simulate a real video element becoming ready after permission is granted.
+  Object.defineProperty(HTMLVideoElement.prototype,'readyState',{configurable:true,get(){return 2;}});
+  Object.defineProperty(HTMLVideoElement.prototype,'videoWidth',{configurable:true,get(){return 640;}});
+  Object.defineProperty(HTMLVideoElement.prototype,'videoHeight',{configurable:true,get(){return 480;}});
   Object.defineProperty(HTMLMediaElement.prototype,'srcObject',{configurable:true,get(){return this.__mockSrcObject||null;},set(value){this.__mockSrcObject=value;}});
   Object.defineProperty(window,'BarcodeDetector',{configurable:true,value:undefined});
  });
@@ -95,4 +97,61 @@ test('scanner image picker is clearly labeled + Upload',async({page})=>{
  await page.locator('#toggle-scanner').click();
  await expect(page.locator('.file-scan')).toContainText('Upload');
  await expect(page.locator('#scan-image')).toHaveAttribute('accept','image/*');
+});
+
+
+test('live camera loop sends video frames to jsQR and displays the decoded result',async({page})=>{
+ await page.addInitScript(()=>{
+  Object.defineProperty(window,'BarcodeDetector',{configurable:true,value:undefined});
+  Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{getUserMedia:async()=>({getTracks:()=>[{stop(){}}]})}});
+  HTMLMediaElement.prototype.play=async function(){return;};
+  Object.defineProperty(HTMLMediaElement.prototype,'srcObject',{configurable:true,get(){return this.__mockSrcObject||null;},set(value){this.__mockSrcObject=value;}});
+  Object.defineProperty(HTMLVideoElement.prototype,'readyState',{configurable:true,get(){return 2;}});
+  Object.defineProperty(HTMLVideoElement.prototype,'videoWidth',{configurable:true,get(){return 640;}});
+  Object.defineProperty(HTMLVideoElement.prototype,'videoHeight',{configurable:true,get(){return 480;}});
+ });
+ await page.reload();
+ await page.evaluate(()=>{
+  window.__decodedFrame=null;
+  window.jsQR=(pixels,width,height)=>{window.__decodedFrame={width,height};return {data:'https://example.com/live-camera-frame'};};
+ });
+ await page.locator('#toggle-scanner').click();
+ await expect(page.locator('#scan-text')).toHaveText('https://example.com/live-camera-frame',{timeout:8000});
+ expect(await page.evaluate(()=>window.__decodedFrame.width)).toBeGreaterThan(0);
+ await expect(page.locator('#scan-status')).toContainText('detected successfully');
+});
+
+test('editing QR content invalidates old preview and disables stale exports',async({page})=>{
+ await page.locator('#qr-text').fill('https://example.com/first');
+ await page.locator('#generate-qr').click();
+ await expect(page.locator('#qr-canvas')).toBeVisible();
+ await expect(page.locator('[data-format="png"]')).toBeEnabled();
+ await page.locator('#qr-text').fill('https://example.com/second');
+ await expect(page.locator('#qr-canvas')).toBeHidden();
+ await expect(page.locator('#copy-content')).toBeDisabled();
+ await expect(page.locator('[data-format="png"]')).toBeDisabled();
+ await expect(page.locator('#qr-status')).toContainText('Content changed');
+});
+test('switching QR content type clears the previous generated code',async({page})=>{
+ await page.locator('#qr-text').fill('first code');
+ await page.locator('#generate-qr').click();
+ await page.locator('[data-type="wifi"]').click();
+ await expect(page.locator('#qr-canvas')).toBeHidden();
+ await expect(page.locator('#copy-content')).toBeDisabled();
+ await expect(page.locator('#qr-status')).toContainText('Content type changed');
+});
+
+test('closing scanner while camera permission is pending releases the late camera stream',async({page})=>{
+ await page.addInitScript(()=>{
+  Object.defineProperty(window,'BarcodeDetector',{configurable:true,value:undefined});
+  window.__cameraRequested=false;window.__cameraStopped=false;window.__resolveCamera=null;
+  Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{getUserMedia:()=>{window.__cameraRequested=true;return new Promise(resolve=>{window.__resolveCamera=resolve;});}}});
+ });
+ await page.reload();
+ await page.locator('#toggle-scanner').click();
+ await expect.poll(()=>page.evaluate(()=>window.__cameraRequested)).toBe(true);
+ await page.locator('#close-scanner').click();
+ await page.evaluate(()=>window.__resolveCamera({getTracks:()=>[{stop(){window.__cameraStopped=true;}}]}));
+ await expect.poll(()=>page.evaluate(()=>window.__cameraStopped)).toBe(true);
+ await expect(page.locator('#scanner-panel')).toBeHidden();
 });
