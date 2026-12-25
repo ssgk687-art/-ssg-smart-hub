@@ -1,0 +1,31 @@
+/* SSG SMART HUB global appearance: one dashboard choice controls every tool page. */
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg:#f5f7fb; --panel:#ffffff; --panel2:#eef2f7; --line:#d7deea;
+  --text:#1e293b; --muted:#64748b;
+}
+html[data-theme="dark"] { color-scheme: dark; }
+html[data-theme="light"] body {
+  background:var(--bg) !important; color:var(--text) !important;
+}
+html[data-theme="light"] :where(main,header,footer,section,article,aside,nav,.workspace,.panel,.card,.result-card,.notice,.hero,.intro,.result-output,.preview,.output,.field input,.field textarea,.field select,input,select,textarea,pre) {
+  color:var(--text);
+}
+html[data-theme="light"] :where(.workspace,.panel,.card,.result-card,.notice,.hero,.intro,.result-output,.preview,.output,.tool-launcher,.side-menu,.menu-content) {
+  background:var(--panel) !important; border-color:var(--line) !important;
+}
+html[data-theme="light"] :where(input,select,textarea,.field input,.field select,.field textarea,pre,.result-output) {
+  background:var(--panel2) !important; color:var(--text) !important; border-color:var(--line) !important;
+}
+html[data-theme="light"] :where(p,small,label,li,span,figcaption) { color:inherit; }
+html[data-theme="light"] :where(.muted,.hint,.status,.brand p,.intro p,.hero p,footer) { color:var(--muted) !important; }
+html[data-theme="light"] :where(button:not(.primary):not(.primary-btn):not(.tool-card),.secondary,.secondary-btn,.quiet-btn,.tab,.chip,.type-tab) {
+  border-color:var(--line);
+}
+.dashboard-theme-toggle {
+  min-height:40px; padding:8px 10px; border:1px solid var(--line);
+  border-radius:11px; background:var(--surface2); color:var(--text);
+  font:700 12px/1 system-ui,sans-serif; white-space:nowrap; cursor:pointer;
+}
+.dashboard-theme-toggle:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+@media(max-width:380px) { .dashboard-theme-toggle { padding-inline:7px; font-size:11px; } }
