@@ -66,11 +66,11 @@
   };
 
   if (is('agriculture-farmers.html')) {
-    nativeMenu('[data-topic]', button => { button.click(); scrollTo('#lesson'); });
+    nativeMenu('[data-topic]', button => { button.click(); scrollTo(button.dataset.topic === 'notes' ? '#field-notes' : '#lesson'); });
   } else if (is('pdf-studio.html')) {
     nativeMenu('[data-tab]', button => { button.click(); scrollTo('.workspace'); });
   } else if (is('creator-studio.html')) {
-    nativeMenu('#tab-post, #tab-bio', button => { button.click(); scrollTo('#post-panel'); });
+    nativeMenu('#tab-post, #tab-bio', button => { button.click(); scrollTo(button.id === 'tab-bio' ? '#bio-panel' : '#post-panel'); });
   } else if (is('qr-studio.html')) {
     add('Generate QR code', 'Create a code for text, links, Wi-Fi or contact details.', () => scrollTo('.workspace'));
     add('Scan QR code', 'Use your camera or upload an image.', () => {
