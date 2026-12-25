@@ -290,6 +290,65 @@ body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 <script src="./assets/dashboard.js" defer></script>
 <script src="./assets/pwa.js" defer></script>
   <link rel="stylesheet" href="./assets/responsive-system.css">
+  <style>
+    /* Final deterministic card geometry: fixed rows prevent tall auto-sized tiles. */
+    @media (max-width: 767px) {
+      .tool-grid {
+        display:grid !important;
+        grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+        grid-template-rows:74px repeat(4,64px) !important;
+        grid-auto-rows:64px !important;
+        align-content:start !important;
+        align-items:start !important;
+        height:auto !important;
+        min-height:0 !important;
+        max-height:none !important;
+        gap:7px !important;
+      }
+      .tool-card:not([data-tool-card="image"]) {
+        height:64px !important;
+        min-height:64px !important;
+        max-height:64px !important;
+        align-self:start !important;
+        min-width:0 !important;
+        padding:6px 8px !important;
+        gap:6px !important;
+        overflow:hidden !important;
+      }
+      .tool-card:not([data-tool-card="image"]) .tool-icon {
+        width:30px !important;
+        height:30px !important;
+        flex:0 0 30px !important;
+      }
+      .tool-card:not([data-tool-card="image"]) .tool-name {
+        min-width:0 !important;
+        font-size:11px !important;
+        line-height:1.18 !important;
+        overflow-wrap:anywhere !important;
+      }
+      .tool-card[data-tool-card="image"] {
+        height:74px !important;
+        min-height:74px !important;
+        max-height:74px !important;
+        align-self:start !important;
+      }
+    }
+    @media (min-width: 768px) {
+      .tool-grid {
+        grid-template-columns:repeat(5,minmax(0,1fr)) !important;
+        grid-auto-rows:110px !important;
+        align-items:start !important;
+      }
+      .tool-card:not([data-tool-card="image"]) {
+        height:92px !important;
+        min-height:92px !important;
+        max-height:92px !important;
+        align-self:start !important;
+        padding:10px !important;
+      }
+      .tool-card[data-tool-card="pdf"] { grid-column:auto !important; }
+    }
+  </style>
 </head>
 <body>
 <main class="app">
