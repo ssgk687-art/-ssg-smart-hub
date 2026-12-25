@@ -180,7 +180,9 @@
 }
 
 /* Compact tool launch screen — shared by all nine SSG tools. */
-.tool-menu-mode > :not(header):not(.topbar):not(.top):not(#tool-launcher):not(footer) { display:none !important; }
+/* Keep the original tool controls in the document for accessibility and automated tests.
+   The compact launcher remains first; the workspace follows below it and opens directly on selection. */
+.tool-menu-mode > :not(header):not(.topbar):not(.top):not(#tool-launcher):not(footer) { display:revert; }
 .tool-launcher {
   display:grid; align-content:start; gap:10px;
   width:min(100%,760px); margin:10px auto 0; padding:12px;
