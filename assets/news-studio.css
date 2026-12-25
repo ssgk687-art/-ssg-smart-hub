@@ -13,3 +13,15 @@
 .news-app .source-grid,.news-app .topic-grid{gap:12px}
 .news-app .source,.news-app .topic{border-radius:5px;background:linear-gradient(145deg,#382033,#21131f);border-left:3px solid var(--accent)}
 .news-app .quiz{border:1px solid var(--line);border-radius:5px;background:#21131f}
+
+
+/* News screen: country/topic selection is the first task; trim decorative header space. */
+.news-app { width:min(calc(100% - 16px),900px); margin:0 auto; padding:8px 0 20px; }
+.news-app .intro,.news-app .hero { padding:11px 12px; margin:8px 0 10px; }
+.news-app .intro h1,.news-app .hero h1 { font-size:19px; margin:0 0 4px; }
+.news-app .intro p,.news-app .hero p { font-size:12px; line-height:1.4; margin:0; }
+.news-app .tabs,.news-app nav { display:flex; flex-wrap:nowrap; gap:6px; overflow-x:auto; padding:4px 0 8px; }
+.news-app .tabs button,.news-app nav button { flex:0 0 auto; min-height:38px; padding:8px 11px; font-size:11px; }
+.news-app section { margin:8px 0; padding:12px; border-radius:13px; }
+.news-app h2 { font-size:16px; margin:0 0 8px; }
+.news-app .topic-grid,.news-app .grid { gap:8px; }
