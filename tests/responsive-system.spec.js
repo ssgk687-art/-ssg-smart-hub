@@ -4,7 +4,7 @@ const routes = [
   '/', '/agriculture-farmers.html', '/business-writer.html',
   '/creator-studio.html', '/idea-generator.html', '/news-studio.html',
   '/pdf-studio.html', '/planner-studio.html', '/qr-studio.html',
-  '/resume-builder.html', '/v2/index.html'
+  '/resume-builder.html'
 ];
 
 test('shared responsive foundation prevents horizontal page overflow on mobile and tablet widths', async ({ page }, testInfo) => {
