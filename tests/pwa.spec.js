@@ -25,6 +25,8 @@ test('registers the app service worker and caches the complete app shell',async(
   expect(state.urls.some(url=>url.endsWith('/index.html'))).toBeTruthy();
   expect(state.urls.some(url=>url.endsWith('/assets/pwa.js'))).toBeTruthy();
   expect(state.urls.some(url=>url.endsWith('/icons/ssg-app-icon-v5.svg'))).toBeTruthy();
+  expect(state.urls.some(url=>url.endsWith('/image-creator/index.html'))).toBeTruthy();
+  expect(state.urls.some(url=>url.endsWith('/image-creator/sw.js'))).toBeTruthy();
   expect(state.urls.some(url=>url.includes('/v2/'))).toBeFalsy();
   expect(state.urls.some(url=>url.endsWith('/creator-studio.html'))).toBeTruthy();
   expect(state.urls.some(url=>url.endsWith('/assets/creator-studio.js'))).toBeTruthy();
