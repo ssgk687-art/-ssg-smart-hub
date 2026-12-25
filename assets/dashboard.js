@@ -1,5 +1,10 @@
 (() => {
   'use strict';
+  const themeScript = document.createElement('script');
+  themeScript.src = './assets/theme.js';
+  themeScript.defer = true;
+  document.head.append(themeScript);
+
   const dashboard = document.getElementById('dashboard');
   const stage = document.getElementById('tool-stage');
   const title = document.getElementById('tool-stage-title');
