@@ -211,8 +211,7 @@ body {
   border-radius:12px !important;
 }
 :where(.creator-app,.planner-app,.business-app,.resume-app,.ideas-app) .intro .eyebrow,
-:where(.pdf-app) .hero > p,
-:where(.pdf-app) .hero .trust {
+:where(.pdf-app) .hero > p {
   display:none !important;
 }
 :where(.creator-app,.planner-app,.business-app,.resume-app,.ideas-app) .intro h2 {
