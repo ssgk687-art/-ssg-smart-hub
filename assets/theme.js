@@ -35,7 +35,7 @@
     document.head.append(link);
   }
 
-  const buildThemeChoices = (className) => {
+  const buildThemeChoices = (className, closeOnSelect) => {
     const group = document.createElement('div');
     group.className = className || 'ssg-theme-choices';
     group.setAttribute('role', 'group');
@@ -46,7 +46,10 @@
       button.className = 'ssg-theme-choice';
       button.dataset.ssgThemeChoice = theme;
       button.textContent = theme === 'light' ? '☀ Light' : '☾ Dark';
-      button.addEventListener('click', () => apply(theme));
+      button.addEventListener('click', () => {
+        apply(theme);
+        if (closeOnSelect) closeSettings();
+      });
       group.append(button);
     });
     return group;
@@ -83,7 +86,7 @@
   groupLabel.className = 'ssg-settings-label';
   groupLabel.textContent = 'App appearance';
 
-  dialog.append(heading, description, groupLabel, buildThemeChoices());
+  dialog.append(heading, description, groupLabel, buildThemeChoices('ssg-theme-choices', true));
   overlay.append(dialog);
   document.body.append(overlay);
 
