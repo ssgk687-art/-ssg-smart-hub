@@ -22,24 +22,35 @@ test('tool pages open directly without a redundant welcome launcher or extra bac
   }
 });
 
-test('dashboard theme toggle persists across tool navigation', async ({ page }) => {
+test('one dashboard Settings panel controls the theme shared by all nine tools', async ({ page }) => {
   await page.goto('/');
-  const toggle = page.locator('#dashboard-theme-toggle');
-  await expect(toggle).toBeVisible();
-  await toggle.click();
+  const trigger = page.locator('#ssg-settings-trigger');
+  await expect(trigger).toBeVisible();
+  await trigger.click();
+  await expect(page.locator('#ssg-settings-overlay')).toBeVisible();
+  await page.locator('[data-ssg-theme-choice="light"]').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await expect.poll(() => page.evaluate(() => localStorage.getItem('ssg-smart-hub-theme-v1'))).toBe('light');
 
-  await page.goto('/idea-generator.html');
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-  await expect(page.locator('link[data-ssg-theme]')).toHaveCount(1);
-  await expect.poll(() => page.locator('body').evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgb(245, 247, 251)');
+  for (const path of toolPages) {
+    await page.goto('/' + path);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(page.locator('#ssg-settings-trigger')).toBeVisible();
+    await expect(page.locator('link[data-ssg-theme]')).toHaveCount(1);
+    await expect.poll(() => page.locator('body').evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgb(245, 247, 251)');
+
+    await page.locator('#ssg-settings-trigger').click();
+    await expect(page.locator('#ssg-settings-overlay')).toBeVisible();
+    await page.locator('[data-ssg-theme-choice="dark"]').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('ssg-smart-hub-theme-v1'))).toBe('dark');
+  }
 
   await page.goto('/');
-  await toggle.click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await page.goto('/idea-generator.html');
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.locator('#ssg-settings-trigger').click();
+  await page.locator('[data-ssg-theme-choice="light"]').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });
 
 test('Image Creator entrypoint receives the same persisted global theme preference', async ({ page }) => {
