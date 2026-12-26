@@ -131,6 +131,24 @@
   const isImageCreator = /\/image-creator(?:\/|$)/.test(location.pathname);
   const isDashboard = Boolean(document.getElementById('menu-toggle'));
 
+  const addDashboardSettingsEntry = () => {
+    const section = [...document.querySelectorAll('.side-menu .menu-section')].find((item) =>
+      item.querySelector('summary')?.textContent.trim().toLowerCase() === 'settings'
+    );
+    const content = section?.querySelector('.menu-content');
+    if (!content || document.getElementById('ssg-settings-trigger')) return false;
+    const trigger = document.createElement('button');
+    trigger.id = 'ssg-settings-trigger';
+    trigger.type = 'button';
+    trigger.className = 'ssg-settings-trigger';
+    trigger.textContent = '⚙ Appearance settings';
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.setAttribute('aria-controls', 'ssg-settings-overlay');
+    trigger.addEventListener('click', () => openSettings(trigger));
+    content.append(trigger);
+    return true;
+  };
+
   if (isImageCreator) {
     // Image Creator already has a Settings & About modal; put the shared theme
     // controls inside that existing modal instead of adding a duplicate button.
@@ -160,7 +178,7 @@
       observer.observe(root, { childList: true, subtree: true });
     }
   } else if (isDashboard) {
-    addHeaderTrigger(document.querySelector('.header'), true);
+    addDashboardSettingsEntry();
   } else {
     const findToolHeader = () => document.querySelector('main header') || document.querySelector('header');
     if (!addHeaderTrigger(findToolHeader(), false)) {
