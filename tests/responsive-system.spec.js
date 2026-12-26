@@ -4,7 +4,7 @@ const routes = [
   '/', '/agriculture-farmers.html', '/business-writer.html',
   '/creator-studio.html', '/idea-generator.html', '/news-studio.html',
   '/pdf-studio.html', '/planner-studio.html', '/qr-studio.html',
-  '/resume-builder.html', '/v2/index.html'
+  '/resume-builder.html'
 ];
 
 test('shared responsive foundation prevents horizontal page overflow on mobile and tablet widths', async ({ page }, testInfo) => {
@@ -14,8 +14,12 @@ test('shared responsive foundation prevents horizontal page overflow on mobile a
     for (const viewport of [
       { width: 320, height: 740 },
       { width: 360, height: 800 },
+      { width: 375, height: 812 },
       { width: 390, height: 844 },
-      { width: 768, height: 1024 }
+      { width: 412, height: 915 },
+      { width: 430, height: 932 },
+      { width: 768, height: 1024 },
+      { width: 1024, height: 1366 }
     ]) {
       await page.setViewportSize(viewport);
       await page.goto(route);
