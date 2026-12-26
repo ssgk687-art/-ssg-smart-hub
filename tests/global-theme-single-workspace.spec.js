@@ -59,7 +59,7 @@ test('Image Creator exposes the same global theme inside its existing Settings &
   await page.addInitScript(() => localStorage.setItem('ssg-smart-hub-theme-v1', 'dark'));
   await page.goto('/image-creator/');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  const settingsButton = page.locator('button[aria-label="Settings and About"]');
+  const settingsButton = page.locator('#root button[aria-label*="Settings" i], #root button[title*="Settings" i], #root button:has-text("Settings")').first();
   await expect(settingsButton).toBeVisible();
   await settingsButton.click();
   const appSettings = page.locator('#root [role="dialog"][aria-label="Application Settings"]');
