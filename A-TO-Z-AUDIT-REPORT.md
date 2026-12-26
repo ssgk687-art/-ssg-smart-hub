@@ -108,3 +108,30 @@ See the Playwright test files in `tests/` for the exact assertions. A passing au
 - **Whole-site public launch certification:** not yet granted.
 
 This report deliberately separates automated test evidence from physical-device, hosting and owner-configuration checks.
+
+
+---
+
+## 2026-12-25 — Single-workspace and global-theme release candidate
+
+**Scope:** PR #91 — [Remove duplicate tool launch screens and add global light/dark theme](https://github.com/ssgk687-art/-ssg-smart-hub/pull/91)  
+**Branch:** `ui/single-workspace-global-theme`
+
+### Changes prepared
+- Disabled the legacy second-screen tool launcher so standalone tool pages enter their actual workspace directly.
+- Added one persistent Light/Dark preference shared through `localStorage` key `ssg-smart-hub-theme-v1`.
+- Added the dashboard theme toggle and shared theme stylesheet/controller.
+- Connected the Image Creator entry page to the same theme preference.
+- Added `tests/global-theme-single-workspace.spec.js` for direct tool entry, redundant-launcher absence, theme persistence, and Image Creator entry theme.
+
+### Verification evidence
+- GitHub Actions full compatibility workflow: [Run #51805990351](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/51805990351) — **success** on commit `2fdcd2357e970e60d1a943a5c936265b3d289bc1`. It installed Chromium, Firefox and WebKit and completed the repository's then-configured eight browser/device-emulation profiles.
+- PDF Studio workflow: [Run #51805990341](https://github.com/ssgk687-art/-ssg-smart-hub/actions/runs/51805990341) — **success** on the same commit.
+- The new single-workspace/theme regression test was initially not included in the full audit script. It has now been added to `tests/run-ten-tool-audits.sh`; a fresh full compatibility run on the updated commit is required and must pass before this PR is considered verified.
+- Browser/device profiles are automated emulations, not tests on physical Android or iOS devices.
+
+### Remaining release gates
+1. Confirm the fresh full compatibility run passes with `global-theme-single-workspace.spec.js` included.
+2. Review light-mode contrast and component backgrounds in every tool workspace; shared CSS selectors may need tool-specific adjustments.
+3. Verify the real installed PWA on Android, including theme persistence after reopening.
+4. Merge PR #91 only after these checks are satisfactory. No merge or deployment is claimed here.
