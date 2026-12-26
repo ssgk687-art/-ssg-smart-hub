@@ -60,6 +60,7 @@ html[data-theme="light"] #root [class*="bg-[#"] {
 html[data-theme="light"] #root [class*="border-[#"] {
   border-color: var(--line) !important;
 }
+html[data-theme="light"] #root [class*="text-[#"],
 html[data-theme="light"] #root [class*="text-slate-100"],
 html[data-theme="light"] #root [class*="text-slate-200"],
 html[data-theme="light"] #root [class*="text-slate-300"] {
