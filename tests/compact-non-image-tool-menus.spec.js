@@ -1,9 +1,16 @@
 const { test, expect } = require('@playwright/test');
 
-test('non-image home tool tiles stay compact, readable and overflow-free across phone widths', async ({ page }) => {
-  const widths = [320, 360, 375, 390, 412, 430];
-  for (const width of widths) {
-    await page.setViewportSize({ width, height: 760 });
+test('non-image home tool tiles stay compact, readable and overflow-free across real phone viewports', async ({ page }) => {
+  const viewports = [
+    [320, 640],
+    [360, 740],
+    [375, 667],
+    [390, 844],
+    [412, 915],
+    [430, 932]
+  ];
+  for (const [width, height] of viewports) {
+    await page.setViewportSize({ width, height });
     await page.goto('/');
     const cards = page.locator('.tool-grid .tool-card:not([data-tool-card="image"])');
     await expect(cards).toHaveCount(9);
@@ -12,8 +19,8 @@ test('non-image home tool tiles stay compact, readable and overflow-free across 
       const card = cards.nth(i);
       await expect(card.locator('.tool-name')).toBeVisible();
       const box = await card.boundingBox();
-      expect(box.height, width + 'px: usable touch height').toBeGreaterThanOrEqual(44);
-      expect(box.height, width + 'px: compact tile height').toBeLessThanOrEqual(72);
+      expect(box.height, width + 'x' + height + ': usable touch height').toBeGreaterThanOrEqual(44);
+      expect(box.height, width + 'x' + height + ': compact tile height').toBeLessThanOrEqual(72);
     }
 
     const metrics = await page.evaluate(() => ({
@@ -23,9 +30,9 @@ test('non-image home tool tiles stay compact, readable and overflow-free across 
       pageHeight: document.documentElement.scrollHeight,
       gridHeight: document.querySelector('.tool-grid').getBoundingClientRect().height
     }));
-    expect(metrics.pageWidth, width + 'px: no horizontal overflow').toBeLessThanOrEqual(metrics.viewportWidth);
-    expect(metrics.gridHeight, width + 'px: compact tool grid').toBeLessThanOrEqual(380);
-    expect(metrics.pageHeight, width + 'px: dashboard should fit the short viewport').toBeLessThanOrEqual(metrics.viewportHeight);
+    expect(metrics.pageWidth, width + 'x' + height + ': no horizontal overflow').toBeLessThanOrEqual(metrics.viewportWidth);
+    expect(metrics.gridHeight, width + 'x' + height + ': compact tool grid').toBeLessThanOrEqual(380);
+    expect(metrics.pageHeight, width + 'x' + height + ': dashboard should fit without vertical scrolling').toBeLessThanOrEqual(metrics.viewportHeight);
   }
 });
 
