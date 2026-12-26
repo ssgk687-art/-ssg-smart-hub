@@ -20,8 +20,7 @@
     try { localStorage.setItem(KEY, theme); } catch (_) {}
 
     document.querySelectorAll('[data-ssg-theme-choice]').forEach((button) => {
-      const selected = button.dataset.ssgThemeChoice === theme;
-      button.setAttribute('aria-pressed', String(selected));
+      button.setAttribute('aria-pressed', String(button.dataset.ssgThemeChoice === theme));
     });
     document.dispatchEvent(new CustomEvent('ssg:themechange', { detail: { theme } }));
   };
@@ -36,11 +35,27 @@
     document.head.append(link);
   }
 
+  const buildThemeChoices = (className) => {
+    const group = document.createElement('div');
+    group.className = className || 'ssg-theme-choices';
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', 'Choose app appearance');
+    ['light', 'dark'].forEach((theme) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'ssg-theme-choice';
+      button.dataset.ssgThemeChoice = theme;
+      button.textContent = theme === 'light' ? '☀ Light' : '☾ Dark';
+      button.addEventListener('click', () => apply(theme));
+      group.append(button);
+    });
+    return group;
+  };
+
   const overlay = document.createElement('div');
   overlay.id = 'ssg-settings-overlay';
   overlay.className = 'ssg-settings-overlay';
   overlay.hidden = true;
-  overlay.setAttribute('role', 'presentation');
 
   const dialog = document.createElement('section');
   dialog.className = 'ssg-settings-dialog';
@@ -68,25 +83,7 @@
   groupLabel.className = 'ssg-settings-label';
   groupLabel.textContent = 'App appearance';
 
-  const choices = document.createElement('div');
-  choices.className = 'ssg-theme-choices';
-  choices.setAttribute('role', 'group');
-  choices.setAttribute('aria-label', 'Choose app appearance');
-
-  const light = document.createElement('button');
-  light.type = 'button';
-  light.className = 'ssg-theme-choice';
-  light.dataset.ssgThemeChoice = 'light';
-  light.textContent = '☀ Light';
-
-  const dark = document.createElement('button');
-  dark.type = 'button';
-  dark.className = 'ssg-theme-choice';
-  dark.dataset.ssgThemeChoice = 'dark';
-  dark.textContent = '☾ Dark';
-
-  choices.append(light, dark);
-  dialog.append(heading, description, groupLabel, choices);
+  dialog.append(heading, description, groupLabel, buildThemeChoices());
   overlay.append(dialog);
   document.body.append(overlay);
 
@@ -109,10 +106,8 @@
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && !overlay.hidden) closeSettings();
   });
-  light.addEventListener('click', () => { apply('light'); closeSettings(); });
-  dark.addEventListener('click', () => { apply('dark'); closeSettings(); });
 
-  const addTrigger = (header, dashboard) => {
+  const addHeaderTrigger = (header, dashboard) => {
     if (!header || document.getElementById('ssg-settings-trigger')) return false;
     const trigger = document.createElement('button');
     trigger.id = 'ssg-settings-trigger';
@@ -133,20 +128,47 @@
     return true;
   };
 
-  const dashboardHeader = document.querySelector('.header');
+  const isImageCreator = /\/image-creator(?:\/|$)/.test(location.pathname);
   const isDashboard = Boolean(document.getElementById('menu-toggle'));
-  if (isDashboard) {
-    addTrigger(dashboardHeader, true);
+
+  if (isImageCreator) {
+    // Image Creator already has a Settings & About modal; put the shared theme
+    // controls inside that existing modal instead of adding a duplicate button.
+    const installImageCreatorTheme = () => {
+      const appDialog = document.querySelector('#root [role="dialog"][aria-label="Application Settings"]');
+      if (!appDialog || appDialog.querySelector('#ssg-image-theme-settings')) return false;
+      const content = appDialog.querySelector('[class*="overflow-y-auto"]') || appDialog;
+      const section = document.createElement('section');
+      section.id = 'ssg-image-theme-settings';
+      section.className = 'ssg-image-theme-section';
+      const label = document.createElement('p');
+      label.className = 'ssg-settings-label';
+      label.textContent = 'App appearance';
+      const note = document.createElement('p');
+      note.className = 'ssg-settings-description';
+      note.textContent = 'This choice is shared with the dashboard and every SSG tool.';
+      section.append(label, note, buildThemeChoices('ssg-theme-choices'));
+      content.prepend(section);
+      apply(read());
+      return true;
+    };
+
+    const root = document.getElementById('root');
+    if (root) {
+      installImageCreatorTheme();
+      const observer = new MutationObserver(() => installImageCreatorTheme());
+      observer.observe(root, { childList: true, subtree: true });
+    }
+  } else if (isDashboard) {
+    addHeaderTrigger(document.querySelector('.header'), true);
   } else {
-    const findToolHeader = () => document.querySelector('main header') || document.querySelector('#root header') || document.querySelector('header');
-    if (!addTrigger(findToolHeader(), false)) {
-      const root = document.getElementById('root');
-      if (root) {
-        const observer = new MutationObserver(() => {
-          if (addTrigger(findToolHeader(), false)) observer.disconnect();
-        });
-        observer.observe(root, { childList: true, subtree: true });
-      }
+    const findToolHeader = () => document.querySelector('main header') || document.querySelector('header');
+    if (!addHeaderTrigger(findToolHeader(), false)) {
+      const root = document.querySelector('main') || document.body;
+      const observer = new MutationObserver(() => {
+        if (addHeaderTrigger(findToolHeader(), false)) observer.disconnect();
+      });
+      observer.observe(root, { childList: true, subtree: true });
     }
   }
 
