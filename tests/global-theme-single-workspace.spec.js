@@ -1,5 +1,13 @@
 const { test, expect } = require('@playwright/test');
 
+test.beforeEach(async ({ page }) => {
+  // The production PWA is built under /-ssg-smart-hub/; map that base path
+  // to the repository root when exercising it through the local test server.
+  await page.route('**/-ssg-smart-hub/**', route =>
+    route.continue({ url: route.request().url().replace('/-ssg-smart-hub/', '/') })
+  );
+});
+
 const toolPages = [
   'agriculture-farmers.html',
   'business-writer.html',
@@ -31,7 +39,6 @@ test('one dashboard Settings panel controls the theme shared by all nine tools',
   await expect(page.locator('#ssg-settings-overlay')).toBeVisible();
   await page.locator('#ssg-settings-overlay [data-ssg-theme-choice="light"]').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-  await expect.poll(() => page.evaluate(() => localStorage.getItem('ssg-smart-hub-theme-v1'))).toBe('light');
   await expect.poll(() => page.evaluate(() => localStorage.getItem('ssg-smart-hub-theme-v1'))).toBe('light');
 
   for (const path of toolPages) {
