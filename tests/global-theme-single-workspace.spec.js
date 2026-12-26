@@ -1,0 +1,73 @@
+const { test, expect } = require('@playwright/test');
+
+const toolPages = [
+  'agriculture-farmers.html',
+  'business-writer.html',
+  'creator-studio.html',
+  'idea-generator.html',
+  'news-studio.html',
+  'pdf-studio.html',
+  'planner-studio.html',
+  'qr-studio.html',
+  'resume-builder.html'
+];
+
+test('tool pages open directly without a redundant welcome launcher or extra back-to-menu screen', async ({ page }) => {
+  for (const path of toolPages) {
+    await page.goto('/' + path);
+    await expect(page.locator('#tool-launcher')).toHaveCount(0);
+    await expect(page.locator('.tool-menu-back')).toHaveCount(0);
+    await expect(page.locator('main')).toBeVisible();
+    await expect(page.locator('main')).not.toHaveClass(/tool-menu-mode/);
+  }
+});
+
+test('one dashboard Settings panel controls the theme shared by all nine tools', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#menu-toggle').click();
+  const trigger = page.locator('#ssg-settings-trigger');
+  await expect(trigger).toBeVisible();
+  await trigger.click();
+  await expect(page.locator('#ssg-settings-overlay')).toBeVisible();
+  await page.locator('#ssg-settings-overlay [data-ssg-theme-choice="light"]').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('ssg-smart-hub-theme-v1'))).toBe('light');
+
+  for (const path of toolPages) {
+    await page.goto('/' + path);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(page.locator('#ssg-settings-trigger')).toBeVisible();
+    await expect(page.locator('link[data-ssg-theme]')).toHaveCount(1);
+    await expect.poll(() => page.locator('body').evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgb(245, 247, 251)');
+
+    await page.locator('#ssg-settings-trigger').click();
+    await expect(page.locator('#ssg-settings-overlay')).toBeVisible();
+    await page.locator('#ssg-settings-overlay [data-ssg-theme-choice="dark"]').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('ssg-smart-hub-theme-v1'))).toBe('dark');
+  }
+
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.locator('#menu-toggle').click();
+  await page.locator('#ssg-settings-trigger').click();
+  await page.locator('#ssg-settings-overlay [data-ssg-theme-choice="light"]').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+});
+
+test('Image Creator exposes the same global theme inside its existing Settings & About modal', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('ssg-smart-hub-theme-v1', 'dark'));
+  await page.goto('/image-creator/');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  const settingsButton = page.locator('#root button[aria-label*="Settings" i], #root button[title*="Settings" i], #root button:has-text("Settings")').first();
+  await expect(settingsButton).toBeVisible();
+  await settingsButton.click();
+  const appSettings = page.locator('#root [role="dialog"][aria-label="Application Settings"]');
+  await expect(appSettings).toBeVisible();
+  const themeSettings = page.locator('#ssg-image-theme-settings');
+  await expect(themeSettings).toBeVisible();
+  await themeSettings.locator('[data-ssg-theme-choice="light"]').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('ssg-smart-hub-theme-v1'))).toBe('light');
+  await expect.poll(() => page.locator('body').evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgb(245, 247, 251)');
+});
