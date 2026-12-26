@@ -24,6 +24,7 @@ test('tool pages open directly without a redundant welcome launcher or extra bac
 
 test('one dashboard Settings panel controls the theme shared by all nine tools', async ({ page }) => {
   await page.goto('/');
+  await page.locator('#menu-toggle').click();
   const trigger = page.locator('#ssg-settings-trigger');
   await expect(trigger).toBeVisible();
   await trigger.click();
@@ -48,6 +49,7 @@ test('one dashboard Settings panel controls the theme shared by all nine tools',
 
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.locator('#menu-toggle').click();
   await page.locator('#ssg-settings-trigger').click();
   await page.locator('#ssg-settings-overlay [data-ssg-theme-choice="light"]').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
