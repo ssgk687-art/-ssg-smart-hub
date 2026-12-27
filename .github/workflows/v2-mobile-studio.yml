@@ -1,39 +1,53 @@
-name: V2 Mobile Studio Tests
+name: Image Creator Integration & PWA Tests
 on:
   push:
-    branches: [main, rebuild/mobile-studio-v2, fix/image-creator-core-mobile-2026-12-15, audit/image-creator-current-main]
+    branches: [main]
     paths:
-      - 'v2/**'
+      - 'image-creator/**'
+      - 'sw.js'
+      - 'index.html'
+      - 'assets/dashboard.js'
+      - 'assets/responsive-system.css'
+      - 'tests/dashboard.spec.js'
+      - 'tests/pwa.spec.js'
+      - 'tests/responsive-system.spec.js'
       - '.github/workflows/v2-mobile-studio.yml'
-      - 'package.json'
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     branches: [main]
     paths:
-      - 'v2/**'
+      - 'image-creator/**'
+      - 'sw.js'
+      - 'index.html'
+      - 'assets/dashboard.js'
+      - 'assets/responsive-system.css'
+      - 'tests/dashboard.spec.js'
+      - 'tests/pwa.spec.js'
+      - 'tests/responsive-system.spec.js'
       - '.github/workflows/v2-mobile-studio.yml'
-      - 'package.json'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  v2-mobile:
+  image-creator-integration:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install
-      - run: npx playwright install chromium
-      - name: Run new V2-only mobile acceptance suite
-        run: npx playwright test -c v2/playwright.config.js
+      - name: Install project dependencies
+        run: npm install
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Test dashboard, integrated Image Creator route, PWA cache, and Pixel responsive layout
+        run: npx playwright test tests/dashboard.spec.js tests/pwa.spec.js tests/responsive-system.spec.js --project=chromium-android-pixel
       - name: Upload Playwright diagnostics
-        if: always()
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: image-creator-playwright-diagnostics
+          name: image-creator-integration-diagnostics
           path: |
             test-results/
             playwright-report/

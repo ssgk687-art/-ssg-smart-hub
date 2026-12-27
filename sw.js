@@ -3,11 +3,11 @@
 /*
  * SSG SMART HUB
  * Production Service Worker
- * Cache version: v50
+ * Cache version: v53
  */
 
 const CACHE_PREFIX = 'ssg-smart-hub-';
-const CACHE_NAME = `${CACHE_PREFIX}shell-v52`;
+const CACHE_NAME = `${CACHE_PREFIX}shell-v53`;
 const MAX_CACHE_ENTRIES = 60;
 const MAX_CACHEABLE_BYTES = 5 * 1024 * 1024;
 
@@ -52,11 +52,9 @@ const APP_SHELL = [
   'icons/ssg-mark.svg',
   'icons/icon-192.png',
   'icons/icon-512.png',
-  'v2/index.html',
-  'v2/studio.css',
-  'v2/image-creator.js',
-  'v2/ai-background-removal.js',
-  'v2/image-creator-i18n.js'
+  'image-creator/index.html',
+  'image-creator/sw.js',
+  'image-creator/registerSW.js'
 ];
 
 // Keep the app cache bounded so repeated visits and upgrades do not grow storage forever.
