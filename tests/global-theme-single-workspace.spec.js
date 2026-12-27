@@ -3,9 +3,14 @@ const { test, expect } = require('@playwright/test');
 test.beforeEach(async ({ page }) => {
   // The production PWA is built under /-ssg-smart-hub/; map that base path
   // to the repository root when exercising it through the local test server.
-  await page.route('**/-ssg-smart-hub/**', route =>
-    route.continue({ url: route.request().url().replace('/-ssg-smart-hub/', '/') })
-  );
+  await page.route('**/-ssg-smart-hub/**', async route => {
+    // Serve from the repository root while preserving the browser-visible URL.
+    // route.continue({ url }) changes WebKit's module base URL and can make a
+    // lazy chunk import the entry bundle a second time under a different path.
+    const rewrittenUrl = route.request().url().replace('/-ssg-smart-hub/', '/');
+    const response = await route.fetch({ url: rewrittenUrl });
+    await route.fulfill({ response });
+  });
 });
 
 const toolPages = [
