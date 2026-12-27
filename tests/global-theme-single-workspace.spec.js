@@ -48,12 +48,18 @@ test('one dashboard Settings panel controls the theme shared by all nine tools',
     await expect(page.locator('link[data-ssg-theme]')).toHaveCount(1);
     await expect.poll(() => page.locator('body').evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgb(245, 247, 251)');
 
-    await page.locator('#ssg-settings-trigger').click();
-    await expect(page.locator('#ssg-settings-overlay')).toBeVisible();
-    await page.locator('#ssg-settings-overlay [data-ssg-theme-choice="dark"]').click();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await expect.poll(() => page.evaluate(() => localStorage.getItem('ssg-smart-hub-theme-v1'))).toBe('dark');
   }
+
+  // Change to dark once after verifying light mode on every tool. Changing it
+  // inside the loop would make the next iteration's light-mode expectation
+  // contradictory because the preference is intentionally persistent.
+  const lastTool = toolPages[toolPages.length - 1];
+  await page.goto('/' + lastTool);
+  await page.locator('#ssg-settings-trigger').click();
+  await expect(page.locator('#ssg-settings-overlay')).toBeVisible();
+  await page.locator('#ssg-settings-overlay [data-ssg-theme-choice="dark"]').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('ssg-smart-hub-theme-v1'))).toBe('dark');
 
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
