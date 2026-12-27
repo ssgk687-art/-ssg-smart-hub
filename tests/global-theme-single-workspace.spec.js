@@ -90,3 +90,27 @@ test('Image Creator exposes the same global theme inside its existing Settings &
   await expect.poll(() => page.evaluate(() => localStorage.getItem('ssg-smart-hub-theme-v1'))).toBe('light');
   await expect.poll(() => page.locator('body').evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgb(245, 247, 251)');
 });
+
+
+test('dashboard tool labels stay high-contrast and the first-run theme matches the light dashboard', async ({ page }) => {
+  await page.addInitScript(() => localStorage.removeItem('ssg-smart-hub-theme-v1'));
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  const labels = page.locator('.tool-card .tool-name');
+  await expect(labels).toHaveCount(10);
+  for (let i = 0; i < await labels.count(); i++) {
+    const style = await labels.nth(i).evaluate(el => ({
+      color: getComputedStyle(el).color,
+      opacity: getComputedStyle(el).opacity
+    }));
+    expect(style.color, 'tool name should remain white on its gradient card').toBe('rgb(255, 255, 255)');
+    expect(style.opacity).toBe('1');
+  }
+  await page.locator('#menu-toggle').click();
+  await page.locator('#ssg-settings-trigger').click();
+  await page.locator('#ssg-settings-overlay [data-ssg-theme-choice="dark"]').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  for (let i = 0; i < await labels.count(); i++) {
+    await expect(labels.nth(i)).toHaveCSS('color', 'rgb(255, 255, 255)');
+  }
+});
