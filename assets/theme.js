@@ -5,9 +5,9 @@
   const read = () => {
     try {
       const value = localStorage.getItem(KEY);
-      return value === 'light' || value === 'dark' ? value : 'dark';
+      return value === 'light' || value === 'dark' ? value : 'light';
     } catch (_) {
-      return 'dark';
+      return 'light';
     }
   };
 
@@ -206,6 +206,7 @@
   apply(read());
   window.addEventListener('pageshow', () => apply(read()));
   window.addEventListener('storage', (event) => {
-    if (event.key === KEY) apply(event.newValue === 'light' ? 'light' : 'dark');
+    if (event.key !== KEY) return;
+    apply(event.newValue === 'light' || event.newValue === 'dark' ? event.newValue : read());
   });
 })();
