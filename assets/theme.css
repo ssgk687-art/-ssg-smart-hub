@@ -202,3 +202,55 @@ html[data-theme="light"] #root [class*="text-slate-500"] {
   margin-top: 9px;
   justify-content: center;
 }
+
+
+/* Accessible contrast repair: keep tool-specific surfaces, make every label readable. */
+html[data-theme="dark"] {
+  --muted: #c2ccda;
+}
+html[data-theme="light"] {
+  --muted: #475569;
+}
+html[data-theme] :where(
+  .source, .topic, .answer, .panel, .workspace, .result-card,
+  .field-grid, .notice, .intro, .hero, .quiz, .assistant-note,
+  .file-item, .preview-card, .trust span, .step, .privacy-chip, .local-tag
+) {
+  color: var(--text) !important;
+}
+html[data-theme] :where(
+  .source strong, .topic strong, .answer, .panel h2, .panel h3,
+  .result-head h3, .brand h1, .brand b, .field label, .panel label,
+  .section-title, .heading h1, .source em, .topic-kicker
+) {
+  color: var(--text) !important;
+  opacity: 1 !important;
+}
+html[data-theme] :where(
+  .source span, .topic span, .panel p, .hint, .muted, .status,
+  .footer, .privacy, .brand small, .heading p, .field,
+  .panel .small, .intro p, .hero p, .hero > span, footer
+) {
+  color: var(--muted) !important;
+  opacity: 1 !important;
+}
+html[data-theme] :where(
+  input, select, textarea, .field input, .field select,
+  .field textarea, .panel input, .panel select, .panel textarea
+) {
+  color: var(--text) !important;
+  opacity: 1 !important;
+}
+html[data-theme] :where(input, textarea)::placeholder {
+  color: var(--muted) !important;
+  opacity: .9 !important;
+}
+html[data-theme] :where(button, [role="button"], a, label) {
+  text-shadow: none;
+}
+html[data-theme] :where(button:disabled, input:disabled, select:disabled) {
+  opacity: .68 !important;
+}
+html[data-theme="light"] :where(.source, .topic, .quiz, .panel, .workspace, .result-card) {
+  border-color: var(--line) !important;
+}
