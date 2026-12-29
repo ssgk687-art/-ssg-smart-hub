@@ -27,7 +27,8 @@
 </style>
   <link rel="stylesheet" href="./assets/responsive-system.css">
   <link rel="stylesheet" href="./assets/tool-simplify.css">
-  <link rel="stylesheet" href="./assets/theme-tool-overrides.css">\n</head>
+  <link rel="stylesheet" href="./assets/theme-tool-overrides.css">
+</head>
 <body>
 <main class="app">
 <header class="top"><div class="brand"><h1>🌱 SSG SMART HUB</h1><p>Agriculture & Farmers Studio</p></div><button class="back" id="back" type="button">← Dashboard</button></header>
@@ -118,7 +119,8 @@ $('build').addEventListener('click',()=>{
  $('observations').value.trim()||'None provided',
  '',
  'Reminder: General educational notes only. Confirm local agronomic and chemical-use advice with an authorised extension professional.'
- ].join('\n');
+ ].join('
+');
  $('report').textContent=reportText;$('download').disabled=false;
 });
 $('download').addEventListener('click',()=>{
