@@ -128,8 +128,7 @@ $('build').addEventListener('click',()=>{
  $('observations').value.trim()||'None provided',
  '',
  'Reminder: General educational notes only. Confirm local agronomic and chemical-use advice with an authorised extension professional.'
- ].join('
-');
+ ].join('\\n');
  $('report').textContent=reportText;$('download').disabled=false;
 });
 $('download').addEventListener('click',()=>{
