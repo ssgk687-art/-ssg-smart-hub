@@ -39,3 +39,39 @@ html[data-theme="light"] .news-app .source em,
 html[data-theme="light"] .news-app .footer a {color:var(--accent)!important}
 html[data-theme="light"] .pdf-app .preview-card canvas,
 html[data-theme="light"] .qr-app .qr-preview {background:#fff!important}
+
+/* Light-theme completion: legacy tool-specific dark surfaces across all six workspaces. */
+html[data-theme="light"] :is(.app,.business-app,.resume-app,.ideas-app,.planner-app,.creator-app) :is(
+  .tabs,.tab,.check,.checks,.field-grid,.workspace>.field:first-child,
+  .workspace,.panel,.result-card,.result-output,.output,.privacy-chip,.local-tag,
+  .date,.source,.topic,.quiz,.answer,.notice,.intro,.upload,.preview-panel
+) {
+  background:var(--panel)!important;
+  background-image:none!important;
+  border-color:var(--line)!important;
+  color:var(--text)!important;
+}
+html[data-theme="light"] :is(.app,.business-app,.resume-app,.ideas-app,.planner-app,.creator-app) :is(
+  input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea,pre,
+  .field input,.field select,.field textarea,.result-output,.output,.answer,
+  .secondary-btn,.secondary,.tab,.check
+) {
+  background:var(--panel2)!important;
+  border-color:var(--line)!important;
+  color:var(--text)!important;
+}
+html[data-theme="light"] :is(.app,.business-app,.resume-app,.ideas-app,.planner-app,.creator-app) :is(
+  h1,h2,h3,h4,strong,b,label,p,small,span,li,em,.brand,.heading,.field,.hint,
+  .status,.muted,.privacy,.privacy-chip,.local-tag,.footer,footer
+) { color:var(--text)!important; }
+html[data-theme="light"] :is(.app,.business-app,.resume-app,.ideas-app,.planner-app,.creator-app) :is(
+  .hint,.muted,.footer,footer,.brand small,.intro p,.field,.panel p,.panel li
+) { color:var(--muted)!important; }
+html[data-theme="light"] .resume-app .result-output {
+  background:#fff!important;color:#18233b!important;border-color:#cbd5e1!important;
+}
+html[data-theme="light"] .app .tab[aria-pressed="true"],
+html[data-theme="light"] .creator-app .tab.active {
+  background:var(--accent)!important;color:var(--accentText,#fff)!important;
+  border-color:var(--accent)!important;
+}
