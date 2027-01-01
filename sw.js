@@ -46,7 +46,7 @@ const APP_SHELL = [
   'assets/dashboard.js',
   'assets/i18n.js',
   'assets/pwa.js',
-  'icons/ssg-mark-v6.svg',
+  'icons/ssg-mark-v7.svg',
   'icons/ssg-mark.svg',
   'icons/icon-192.png',
   'icons/icon-512.png',
