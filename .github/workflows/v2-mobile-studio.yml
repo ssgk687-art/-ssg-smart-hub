@@ -1,9 +1,8 @@
-name: Image Creator Integration & PWA Tests
+name: Dashboard & PWA Tests
 on:
   push:
     branches: [main]
     paths:
-      - 'image-creator/**'
       - 'sw.js'
       - 'index.html'
       - 'assets/dashboard.js'
@@ -29,7 +28,7 @@ on:
 permissions:
   contents: read
 jobs:
-  image-creator-integration:
+  dashboard-pwa:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -41,13 +40,13 @@ jobs:
         run: npm install
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
-      - name: Test dashboard, integrated Image Creator route, PWA cache, and Pixel responsive layout
+      - name: Test dashboard, PWA cache, and Pixel responsive layout
         run: npx playwright test tests/dashboard.spec.js tests/pwa.spec.js tests/responsive-system.spec.js --project=chromium-android-pixel
       - name: Upload Playwright diagnostics
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: image-creator-integration-diagnostics
+          name: dashboard-pwa-diagnostics
           path: |
             test-results/
             playwright-report/
