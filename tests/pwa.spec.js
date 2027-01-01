@@ -24,10 +24,10 @@ test('registers the app service worker and caches the complete app shell',async(
   expect(state.activeShell).toMatch(/^ssg-smart-hub-shell-v\d+$/);
   expect(state.urls.some(url=>url.endsWith('/index.html'))).toBeTruthy();
   expect(state.urls.some(url=>url.endsWith('/assets/pwa.js'))).toBeTruthy();
-  expect(state.urls.some(url=>url.endsWith('/icons/ssg-mark-v7.svg'))).toBeTruthy();
+  expect(state.urls.some(url=>url.includes('/icons/ssg-mark-v7.svg'))).toBeTruthy();
   const manifest = await page.evaluate(async () => fetch('./site.webmanifest').then(response => response.json()));
   expect(manifest.icons).toEqual(expect.arrayContaining([
-    expect.objectContaining({src:'./icons/ssg-mark-v7.svg',sizes:'any',type:'image/svg+xml'}),
+    expect.objectContaining({src:'./icons/ssg-mark-v7.svg?v=8',sizes:'any',type:'image/svg+xml'}),
   ]));
   expect(state.urls.some(url=>url.includes('/v2/'))).toBeFalsy();
   expect(state.urls.some(url=>url.endsWith('/creator-studio.html'))).toBeTruthy();
