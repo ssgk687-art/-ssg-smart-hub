@@ -1,0 +1,41 @@
+/* Shared accessible light theme for SSG SMART HUB tool workspaces.
+   The existing theme.js sets html[data-theme] and theme.css supplies tokens. */
+html[data-theme="light"] :is(.app,.business-app,.creator-app,.planner-app,.resume-app,.ideas-app,.news-app,.pdf-app,.qr-app) {
+  color:var(--text)!important;
+}
+html[data-theme="light"] :is(.app,.business-app,.creator-app,.planner-app,.resume-app,.ideas-app,.news-app,.pdf-app,.qr-app) :is(.workspace,.panel,.result-card,.preview-panel,.scanner,.quiz,.intro,.hero,.assistant-note,.assistant-result,.source,.topic,.preview-card,.file-item,.notice,.trust span,.date,.upload,.logo-upload,.scan-result,.result,.output) {
+  background:var(--panel)!important;
+  background-image:none!important;
+  border-color:var(--line)!important;
+  color:var(--text)!important;
+  box-shadow:0 1px 3px #1720330d;
+}
+html[data-theme="light"] :is(.app,.business-app,.creator-app,.planner-app,.resume-app,.ideas-app,.news-app,.pdf-app,.qr-app) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea,.result-output,.assistant-message,.tabs button,.tab,.chip,.answer,.download,.empty-qr,.type-tab,.step,.secondary,.quiet-btn,.file-item button) {
+  background:var(--panel2)!important;
+  border-color:var(--line)!important;
+  color:var(--text)!important;
+  opacity:1!important;
+}
+html[data-theme="light"] :is(.app,.business-app,.creator-app,.planner-app,.resume-app,.ideas-app,.news-app,.pdf-app,.qr-app) :is(h1,h2,h3,h4,strong,b,label,p,small,span,li,em,.brand,.heading,.field,.hint,.status,.muted,.privacy,.privacy-chip,.local-tag,.step,.footer,footer) {
+  color:var(--text)!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+html[data-theme="light"] :is(.app,.business-app,.creator-app,.planner-app,.resume-app,.ideas-app,.news-app,.pdf-app,.qr-app) :is(.hint,.muted,.status,.privacy,.footer,footer,.brand small,.intro p,.hero p,.field,.panel p,.panel li) {
+  color:var(--muted)!important;
+  opacity:1!important;
+}
+html[data-theme="light"] :is(.app,.business-app,.creator-app,.planner-app,.resume-app,.ideas-app,.news-app,.pdf-app,.qr-app) :is(.primary,.primary-btn,.generate,.generate-btn,[type=submit]) {
+  filter:none!important;opacity:1!important;
+}
+html[data-theme="light"] :is(.app,.business-app,.creator-app,.planner-app,.resume-app,.ideas-app,.news-app,.pdf-app,.qr-app) :is(button:disabled,[aria-disabled=true]) {
+  opacity:.58!important;
+}
+html[data-theme="light"] :is(.app,.business-app,.creator-app,.planner-app,.resume-app,.ideas-app,.news-app,.pdf-app,.qr-app) :is(input,select,textarea,button,a):focus-visible {
+  outline-color:var(--accent,#2563eb)!important;
+}
+html[data-theme="light"] .resources a {color:#166534!important}
+html[data-theme="light"] .news-app .source em,
+html[data-theme="light"] .news-app .footer a {color:var(--accent)!important}
+html[data-theme="light"] .pdf-app .preview-card canvas,
+html[data-theme="light"] .qr-app .qr-preview {background:#fff!important}
