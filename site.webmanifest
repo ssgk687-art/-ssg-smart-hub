@@ -2,37 +2,25 @@
   "id": "./",
   "name": "SSG SMART HUB",
   "short_name": "SSG SMART HUB",
-  "version": "4.0",
+  "version": "4.1",
   "description": "Free browser-based tools for everyday digital tasks.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#071225",
-  "theme_color": "#081225",
+  "background_color": "#f5f7fb",
+  "theme_color": "#f5f7fb",
   "icons": [
     {
-      "src": "./icons/ssg-mark-v6.svg",
+      "src": "./icons/ssg-mark-v7.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "./icons/ssg-mark-v6.svg",
+      "src": "./icons/ssg-mark-v7.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "maskable"
-    },
-    {
-      "src": "./icons/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icons/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
     }
   ]
 }
